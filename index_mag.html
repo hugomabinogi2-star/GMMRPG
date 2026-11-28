@@ -65704,7 +65704,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "6.1";
+const RT_VERSAO_APP = "6.2";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72556,7 +72556,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "4b761d560b", "avatar": "8770790f81"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "4b761d560b", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -73826,6 +73826,59 @@ try {
     try {
       const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "turnos");
       if (it && it.html.indexOf("PVP:") < 0) it.html += `<p><b>PVP:</b> uma ficha de jogador posta no tabuleiro pela aba ⚔️ PVP vale como <b>inimiga</b> para tudo: anel e base vermelhos, entra na fila no <b>☠ TURNO DOS INIMIGOS</b>, pode atacar e ser atacada pelas peças verdes (jogadores, aliados, reforços e pets), as peças automáticas a tratam como inimiga e ela conta no lado vermelho da barra de moral. Quem move e age com ela é o <b>mestre</b>; o dono da ficha não controla a peça PVP.</p>`;
+    } catch (e) {}
+  };
+}
+
+// =====================================================================================
+// VERSÃO 6.2
+// · Mais 4 fundos para cada tipo de cenário (28 novos), num arquivo à parte que carrega em
+//   segundo plano (index_mag_cenarios2.js). A cena sorteia o fundo entre os 5 do tipo escolhido;
+//   o sorteio muda a cada turno e é o mesmo para todos na mesa.
+// =====================================================================================
+const RT_CENARIO_VAR = Object.assign({}, (window.RT_IMG && window.RT_IMG.cenarios2) || {});
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) {
+    const r = f.apply(this, arguments);
+    try {
+      if (nome === "cenarios2" && window.RT_IMG && window.RT_IMG.cenarios2) {
+        Object.assign(RT_CENARIO_VAR, window.RT_IMG.cenarios2);
+        if (RT_CENA) rtCenarioFundo(RT_CENA.caixa);
+      }
+    } catch (e) {}
+    return r;
+  };
+}
+// a semente do sorteio: rodada e vez no combate (iguais para todos); fora de combate, a cada 10 minutos
+function rtCenarioSemente() {
+  try { if (turnState && turnState.active) return "r" + (turnState.round || 1) + "v" + (turnState.turnIndex || 0); } catch (e) {}
+  return "t" + Math.floor(Date.now() / 600000);
+}
+function rtCenarioImgAgora(tipo) {
+  const lista = [RT_CENARIO_IMG[tipo]].concat(RT_CENARIO_VAR[tipo] || []).filter(Boolean);
+  if (!lista.length) return null;
+  const s = rtCenarioSemente() + "|" + tipo; let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return lista[(h >>> 0) % lista.length];
+}
+rtCenarioFundo = function (caixa) {
+  const p = caixa && caixa.querySelector(".rt-cena-palco"); if (!p) return;
+  const img = rtCenarioImgAgora(RT_CENARIO);
+  if (img) {
+    const bg = "radial-gradient(ellipse at 50% 62%, rgba(0,0,0,.28), transparent 70%), linear-gradient(0deg, rgba(0,0,0,.45), transparent 38%), url(" + img + ")";
+    if (p.__rtBg !== img) { p.style.backgroundImage = bg; p.__rtBg = img; }
+    p.style.backgroundSize = "cover"; p.style.backgroundPosition = "center 72%"; p.classList.add("com-arte");
+  } else { p.style.backgroundImage = ""; p.__rtBg = null; p.classList.remove("com-arte"); }
+};
+try { RT_NOVIDADES.unshift(["🏞️ 35 cenários", "Cada tipo de cenário ganhou mais 4 fundos (cidade colmeia, nave, deserto, floresta, savana, tundra e montanha). A cena sorteia o fundo entre os 5 do tipo escolhido: muda a cada turno e é o mesmo para todos na mesa."]); } catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
+      if (it && it.html.indexOf("Fundos dos cenários:") < 0) it.html += `<p><b>Fundos dos cenários:</b> cada tipo de cenário (cidade colmeia, nave, deserto, floresta, savana, tundra congelada e montanha) tem 5 fundos pintados. A cena de combate sorteia um deles; o sorteio muda a cada turno e é o mesmo para todos na mesa. Os fundos extras chegam em segundo plano pelo arquivo <b>index_mag_cenarios2.js</b> (enquanto ele não chega, aparece o fundo principal do tipo).</p>`;
     } catch (e) {}
   };
 }
