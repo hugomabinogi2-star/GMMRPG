@@ -65704,7 +65704,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "6.0";
+const RT_VERSAO_APP = "6.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72964,7 +72964,7 @@ const RT_FACE_LADO = { NE: 0, E: 0, SE: 0, NW: 1, W: 1, SW: 1 };
 function rtPecaViraEsq(tok) {
   const c = +tok.anchorC, f = tok.facing || null, st = RT_PECA_VIRA.get(tok.id);
   if (!st) {
-    let esq = !!tok.bst && !/^aliado/.test(tok.kind || "");
+    let esq = (!!tok.bst && !/^aliado/.test(tok.kind || "")) || !!tok.pvp;
     if (f && RT_FACE_LADO[f] !== undefined) esq = !!RT_FACE_LADO[f];
     RT_PECA_VIRA.set(tok.id, { c, f, esq }); return esq;
   }
@@ -73788,6 +73788,47 @@ try {
   }
 } catch (e) {}
 try { RT_NOVIDADES.unshift(["🆕 Ficha nova na Criação", "Ao criar uma ficha nova, ela sempre abre na guia ✠ Criação."]); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 6.1
+// · Ficha posta como PVP vale como inimiga para tudo: lado vermelho (ataca e é atacada pelas
+//   peças verdes, as peças automáticas a tratam como inimiga, entra na barra de moral do lado
+//   vermelho), fica no TURNO DOS INIMIGOS e quem controla é o mestre (o dono da ficha não move
+//   nem age com ela).
+// =====================================================================================
+{
+  const f = boardActionSide;
+  boardActionSide = function (t) { if (t && t.pvp && !isBlockKind(t.kind)) return "inimigo"; return f.apply(this, arguments); };
+}
+{
+  const f = isMyLiveToken;
+  isMyLiveToken = function (t) { if (t && t.pvp) return currentRole === "mestre"; return f.apply(this, arguments); };
+}
+// garante que toda peça PVP no tabuleiro esteja na fila (e no bloco dos inimigos)
+rtTique(() => {
+  try {
+    if (currentRole !== "mestre" || !turnState.active || !Array.isArray(turnState.order)) return;
+    let mudou = false;
+    turnState.order.concat(turnState.baseOrder || []).forEach(e => {
+      if (!e || e.mesa) return; const t = rtTokenById(e.id);
+      if (t && t.pvp && e.eq !== "i") { e.eq = "i"; mudou = true; }
+    });
+    if (mudou) { pushTurnState(); renderTurnBars(); }
+  } catch (e) {}
+}, 2000);
+try {
+  RT_NOVIDADES.unshift(["⚔️ PVP de verdade", "A ficha posta como PVP agora é inimiga para todos os efeitos: entra na fila no TURNO DOS INIMIGOS, ataca e é atacada pelas peças verdes, as peças automáticas a enxergam como inimiga e quem controla é o mestre."]);
+} catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "turnos");
+      if (it && it.html.indexOf("PVP:") < 0) it.html += `<p><b>PVP:</b> uma ficha de jogador posta no tabuleiro pela aba ⚔️ PVP vale como <b>inimiga</b> para tudo: anel e base vermelhos, entra na fila no <b>☠ TURNO DOS INIMIGOS</b>, pode atacar e ser atacada pelas peças verdes (jogadores, aliados, reforços e pets), as peças automáticas a tratam como inimiga e ela conta no lado vermelho da barra de moral. Quem move e age com ela é o <b>mestre</b>; o dono da ficha não controla a peça PVP.</p>`;
+    } catch (e) {}
+  };
+}
 
 rtInit();
 recalc();
