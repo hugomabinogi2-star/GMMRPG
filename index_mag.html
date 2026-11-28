@@ -65704,7 +65704,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "6.4";
+const RT_VERSAO_APP = "6.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72556,7 +72556,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "4e1e39a720", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "83b538c0e2", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -74201,6 +74201,22 @@ try {
   );
 } catch (e) {}
 try { RT_NOVIDADES.unshift(["🖼️ Arte dos novos reforços", "Krieg, Sororitas, Ultramarines, Civis e os 10 tanques ganharam a sua pixel art na cena e no tabuleiro."]); } catch (e) {}
+
+// ---------- v6.5: retratos pintados das unidades novas (chegam com o index_mag_cena.js) ----------
+function rtRetratos2() {
+  const B = window.RT_IMG && window.RT_IMG.best2; if (!B) return;
+  Object.assign(RT_BEST_PNG, B);
+  Object.keys(RT_BEST_RET_CACHE).forEach(k => delete RT_BEST_RET_CACHE[k]);
+  try { if (currentRole === "mestre") { const vis = new Set(); Object.values(boardTokens).forEach(t => { if (t && t.bst && !vis.has(t.id)) { vis.add(t.id); renderBoardCell(t.anchorR, t.anchorC); } }); } } catch (e) {}
+  try { renderLiveBoardMini(); } catch (e) {}
+  try { const m = document.getElementById("rtBestiario"); if (m && !m.hidden) rtBestRender(); } catch (e) {}
+}
+rtRetratos2();
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) { const r = f.apply(this, arguments); try { if (nome === "cena") rtRetratos2(); } catch (e) {} return r; };
+}
+try { RT_NOVIDADES.unshift(["🖼️ Retratos novos", "As 35 unidades novas (Krieg, Sororitas, Ultramarines, Civis e os 10 tanques) ganharam retrato pintado: na bolinha da peça, no zoom e no bestiário."]); } catch (e) {}
 
 rtInit();
 recalc();
