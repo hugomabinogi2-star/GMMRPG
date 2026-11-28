@@ -65704,7 +65704,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "6.5";
+const RT_VERSAO_APP = "6.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -73804,6 +73804,24 @@ try { RT_NOVIDADES.unshift(["🆕 Ficha nova na Criação", "Ao criar uma ficha 
   const f = isMyLiveToken;
   isMyLiveToken = function (t) { if (t && t.pvp) return currentRole === "mestre"; return f.apply(this, arguments); };
 }
+// peça PVP sem dono ou sem vida registrada: os dados de combate saem da própria peça (antes dava
+// "Cannot read properties of null (reading 'r')" ao mover)
+{
+  const f = resolveCombatData;
+  resolveCombatData = function (t) {
+    const d = f.apply(this, arguments);
+    if (d || !t || t.kind !== "hero" || !t.pvp) return d;
+    if (!t.rtc) { try { const h = findRosterHero(t.id); if (h && h.raw && h.raw.rtResumo) t.rtc = h.raw.rtResumo; } catch (e) {} }
+    let mx = parseFloat(t.vidaMax) || 0; if (!mx) { try { mx = parseFloat((t.rtc || {}).ferimentos) || 0; } catch (e) {} } if (!mx) mx = 10;
+    if (t.vidaMax == null || t.vidaAtual == null) { t.vidaMax = mx; if (t.vidaAtual == null) t.vidaAtual = mx; }   // a peça passa a guardar a própria vida
+    return { token: t, deidade: t.deidade || "", totals: t.totals || null, vida: roundedAtualValor(t.vidaAtual), vidaMax: mx,
+      mana: roundedAtualValor(t.manaAtual || 0), manaMax: t.manaMax || 0, ar: t.ar || 0, ap: t.ap || 0, anchorR: t.anchorR, anchorC: t.anchorC };
+  };
+}
+{
+  const f = rtPosOf;
+  rtPosOf = function (t) { const p = f.apply(this, arguments); if (p || !t || t.anchorR == null) return p; return { r: t.anchorR, c: t.anchorC }; };
+}
 // garante que toda peça PVP no tabuleiro esteja na fila (e no bloco dos inimigos)
 rtTique(() => {
   try {
@@ -73816,6 +73834,7 @@ rtTique(() => {
     if (mudou) { pushTurnState(); renderTurnBars(); }
   } catch (e) {}
 }, 2000);
+try { RT_NOVIDADES.unshift(["🩹 PVP: mover", "Corrigido o erro ao mover fichas PVP (\"Cannot read properties of null\"): a peça PVP passa a guardar a própria vida quando a ficha do jogador não está carregada."]); } catch (e) {}
 try {
   RT_NOVIDADES.unshift(["⚔️ PVP de verdade", "A ficha posta como PVP agora é inimiga para todos os efeitos: entra na fila no TURNO DOS INIMIGOS, ataca e é atacada pelas peças verdes, as peças automáticas a enxergam como inimiga e quem controla é o mestre."]);
 } catch (e) {}
@@ -74217,6 +74236,30 @@ rtRetratos2();
   window.rtImgChegou = function (nome) { const r = f.apply(this, arguments); try { if (nome === "cena") rtRetratos2(); } catch (e) {} return r; };
 }
 try { RT_NOVIDADES.unshift(["🖼️ Retratos novos", "As 35 unidades novas (Krieg, Sororitas, Ultramarines, Civis e os 10 tanques) ganharam retrato pintado: na bolinha da peça, no zoom e no bestiário."]); } catch (e) {}
+
+// ---------- v6.6: barras de vida dos chefes lado a lado (inimigos à esquerda, aliados à direita) ----------
+rtDecorateBossBars = function (grid) {
+  const chefes = turnState.active ? rtAllTokens().filter(t => rtTrait(t, "chefe") && rtIsCombatToken(t)) : [];
+  const wrap = grid.closest(".live-board-wrap") || grid.parentElement;
+  if (!wrap || !wrap.parentElement) return;
+  let box = wrap.parentElement.querySelector(":scope > .rt-boss-bars");
+  if (!chefes.length) { if (box) box.remove(); return; }
+  const lado = t => boardActionSide(t) === "inimigo" ? "ini" : "ali";
+  const sig = chefes.map(t => { const hp = rtHpInfo(t); return t.id + ":" + lado(t) + ":" + hp.vida + "/" + hp.max; }).join("|");
+  if (!box) { box = document.createElement("div"); wrap.parentElement.insertBefore(box, wrap); }
+  box.className = "rt-boss-bars rt-boss-v66" + (chefes.length === 1 ? " so-um" : "");
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  const barra = t => {
+    const hp = rtHpInfo(t);
+    const pct = Math.max(0, Math.min(100, Math.round(100 * hp.vida / Math.max(1, hp.max))));
+    const cor = (t.bst && t.bst.cor) || (lado(t) === "ali" ? "#3fc256" : "#b3121b");
+    return '<div class="rt-boss' + (hp.vida <= 0 ? " morto" : "") + '" style="--bc:' + cor + '" title="' + rtEsc(rtNm(t)) + " — " + Math.max(0, hp.vida) + " / " + hp.max + '"><span class="rt-boss-nome">👑 ' + rtEsc(rtNm(t)) + '</span><span class="rt-boss-num">' + Math.max(0, hp.vida) + "/" + hp.max + '</span><div class="rt-boss-barra"><i style="width:' + pct + '%"></i></div></div>';
+  };
+  const ini = chefes.filter(t => lado(t) === "ini"), ali = chefes.filter(t => lado(t) === "ali");
+  box.innerHTML = '<div class="rt-boss-lado ini">' + ini.map(barra).join("") + '</div><div class="rt-boss-lado ali">' + ali.map(barra).join("") + "</div>";
+};
+try { RT_NOVIDADES.unshift(["👑 Barras de chefe compactas", "As barras de vida dos chefes e veículos ficam lado a lado e menores: inimigos à esquerda, aliados à direita (uma só fica no centro)."]); } catch (e) {}
 
 rtInit();
 recalc();
@@ -75025,6 +75068,19 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 
 /* ===== v6.3: peças 4×4 (veículos) ===== */
 .board-token.token-size4{ inset:auto; top:6%; left:6%; width:388%; height:388%; z-index:3; }
+/* v6.6: barras de chefe compactas, lado a lado */
+.rt-boss-bars.rt-boss-v66{ flex-direction:row; justify-content:space-between; align-items:flex-start; gap:10px; width:min(980px, 98%); }
+.rt-boss-v66 .rt-boss-lado{ display:flex; flex-wrap:wrap; gap:4px 6px; flex:0 1 auto; min-width:0; }
+.rt-boss-v66 .rt-boss-lado.ini{ justify-content:flex-start; }
+.rt-boss-v66 .rt-boss-lado.ali{ justify-content:flex-end; }
+.rt-boss-v66 .rt-boss-lado:empty{ display:none; }
+.rt-boss-v66.so-um{ justify-content:center; }
+.rt-boss-v66.so-um .rt-boss-lado{ flex:0 1 auto; justify-content:center; }
+.rt-boss-v66 .rt-boss{ grid-template-columns:1fr auto; grid-template-rows:auto auto; gap:2px 6px; width:178px; padding:3px 7px 4px; border-radius:5px; box-shadow:0 0 6px var(--bc); }
+.rt-boss-v66 .rt-boss-nome{ font-size:10px; letter-spacing:.03em; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.rt-boss-v66 .rt-boss-num{ font-size:9.5px; text-align:right; }
+.rt-boss-v66 .rt-boss-barra{ grid-column:1 / -1; height:6px; }
+@media (max-width:640px){ .rt-boss-v66 .rt-boss{ width:140px; } }
 
 </style>
 </body>
