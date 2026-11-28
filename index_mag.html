@@ -65704,7 +65704,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "5.8";
+const RT_VERSAO_APP = "6.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -73213,10 +73213,45 @@ try {
     f.apply(this, arguments);
     try {
       const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
-      if (it && it.html.indexOf("Chat (LOG e VOX):") < 0) it.html += `<p><b>Chat (LOG e VOX):</b> o chat tem duas guias. <b>📜 LOG</b> mostra tudo o que vem da mesa: ataques, críticos, dano, curas, turnos, movimentos e avisos, cada um num cartão com ícone e cor próprios, com ACERTOU, ERROU, CRÍTICO, dano e vida em destaque. <b>📡 VOX</b> mostra só as mensagens e imagens trocadas entre os jogadores, em balões (as suas ficam à direita). A guia que não está aberta mostra quantas mensagens novas chegaram; clicar no campo de texto abre o VOX.</p>`;
+      if (it && it.html.indexOf("Chat (LOG e VOX):") < 0) it.html += `<p><b>Chat (LOG e VOX):</b> o chat tem duas guias. <b>📜 LOG</b> mostra tudo o que vem da mesa: ataques, críticos, dano, curas, turnos, movimentos e avisos, cada um num cartão com ícone e cor próprios, com ACERTOU, ERROU, CRÍTICO, dano e vida em destaque. <b>📡 VOX</b> mostra só as mensagens e imagens trocadas entre os jogadores, em balões (as suas ficam à direita). A guia que não está aberta mostra quantas mensagens novas chegaram; clicar no campo de texto abre o VOX. O mestre limpa o chat com três botões: <b>🧹 LOG</b> (só o que veio da mesa), <b>🧹 VOX</b> (só as conversas) e <b>🧹 TUDO</b>.</p>`;
     } catch (e) {}
   };
 }
+
+// =====================================================================================
+// VERSÃO 5.9
+// · Caixa de texto do VOX: fundo preto e texto dourado (o texto digitado não aparecia).
+// · O mestre limpa o chat em três botões: só o LOG, só o VOX ou tudo.
+// =====================================================================================
+function rtChatLimpa(qual) {
+  if (currentRole !== "mestre" || !fbReady || !fbDb) return;
+  const msg = qual === "log" ? "Apagar todas as mensagens do LOG (o que veio da mesa)?" : qual === "vox" ? "Apagar todas as mensagens do VOX (as conversas entre os jogadores)?" : "Apagar todas as mensagens do chat (LOG e VOX)?";
+  if (!confirm(msg + " Isso não pode ser desfeito.")) return;
+  const ref = fbDb.ref("mesa40k/chat");
+  if (qual === "tudo") { ref.remove(); return; }
+  ref.once("value").then(snap => {
+    const v = snap.val() || {}; const upd = {};
+    Object.keys(v).forEach(k => { const ev = v[k] && v[k].kind === "evento"; if (qual === "log" ? ev : !ev) upd[k] = null; });
+    if (Object.keys(upd).length) return ref.update(upd);
+  }).catch(err => alert("Não foi possível limpar: " + (err && err.message || err)));
+}
+try {
+  const velho = document.getElementById("chatClearBtn");
+  if (velho && !document.getElementById("rtChatLimpar")) {
+    const g = document.createElement("div"); g.id = "rtChatLimpar"; g.className = "rt-chat-limpar mestre-only";
+    g.innerHTML = '<button type="button" data-limpa="log" title="Apagar só as mensagens do LOG (o que veio da mesa)">🧹 LOG</button>'
+      + '<button type="button" data-limpa="vox" title="Apagar só as mensagens do VOX (conversas entre os jogadores)">🧹 VOX</button>'
+      + '<button type="button" data-limpa="tudo" title="Apagar todas as mensagens (LOG e VOX)">🧹 TUDO</button>';
+    g.addEventListener("click", e => { const b = e.target.closest("[data-limpa]"); if (b) rtChatLimpa(b.dataset.limpa); });
+    g.style.display = velho.style.display;
+    velho.replaceWith(g);
+  }
+} catch (e) { console.error("botões de limpar o chat", e); }
+try {
+  RT_NOVIDADES.unshift(
+    ["🧹 Limpar LOG, VOX ou tudo", "O mestre agora limpa o chat em três botões: só o LOG, só o VOX ou os dois. A caixa de texto do VOX ficou com fundo preto e texto dourado."]
+  );
+} catch (e) {}
 
 // =====================================================================================
 // VERSÃO 5.8
@@ -73724,6 +73759,35 @@ try {
     ["🃏 Wiki: Cartas e animações", "Página nova na Wiki com todas as cartas: a aparência, o que cada uma faz e um palco para ver a animação dela."]
   );
 } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 6.0
+// · Ficha nova sempre abre na guia ✠ Criação (e fica nela mesmo se algo carregar depois,
+//   até a pessoa trocar de guia).
+// =====================================================================================
+let RT_NOVA_FICHA_T = 0, RT_NOVA_CRIADA = false, RT_GUIA_TOCADA = 0;
+{
+  const f = startNewFicha;
+  startNewFicha = function () { RT_NOVA_CRIADA = true; return f.apply(this, arguments); };
+}
+document.addEventListener("click", e => { try { if (e.isTrusted && e.target.closest && e.target.closest("#rtSheet .rt-tab")) RT_GUIA_TOCADA = Date.now(); } catch (x) {} }, true);
+function rtNovaFichaCriacao() {
+  if (Date.now() - RT_NOVA_FICHA_T > 6000 || RT_GUIA_TOCADA > RT_NOVA_FICHA_T) return;
+  try { if (rtActiveTab !== "criacao") rtSetTab("criacao"); } catch (e) {}
+}
+try {
+  const nb = document.getElementById("newBtn");
+  if (nb) {
+    nb.addEventListener("click", () => { RT_NOVA_CRIADA = false; }, true);                // antes do clique original
+    nb.addEventListener("click", () => {                                                  // depois do clique original
+      if (!RT_NOVA_CRIADA) return;                                                         // cancelou a confirmação
+      RT_NOVA_FICHA_T = Date.now();
+      rtNovaFichaCriacao();
+      [80, 400, 1200, 3000, 5500].forEach(ms => setTimeout(rtNovaFichaCriacao, ms));
+    });
+  }
+} catch (e) {}
+try { RT_NOVIDADES.unshift(["🆕 Ficha nova na Criação", "Ao criar uma ficha nova, ela sempre abre na guia ✠ Criação."]); } catch (e) {}
 
 rtInit();
 recalc();
@@ -74362,6 +74426,15 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 @media (prefers-reduced-motion: reduce){ .chat-msg.rt-chat-novo{ animation:none; } }
 #chatInput{ font-size:14.5px; padding:8px 10px; }
 @media (max-width:640px){ .rt-log-corpo{ font-size:14.5px; } .rt-vox-txt{ font-size:15px; } .rt-chat-abas button{ font-size:13px; } }
+/* ===== v5.9 ===== */
+#chatInput{ background:#000 !important; color:#f3c74e !important; caret-color:#f3c74e; border:1px solid #6b5426 !important; }
+#chatInput::placeholder{ color:rgba(243,199,78,.45); }
+#chatInput:focus{ outline:none; border-color:#e9b949 !important; box-shadow:0 0 0 2px rgba(233,185,73,.25); }
+.chat-panel-actions{ align-items:stretch; }
+.rt-chat-limpar{ display:flex; gap:4px; flex:1.3; }
+.rt-chat-limpar button{ flex:1; padding:6px 4px; cursor:pointer; border-radius:4px; border:1px dashed #b8463a; background:rgba(120,20,15,.18); color:#ff8a7a;
+  font-family:'Cinzel Decorative', serif; font-weight:700; font-size:10.5px; letter-spacing:.04em; white-space:nowrap; }
+.rt-chat-limpar button:hover{ background:rgba(180,40,30,.35); color:#ffd2ca; border-style:solid; }
 
 /* ===== v5.8: assinatura de cada carta + página da wiki ===== */
 .rt-fx2.rt-sg{ z-index:6; }
