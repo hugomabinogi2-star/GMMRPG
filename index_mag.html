@@ -65191,7 +65191,7 @@ if (RT_ENC.chefe) {
 const ch = Object.keys(F.uni).filter((u => F.uni[u].papel === "chefe"));
 if (ch.length) poe(ch[Math.floor(Math.random() * ch.length)], "chefe");
 }
-const pool = Object.keys(F.uni).filter((u => u !== "spawnwarp" && F.uni[u].papel !== "chefe"));
+const pool = Object.keys(F.uni).filter((u => u !== "spawnwarp" && ![ "chefe", "veiculo", "civil" ].includes(F.uni[u].papel)));
 let guarda = 60;
 while (orc > .5 && guarda-- > 0) {
 const cabe = pool.filter((u => (RT_ENC_PESO[F.uni[u].papel] || 1) <= orc + .3));
@@ -65704,7 +65704,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "6.2";
+const RT_VERSAO_APP = "6.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -69183,7 +69183,7 @@ function rtSprDaPeca(tok, pose) {
   } catch (e) { console.error("figura", e); }
   return null;
 }
-const rtSprTamanho = tok => { try { const u = tok && tok.bst && tok.bst.u; if (/carnifex|tirano|riptide|demonio_maior|chefe_guerra|grotesco/.test(u || "")) return 1.25; if (/grot|escaravelho|drone|termagante|hormagante/.test(u || "")) return .85; } catch (e) {} return 1; };
+const rtSprTamanho = tok => { try { const u = tok && tok.bst && tok.bst.u; if (u === "tanque") return 1.6; if (tok.bst.f === "astartes" || /cavaleiro/.test(u || "")) return 1.15; if (/carnifex|tirano|riptide|demonio_maior|chefe_guerra|grotesco/.test(u || "")) return 1.25; if (/grot|escaravelho|drone|termagante|hormagante/.test(u || "")) return .85; } catch (e) {} return 1; };
 
 // =====================================================================================
 // NA CENA: a figura entra no lugar do retrato (o retrato vira um medalhão na placa)
@@ -72556,7 +72556,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "4b761d560b", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "4e1e39a720", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -73883,6 +73883,325 @@ try { RT_NOVIDADES.unshift(["🏞️ 35 cenários", "Cada tipo de cenário ganho
   };
 }
 
+// =====================================================================================
+// VERSÃO 6.3
+// · Reforços: o atual passa a se chamar ASTRA MILITARUM e entram DEATH KORPS DE KRIEG,
+//   ADEPTA SORORITAS e ADEPTUS ASTARTES (Ultramarines: poucas unidades, sem horda, todas
+//   do nível do Fuzileiro Traidor para cima).
+// · Papel novo VEÍCULO: um tanque 4×4 por facção (inimigos e reforços), mais forte que um
+//   chefe, mas anda só 2 casas por turno.
+// · CIVIS nos reforços: pessoas comuns e servidores que não atacam; servem para ser resgatados
+//   (ou mortos). Se um demônio acerta um civil, ele vira um Demônio Menor.
+// · Chefes (e veículos) nunca patrulham.
+// =====================================================================================
+
+// ---------- papéis e traços novos ----------
+RT_PAPEL.veiculo = { pt: "Veículo", anel: "#b06cff", fer: 2.4, ch: 12, pa: 1, desc: "Tanque de 4×4 casas: mais forte que um chefe (mais ferimentos e +1 PA), mas anda só 2 casas por turno. Conta como chefe (barra de vida no topo, imune a Dominar e Frenesi) e não pode ser empurrado." };
+RT_PAPEL.civil = { pt: "Civil", anel: "#d8ceb0", fer: 1, ch: -5, desc: "Não ataca e não age sozinho: está no cenário para ser protegido e resgatado. Se um demônio o acertar, vira um Demônio Menor." };
+RT_TRACOS.veiculo = ["🛞", "Veículo", "Ocupa 4×4 casas, anda só 2 casas por turno e não pode ser empurrado. Conta como chefe: barra de vida no topo, imune a Dominar e Frenesi."];
+RT_TRACOS.civil = ["🧑‍🌾", "Civil", "Não ataca e passa a vez sozinho. Se um demônio o acertar, é possuído e vira um Demônio Menor."];
+{
+  const f = rtTrait;
+  rtTrait = function (tok, id) {
+    if ((id === "chefe" || id === "enorme") && f(tok, "veiculo")) return true;
+    return f.apply(this, arguments);
+  };
+}
+
+// ---------- tanque de cada facção ----------
+const RT_VEI_CH = { WS: 30, BS: 48, STR: 70, TGH: 75, AGI: 10, INT: 30, PER: 40, WP: 60, FEL: 0 };
+const rtVei = (pt, emoji, armas, o) => Object.assign({ pt, emoji, papel: "veiculo", size: 4, ch: Object.assign({}, RT_VEI_CH, (o && o.ch) || {}), fer: 55, arm: 65, defl: 6, esq: 0, apa: 0, armas, tr: ["veiculo", "maquina"] }, o || {}, { ch: Object.assign({}, RT_VEI_CH, (o && o.ch) || {}) });
+const RT_VEICULOS = {
+  caos: rtVei("Predador do Caos", "🚜", [CW("Canhão do Predador", "distancia", 20, 30, 45, { alc: 14, maos: 2 }), CW("Bólter Pesado Profano", "distancia", 8, 12, 20, { alc: 12, cad: 3, modos: ["unico", "rajada"] })], { tr: ["veiculo", "maquina", "sem_medo"] }),
+  drukhari: rtVei("Raider Drukhari", "⛵", [CW("Lança Negra", "distancia", 24, 32, 50, { alc: 14 }), CW("Lâminas do Casco", "cac", 12, 18, 20)], { fer: 46, arm: 52, esq: 15, ch: { AGI: 35 }, tr: ["veiculo", "maquina", "voador"] }),
+  orks: rtVei("Vagão de Guerra Ork", "🚛", [CW("Kannon Grandão", "distancia", 22, 34, 35, { alc: 12 }), CW("Ariete Esmagador", "cac", 18, 28, 30)], { fer: 62, arm: 60, ch: { BS: 32, WS: 40 }, tr: ["veiculo", "maquina", "dakka"] }),
+  necrons: rtVei("Arca da Perdição", "⚱️", [CW("Canhão da Perdição", "distancia", 26, 38, 50, { alc: 16 }), CW("Fluxores Gauss", "distancia", 10, 14, 30, { alc: 12, cad: 3, modos: ["unico", "rajada"] })], { tr: ["veiculo", "maquina", "campo_fase"] }),
+  tau: rtVei("Cabeça-de-Martelo", "🛸", [CW("Canhão de Trilho", "distancia", 28, 40, 60, { alc: 18 }), CW("Fuzis de Pulso Gêmeos", "distancia", 9, 13, 20, { alc: 12, cad: 2, modos: ["unico", "rajada"] })], { esq: 10, tr: ["veiculo", "maquina", "voador"] }),
+  tiranideos: rtVei("Tiranofex", "🦖", [CW("Canhão de Ruptura", "distancia", 24, 36, 45, { alc: 14 }), CW("Garras Esmagadoras", "cac", 16, 24, 35, { maos: 2, arma: "martelo" })], { fer: 62, arm: 58, defl: 5, ch: { WS: 45 }, tr: ["veiculo", "regeneracao"] }),
+};
+Object.keys(RT_VEICULOS).forEach(f => { if (RT_BFAC[f] && RT_BFAC[f].uni && !RT_BFAC[f].uni.tanque) RT_BFAC[f].uni.tanque = RT_VEICULOS[f]; });
+
+// ---------- reforços: Astra Militarum, Krieg, Sororitas, Astartes e Civis ----------
+const RT_CH0 = (o) => Object.assign({ WS: 30, BS: 30, STR: 30, TGH: 30, AGI: 30, INT: 30, PER: 30, WP: 30, FEL: 25 }, o);
+RT_AFAC.imperio.pt = "Astra Militarum";
+RT_AFAC.imperio.vert.guarda.pt = "Astra Militarum";
+RT_AFAC.imperio.uni.tanque = rtVei("Tanque Leman Russ", "🛡️", [CW("Canhão de Batalha", "distancia", 22, 34, 40, { alc: 16, maos: 2 }), "bolter_pesado"]);
+RT_AFAC.krieg = {
+  pt: "Death Korps de Krieg", icon: "☠️", cor: "#4f5442",
+  vert: { krieg: { pt: "Death Korps de Krieg", cor: "#6b6f55", sim: "skull", ch: { WP: 10 }, tr: ["sem_medo"], desc: "Os soldados da morte: máscaras de gás, sobretudos e baionetas. Não recuam, cavam trincheiras e trocam a própria vida pela vitória." } },
+  uni: {
+    guardiao: { pt: "Guardião de Krieg", emoji: "😷", papel: "tropa", ch: RT_CH0({ WS: 32, BS: 33, STR: 32, TGH: 35, AGI: 28, INT: 26, PER: 30, WP: 40, FEL: 20 }), fer: 13, arm: 35, esq: 5, apa: 15, armas: ["lasgun", "faca"] },
+    granadeiro: { pt: "Granadeiro de Krieg", emoji: "💣", papel: "elite", ch: RT_CH0({ WS: 36, BS: 42, STR: 35, TGH: 38, AGI: 32, INT: 28, PER: 35, WP: 42, FEL: 20 }), fer: 16, arm: 50, defl: 1, esq: 8, apa: 15, armas: ["hotshot_fuzil", "faca"] },
+    engenheiro: { pt: "Engenheiro de Assalto", emoji: "⛏️", papel: "elite", ch: RT_CH0({ WS: 40, BS: 35, STR: 38, TGH: 40, AGI: 30, INT: 30, PER: 32, WP: 42, FEL: 20 }), fer: 17, arm: 50, esq: 5, apa: 20, armas: ["escopeta", "machado"] },
+    canhao: { pt: "Equipe de Autocanhão", emoji: "🔫", papel: "elite", ch: RT_CH0({ WS: 28, BS: 42, STR: 40, TGH: 38, AGI: 24, INT: 28, PER: 36, WP: 40, FEL: 20 }), fer: 18, arm: 35, esq: 5, apa: 10, armas: ["autocanhao", "laspistola"] },
+    cavaleiro: { pt: "Cavaleiro da Morte", emoji: "🐎", papel: "elite", ch: RT_CH0({ WS: 42, BS: 32, STR: 38, TGH: 38, AGI: 38, INT: 28, PER: 34, WP: 42, FEL: 22 }), fer: 18, arm: 40, esq: 10, apa: 20, armas: [CW("Lança Explosiva", "cac", 14, 20, 30, { arma: "espada" }), "laspistola"] },
+    marechal: { pt: "Marechal de Krieg", emoji: "🎖️", papel: "chefe", ch: RT_CH0({ WS: 45, BS: 45, STR: 38, TGH: 42, AGI: 35, INT: 36, PER: 40, WP: 55, FEL: 40 }), fer: 22, arm: 50, esq: 12, apa: 30, armas: ["bolt_pistola", "espada_energizada"] },
+    pelotao: { pt: "Pelotão de Krieg", emoji: "👥", papel: "horda", ch: RT_CH0({ WS: 30, BS: 32, STR: 30, TGH: 34, AGI: 26, INT: 24, PER: 28, WP: 38, FEL: 18 }), fer: 11, arm: 35, esq: 3, apa: 10, armas: ["lasgun"] },
+    tanque: rtVei("Tanque Macharius", "🛡️", [CW("Canhão Gêmeo Macharius", "distancia", 24, 36, 40, { alc: 16, maos: 2 }), "metralhadora_pesada"], { fer: 58 }),
+  },
+};
+RT_AFAC.sororitas = {
+  pt: "Adepta Sororitas", icon: "⚜️", cor: "#7a1820",
+  vert: { ordem: { pt: "Adepta Sororitas", cor: "#9b2430", sim: "cross", ch: { WP: 10 }, tr: ["sem_medo"], desc: "As Irmãs de Batalha: armadura energizada, bólteres e chamas sagradas, guiadas por uma fé que não se curva." } },
+  uni: {
+    irma: { pt: "Irmã de Batalha", emoji: "⚜️", papel: "tropa", ch: RT_CH0({ WS: 35, BS: 42, STR: 32, TGH: 35, AGI: 35, INT: 32, PER: 38, WP: 48, FEL: 30 }), fer: 15, arm: 55, defl: 2, esq: 10, apa: 15, armas: ["bolter", "faca"] },
+    chamas: { pt: "Irmã Dominion", emoji: "🔥", papel: "elite", ch: RT_CH0({ WS: 36, BS: 44, STR: 33, TGH: 36, AGI: 38, INT: 32, PER: 40, WP: 48, FEL: 30 }), fer: 16, arm: 55, defl: 2, esq: 12, apa: 15, armas: ["lanca_chamas", "bolt_pistola"] },
+    retribuidora: { pt: "Irmã Retribuidora", emoji: "🎯", papel: "elite", ch: RT_CH0({ WS: 33, BS: 46, STR: 36, TGH: 38, AGI: 30, INT: 32, PER: 40, WP: 48, FEL: 28 }), fer: 18, arm: 55, defl: 2, esq: 6, apa: 12, armas: ["bolter_pesado", "bolt_pistola"] },
+    serafim: { pt: "Serafim", emoji: "👼", papel: "elite", ch: RT_CH0({ WS: 40, BS: 45, STR: 33, TGH: 35, AGI: 45, INT: 34, PER: 40, WP: 48, FEL: 32 }), fer: 16, arm: 50, defl: 2, esq: 18, apa: 18, armas: ["inferno_pistola", "bolt_pistola"], tr: ["voador"] },
+    repentia: { pt: "Irmã Repentia", emoji: "🪚", papel: "elite", ch: RT_CH0({ WS: 46, BS: 25, STR: 40, TGH: 36, AGI: 40, INT: 28, PER: 34, WP: 50, FEL: 20 }), fer: 17, arm: 20, esq: 15, apa: 25, armas: ["eviscerador"], tr: ["sem_medo", "furia_sangue"] },
+    canonisa: { pt: "Canonisa", emoji: "👑", papel: "chefe", ch: RT_CH0({ WS: 50, BS: 50, STR: 38, TGH: 40, AGI: 42, INT: 38, PER: 44, WP: 60, FEL: 50 }), fer: 26, arm: 60, defl: 3, esq: 15, apa: 35, armas: ["plasma_pistola", "espada_energizada"] },
+    fieis: { pt: "Multidão de Fiéis", emoji: "🙏", papel: "horda", ch: RT_CH0({ WS: 30, BS: 20, STR: 30, TGH: 30, AGI: 30, INT: 22, PER: 26, WP: 45, FEL: 25 }), fer: 10, arm: 5, esq: 5, apa: 10, armas: ["machado"], tr: ["sem_medo"] },
+    tanque: rtVei("Exorcista", "🎹", [CW("Órgão de Mísseis Exorcista", "distancia", 14, 22, 35, { alc: 16, cad: 4, modos: ["unico", "rajada"] }), "bolter_pesado"], { fer: 52 }),
+  },
+};
+// Astartes: poucas unidades, nenhuma horda, todas no nível do Fuzileiro Traidor ou acima
+RT_AFAC.astartes = {
+  pt: "Adeptus Astartes", icon: "Ⓤ", cor: "#1f4fa8",
+  vert: { ultramarines: { pt: "Ultramarines", cor: "#2a63c9", sim: "star", tr: ["sem_medo"], desc: "Os filhos de Guilliman: poucos, disciplinados e devastadores. Cada fuzileiro espacial vale um pelotão inteiro." } },
+  uni: {
+    intercessor: { pt: "Intercessor", emoji: "🛡️", papel: "elite", ch: RT_CH0({ WS: 45, BS: 48, STR: 50, TGH: 50, AGI: 40, INT: 38, PER: 42, WP: 48, FEL: 35 }), fer: 30, arm: 58, defl: 4, esq: 10, apa: 35, armas: ["bolter", "faca"] },
+    assalto: { pt: "Fuzileiro de Assalto", emoji: "🚀", papel: "elite", ch: RT_CH0({ WS: 50, BS: 42, STR: 52, TGH: 50, AGI: 45, INT: 36, PER: 40, WP: 48, FEL: 35 }), fer: 30, arm: 55, defl: 4, esq: 15, apa: 40, armas: ["espada_serra", "bolt_pistola"], tr: ["voador"] },
+    devastador: { pt: "Devastador", emoji: "💥", papel: "elite", ch: RT_CH0({ WS: 42, BS: 52, STR: 52, TGH: 52, AGI: 36, INT: 38, PER: 45, WP: 48, FEL: 32 }), fer: 32, arm: 60, defl: 4, esq: 6, apa: 30, armas: ["multimelta", "bolt_pistola"] },
+    bibliotecario: { pt: "Bibliotecário", emoji: "🔮", papel: "elite", ch: RT_CH0({ WS: 48, BS: 45, STR: 50, TGH: 50, AGI: 40, INT: 50, PER: 45, WP: 60, FEL: 38 }), fer: 32, arm: 58, defl: 4, esq: 10, apa: 38, armas: ["espada_forca", "bolt_pistola"] },
+    capitao: { pt: "Capitão dos Ultramarines", emoji: "👑", papel: "chefe", ch: RT_CH0({ WS: 58, BS: 55, STR: 55, TGH: 55, AGI: 45, INT: 45, PER: 50, WP: 60, FEL: 55 }), fer: 40, arm: 65, defl: 5, esq: 12, apa: 45, armas: ["plasma_pistola", "espada_energizada"] },
+    tanque: rtVei("Land Raider", "🛡️", [CW("Canhões Laser Gêmeos", "distancia", 26, 38, 55, { alc: 16, maos: 2 }), "bolter_pesado"], { fer: 60, arm: 70 }),
+  },
+};
+const RT_CIVIL = (pt, emoji, o) => Object.assign({ pt, emoji, papel: "civil", ch: RT_CH0({ WS: 15, BS: 10, STR: 25, TGH: 28, AGI: 28, INT: 28, PER: 28, WP: 22, FEL: 28 }), fer: 9, arm: 0, esq: 5, apa: 0, armas: [], tr: ["civil"] }, o || {});
+RT_AFAC.civis = {
+  pt: "Civis", icon: "🧑‍🌾", cor: "#8a8070",
+  vert: { povo: { pt: "Civis", cor: "#a89a7a", sim: "cross", desc: "Pessoas comuns e servidores no cenário: não lutam e passam a vez. Estão ali para ser protegidos e resgatados... ou alcançados pelos inimigos. Se um demônio acertar um deles, ele vira um Demônio Menor." } },
+  uni: {
+    cidadao: RT_CIVIL("Cidadão", "🧑"),
+    operario: RT_CIVIL("Operário da Colmeia", "👷", { fer: 11, ch: RT_CH0({ WS: 18, BS: 10, STR: 32, TGH: 32, AGI: 26, INT: 22, PER: 26, WP: 24, FEL: 22 }) }),
+    escriba: RT_CIVIL("Escriba do Administratum", "📜", { fer: 7, ch: RT_CH0({ WS: 10, BS: 10, STR: 20, TGH: 22, AGI: 22, INT: 40, PER: 32, WP: 25, FEL: 30 }) }),
+    peregrino: RT_CIVIL("Peregrino", "🕯️", { ch: RT_CH0({ WS: 15, BS: 10, STR: 24, TGH: 26, AGI: 26, INT: 24, PER: 28, WP: 38, FEL: 30 }) }),
+    nobre: RT_CIVIL("Nobre", "🎩", { fer: 8, arm: 10, ch: RT_CH0({ WS: 20, BS: 18, STR: 22, TGH: 24, AGI: 28, INT: 36, PER: 30, WP: 30, FEL: 45 }) }),
+    servidor: RT_CIVIL("Servidor", "🤖", { fer: 14, arm: 20, ch: RT_CH0({ WS: 15, BS: 10, STR: 40, TGH: 40, AGI: 18, INT: 10, PER: 20, WP: 10, FEL: 0 }), tr: ["civil", "maquina"] }),
+  },
+};
+try {
+  Object.assign(RT_AI_PERFIL, {
+    krieg: { cac: .9, cobertura: 1.3, fraco: 1 }, sororitas: { cac: .8, cobertura: 1.1, fraco: 1.2 }, ordem: { cac: .8, cobertura: 1.1, fraco: 1.2 },
+    astartes: { cac: 1.1, cobertura: 1, fraco: 1.1 }, ultramarines: { cac: 1.1, cobertura: 1, fraco: 1.1 }, civis: { cac: 0, cobertura: 1, fraco: 1 },
+  });
+} catch (e) {}
+try {
+  Object.assign(RT_PX_PAL, {
+    "krieg:krieg": { a: "#4f5442", b: "#7a6a52", c: "#2e302a", luz: "#9fd07a" },
+    "sororitas:ordem": { a: "#20202a", b: "#9b2430", c: "#e8e0d0", luz: "#ffd36b" },
+    "astartes:ultramarines": { a: "#2a63c9", b: "#d8b04a", c: "#1a2a4a", luz: "#ff4a3a" },
+    "civis:povo": { a: "#7a6a52", b: "#a89a7a", c: "#3a342a", luz: "#ffd27a" },
+  });
+} catch (e) {}
+// descrições para os prompts das figuras
+Object.assign(RT_PROMPT_UNI, {
+  "imperio:tanque": "an Imperial Guard Leman Russ battle tank in olive drab, side view, big turret cannon and hull heavy bolter, Imperial aquila on the hull",
+  "krieg:guardiao": "a Death Korps of Krieg guardsman: gas mask with breathing hose, spiked pickelhaube-style helmet, long greatcoat, lasgun with fixed bayonet",
+  "krieg:granadeiro": "a Death Korps of Krieg grenadier: heavier carapace armor, rebreather mask with red lenses, hellgun rifle, grenades on the belt",
+  "krieg:engenheiro": "a Death Korps of Krieg combat engineer: heavy armor, sealed gas mask, trench shotgun and an entrenching shovel used as an axe",
+  "krieg:canhao": "a Death Korps of Krieg heavy weapon team gunner with an autocannon on a tripod, gas mask and greatcoat",
+  "krieg:cavaleiro": "a Death Korps of Krieg Death Rider mounted on a grey horse with a gas mask, holding a long explosive hunting lance",
+  "krieg:marechal": "a Death Korps of Krieg marshal: officer in black greatcoat with brass buttons, peaked cap with skull, gas mask, power sword and bolt pistol",
+  "krieg:pelotao": "a squad of three small Death Korps of Krieg guardsmen in gas masks and greatcoats with lasguns and bayonets",
+  "krieg:tanque": "a Death Korps of Krieg Macharius super-heavy tank in dark grey-green, side view, twin long turret cannons, skull insignia",
+  "sororitas:irma": "an Adepta Sororitas Battle Sister in black power armor with red robes and white hair bob, fleur-de-lis, holding a bolter",
+  "sororitas:chamas": "an Adepta Sororitas Dominion sister in black power armor and red robes holding a flamer that drips burning promethium",
+  "sororitas:retribuidora": "an Adepta Sororitas Retributor sister in black power armor and red robes with a heavy bolter, a purity seal on the shoulder",
+  "sororitas:serafim": "an Adepta Sororitas Seraphim with a jump pack with golden wings, black power armor, two pistols",
+  "sororitas:repentia": "an Adepta Sororitas Repentia: penitent warrior in a simple red robe and blindfold, wielding a huge two-handed eviscerator chainsword",
+  "sororitas:canonisa": "an Adepta Sororitas Canoness in ornate black and gold power armor, red cape, halo of gold, power sword and plasma pistol",
+  "sororitas:fieis": "a group of three small Ecclesiarchy zealots in ragged robes with axes, torches and holy banners",
+  "sororitas:tanque": "an Adepta Sororitas Exorcist tank in black and red, side view, a huge cathedral organ of missile tubes on top, gothic ornaments",
+  "astartes:intercessor": "an Ultramarines Primaris Intercessor space marine in bulky blue power armor with gold trim and white Ultramarines symbol, holding a bolt rifle",
+  "astartes:assalto": "an Ultramarines assault space marine in blue power armor with a jump pack, chainsword and bolt pistol",
+  "astartes:devastador": "an Ultramarines Devastator space marine in blue power armor carrying a big multi-melta heavy weapon",
+  "astartes:bibliotecario": "an Ultramarines Librarian in blue power armor with a psychic hood, glowing force sword, blue lightning aura",
+  "astartes:capitao": "an Ultramarines Captain in ornate blue and gold power armor with a red cape and laurel, power sword and plasma pistol",
+  "astartes:tanque": "an Ultramarines Land Raider tank in blue with gold trim, side view, huge armored box hull with twin lascannon sponsons",
+  "civis:cidadao": "an ordinary Imperial hive citizen in drab patched clothes and a scarf, unarmed, scared",
+  "civis:operario": "a hive city factory worker in dirty overalls with goggles on the forehead and a wrench, unarmed",
+  "civis:escriba": "an Administratum scribe in grey robes carrying a stack of scrolls, augmetic quill, hunched",
+  "civis:peregrino": "a ragged Imperial pilgrim in a hooded brown robe holding a candle and a small holy icon",
+  "civis:nobre": "an Imperial noble in rich purple and gold clothing, ruffled collar, powdered wig, holding a cane",
+  "civis:servidor": "a lobotomized servitor: pale half-machine man with mechanical arms, cables in the skull and a glowing red eye, unarmed",
+  "caos:tanque": "a Chaos Predator tank in black and brass with spikes, chains and trophy skulls, side view, turret cannon",
+  "drukhari:tanque": "a Drukhari Raider skimmer: sleek dark purple anti-grav boat with blades and a dark lance cannon, side view, floating",
+  "orks:tanque": "an Ork Battlewagon: huge ramshackle red and rusty armored truck with a big cannon, spikes and a deff rolla, side view",
+  "necrons:tanque": "a Necron Doomsday Ark: floating green-glowing metal barge with a long doomsday cannon, side view",
+  "tau:tanque": "a T'au Hammerhead gunship: ochre hover tank with a long railgun turret and drones, side view, floating",
+  "tiranideos:tanque": "a Tyranid Tyrannofex: huge armored bio-tank monster with a rupture cannon growing from its back, purple carapace, side view",
+});
+
+// ---------- especificação: veículos, civis e chefes sem patrulha ----------
+{
+  const f = rtBestSpec;
+  rtBestSpec = function (fac, v, u, nivel, papel) {
+    const F = RT_BFAC[fac] || (typeof RT_AFAC !== "undefined" && RT_AFAC[fac]); const U = F && F.uni && F.uni[u];
+    if (U && (U.papel === "chefe" || U.papel === "veiculo" || U.papel === "civil") && papel && papel !== U.papel) papel = U.papel;   // chefe, veículo e civil não trocam de papel (chefe nunca patrulha)
+    if (U && U.papel !== "veiculo" && papel === "veiculo") papel = null;
+    if (U && U.papel !== "civil" && papel === "civil") papel = null;
+    const args = [fac, v, u, nivel, papel];
+    const sp = f.apply(this, args);
+    if (sp && sp.papel === "veiculo") {
+      sp.size = 4; sp.pm = 2;
+      sp.tr = Array.from(new Set((sp.tr || []).concat(["veiculo"])));
+    }
+    if (sp && sp.papel === "civil") { sp.armas = []; sp.tr = Array.from(new Set((sp.tr || []).concat(["civil"]))); sp.pa = 2; }
+    return sp;
+  };
+}
+{
+  const f = rtXpPapelMult;
+  rtXpPapelMult = function (t) {
+    const p = t && t.bst && t.bst.p || (rtcOrDefault(t) || {}).papel || "";
+    if (p === "veiculo") return 4;
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = tokenSizeClass;
+  tokenSizeClass = function (size) { return size === 4 ? " token-size4" : f.apply(this, arguments); };
+}
+// bestiário: papel certo para cada unidade e o tamanho 4×4
+{
+  const f = rtBestRender;
+  rtBestRender = function () {
+    const r = f.apply(this, arguments);
+    try {
+      const m = document.getElementById("rtBestiario"); if (!m) return r;
+      const F = rtBestFacs()[RT_BUI.f]; if (!F) return r;
+      m.querySelectorAll("[data-bu]").forEach(b => {
+        const U = F.uni[b.dataset.bu]; const s = b.querySelector("small"); if (!U || !s) return;
+        if (U.size === 4) s.textContent = s.textContent.replace("2×2", "4×4");
+      });
+      const U = F.uni[RT_BUI.u];
+      m.querySelectorAll("select[data-bp], select[data-ep]").forEach(sel => {
+        [...sel.options].forEach(o => {
+          const p = o.value; let ok = true;
+          if (U && U.papel === "veiculo") ok = p === "veiculo";
+          else if (U && U.papel === "civil") ok = p === "civil";
+          else if (p === "veiculo" || p === "civil") ok = false;
+          else if (U && U.papel === "chefe" && p === "patrulha") ok = false;
+          if (!ok) o.remove();
+        });
+      });
+      const sub = m.querySelector(".rt-best-sub"); const sp = rtBestCurSpec && rtBestCurSpec();
+      if (sub && sp && sp.size === 4 && sub.textContent.indexOf("4×4") < 0) sub.textContent += " · ocupa 4×4";
+    } catch (e) {}
+    return r;
+  };
+}
+
+const rtTemArteTanque = f => !!(RT_SPR_ARTE["u:" + f + ":tanque"] || (typeof RT_FIG_PADRAO !== "undefined" && RT_FIG_PADRAO["u:" + f + ":tanque"]));
+// veículo sem arte própria: a peça mostra o retrato (o boneco genérico não serve para um tanque)
+{
+  const f = rtPecaFiguraUrl;
+  rtPecaFiguraUrl = function (tok) {
+    try { if (tok && tok.bst && tok.bst.u === "tanque" && !rtTemArteTanque(tok.bst.f)) return null; } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtSprUnidade;
+  rtSprUnidade = function (fac, v, u, pose) {
+    if (u === "tanque" && !rtTemArteTanque(fac)) { try { const sp = rtBestSpec(fac, v, u, 1, null); return rtBestRetrato({ f: fac, v, u, p: "veiculo", cor: sp && sp.cor }) || rtBestSvg({ cor: sp && sp.cor, sim: sp && sp.sim, p: "veiculo", e: sp && sp.emoji }); } catch (e) {} }
+    return f.apply(this, arguments);
+  };
+}
+// ---------- civis: não agem, não andam sozinhos ----------
+{
+  const f = rtAiTurno;
+  rtAiTurno = function (id) {
+    const t = rtTokenById(id);
+    if (t && rtTrait(t, "civil")) return rtVezAi(id, () => rtAiEspera(350));
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtEqPlaneja;
+  rtEqPlaneja = function (t) { if (t && rtTrait(t, "civil")) return null; return f.apply(this, arguments); };
+}
+// demônio que acerta um civil: o civil vira um Demônio Menor (depois da animação do golpe)
+const rtSgEhDemonio = t => !!(t && (rtTrait(t, "demoniaco") || /^demonio/.test((t.bst && t.bst.u) || "")));
+function rtCivilPossuido(tgtId) {
+  if (currentRole !== "mestre") return;
+  const t = rtTokenById(tgtId); if (!t) return;
+  const r = t.anchorR, c = t.anchorC, nome = rtNm(t);
+  const N = Math.max(1, parseInt(rtcOrDefault(t).nivel, 10) || 1);
+  const sp = rtBestSpec("caos", "indiv", "demonio_menor", N, null); if (!sp) return;
+  removeTokenAt(r, c);
+  try {
+    ["order", "baseOrder"].forEach(k => { const L = turnState[k]; if (!Array.isArray(L)) return; for (let i = L.length - 1; i >= 0; i--) if (L[i] && L[i].id === tgtId && !(k === "order" && i === (turnState.turnIndex || 0))) { L.splice(i, 1); if (k === "order" && i < (turnState.turnIndex || 0)) turnState.turnIndex--; } });
+  } catch (e) {}
+  const iguais = rtAllTokens().filter(x => x.bst && x.bst.f === "caos" && x.bst.u === "demonio_menor").length;
+  const nt = rtBestToken(sp, iguais + 1);
+  nt.name = ("Possuído " + nome).toUpperCase().slice(0, 40);
+  nt.portrait = rtBestPortrait(nt);
+  rtSpawnToken(nt, r, c);
+  rtBestAddToOrder(nt);
+  if (turnState.active) { pushTurnState(); renderTurnBars(); }
+  postToDiscord(`👹 **${nome}** FOI POSSUÍDO PELA DISFORMIDADE E VIROU UM **DEMÔNIO MENOR**!`, null);
+}
+{
+  const f = rtAfterStrikeEffects;
+  rtAfterStrikeEffects = function (att, tgt, w, res) {
+    const r = f.apply(this, arguments);
+    try {
+      if (currentRole === "mestre" && res && res.outcome === "acerto" && tgt && rtTrait(tgt, "civil") && rtSgEhDemonio(att)) {
+        const id = tgt.id;
+        setTimeout(() => { Promise.resolve(RT_CENA_FILA).then(() => setTimeout(() => rtCivilPossuido(id), 300)); }, 900);
+      }
+    } catch (e) { console.error("civil possuído", e); }
+    return r;
+  };
+}
+
+// ---------- wiki ----------
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats, add) {
+    f.apply(this, arguments);
+    try {
+      const BZ = cats.find(c => c.id === "bestiario"); if (!BZ) return;
+      const E = rtEsc;
+      BZ.itens.forEach(it => { if (it.html && it.html.indexOf("Veículo") >= 0) it.html = it.html.split("Veículo · ocupa 2×2").join("Veículo · ocupa 4×4"); });
+      const it = BZ.itens.find(x => x.id === "aliados-imperio"); if (!it) return;
+      const card = (sp) => {
+        const im = rtBestImgOf(sp);
+        return '<div class="rt-wk-bcard' + (sp.papel === "chefe" || sp.papel === "veiculo" ? " chefe" : "") + '"><img src="' + im.src + '" alt=""><div class="rt-wk-binfo"><b>' + E(sp.nome) + "</b><small>" + E(RT_PAPEL[sp.papel].pt) + (sp.size === 4 ? " · ocupa 4×4" : "") + "</small>"
+          + '<div class="rt-wk-bst"><span>❤️ ' + sp.fer + "</span><span>🛡️ " + sp.arm + "%</span><span>💨 " + sp.esq + "%</span><span>⚔️ " + sp.apa + "%</span></div>"
+          + '<div class="rt-wk-barmas">' + (sp.armas.length ? sp.armas.map(a => (a.tipo === "cac" ? "🗡️ " : "🔫 ") + E(a.nome) + " <i>" + a.min + "–" + a.max + "</i>").join(" · ") : "sem armas") + "</div></div></div>";
+      };
+      let h = '<p>O mestre coloca pela aba <b>🦅 REFORÇOS</b> do gerenciador do tabuleiro (nível e quantidade). Eles entram pela esquerda, do lado dos jogadores, jogam sozinhos com o mesmo turno automático do Bestiário e só agem depois de avistar um inimigo. Não dão XP quando caem. Cada ordem tem o seu <b>veículo</b> (tanque 4×4, mais forte que um chefe, mas anda só 2 casas).</p>';
+      Object.keys(RT_AFAC).forEach(fk => {
+        const F = RT_AFAC[fk]; const v = Object.keys(F.vert)[0]; const V = F.vert[v];
+        h += "<h5>" + E(F.icon + " " + V.pt) + " <small>(" + Object.keys(F.uni).length + ")</small></h5>" + '<p class="rt-wk-bdesc" style="--vc:' + V.cor + '">' + E(V.desc) + "</p>";
+        if (fk === "astartes") h += "<p>Os Astartes têm menos unidades e nenhuma horda: todas estão no nível do Fuzileiro Traidor ou acima.</p>";
+        if (fk === "civis") h += "<p><b>Civis</b> não atacam e passam a vez sozinhos (não andam por conta própria: o mestre arrasta). Os inimigos podem atacá-los. Se um <b>demônio</b> acertar um civil, ele é possuído e vira um <b>Demônio Menor</b> inimigo no mesmo lugar.</p>";
+        h += '<div class="rt-wk-bgrid">' + Object.keys(F.uni).map(u => { try { return card(rtBestSpec(fk, v, u, 1, null)); } catch (e) { return ""; } }).join("") + "</div>";
+      });
+      it.titulo = "🦅 Reforços imperiais e civis"; it.sub = Object.keys(RT_AFAC).length + " grupos";
+      it.html = h;
+      it.busca = rtWikiNorm(it.titulo + " reforco aliado astra militarum krieg sororitas irmas de batalha astartes ultramarines civis civil servidor veiculo tanque " + h.replace(/<[^>]+>/g, " "));
+      const R = cats.find(c => c.id === "regras"); const T = R && R.itens.find(x => x.id === "turnos");
+      if (BZ) {
+        const P = BZ.itens.find(x => x.id === "patrulha-spawn");
+        if (P && P.html.indexOf("Chefes e veículos nunca patrulham") < 0) P.html += "<p><b>Chefes e veículos nunca patrulham:</b> o papel Patrulha não aparece para eles e, se for pedido, eles entram com o próprio papel.</p>";
+      }
+    } catch (e) { console.error("wiki reforços", e); }
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ["🦅 Novos reforços", "O reforço antigo agora se chama ASTRA MILITARUM e chegaram DEATH KORPS DE KRIEG, ADEPTA SORORITAS e ADEPTUS ASTARTES (Ultramarines: poucas unidades, sem horda, todas fortes)."],
+    ["🛞 Veículos", "Papel novo: VEÍCULO. Cada facção, inimiga ou de reforço, tem um tanque 4×4, mais forte que um chefe, mas que anda só 2 casas por turno."],
+    ["🧑‍🌾 Civis", "Nos reforços, a aba CIVIS traz pessoas comuns e servidores que não atacam: para resgatar (ou perder). Se um demônio acertar um civil, ele vira um Demônio Menor."],
+    ["🧭 Chefes não patrulham", "Chefes e veículos nunca entram como Patrulha."]
+  );
+} catch (e) {}
+try { RT_NOVIDADES.unshift(["🖼️ Arte dos novos reforços", "Krieg, Sororitas, Ultramarines, Civis e os 10 tanques ganharam a sua pixel art na cena e no tabuleiro."]); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -74687,6 +75006,9 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 .rt-wc-sig.neutra{ font-style:italic; }
 .rt-wc-play{ margin-top:2px; }
 @media (max-width:640px){ .rt-wc-item{ grid-template-columns:84px 1fr; } .rt-wc-carta{ width:84px; height:118px; } .rt-sg-fig{ width:100px; height:120px; } .rt-sg-palco{ height:200px; } }
+
+/* ===== v6.3: peças 4×4 (veículos) ===== */
+.board-token.token-size4{ inset:auto; top:6%; left:6%; width:388%; height:388%; z-index:3; }
 
 </style>
 </body>
