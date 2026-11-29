@@ -65710,7 +65710,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "7.0";
+const RT_VERSAO_APP = "7.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -74436,6 +74436,104 @@ try {
 }
 try { RT_NOVIDADES.unshift(["🖼️ Arte do cenário", "A porta blindada e os 8 elementos de cobertura parcial ganharam a arte pintada no tabuleiro."]); } catch (e) {}
 
+// =====================================================================================
+// VERSÃO 7.1
+// · Rolagem do dado animada antes da cena: um quadrado embaixo da janela da cena, centralizado,
+//   onde o dado d100 rola, quica e para no resultado (verde se deu certo para quem age, vermelho se
+//   não). Só depois disso a cena acontece.
+// =====================================================================================
+// o efeito leva qual teste foi rolado e o alvo do teste
+{
+  const f = rtFxPayload;
+  rtFxPayload = function (att, tgt, res) {
+    const o = f.apply(this, arguments);
+    try { const r = res && res.rolls && res.rolls[res.rolls.length - 1]; if (r && typeof r === "object") { o.dk = r.k || ""; o.da = r.alvo != null ? r.alvo : null; } } catch (e) {}
+    return o;
+  };
+}
+const RT_DADO_FACES = ["frente", "tras", "dir", "esq", "cima", "baixo"];
+function rtDadoQuadro(C) {
+  let q = C.el.querySelector(".rt-dado-quadro");
+  if (!q) {
+    q = document.createElement("div"); q.className = "rt-dado-quadro";
+    q.innerHTML = '<div class="rt-dado-palco"><div class="rt-dado">' + RT_DADO_FACES.map(f => '<i class="rt-dado-f ' + f + '"><b></b></i>').join("") + '</div><div class="rt-dado-sombra"></div></div><div class="rt-dado-leg"><span class="rt-dado-k"></span><span class="rt-dado-alvo"></span></div>';
+    C.el.appendChild(q);
+  }
+  const r = C.caixa.getBoundingClientRect();
+  q.style.left = (r.left + r.width / 2) + "px";
+  q.style.top = Math.min(window.innerHeight - 140, r.bottom + 12) + "px";
+  return q;
+}
+const rtDadoN = v => String(Math.max(1, Math.min(100, v))).padStart(2, "0").replace(/^100$/, "00");
+async function rtDadoRola(C, val) {
+  if (!C || !C.el || !C.el.isConnected || !val || !val.dice) return;
+  const q = rtDadoQuadro(C), d = q.querySelector(".rt-dado"), faces = q.querySelectorAll(".rt-dado-f b");
+  const ok = val.outcome === "acerto";
+  const K = { Acerto: "ACERTO", Esquiva: "ESQUIVA", Aparar: "APARAR" }[val.dk] || "1D100";
+  q.querySelector(".rt-dado-k").textContent = K;
+  q.querySelector(".rt-dado-alvo").textContent = val.da != null ? (val.dk === "Acerto" ? "PRECISA ≤ " : "DEFESA ≤ ") + val.da : "";
+  q.classList.remove("ok", "falha", "parou", "sai"); void q.offsetWidth; q.classList.add("on", "rolando");
+  const dur = rtCenaMs(1150);
+  const rapido = (typeof RTV_REDUZ !== "undefined" && RTV_REDUZ) || (typeof RT_PREFS !== "undefined" && RT_PREFS.semAnim);
+  const ate = Date.now() + (rapido ? 150 : dur);
+  // números trocando nas faces enquanto o dado gira
+  const tic = rtTique(() => faces.forEach(b => { b.textContent = rtDadoN(1 + Math.floor(Math.random() * 100)); }), 70);
+  try { playVushSound && playVushSound(); } catch (e) {}
+  if (!rapido && d.animate) {
+    const rx = 720 + Math.floor(Math.random() * 3) * 90, ry = 540 + Math.floor(Math.random() * 3) * 90;
+    try {
+      d.animate([
+        { transform: "translateY(-46px) rotateX(0deg) rotateY(0deg) rotateZ(0deg)" },
+        { transform: "translateY(4px) rotateX(" + rx * .45 + "deg) rotateY(" + ry * .4 + "deg) rotateZ(40deg)", offset: .35 },
+        { transform: "translateY(-16px) rotateX(" + rx * .75 + "deg) rotateY(" + ry * .7 + "deg) rotateZ(10deg)", offset: .6 },
+        { transform: "translateY(2px) rotateX(" + rx * .95 + "deg) rotateY(" + ry * .93 + "deg) rotateZ(0deg)", offset: .82 },
+        { transform: "translateY(-4px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) rotateZ(0deg)", offset: .92 },
+        { transform: "translateY(0) rotateX(" + rx + "deg) rotateY(" + ry + "deg) rotateZ(0deg)" },
+      ], { duration: dur, easing: "cubic-bezier(.25,.6,.35,1)", fill: "forwards" });
+    } catch (e) {}
+  }
+  while (Date.now() < ate) await new Promise(r => setTimeout(r, 40));
+  clearInterval(tic);
+  faces.forEach(b => { b.textContent = rtDadoN(val.dice); });
+  q.classList.remove("rolando"); q.classList.add("parou", ok ? "ok" : "falha");
+  try { (ok ? playBlingSound : playVushSound)(); } catch (e) {}
+  await new Promise(r => setTimeout(r, rtCenaMs(rapido ? 250 : 520)));
+  q.classList.add("sai");      // fica pequeno e apagado enquanto a cena acontece
+}
+// o dado rola antes da câmera e da ação
+{
+  const f = rtCamEnvolve;
+  rtCamEnvolve = async function (C, val) {
+    try { if (val && val.dice && !C.__dadoFeito && rtCenaModo() !== "off") { C.__dadoFeito = true; await rtDadoRola(C, val); } } catch (e) { console.error("dado da cena", e); }
+    return f.apply(this, arguments);
+  };
+}
+// o dado antigo (dentro da cena) não aparece mais quando o novo já rolou
+{
+  const f = rtCenaDado;
+  rtCenaDado = async function (C) { if (C && C.__dadoFeito) return; return f.apply(this, arguments); };
+}
+// cada ação nova na mesma cena rola de novo
+{
+  const f = rtCenaToca1;
+  rtCenaToca1 = function () { try { if (RT_CENA) RT_CENA.__dadoFeito = false; } catch (e) {} return f.apply(this, arguments); };
+}
+{
+  const f = rtCenaMonta;
+  rtCenaMonta = function () { const C = f.apply(this, arguments); try { C.__dadoFeito = false; } catch (e) {} return C; };
+}
+try { RT_NOVIDADES.unshift(["🎲 Dado animado", "Antes de cada ataque na cena, o d100 rola num quadrado embaixo da janela: gira, quica e para no resultado, verde se deu certo para quem age e vermelho se não. Só depois a cena acontece."]); } catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
+      if (it && it.html.indexOf("Dado animado:") < 0) it.html += `<p><b>Dado animado:</b> nos ataques, antes da cena acontecer, o dado d100 rola num quadrado embaixo da janela da cena. Ele mostra qual teste foi rolado (acerto, esquiva ou aparar) e o número que precisava, e para no resultado: verde se deu certo para quem age, vermelho se não. Depois a cena segue com o golpe ou o tiro.</p>`;
+    } catch (e) {}
+  };
+}
+
 rtInit();
 recalc();
 })();
@@ -75302,6 +75400,37 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 .tray-coin.rt-cob-parcial{ background-size:contain !important; background-repeat:no-repeat; background-position:center; background-color:transparent; box-shadow:0 0 0 2px #c9a24a; }
 /* v7.0: arte dos elementos de cenário sem a moldura escura do bloco */
 .board-token.token-porta, .board-token.token-caixa_suprimentos, .board-token.token-caixa_municao, .board-token.token-sacos_areia, .board-token.token-ourico, .board-token.token-barris, .board-token.token-escombros, .board-token.token-mureta, .board-token.token-cogitador{ background-color:transparent !important; background-size:contain !important; background-repeat:no-repeat !important; background-position:center !important; box-shadow:none !important; border:0 !important; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+
+/* ===== v7.1: dado animado embaixo da cena ===== */
+.rt-dado-quadro{ position:fixed; z-index:9420; width:112px; height:128px; margin-left:-56px; border-radius:12px; pointer-events:none;
+  background:radial-gradient(circle at 50% 40%, #2a1e10, #0b0704 75%); border:2px solid #c9a24a; box-shadow:0 8px 24px rgba(0,0,0,.75), inset 0 0 18px rgba(0,0,0,.8), 0 0 14px rgba(201,162,74,.35);
+  opacity:0; transform:translateY(14px) scale(.85); transition:opacity .22s, transform .3s cubic-bezier(.2,1.3,.4,1), box-shadow .3s, border-color .3s; display:flex; flex-direction:column; align-items:center; }
+.rt-dado-quadro.on{ opacity:1; transform:none; }
+.rt-dado-quadro.sai{ opacity:.85; transform:scale(.8); }
+.rt-dado-palco{ position:relative; width:100%; height:92px; perspective:340px; display:flex; align-items:center; justify-content:center; }
+.rt-dado{ position:relative; width:48px; height:48px; transform-style:preserve-3d; }
+.rt-dado-f{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:9px; backface-visibility:hidden;
+  background:linear-gradient(145deg, #f4e6c4, #c9b083 60%, #9a8256); border:2px solid #3a2a14; box-shadow:inset 0 0 8px rgba(80,50,10,.6); }
+.rt-dado-f b{ font:900 20px/1 Cinzel, Georgia, serif; color:#3a0f0a; letter-spacing:-.02em; text-shadow:0 1px 0 rgba(255,255,255,.5); }
+.rt-dado-f.frente{ transform:translateZ(24px); } .rt-dado-f.tras{ transform:rotateY(180deg) translateZ(24px); }
+.rt-dado-f.dir{ transform:rotateY(90deg) translateZ(24px); } .rt-dado-f.esq{ transform:rotateY(-90deg) translateZ(24px); }
+.rt-dado-f.cima{ transform:rotateX(90deg) translateZ(24px); } .rt-dado-f.baixo{ transform:rotateX(-90deg) translateZ(24px); }
+.rt-dado-sombra{ position:absolute; left:50%; bottom:12px; width:46px; height:10px; margin-left:-23px; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.7), transparent); }
+.rt-dado-quadro.rolando .rt-dado-sombra{ animation:rtDadoSombra .38s ease-in-out infinite alternate; }
+@keyframes rtDadoSombra{ to{ transform:scale(.6); opacity:.5; } }
+.rt-dado-leg{ display:flex; flex-direction:column; align-items:center; gap:1px; margin-top:-4px; }
+.rt-dado-k{ font:700 10px 'Cinzel', serif; letter-spacing:.12em; color:#e0b656; }
+.rt-dado-alvo{ font:700 9px Georgia, serif; letter-spacing:.06em; color:#a8915e; }
+.rt-dado-quadro.parou .rt-dado{ animation:rtDadoPulo .35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes rtDadoPulo{ 0%{ scale:1; } 50%{ scale:1.25; } 100%{ scale:1; } }
+.rt-dado-quadro.ok{ border-color:#5fd35a; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 22px 4px rgba(95,211,90,.65); }
+.rt-dado-quadro.ok .rt-dado-f{ background:linear-gradient(145deg, #dfffd8, #8fd486 60%, #4f9a48); border-color:#123a10; }
+.rt-dado-quadro.ok .rt-dado-f b{ color:#0b2a08; }
+.rt-dado-quadro.falha{ border-color:#ff4a36; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 22px 4px rgba(255,74,54,.65); }
+.rt-dado-quadro.falha .rt-dado-f{ background:linear-gradient(145deg, #ffd9d2, #e07a6a 60%, #a8392a); border-color:#3a0a06; }
+.rt-dado-quadro.falha .rt-dado-f b{ color:#3a0806; }
+.rt-cena.sai .rt-dado-quadro{ opacity:0; }
+@media (max-width:640px){ .rt-dado-quadro{ width:92px; height:110px; margin-left:-46px; } .rt-dado-palco{ height:76px; } }
 
 </style>
 </body>
