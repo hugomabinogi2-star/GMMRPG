@@ -15503,6 +15503,13 @@ function apply() {
 const dims = currentLiveBoardDims();
 const level = BOARD_ZOOM_LEVELS[idx];
 const frameW = liveBoardWrapEl.clientWidth;
+const __fH = liveBoardWrapEl.clientHeight, __old = liveBoardCellPx;
+let __fx = .5, __fy = .5;
+if (__old > 0 && apply.__fw > 0 && apply.__dims === dims.cols + "x" + dims.rows) {
+__fx = (apply.__fw / 2 - liveBoardPanX - BOARD_HEADER_PX) / Math.max(1, __old * dims.cols);
+__fy = (apply.__fh / 2 - liveBoardPanY - BOARD_HEADER_PX) / Math.max(1, __old * dims.rows);
+}
+if (frameW > 0) { apply.__fw = frameW; apply.__fh = __fH; apply.__dims = dims.cols + "x" + dims.rows; }
 if (frameW > 0) {
 const availW = Math.max(40, frameW - BOARD_HEADER_PX - 8);
 liveBoardCellPx = availW / dims.cols * level;
@@ -15514,7 +15521,7 @@ liveBoardColHeaderEl.style.gridTemplateColumns = `repeat(${dims.cols}, ${cellPx}
 liveBoardRowHeaderEl.style.gridTemplateRows = `repeat(${dims.rows}, ${cellPx}px)`;
 liveBoardGridEl.style.gridTemplateColumns = `repeat(${dims.cols}, ${cellPx}px)`;
 liveBoardGridEl.style.gridTemplateRows = `repeat(${dims.rows}, ${cellPx}px)`;
-const clamped = clampLiveBoardPan(liveBoardPanX, liveBoardPanY, dims, cellPx);
+const clamped = clampLiveBoardPan(frameW / 2 - BOARD_HEADER_PX - Math.min(1, Math.max(0, __fx)) * cellPx * dims.cols, __fH / 2 - BOARD_HEADER_PX - Math.min(1, Math.max(0, __fy)) * cellPx * dims.rows, dims, cellPx);
 liveBoardPanX = clamped.x;
 liveBoardPanY = clamped.y;
 liveBoardZoomSpacerEl.style.transform = `translate(${liveBoardPanX}px, ${liveBoardPanY}px)`;
@@ -65710,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "7.5";
+const RT_VERSAO_APP = "7.6";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -74421,6 +74428,7 @@ rtTique(() => { try { rtGavMonta(); rtGavSincroniza(); } catch (e) {} }, 800);
 // ---------- wiki e novidades ----------
 try {
   RT_NOVIDADES.unshift(
+    ["🎯 Tabuleiro no centro", "O tabuleiro abre centralizado e o zoom aproxima e afasta mantendo o centro da visão (antes ele grudava no canto esquerdo)."],
     ["📐 Mesa alinhada", "Os botões do topo ficam todos do mesmo tamanho, em linhas centralizadas; o tabuleiro ocupa a largura toda do painel (alinhado com as barras de chefe e a moral) e os painéis dos lados têm a mesma altura dele."],
     ["🗄️ Painéis em gaveta", "O RESUMO DO TABULEIRO agora fica à esquerda e o chat à direita. Os dois recolhem para os lados como gavetas (botão « » no topo de cada um; clique na aba para abrir de novo)."],
     ["📦 Cobertura parcial", "Elementos novos de cenário: caixas de suprimentos e de munição, sacos de areia, ouriço antitanque, barris, escombros, mureta em ruínas e cogitador quebrado. Bloqueiam a passagem mas não a visão e, colados no alvo, têm 50% de chance de parar cada tiro. A porta ganhou cara de porta blindada do Imperium."]
@@ -74590,95 +74598,8 @@ try { RT_NOVIDADES.unshift(["🎲 Dado da mesa na cena", "Antes de cada ataque, 
     } catch (e) {}
   };
 }
-// ---------- v7.2: tabuleiro centralizado (também quando o mapa fica menor que a área, no zoom menor) ----------
-function rtTabCentraliza() {
-  try {
-    const w = document.getElementById("liveBoardWrap"), sp = document.getElementById("liveBoardZoomSpacer"), o = document.getElementById("liveBoardOuter");
-    if (!w || !sp || !o || !w.clientWidth) return;
-    const sobra = w.clientWidth - o.offsetWidth - 4;
-    const L = sobra > 2 ? Math.floor(sobra / 2) + "px" : "0px";
-    if (sp.style.left !== L) sp.style.left = L;
-  } catch (e) {}
-}
-window.addEventListener("resize", () => setTimeout(rtTabCentraliza, 60));
-{
-  const tic = () => { rtTabCentraliza(); setTimeout(tic, 700); };
-  setTimeout(tic, 1200);
-}
-
-// ---------- v7.2: tabuleiro centralizado (também quando o mapa fica menor que a área, no zoom menor) ----------
-function rtTabCentraliza() {
-  try {
-    const w = document.getElementById("liveBoardWrap"), sp = document.getElementById("liveBoardZoomSpacer"), o = document.getElementById("liveBoardOuter");
-    if (!w || !sp || !o || !w.clientWidth) return;
-    const sobra = w.clientWidth - o.offsetWidth - 4;
-    const L = sobra > 2 ? Math.floor(sobra / 2) + "px" : "0px";
-    if (sp.style.left !== L) sp.style.left = L;
-  } catch (e) {}
-}
-window.addEventListener("resize", () => setTimeout(rtTabCentraliza, 60));
-{
-  const tic = () => { rtTabCentraliza(); setTimeout(tic, 700); };
-  setTimeout(tic, 1200);
-}
-
-// ---------- v7.3: os dois d10 (relicário e culto da máquina) caem por cima do contador ----------
-const RT_D10 = (window.RT_IMG && window.RT_IMG.d10) || null;
-{
-  const f = window.rtImgChegou;
-  window.rtImgChegou = function (nome) { const r = f.apply(this, arguments); try { if (nome === "cena" && window.RT_IMG && window.RT_IMG.d10 && !RT_D10_OK()) { window.__rtD10 = window.RT_IMG.d10; rtD10Carrega(); } } catch (e) {} return r; };
-}
-const RT_D10_OK = () => !!(window.__rtD10 || RT_D10);
-function rtD10Carrega() { const D = window.__rtD10 || RT_D10; if (!D) return; ["dez", "uni"].forEach(k => (D[k] || []).forEach(u => { const i = new Image(); i.src = u; })); }
-rtD10Carrega();
-function rtD10Palco(q) {
-  let p = q.querySelector(".rt-d10-palco");
-  if (!p) {
-    p = document.createElement("div"); p.className = "rt-d10-palco";
-    p.innerHTML = '<div class="rt-d10 dez"><img alt=""><b></b></div><div class="rt-d10 uni"><img alt=""><b></b></div>';
-    q.insertBefore(p, q.firstChild);
-  }
-  return p;
-}
-function rtD10Joga(el, frames, num, dur, atraso) {
-  return new Promise(res => {
-    const im = el.querySelector("img"), n = el.querySelector("b");
-    n.textContent = num; el.classList.remove("parou"); el.style.opacity = "0";
-    setTimeout(() => {
-      el.style.opacity = "1";
-      const passos = frames.length - 1, dt = dur / passos;
-      let i = 0;
-      const troca = () => { im.src = frames[Math.min(i, passos)]; if (i < passos) { i++; setTimeout(troca, dt * (0.75 + i / passos * .5)); } else { el.classList.add("parou"); res(); } };
-      try {
-        el.animate([
-          { transform: "translate(70px, -70px) scale(.75)" },
-          { transform: "translate(22px, 0) scale(1)", offset: .32 },
-          { transform: "translate(10px, -16px)", offset: .5 },
-          { transform: "translate(3px, 0)", offset: .7 },
-          { transform: "translate(1px, -4px)", offset: .84 },
-          { transform: "translate(0, 0)" },
-        ], { duration: dur, easing: "linear", fill: "forwards" });
-      } catch (e) {}
-      troca();
-    }, atraso || 0);
-  });
-}
-{
-  const f = rtDadoRola;
-  rtDadoRola = async function (C, val) {
-    const D = window.__rtD10 || RT_D10;
-    if (!D || !D.dez || !D.uni || !C || !C.el || !val || !val.dice) return f.apply(this, arguments);
-    let q = rtDadoQuadro(C); q.classList.add("com-d10");
-    const p = rtD10Palco(q); q = rtDadoQuadro(C);
-    const v = Math.max(1, Math.min(100, Math.round(+val.dice) || 1));
-    const dez = Math.floor(v / 10) % 10, uni = v % 10;
-    const rapido = (typeof RTV_REDUZ !== "undefined" && RTV_REDUZ) || (typeof RT_PREFS !== "undefined" && RT_PREFS.semAnim);
-    const d1 = rapido ? 120 : rtCenaMs(900), d2 = rapido ? 160 : rtCenaMs(1000);
-    rtD10Joga(p.querySelector(".dez"), D.dez, dez + "0", d1, 0);
-    rtD10Joga(p.querySelector(".uni"), D.uni, String(uni), d2, rapido ? 0 : rtCenaMs(300));
-    return f.apply(this, arguments);       // o contador roda junto e trava no mesmo ritmo
-  };
-}
+// ---------- v7.2/7.6: a centralização do tabuleiro fica no próprio zoom (edits.py): aqui só garante que não sobra deslocamento antigo ----------
+try { const sp = document.getElementById("liveBoardZoomSpacer"); if (sp) sp.style.left = "0px"; } catch (e) {}
 
 rtInit();
 recalc();
