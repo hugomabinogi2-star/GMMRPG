@@ -65145,7 +65145,8 @@ horda: 1.2,
 tropa: 1,
 patrulha: 1,
 elite: 2.5,
-chefe: 6
+chefe: 6,
+veiculo: 6
 };
 const RT_ENC = {
 f: "caos",
@@ -65191,6 +65192,10 @@ if (RT_ENC.chefe) {
 const ch = Object.keys(F.uni).filter((u => F.uni[u].papel === "chefe"));
 if (ch.length) poe(ch[Math.floor(Math.random() * ch.length)], "chefe");
 }
+if (RT_ENC.veiculo) {
+const vs = Object.keys(F.uni).filter((u => F.uni[u].papel === "veiculo"));
+if (vs.length) poe(vs[Math.floor(Math.random() * vs.length)], "veiculo");
+}
 const pool = Object.keys(F.uni).filter((u => u !== "spawnwarp" && ![ "chefe", "veiculo", "civil" ].includes(F.uni[u].papel)));
 let guarda = 60;
 while (orc > .5 && guarda-- > 0) {
@@ -65215,7 +65220,7 @@ function rtEncEstimativa(lista, nivel) {
 let xp = 0, tr = 0;
 lista.forEach((it => {
 const n = Math.max(1, nivel);
-xp += it.q * 15 * n * (it.p === "chefe" ? 3 : 1);
+xp += it.q * 15 * n * (it.p === "veiculo" ? 4 : it.p === "chefe" ? 3 : 1);
 if (it.u !== "spawnwarp" && !/demonio/.test(it.u)) tr += it.q * Math.round((RT_TR_PAPEL[it.p] || 4) * (1 + n / 10));
 }));
 return {
@@ -65231,10 +65236,10 @@ const nivel = RT_ENC.nivel || G.nivel, jog = RT_ENC.jog || G.jog;
 if (!RT_ENC.lista) RT_ENC.lista = rtEncGera();
 const est = rtEncEstimativa(RT_ENC.lista, nivel);
 const modelos = Object.entries((RT_BEST_DB || {}).encontros || {});
-let h = '<div class="rt-pick-card rt-enc-card" role="dialog" aria-modal="true"><div class="rt-pick-head"><b>⚔️ MONTADOR DE ENCONTRO</b><button type="button" class="rt-btn" data-enc-x>✕</button></div><div class="rt-enc-corpo"><div class="rt-enc-form">' + '<label>Facção<select data-enc="f">' + Object.keys(RT_BFAC).map((f => '<option value="' + f + '"' + (f === RT_ENC.f ? " selected" : "") + ">" + E((RT_BFAC[f].icon || "") + " " + RT_BFAC[f].pt) + "</option>")).join("") + "</select></label>" + '<label>Vertente<select data-enc="v">' + Object.keys(F.vert).map((v => '<option value="' + v + '"' + (v === RT_ENC.v ? " selected" : "") + ">" + E(F.vert[v].pt) + "</option>")).join("") + "</select></label>" + '<label>Dificuldade<select data-enc="dif">' + Object.keys(RT_ENC_DIF).map((d => '<option value="' + d + '"' + (d === RT_ENC.dif ? " selected" : "") + ">" + RT_ENC_DIF[d][0] + "</option>")).join("") + "</select></label>" + '<label>Nível dos inimigos<input type="number" min="1" max="55" data-enc="nivel" value="' + nivel + '"></label>' + '<label>Jogadores<input type="number" min="1" max="10" data-enc="jog" value="' + jog + '"></label>' + '<label>% de tropas em patrulha<select data-enc="patr">' + [ 0, 25, 50, 100 ].map((x => '<option value="' + x + '"' + (+RT_ENC.patr === x ? " selected" : "") + ">" + x + "%</option>")).join("") + "</select></label>" + '<label class="rt-enc-chk"><input type="checkbox" data-enc="chefe"' + (RT_ENC.chefe ? " checked" : "") + "> Com chefe</label>" + '<label class="rt-enc-chk"><input type="checkbox" data-enc="spawn"' + (RT_ENC.spawn ? " checked" : "") + "> Com SpawnWarp</label>" + '<p class="rt-hint">Grupo no tabuleiro agora: ' + G.jog + " personagem(ns), nível médio " + G.nivel + ". Orçamento: jogadores × 2 × dificuldade (horda 1,2 · tropa 1 · elite 2,5 · chefe 6).</p>" + '</div><div class="rt-enc-res"><div class="rt-enc-tit">' + E(F.pt + " · " + F.vert[RT_ENC.v].pt) + " — " + RT_ENC_DIF[RT_ENC.dif][0].toUpperCase() + "</div>" + (RT_ENC.lista.length ? RT_ENC.lista.map(((it, i) => {
+let h = '<div class="rt-pick-card rt-enc-card" role="dialog" aria-modal="true"><div class="rt-pick-head"><b>⚔️ MONTADOR DE ENCONTRO</b><button type="button" class="rt-btn" data-enc-x>✕</button></div><div class="rt-enc-corpo"><div class="rt-enc-form">' + '<label>Facção<select data-enc="f">' + Object.keys(RT_BFAC).map((f => '<option value="' + f + '"' + (f === RT_ENC.f ? " selected" : "") + ">" + E((RT_BFAC[f].icon || "") + " " + RT_BFAC[f].pt) + "</option>")).join("") + "</select></label>" + '<label>Vertente<select data-enc="v">' + Object.keys(F.vert).map((v => '<option value="' + v + '"' + (v === RT_ENC.v ? " selected" : "") + ">" + E(F.vert[v].pt) + "</option>")).join("") + "</select></label>" + '<label>Dificuldade<select data-enc="dif">' + Object.keys(RT_ENC_DIF).map((d => '<option value="' + d + '"' + (d === RT_ENC.dif ? " selected" : "") + ">" + RT_ENC_DIF[d][0] + "</option>")).join("") + "</select></label>" + '<label>Nível dos inimigos<input type="number" min="1" max="55" data-enc="nivel" value="' + nivel + '"></label>' + '<label>Jogadores<input type="number" min="1" max="10" data-enc="jog" value="' + jog + '"></label>' + '<label>% de tropas em patrulha<select data-enc="patr">' + [ 0, 25, 50, 100 ].map((x => '<option value="' + x + '"' + (+RT_ENC.patr === x ? " selected" : "") + ">" + x + "%</option>")).join("") + "</select></label>" + '<label class="rt-enc-chk"><input type="checkbox" data-enc="chefe"' + (RT_ENC.chefe ? " checked" : "") + "> Com chefe</label>" + '<label class="rt-enc-chk"><input type="checkbox" data-enc="veiculo"' + (RT_ENC.veiculo ? " checked" : "") + "> Com veículo</label>" + '<label class="rt-enc-chk"><input type="checkbox" data-enc="spawn"' + (RT_ENC.spawn ? " checked" : "") + "> Com SpawnWarp</label>" + '<p class="rt-hint">Grupo no tabuleiro agora: ' + G.jog + " personagem(ns), nível médio " + G.nivel + ". Orçamento: jogadores × 2 × dificuldade (horda 1,2 · tropa 1 · elite 2,5 · chefe 6).</p>" + '</div><div class="rt-enc-res"><div class="rt-enc-tit">' + E(F.pt + " · " + F.vert[RT_ENC.v].pt) + " — " + RT_ENC_DIF[RT_ENC.dif][0].toUpperCase() + "</div>" + (RT_ENC.lista.length ? RT_ENC.lista.map(((it, i) => {
 const sp = rtBestSpec(RT_ENC.f, RT_ENC.v, it.u, nivel, it.p);
 const im = rtBestImgOf(sp);
-return '<div class="rt-enc-item"><img src="' + im.src + '" alt=""><span><b>' + it.q + "× " + E(sp.nome) + "</b><small>" + E((RT_PAPEL[it.p] || {}).pt || it.p) + " · ❤️ " + sp.fer + (sp.size > 1 ? " · 2×2" : "") + '</small></span><button type="button" class="rt-btn" data-enc-q="' + i + '" data-d="-1">−</button><button type="button" class="rt-btn" data-enc-q="' + i + '" data-d="1">+</button></div>';
+return '<div class="rt-enc-item"><img src="' + im.src + '" alt=""><span><b>' + it.q + "× " + E(sp.nome) + "</b><small>" + E((RT_PAPEL[it.p] || {}).pt || it.p) + " · ❤️ " + sp.fer + (sp.size > 1 ? " · " + sp.size + "×" + sp.size : "") + '</small></span><button type="button" class="rt-btn" data-enc-q="' + i + '" data-d="-1">−</button><button type="button" class="rt-btn" data-enc-q="' + i + '" data-d="1">+</button></div>';
 })).join("") : '<div class="rt-hint">Nada coube no orçamento.</div>') + '<div class="rt-enc-est">⭐ ~' + est.xp + " XP no total · 🪙 ~" + est.tr + " Tronos (só para quem der o golpe final)</div>" + '<div class="rt-enc-acoes"><button type="button" class="rt-btn" data-enc-gera>🎲 Gerar de novo</button><button type="button" class="rt-btn rt-pick-ok" data-enc-poe>➕ Colocar no tabuleiro</button></div>' + '<div class="rt-enc-salvar"><input type="text" data-enc="nome" maxlength="40" placeholder="Nome do modelo (ex.: Emboscada Ork)" value="' + E(RT_ENC.nome) + '"><button type="button" class="rt-btn" data-enc-salva>💾 Salvar modelo</button></div>' + '<div class="rt-enc-tit">MODELOS SALVOS</div>' + (modelos.length ? modelos.map((([k, m]) => '<div class="rt-enc-modelo"><span><b>' + E(m.nome || "Encontro") + "</b><small>" + E(((RT_BFAC[m.f] || {}).pt || m.f) + " · nível " + m.nivel + " · " + (m.itens || []).map((x => x.q + "× " + (((RT_BFAC[m.f] || {}).uni || {})[x.u] || {}).pt)).join(", ")) + '</small></span><button type="button" class="rt-btn" data-enc-usa="' + k + '">Usar</button><button type="button" class="rt-btn" data-enc-poem="' + k + '">➕</button><button type="button" class="rt-btn" data-enc-del="' + k + '">✕</button></div>')).join("") : '<div class="rt-hint">Nenhum modelo ainda.</div>') + "</div></div></div>";
 return h;
 }
@@ -65704,7 +65709,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "6.7";
+const RT_VERSAO_APP = "6.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72951,7 +72956,7 @@ function rtPecaLimpa(el, tok) {
     el.style.backgroundImage = p ? 'url("' + p + '")' : "";
   }
   if (el.classList.contains("rt-peca-boneco")) {
-    el.classList.remove("rt-peca-boneco", "rt-boneco-ini", "rt-boneco-esq");
+    el.classList.remove("rt-peca-boneco", "rt-boneco-ini", "rt-boneco-esq", "rt-boneco-vei");
     el.querySelectorAll(":scope > .rt-boneco-img").forEach(x => x.remove());
   }
 }
@@ -72990,7 +72995,9 @@ rtPecasDecora = function () {
         if (!im) { im = document.createElement("img"); im.className = "rt-boneco-img"; im.alt = ""; im.draggable = false; el.insertBefore(im, el.firstChild); }
         if (im.getAttribute("src") !== B.u) im.src = B.u;
         const big = (+tok.size || 1) >= 2;                           // peça de 2×2 ou 3×3 já é grande: cresce menos para cima
-        const alt = big ? Math.min(1.08, 1.02 / B.ar) : Math.min(1.38, 1.3 / B.ar);   // figura larga fica mais baixa (não invade as vizinhas)
+        const vei = (+tok.size || 1) >= 4;                           // veículo 4×4: a figura preenche a área inteira
+        const alt = vei ? Math.min(.94, 1.02 / B.ar) : big ? Math.min(1.08, 1.02 / B.ar) : Math.min(1.38, 1.3 / B.ar);   // figura larga fica mais baixa (não invade as vizinhas)
+        el.classList.toggle("rt-boneco-vei", vei);
         im.style.height = (alt * 100).toFixed(1) + "%";
         im.classList.toggle("pix", ini);
         el.classList.add("rt-peca-boneco"); el.classList.toggle("rt-boneco-ini", ini); el.classList.toggle("rt-boneco-esq", esq);
@@ -74260,6 +74267,7 @@ rtDecorateBossBars = function (grid) {
   box.innerHTML = '<div class="rt-boss-lado ini">' + ini.map(barra).join("") + '</div><div class="rt-boss-lado ali">' + ali.map(barra).join("") + "</div>";
 };
 try { RT_NOVIDADES.unshift(["👑 Barras de chefe compactas", "As barras de vida dos chefes e veículos ficam lado a lado e menores: inimigos à esquerda, aliados à direita (uma só fica no centro)."]); } catch (e) {}
+try { RT_NOVIDADES.unshift(["🛞 Encontro com veículo", "O montador de encontro ganhou a opção COM VEÍCULO, igual à do chefe: coloca o tanque da facção no encontro."]); } catch (e) {}
 
 rtInit();
 recalc();
@@ -75081,6 +75089,12 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 .rt-boss-v66 .rt-boss-num{ font-size:9.5px; text-align:right; }
 .rt-boss-v66 .rt-boss-barra{ grid-column:1 / -1; height:6px; }
 @media (max-width:640px){ .rt-boss-v66 .rt-boss{ width:140px; } }
+/* v6.8: veículo 4×4 preenche a área inteira, com uma plataforma nas 16 casas */
+.board-token.rt-peca-boneco.rt-boneco-vei::before{ left:3%; right:3%; top:3%; bottom:3%; height:auto; border-radius:14%;
+  background:radial-gradient(ellipse at 50% 60%, rgba(0,0,0,.42), rgba(0,0,0,.22) 70%, rgba(0,0,0,.1));
+  box-shadow:0 0 0 2px var(--rt-base), inset 0 0 18px rgba(0,0,0,.5), 0 0 10px 1px var(--rt-base); }
+.board-token.rt-peca-boneco.rt-boneco-vei > .rt-boneco-img{ bottom:auto; top:50%; transform:translate(-50%, -50%); }
+.board-token.rt-peca-boneco.rt-boneco-vei.rt-boneco-esq > .rt-boneco-img{ transform:translate(-50%, -50%) scaleX(-1); }
 
 </style>
 </body>
