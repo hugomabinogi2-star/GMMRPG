@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "7.6";
+const RT_VERSAO_APP = "7.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72569,7 +72569,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "ba852341d2", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "d57f6ae5d9", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -74601,6 +74601,760 @@ try { RT_NOVIDADES.unshift(["🎲 Dado da mesa na cena", "Antes de cada ataque, 
 // ---------- v7.2/7.6: a centralização do tabuleiro fica no próprio zoom (edits.py): aqui só garante que não sobra deslocamento antigo ----------
 try { const sp = document.getElementById("liveBoardZoomSpacer"); if (sp) sp.style.left = "0px"; } catch (e) {}
 
+/* ===== v7.7: ícones de mapa no tema 40k (SVG provisório até chegar a arte) ===== */
+const RT_MAPA_SVG = (function () {
+  const st = (stops) => stops.map(([o, c, a]) => '<stop offset="' + o + '" stop-color="' + c + '"' + (a != null ? ' stop-opacity="' + a + '"' : '') + '/>').join('');
+  const rg = (id, stops, cx, cy, r, extra) => '<radialGradient id="' + id + '" cx="' + (cx == null ? 50 : cx) + '%" cy="' + (cy == null ? 50 : cy) + '%" r="' + (r == null ? 50 : r) + '%"' + (extra || '') + '>' + st(stops) + '</radialGradient>';
+  const lg = (id, stops, x1, y1, x2, y2) => '<linearGradient id="' + id + '" x1="' + (x1 || 0) + '" y1="' + (y1 || 0) + '" x2="' + (x2 == null ? 0 : x2) + '" y2="' + (y2 == null ? 1 : y2) + '">' + st(stops) + '</linearGradient>';
+  const svg = (defs, body) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>' + defs + '</defs>' + body + '</svg>';
+  const OURO = lg('ouro', [[0, '#fff1b8'], [.35, '#e6b94a'], [.7, '#a8741f'], [1, '#5b3a0c']], 0, 0, 1, 1);
+  const BRILHO = '<filter id="br" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>';
+  const BRILHO2 = '<filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>';
+  // águia bicéfala simplificada (centro 50,50, ~70 de largura)
+  const ASA = 'M47 47 L38 41 L27 35 L13 34 L21 38.5 L11 41 L21 43.5 L13 47 L23 48.5 L16 52.5 L29 52.5 L38 55 L47 57 Z';
+  const aquila = (fill, stroke) => '<g fill="' + fill + '" stroke="' + (stroke || '#2a1a05') + '" stroke-width="1" stroke-linejoin="round">' +
+    '<path d="' + ASA + '"/><path d="' + ASA + '" transform="translate(100 0) scale(-1 1)"/>' +
+    '<path d="M45.5 44 L54.5 44 L55.5 58 L52.5 65 L50 71 L47.5 65 L44.5 58 Z"/>' +
+    '<circle cx="45" cy="40" r="3.4"/><circle cx="55" cy="40" r="3.4"/>' +
+    '<path d="M42.2 38.6 L37.5 40.6 L42.4 41.6 Z M57.8 38.6 L62.5 40.6 L57.6 41.6 Z"/></g>';
+
+  // ---------- planetas ----------
+  function planeta(o) {
+    const defs = rg('pg', [[0, o.c[0]], [.5, o.c[1]], [1, o.c[2]]], 34, 30, 78) +
+      rg('sh', [[0, '#000', 0], [.5, '#000', 0], [.82, '#000', .55], [1, '#000', .92]], 30, 26, 88) +
+      '<radialGradient id="at" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="44">' + st([[.7, o.glow, 0], [.76, o.glow, .75], [.86, o.glow, .25], [1, o.glow, 0]]) + '</radialGradient>' +
+      '<clipPath id="cp"><circle cx="50" cy="50" r="33"/></clipPath>' + OURO + BRILHO + (o.defs || '');
+    return svg(defs,
+      (o.atras || '') +
+      '<circle cx="50" cy="50" r="44" fill="url(#at)"/>' +
+      '<circle cx="50" cy="50" r="33" fill="url(#pg)"/>' +
+      '<g clip-path="url(#cp)">' + (o.feat || '') + '<circle cx="50" cy="50" r="33" fill="url(#sh)"/>' + (o.noite || '') + '</g>' +
+      '<path d="M24 34 A30 30 0 0 1 52 18" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>' +
+      (o.frente || ''));
+  }
+  const pontos = (lista, cor, r, op) => lista.map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="' + (Array.isArray(r) ? r[i % r.length] : r) + '" fill="' + cor + '" opacity="' + (op || 1) + '"/>').join('');
+  // anel inclinado (parte de trás antes do planeta, parte da frente depois)
+  const anel = (cor1, cor2, rx, ry, ang) => {
+    const e = (w, c, op) => '<ellipse cx="50" cy="50" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" opacity="' + op + '"/>';
+    const g = e(5, cor1, .75) + e(1.6, cor2, .9);
+    return {
+      atras: '<g transform="rotate(' + ang + ' 50 50)">' + g + '</g>',
+      frente: '<g transform="rotate(' + ang + ' 50 50)" clip-path="url(#frente)">' + g + '</g>',
+      defs: '<clipPath id="frente"><rect x="0" y="50" width="100" height="50"/></clipPath>'
+    };
+  };
+
+  const P = {};
+  P.mundo_colmeia = (() => {
+    const a = anel('#9aa3ad', '#e9d38a', 46, 9, -16);
+    return planeta({
+      c: ['#d9ceb4', '#7d715c', '#211c14'], glow: '#ffcf7a', defs: a.defs, atras: a.atras,
+      feat: '<path d="M18 44 C30 36 40 48 52 40 C62 34 74 42 84 36 L84 58 C70 64 60 54 46 62 C34 68 26 58 18 64 Z" fill="#4b4234" opacity=".75"/>' +
+        '<path d="M20 70 L82 70 L82 76 L20 76 Z M24 30 L76 30 L76 33 L24 33 Z" fill="#2f2920" opacity=".6"/>',
+      noite: pontos([[60, 62], [64, 66], [68, 60], [56, 70], [62, 74], [70, 68], [74, 58], [52, 64], [66, 54], [58, 56], [72, 72], [48, 72], [76, 64], [54, 78]], '#ffd76a', [1.2, .8, 1, .7], .95) +
+        '<path d="M58 60 L70 66 M62 70 L74 62 M52 68 L60 76" stroke="#ffb53d" stroke-width=".7" opacity=".85"/>',
+      frente: a.frente + pontos([[12, 58], [30, 63], [88, 42], [70, 38]], '#fff3c0', 1.1)
+    });
+  })();
+  P.mundo_forja = (() => {
+    let dentes = '';
+    for (let i = 0; i < 16; i++) dentes += '<rect x="47" y="3" width="6" height="9" rx="1" transform="rotate(' + (i * 22.5) + ' 50 50)"/>';
+    return planeta({
+      c: ['#ff9a5c', '#a3301a', '#2a0604'], glow: '#ff5a2a',
+      atras: '<g fill="#5b1410" stroke="#1a0402" stroke-width="1">' + dentes + '<circle cx="50" cy="50" r="40" fill="none" stroke="#5b1410" stroke-width="5"/></g>',
+      feat: '<path d="M14 40 C28 30 44 44 60 34 C72 28 80 34 88 30 L88 46 C76 50 64 42 50 50 C36 58 24 46 14 52 Z" fill="#1d0705" opacity=".6"/>' +
+        '<path d="M16 66 C30 58 44 70 58 62 C70 56 78 62 86 58 L86 70 C72 74 60 68 48 74 C34 80 26 70 16 76 Z" fill="#1d0705" opacity=".55"/>',
+      noite: '<g fill="none" stroke="#ffb02e" stroke-linecap="round" filter="url(#br)" opacity=".9"><path d="M54 60 L60 66 L58 72 L66 78 M62 56 L70 60 L76 56 M48 72 L54 76" stroke-width="2.2"/></g>' +
+        '<g fill="none" stroke="#ffe08a" stroke-linecap="round"><path d="M54 60 L60 66 L58 72 L66 78 M62 56 L70 60 L76 56 M48 72 L54 76" stroke-width=".8"/></g>'
+    });
+  })();
+  P.mundo_morte = planeta({
+    c: ['#a8f07a', '#2f7a26', '#071a06'], glow: '#7dff5a',
+    feat: '<path d="M16 34 C26 26 36 40 30 48 C24 56 38 60 46 54 C54 48 50 36 60 34 C70 32 78 44 86 40 L86 30 L16 26 Z" fill="#164d13" opacity=".8"/>' +
+      '<path d="M20 62 C30 58 34 70 46 68 C58 66 60 76 74 72 C80 70 84 64 86 60 L86 86 L20 86 Z" fill="#0f3a0d" opacity=".85"/>' +
+      '<path d="M26 46 C36 40 44 46 56 44 M38 58 C48 54 58 60 70 54" stroke="#e8ffd0" stroke-width="2.4" fill="none" opacity=".35" stroke-linecap="round"/>' +
+      pontos([[40, 44], [62, 50], [50, 66]], '#e9ff4a', [2, 1.6, 1.8], .7)
+  });
+  P.mundo_agricola = planeta({
+    c: ['#f2e48c', '#8ea43e', '#1f2a0a'], glow: '#d8f29a',
+    feat: '<g transform="rotate(-24 50 50)" opacity=".75"><rect x="10" y="26" width="80" height="6" fill="#c9a83a"/><rect x="10" y="34" width="80" height="5" fill="#5e7d26"/><rect x="10" y="41" width="80" height="7" fill="#d8bd52"/><rect x="10" y="50" width="80" height="5" fill="#4d6d1e"/><rect x="10" y="57" width="80" height="7" fill="#b89a30"/><rect x="10" y="66" width="80" height="5" fill="#5e7d26"/><rect x="10" y="73" width="80" height="6" fill="#cdb34a"/></g>' +
+      '<g transform="rotate(-24 50 50)" stroke="#3a3510" stroke-width=".5" opacity=".6"><path d="M30 20 V82 M48 20 V82 M66 20 V82"/></g>'
+  });
+  P.mundo_gelo = planeta({
+    c: ['#ffffff', '#9cc8e2', '#13283c'], glow: '#bfe8ff',
+    feat: '<path d="M14 26 L86 26 L86 34 C70 40 60 32 48 38 C36 44 26 36 14 40 Z" fill="#ffffff" opacity=".9"/>' +
+      '<path d="M14 74 C28 68 40 76 52 70 C64 64 74 72 86 68 L86 86 L14 86 Z" fill="#f4fbff" opacity=".85"/>' +
+      '<path d="M26 50 L38 54 L44 48 L58 56 L66 50 L78 54 M34 62 L46 60 L54 64" stroke="#2d6c95" stroke-width="1" fill="none" opacity=".7"/>'
+  });
+  P.mundo_deserto = planeta({
+    c: ['#ffd99a', '#c4742e', '#2e1205'], glow: '#ffb46a',
+    feat: '<g fill="none" stroke="#8a4714" stroke-linecap="round" opacity=".7"><path d="M16 36 C30 30 40 40 54 34 C66 30 76 36 86 32" stroke-width="3"/><path d="M14 50 C28 44 42 54 56 48 C68 42 78 50 88 46" stroke-width="2.2"/><path d="M16 64 C30 58 40 68 54 62 C66 56 76 64 86 60" stroke-width="3.4"/></g>' +
+      '<circle cx="62" cy="40" r="5" fill="#7a3a10" opacity=".55"/><circle cx="38" cy="58" r="3.5" fill="#7a3a10" opacity=".5"/>'
+  });
+  P.mundo_santuario = planeta({
+    c: ['#fffaf0', '#d8b25a', '#3a2606'], glow: '#ffe7a0',
+    atras: (() => { let r = '<g opacity=".9">'; for (let i = 0; i < 24; i++) r += '<path d="M50 50 L48.6 4 L51.4 4 Z" fill="' + (i % 2 ? '#ffe9a8' : '#c9962e') + '" transform="rotate(' + (i * 15) + ' 50 50)"/>'; return r + '</g><circle cx="50" cy="50" r="38" fill="none" stroke="#f3d27a" stroke-width="1.2" opacity=".8"/>'; })(),
+    feat: '<g transform="translate(50 52) scale(.62) translate(-50 -50)" opacity=".9">' + aquila('#7a4e10', '#3d2706') + '</g>',
+    frente: ''
+  });
+  P.mundo_morto = planeta({
+    c: ['#dad6cc', '#76726a', '#1a1916'], glow: '#c9c4b8',
+    feat: [[38, 38, 7], [60, 32, 4], [64, 56, 8], [42, 64, 5], [28, 52, 3.5], [54, 46, 3], [72, 42, 3]].map(([x, y, r]) =>
+      '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#5a574f"/><path d="M' + (x - r) + ' ' + y + ' A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + '" fill="none" stroke="#2c2a26" stroke-width="1.2"/><path d="M' + (x - r) + ' ' + y + ' A' + r + ' ' + r + ' 0 0 0 ' + (x + r) + ' ' + y + '" fill="none" stroke="#efece4" stroke-width=".9" opacity=".7"/>').join('')
+  });
+  P.gigante_gasoso = (() => {
+    const a = anel('#cdb48a', '#fff0c8', 48, 11, -20);
+    return planeta({
+      c: ['#ffe7bd', '#c48a52', '#2c170a'], glow: '#ffd7a0', defs: a.defs, atras: a.atras, frente: a.frente,
+      feat: '<g opacity=".8"><path d="M10 30 Q50 25 90 30 L90 35 Q50 30 10 35 Z" fill="#a8683a"/><path d="M10 42 Q50 37 90 42 L90 48 Q50 43 10 48 Z" fill="#f4d6a8"/><path d="M10 54 Q50 49 90 54 L90 61 Q50 56 10 61 Z" fill="#8a4f28"/><path d="M10 66 Q50 61 90 66 L90 70 Q50 66 10 70 Z" fill="#e8c08a"/></g>' +
+        '<ellipse cx="62" cy="58" rx="6" ry="3.4" fill="#b2421e" opacity=".85"/>'
+    });
+  })();
+  P.estrela = svg(rg('co', [[0, '#ffffff'], [.25, '#fff4b0'], [.5, '#ffb43a', .9], [.75, '#ff6a1a', .35], [1, '#ff4a00', 0]]) +
+    rg('nu', [[0, '#ffffff'], [.6, '#fff1a8'], [1, '#ffb43a']], 40, 38, 70) + BRILHO2,
+    '<circle cx="50" cy="50" r="49" fill="url(#co)"/>' +
+    (() => { let r = '<g stroke="#fff3c0" stroke-linecap="round" opacity=".8">'; for (let i = 0; i < 12; i++) r += '<path d="M50 ' + (i % 2 ? 14 : 4) + ' L50 26" stroke-width="' + (i % 2 ? 1.4 : 2.4) + '" transform="rotate(' + (i * 30 + 15) + ' 50 50)"/>'; return r + '</g>'; })() +
+    '<circle cx="50" cy="50" r="22" fill="#fff7c8" filter="url(#b4)" opacity=".9"/><circle cx="50" cy="50" r="18" fill="url(#nu)"/>');
+
+  // ---------- naves (desenhadas de pé e giradas) ----------
+  const nave = (defs, corpo, ang, esc) => svg(defs + OURO + BRILHO, '<g transform="rotate(' + (ang == null ? 38 : ang) + ' 50 50) translate(50 50) scale(' + ((esc || 1) * 1.12) + ') translate(-50 -50)">' + corpo + '</g>');
+  const CASCO = lg('casco', [[0, '#1e2328'], [.45, '#8d969f'], [.6, '#5d656e'], [1, '#121518']], 0, 0, 1, 0);
+  const CHAMA = (cor) => rg('ch', [[0, '#ffffff'], [.3, cor], [1, cor, 0]]);
+  const motores = (xs, y, rx) => xs.map((x) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (rx || 4) + '" ry="' + ((rx || 4) * 2.2) + '" fill="url(#ch)"/>').join('');
+  const janelas = (lista) => pontos(lista, '#ffd76a', .9);
+
+  P.cruzador_imperial = nave(CASCO + CHAMA('#ff9a2a'),
+    motores([44, 50, 56], 94) +
+    '<path d="M50 5 L57 15 L57 30 L61 33 L61 47 L66 51 L66 64 L61 67 L61 82 L56 86 L44 86 L39 82 L39 67 L34 64 L34 51 L39 47 L39 33 L43 30 L43 15 Z" fill="url(#casco)" stroke="#07080a" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M50 5 L57 15 L56.5 27 L50 22.5 L43.5 27 L43 15 Z" fill="url(#ouro)" stroke="#3a2708" stroke-width=".8"/>' +
+    '<path d="M50 11 L47 15 L50 14 L53 15 Z" fill="#3a2708"/>' +
+    '<rect x="41" y="34" width="18" height="11" fill="#2f353c" stroke="url(#ouro)" stroke-width=".9"/>' +
+    '<rect x="48.6" y="27" width="2.8" height="50" fill="#d8dde2" opacity=".28"/>' +
+    pontos([[36, 54], [36, 58], [36, 62], [64, 54], [64, 58], [64, 62]], '#ffbf4a', 1.1) +
+    '<path d="M43 81 L43 69 L46 66 L48 57 L50 50 L52 57 L54 66 L57 69 L57 81 Z" fill="url(#casco)" stroke="url(#ouro)" stroke-width="1"/>' +
+    '<path d="M46 66 L46 61 M54 66 L54 61" stroke="url(#ouro)" stroke-width="1"/>' +
+    janelas([[50, 60], [50, 66], [47.5, 71], [52.5, 71], [50, 75]]) +
+    '<rect x="41" y="84" width="18" height="5" rx="1" fill="#1b1e22" stroke="url(#ouro)" stroke-width=".7"/>');
+
+  P.encouracado = nave(CASCO + CHAMA('#ff9a2a'),
+    motores([40, 47, 53, 60], 95, 4.2) +
+    '<path d="M50 3 L59 12 L60 26 L66 30 L66 42 L73 46 L73 70 L66 74 L66 85 L58 89 L42 89 L34 85 L34 74 L27 70 L27 46 L34 42 L34 30 L40 26 L41 12 Z" fill="url(#casco)" stroke="#07080a" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M50 3 L59 12 L59 24 L50 19 L41 24 L41 12 Z" fill="url(#ouro)" stroke="#3a2708" stroke-width=".8"/>' +
+    '<path d="M27 50 L22 52 L22 64 L27 66 Z M73 50 L78 52 L78 64 L73 66 Z" fill="#30363d" stroke="url(#ouro)" stroke-width=".8"/>' +
+    pontos([[29.5, 50], [29.5, 54], [29.5, 58], [29.5, 62], [29.5, 66], [70.5, 50], [70.5, 54], [70.5, 58], [70.5, 62], [70.5, 66]], '#ffbf4a', 1.1) +
+    '<rect x="39" y="30" width="22" height="12" fill="#2f353c" stroke="url(#ouro)" stroke-width=".9"/>' +
+    '<path d="M42 56 L42 46 L45 42 L47 36 L50 30 L53 36 L55 42 L58 46 L58 56 Z" fill="url(#casco)" stroke="url(#ouro)" stroke-width="1"/>' +
+    '<path d="M41 84 L41 70 L44 66 L47 58 L50 50 L53 58 L56 66 L59 70 L59 84 Z" fill="url(#casco)" stroke="url(#ouro)" stroke-width="1"/>' +
+    janelas([[50, 40], [50, 46], [47, 51], [53, 51], [50, 62], [50, 68], [47, 74], [53, 74], [50, 79]]) +
+    '<rect x="38" y="86" width="24" height="5" rx="1" fill="#1b1e22" stroke="url(#ouro)" stroke-width=".7"/>', 38, 1.02);
+
+  P.escolta = nave(CASCO + CHAMA('#ff9a2a'),
+    motores([46, 54], 86, 3.4) +
+    '<path d="M50 14 L56 24 L56 46 L61 52 L61 66 L56 72 L56 79 L44 79 L44 72 L39 66 L39 52 L44 46 L44 24 Z" fill="url(#casco)" stroke="#07080a" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M50 14 L56 24 L55 33 L50 29 L45 33 L44 24 Z" fill="url(#ouro)" stroke="#3a2708" stroke-width=".8"/>' +
+    '<path d="M45 74 L45 64 L48 58 L50 52 L52 58 L55 64 L55 74 Z" fill="url(#casco)" stroke="url(#ouro)" stroke-width=".9"/>' +
+    pontos([[41, 56], [41, 60], [59, 56], [59, 60]], '#ffbf4a', 1) + janelas([[50, 62], [50, 68]]), 38, .9);
+
+  P.nave_rt = nave(lg('casco', [[0, '#2a0505'], [.45, '#b3262a'], [.62, '#7a1416'], [1, '#1a0303']], 0, 0, 1, 0) + CHAMA('#ffcf5a') +
+    lg('band', [[0, '#c4141a'], [1, '#5a0306']]),
+    motores([44, 50, 56], 94) +
+    '<path d="M50 4 L58 14 L58 30 L63 34 L63 48 L68 52 L68 65 L63 68 L63 82 L57 86 L43 86 L37 82 L37 68 L32 65 L32 52 L37 48 L37 34 L42 30 L42 14 Z" fill="url(#casco)" stroke="url(#ouro)" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M50 4 L58 14 L57.5 28 L50 23 L42.5 28 L42 14 Z" fill="url(#ouro)" stroke="#3a2708" stroke-width=".8"/>' +
+    '<circle cx="50" cy="16" r="2.6" fill="#fff1b8" stroke="#3a2708" stroke-width=".6"/>' +
+    '<path d="M37 48 L63 48 M32 58 L68 58 M37 68 L63 68" stroke="url(#ouro)" stroke-width=".9"/>' +
+    '<path d="M44 81 L44 69 L47 65 L48.5 56 L50 49 L51.5 56 L53 65 L56 69 L56 81 Z" fill="#3a0a0a" stroke="url(#ouro)" stroke-width="1.1"/>' +
+    '<path d="M56.5 66 L64 66 L64 80 L60.2 77 L56.5 80 Z" fill="url(#band)" stroke="url(#ouro)" stroke-width=".7"/>' +
+    janelas([[50, 59], [50, 65], [47.5, 71], [52.5, 71], [50, 76]]) +
+    pontos([[34.5, 55], [34.5, 61], [65.5, 55], [65.5, 61]], '#ffd76a', 1.1) +
+    '<rect x="41" y="84" width="18" height="5" rx="1" fill="#1b0606" stroke="url(#ouro)" stroke-width=".8"/>');
+
+  P.nave_ork = nave(lg('casco', [[0, '#2e1a08'], [.45, '#a8642a'], [.6, '#6e3e16'], [1, '#1e1005']], 0, 0, 1, 0) + CHAMA('#ff4a1a'),
+    motores([42, 50, 58], 95, 5) +
+    '<path d="M50 6 L58 12 L54 16 L64 22 L60 28 L69 40 L62 44 L71 58 L63 62 L67 76 L57 80 L59 88 L41 88 L43 80 L33 76 L37 62 L29 58 L38 44 L31 40 L40 28 L36 22 L46 16 L42 12 Z" fill="url(#casco)" stroke="#120802" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M40 22 L44 30 L47 22 L50 30 L53 22 L56 30 L60 22 Z" fill="#f1ead0" stroke="#2a1a08" stroke-width=".6"/>' +
+    '<path d="M36 46 L64 46 L60 52 L40 52 Z" fill="#b3201a" stroke="#2a0604" stroke-width=".7"/>' +
+    '<g fill="#3a2410" stroke="#120802" stroke-width=".5"><rect x="40" y="56" width="7" height="5" transform="rotate(-8 43 58)"/><rect x="54" y="62" width="8" height="5" transform="rotate(10 58 64)"/><rect x="44" y="70" width="6" height="6"/></g>' +
+    '<g transform="translate(50 64)"><circle r="6.5" fill="#e8c022" stroke="#2a1a08" stroke-width=".8"/><path d="M-3.5 -2 L-1 -0.5 L-3.5 1 Z M3.5 -2 L1 -0.5 L3.5 1 Z" fill="#2a1a08"/><path d="M-4 3 L-2 1.6 L0 3 L2 1.6 L4 3" fill="none" stroke="#2a1a08" stroke-width=".9"/></g>' +
+    pontos([[45, 38], [55, 40], [48, 78], [54, 76]], '#ffef5a', .9), 38);
+
+  P.nave_caos = nave(lg('casco', [[0, '#0a0303'], [.45, '#5e1414'], [.6, '#3a0a0a'], [1, '#050101']], 0, 0, 1, 0) + CHAMA('#ff2a5a') +
+    lg('bronze', [[0, '#f2c27a'], [1, '#6b3a12']], 0, 0, 1, 1),
+    motores([44, 50, 56], 94, 4) +
+    '<path d="M50 3 L56 14 L62 10 L59 22 L60 34 L70 28 L64 44 L66 58 L76 56 L66 68 L62 82 L56 87 L44 87 L38 82 L34 68 L24 56 L34 58 L36 44 L30 28 L40 34 L41 22 L38 10 L44 14 Z" fill="url(#casco)" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M50 3 L56 14 L54 24 L50 20 L46 24 L44 14 Z" fill="url(#bronze)" stroke="#2a0a02" stroke-width=".7"/>' +
+    '<g transform="translate(50 55)" stroke="url(#bronze)" stroke-width="1.6" stroke-linecap="round" fill="none">' +
+    [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<g transform="rotate(' + a + ')"><path d="M0 0 L0 -10 M-2.2 -7.6 L0 -10.6 L2.2 -7.6"/></g>').join('') + '<circle r="3" fill="#0a0303"/></g>' +
+    pontos([[42, 74], [58, 74], [50, 80], [46, 36], [54, 36]], '#ff3a3a', 1, .95), 38);
+
+  P.nave_aeldari = nave(lg('casco', [[0, '#1a5560'], [.45, '#f4fbff'], [.6, '#9fe3dc'], [1, '#0e3a42']], 0, 0, 1, 0) +
+    lg('vela', [[0, '#ffe0f4', .95], [1, '#b04ad8', .75]], 0, 0, 1, 1),
+    '<path d="M52 26 C70 30 84 48 86 72 C74 62 64 58 54 58 Z" fill="url(#vela)" stroke="#6a2a8a" stroke-width=".8"/>' +
+    '<path d="M56 34 C66 40 74 50 78 62 M54 44 C62 48 68 54 72 62" fill="none" stroke="#fff" stroke-width=".8" opacity=".7"/>' +
+    '<path d="M50 6 C56 20 58 40 55 62 L60 84 L50 77 L40 84 L45 62 C42 40 44 20 50 6 Z" fill="url(#casco)" stroke="#0b3038" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<path d="M50 8 L50 72" stroke="#fff" stroke-width=".8" opacity=".6"/>' +
+    '<circle cx="50" cy="46" r="3.6" fill="#3aff9a" stroke="#0b3038" stroke-width=".7"/><circle cx="49" cy="45" r="1.2" fill="#fff"/>' +
+    '<path d="M45 62 L38 70 L45 68 Z M55 62 L62 70 L55 68 Z" fill="#9fe3dc" stroke="#0b3038" stroke-width=".7"/>', 38);
+
+  P.nave_necron = nave(lg('casco', [[0, '#1a211d'], [.45, '#9aa89f'], [.6, '#5a6a60'], [1, '#0c100e']], 0, 0, 1, 1) + BRILHO2,
+    '<path d="M20 10 C82 12 98 70 58 95 C74 62 60 30 20 10 Z" fill="url(#casco)" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M40 16 L44 22 M58 26 L60 34 M70 42 L68 50 M72 60 L68 66 M66 76 L62 80" stroke="#0c100e" stroke-width="1.4"/>' +
+    '<path d="M30 15 C74 20 88 60 66 86" fill="none" stroke="#4aff7a" stroke-width="3" filter="url(#b4)"/>' +
+    '<path d="M30 15 C74 20 88 60 66 86" fill="none" stroke="#c9ffd6" stroke-width="1.1"/>' +
+    '<circle cx="74" cy="50" r="7" fill="#4aff7a" filter="url(#b4)"/><circle cx="74" cy="50" r="3.4" fill="#eafff0" stroke="#0c100e" stroke-width=".6"/>', 30);
+
+  P.space_hulk = svg(lg('ro', [[0, '#8a7a66'], [1, '#2a241c']], 0, 0, 1, 1) + CASCO + rg('ch', [[0, '#ffffff'], [.3, '#7fd0ff'], [1, '#7fd0ff', 0]]),
+    '<path d="M18 46 C14 30 30 16 46 20 C58 12 76 18 82 32 C92 42 88 62 78 70 C72 84 52 90 38 82 C22 80 12 64 18 46 Z" fill="url(#ro)" stroke="#120e0a" stroke-width="1.4"/>' +
+    '<g stroke="#07080a" stroke-width="1" stroke-linejoin="round">' +
+    '<path d="M26 30 L50 22 L54 28 L30 38 Z" fill="url(#casco)"/>' +
+    '<path d="M56 30 L80 46 L76 52 L52 38 Z" fill="url(#casco)"/>' +
+    '<path d="M24 58 L46 52 L48 60 L26 68 Z" fill="url(#casco)"/>' +
+    '<path d="M50 62 L72 70 L66 80 L46 72 Z" fill="url(#casco)"/>' +
+    '<path d="M40 40 L58 44 L56 56 L38 52 Z" fill="#3a332a"/></g>' +
+    '<g fill="#1a150f"><circle cx="34" cy="48" r="3"/><circle cx="62" cy="58" r="2.5"/><circle cx="70" cy="36" r="2"/><circle cx="44" cy="76" r="2.2"/></g>' +
+    pontos([[30, 34], [44, 26], [70, 46], [36, 62], [60, 74]], '#9fe0ff', .9) +
+    '<ellipse cx="86" cy="58" rx="3" ry="6" fill="url(#ch)" transform="rotate(70 86 58)"/>');
+
+  // ---------- estações ----------
+  P.estacao_imperial = svg(CASCO + OURO + BRILHO,
+    '<ellipse cx="50" cy="54" rx="42" ry="13" fill="none" stroke="#2a2f35" stroke-width="7"/>' +
+    '<ellipse cx="50" cy="54" rx="42" ry="13" fill="none" stroke="url(#casco)" stroke-width="5"/>' +
+    '<path d="M44 92 L44 30 L47 22 L50 6 L53 22 L56 30 L56 92 Z" fill="url(#casco)" stroke="#07080a" stroke-width="1.1"/>' +
+    '<path d="M38 50 L62 50 L60 64 L40 64 Z" fill="#2f353c" stroke="url(#ouro)" stroke-width="1"/>' +
+    '<path d="M50 6 L53 22 L47 22 Z" fill="url(#ouro)"/>' +
+    '<g transform="translate(50 36) scale(.32) translate(-50 -50)">' + aquila('url(#ouro)', '#3a2708') + '</g>' +
+    '<g clip-path="url(#fr)"><ellipse cx="50" cy="54" rx="42" ry="13" fill="none" stroke="#2a2f35" stroke-width="7"/><ellipse cx="50" cy="54" rx="42" ry="13" fill="none" stroke="url(#casco)" stroke-width="5"/></g>' +
+    '<clipPath id="fr"><rect x="0" y="54" width="100" height="20"/></clipPath>' +
+    '<path d="M8 54 L20 54 M80 54 L92 54" stroke="url(#ouro)" stroke-width="2"/>' +
+    janelas([[50, 46], [50, 72], [50, 80], [46, 57], [54, 57], [18, 60], [30, 65], [70, 65], [82, 60], [50, 67]]));
+
+  P.fortaleza_estelar = svg(CASCO + OURO + rg('dom', [[0, '#e6f2ff'], [.5, '#6a8aa8'], [1, '#1a2633']], 38, 34, 70),
+    '<g transform="rotate(45 50 50)"><path d="M50 14 L56 40 L60 44 L50 54 L40 44 L44 40 Z M50 86 L56 60 L60 56 L50 46 L40 56 L44 60 Z M14 50 L40 56 L44 60 L54 50 L44 40 L40 44 Z M86 50 L60 56 L56 60 L46 50 L56 40 L60 44 Z" fill="#30363d" stroke="#07080a" stroke-width="1"/></g>' +
+    '<path d="M50 3 L58 38 L62 42 L97 50 L62 58 L58 62 L50 97 L42 62 L38 58 L3 50 L38 42 L42 38 Z" fill="url(#casco)" stroke="#07080a" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M50 3 L58 38 M97 50 L62 58 M50 97 L42 62 M3 50 L38 42" stroke="url(#ouro)" stroke-width="1.1"/>' +
+    '<circle cx="50" cy="50" r="15" fill="#2a2f35" stroke="url(#ouro)" stroke-width="1.6"/>' +
+    '<circle cx="50" cy="50" r="10" fill="url(#dom)"/>' +
+    janelas([[50, 22], [50, 28], [50, 72], [50, 78], [22, 50], [28, 50], [72, 50], [78, 50], [62, 38], [38, 62]]));
+
+  P.posto_mechanicus = (() => {
+    let d = '';
+    for (let i = 0; i < 12; i++) d += '<rect x="45" y="4" width="10" height="12" rx="1.5" transform="rotate(' + (i * 30) + ' 50 50)"/>';
+    return svg(lg('ver', [[0, '#e0443a'], [1, '#5a0a08']], 0, 0, 1, 1) + OURO,
+      '<g fill="url(#ver)" stroke="#1a0302" stroke-width="1">' + d + '</g>' +
+      '<circle cx="50" cy="50" r="36" fill="url(#ver)" stroke="#1a0302" stroke-width="1.2"/>' +
+      '<circle cx="50" cy="50" r="27" fill="#1a1d20" stroke="url(#ouro)" stroke-width="1.5"/>' +
+      '<path d="M50 23 A27 27 0 0 1 50 77 Z" fill="#e9e4d6"/>' +
+      '<path d="M50 32 C42 32 37 38 37 45 C37 50 40 53 43 54.5 L43 60 L57 60 L57 54.5 C60 53 63 50 63 45 C63 38 58 32 50 32 Z" fill="#2a2522" stroke="#e9e4d6" stroke-width=".8"/>' +
+      '<path d="M50 32 C58 32 63 38 63 45 C63 50 60 53 57 54.5 L57 60 L50 60 Z" fill="#e9e4d6" stroke="#2a2522" stroke-width=".8"/>' +
+      '<circle cx="44.5" cy="45" r="3.2" fill="#ff3a2a"/><circle cx="55.5" cy="45" r="3.2" fill="#1a1d20"/>' +
+      '<path d="M46 60 L46 64 M50 60 L50 64 M54 60 L54 64" stroke="#7a7066" stroke-width="1.2"/>');
+  })();
+
+  P.retransmissor_astropatico = svg(CASCO + OURO + BRILHO + rg('ps', [[0, '#ffffff'], [.4, '#c99aff'], [1, '#7a3ad8', 0]]),
+    '<g fill="none" stroke="#b788ff" stroke-linecap="round" filter="url(#br)" opacity=".9"><path d="M30 20 A26 26 0 0 1 70 20" stroke-width="2.5"/><path d="M22 12 A36 36 0 0 1 78 12" stroke-width="2"/></g>' +
+    '<g fill="none" stroke="#e9d8ff" stroke-linecap="round"><path d="M30 20 A26 26 0 0 1 70 20" stroke-width="1"/><path d="M22 12 A36 36 0 0 1 78 12" stroke-width=".8"/></g>' +
+    '<circle cx="50" cy="28" r="9" fill="url(#ps)"/>' +
+    '<path d="M47 94 L47 38 L50 30 L53 38 L53 94 Z" fill="url(#casco)" stroke="#07080a" stroke-width="1"/>' +
+    '<path d="M34 46 C40 54 60 54 66 46 L62 44 C56 50 44 50 38 44 Z" fill="url(#casco)" stroke="url(#ouro)" stroke-width=".9"/>' +
+    '<path d="M38 94 L44 74 L56 74 L62 94 Z" fill="#30363d" stroke="url(#ouro)" stroke-width="1"/>' +
+    '<path d="M40 64 L60 64 L58 70 L42 70 Z" fill="#2f353c" stroke="url(#ouro)" stroke-width=".8"/>' +
+    janelas([[50, 58], [50, 80], [46, 86], [54, 86]]));
+
+  // ---------- fenômenos ----------
+  P.tempestade_warp = svg(rg('ol', [[0, '#000000'], [.45, '#1a0222'], [.7, '#ff4ad8', .9], [1, '#ff4ad8', 0]]) + BRILHO + BRILHO2,
+    '<g fill="none" stroke-linecap="round" filter="url(#b4)" opacity=".85">' +
+    '<path d="M50 50 C70 40 78 22 60 10 C44 2 24 12 20 30" stroke="#b03aff" stroke-width="7"/>' +
+    '<path d="M50 50 C30 60 22 78 40 90 C56 98 76 88 80 70" stroke="#ff2a8a" stroke-width="7"/>' +
+    '<path d="M50 50 C60 70 80 74 90 56 C96 42 88 26 72 22" stroke="#3ad8ff" stroke-width="5"/>' +
+    '<path d="M50 50 C40 30 20 26 10 44 C4 58 12 74 28 78" stroke="#8a2aff" stroke-width="5"/></g>' +
+    '<g fill="none" stroke-linecap="round" opacity=".95">' +
+    '<path d="M50 50 C70 40 78 22 60 10 C44 2 24 12 20 30" stroke="#f0c8ff" stroke-width="1.4"/>' +
+    '<path d="M50 50 C30 60 22 78 40 90 C56 98 76 88 80 70" stroke="#ffc8e4" stroke-width="1.4"/>' +
+    '<path d="M50 50 C60 70 80 74 90 56 C96 42 88 26 72 22" stroke="#c8f4ff" stroke-width="1.1"/>' +
+    '<path d="M50 50 C40 30 20 26 10 44 C4 58 12 74 28 78" stroke="#e0c8ff" stroke-width="1.1"/></g>' +
+    '<circle cx="50" cy="50" r="14" fill="url(#ol)"/>' +
+    '<ellipse cx="50" cy="50" rx="7" ry="4.2" fill="#ffe14a"/><ellipse cx="50" cy="50" rx="1.6" ry="4" fill="#000"/>');
+
+  P.campo_asteroides = svg(rg('ra', [[0, '#c9b8a0'], [.6, '#6e604e'], [1, '#221b14']], 34, 30, 80),
+    [[30, 34, 13, 10], [62, 26, 8, 0], [70, 58, 14, 40], [40, 68, 9, 80], [18, 60, 6, 20], [52, 46, 5, 60], [84, 36, 5, 10], [60, 84, 6, 30], [24, 86, 4, 0], [86, 80, 4, 50]].map(([x, y, r, a]) =>
+      '<path transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + (r / 10) + ')" d="M-10 -2 L-6 -9 L2 -10 L9 -5 L10 3 L5 9 L-3 10 L-9 6 Z" fill="url(#ra)" stroke="#120e0a" stroke-width="' + (12 / r) + '"/>').join('') +
+    pontos([[27, 31], [68, 55], [37, 65]], '#3a2f24', [2.2, 2.6, 1.6], .8));
+
+  P.ponto_salto = svg(rg('nu', [[0, '#ffffff'], [.35, '#9fe8ff'], [.7, '#2a7aff', .5], [1, '#2a7aff', 0]]) + BRILHO,
+    '<circle cx="50" cy="50" r="46" fill="url(#nu)" opacity=".6"/>' +
+    '<g fill="none" stroke="#7fd8ff" filter="url(#br)"><ellipse cx="50" cy="50" rx="40" ry="16" stroke-width="2.5" transform="rotate(-25 50 50)"/><ellipse cx="50" cy="50" rx="30" ry="12" stroke-width="2" transform="rotate(20 50 50)"/></g>' +
+    '<g fill="none" stroke="#e6f8ff"><ellipse cx="50" cy="50" rx="40" ry="16" stroke-width=".9" stroke-dasharray="6 4" transform="rotate(-25 50 50)"/><ellipse cx="50" cy="50" rx="30" ry="12" stroke-width=".8" stroke-dasharray="3 3" transform="rotate(20 50 50)"/></g>' +
+    '<path d="M50 30 L54 46 L70 50 L54 54 L50 70 L46 54 L30 50 L46 46 Z" fill="#ffffff"/>' +
+    '<circle cx="50" cy="50" r="6" fill="#fff" filter="url(#br)"/>');
+
+  P.nebulosa = svg(BRILHO2 + '<filter id="nb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>',
+    '<g filter="url(#nb)"><ellipse cx="40" cy="44" rx="30" ry="20" fill="#c43aa8" opacity=".75"/><ellipse cx="62" cy="58" rx="26" ry="18" fill="#2a8ad8" opacity=".7"/><ellipse cx="50" cy="38" rx="16" ry="12" fill="#ffb07a" opacity=".6"/><ellipse cx="32" cy="64" rx="14" ry="10" fill="#6a2ad8" opacity=".7"/></g>' +
+    pontos([[30, 40], [52, 50], [66, 62], [44, 30], [70, 44], [36, 66], [58, 34]], '#ffffff', [1.4, 1, .8, 1.2, .9, 1, .7], .95));
+
+  // ---------- marcadores ----------
+  P.objetivo = svg(OURO + rg('ce', [[0, '#d23a2a'], [.7, '#8a1410'], [1, '#4a0806']], 40, 36, 70),
+    '<path d="M50 4 C62 4 70 12 74 16 C80 20 88 22 92 26 C90 40 92 56 86 70 C78 84 64 92 50 96 C36 92 22 84 14 70 C8 56 10 40 8 26 C12 22 20 20 26 16 C30 12 38 4 50 4 Z" fill="url(#ce)" stroke="#2a0302" stroke-width="1.4"/>' +
+    '<circle cx="50" cy="50" r="34" fill="none" stroke="url(#ouro)" stroke-width="2.2"/>' +
+    '<circle cx="50" cy="50" r="29" fill="none" stroke="url(#ouro)" stroke-width=".8" stroke-dasharray="2 2"/>' +
+    '<g transform="translate(50 52) scale(.62) translate(-50 -50)">' + aquila('url(#ouro)', '#3a1004') + '</g>');
+
+  P.perigo = svg(lg('tri', [[0, '#ffcc33'], [1, '#c47a00']]) + '<pattern id="hz" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffcc33"/><rect width="5" height="10" fill="#141414"/></pattern>',
+    '<path d="M50 4 L96 88 L4 88 Z" fill="url(#hz)" stroke="#141414" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M50 18 L84 80 L16 80 Z" fill="#8a0d0a" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M50 38 C42 38 37 44 37 51 C37 56 40 59 43 60.5 L43 66 L57 66 L57 60.5 C60 59 63 56 63 51 C63 44 58 38 50 38 Z" fill="#f1ead0" stroke="#141414" stroke-width="1"/>' +
+    '<ellipse cx="45" cy="51" rx="3.4" ry="3.8" fill="#141414"/><ellipse cx="55" cy="51" rx="3.4" ry="3.8" fill="#141414"/><path d="M50 55 L48 59 L52 59 Z" fill="#141414"/>' +
+    '<path d="M46 62 L46 66 M50 62 L50 66 M54 62 L54 66" stroke="#141414" stroke-width="1"/>');
+
+  P.frota_inimiga = svg(lg('vm', [[0, '#ff6a5a'], [1, '#6a0806']]) + BRILHO,
+    [[50, 22, 1], [28, 56, .8], [72, 56, .8], [50, 80, .65]].map(([x, y, e]) =>
+      '<g transform="translate(' + x + ' ' + y + ') scale(' + e + ')"><path d="M0 -16 L14 12 L0 4 L-14 12 Z" fill="#ff3a2a" filter="url(#br)" opacity=".7"/><path d="M0 -16 L14 12 L0 4 L-14 12 Z" fill="url(#vm)" stroke="#1a0202" stroke-width="1.4" stroke-linejoin="round"/></g>').join(''));
+
+  const url = (s) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  const out = {};
+  Object.keys(P).forEach((k) => { out[k] = url(P[k]); });
+  return out;
+})();
+
+// catálogo: kind, nome, categoria, escala padrão
+const RT_MAPA_NOVOS = [
+  ['cruzador_imperial', 'Cruzador Imperial', 'naves', 1.33], ['encouracado', 'Encouraçado Imperial', 'naves', 1.61], ['escolta', 'Escolta Imperial', 'naves', 1.12],
+  ['nave_rt', 'Nave do Mercador Livre', 'naves', 1.4], ['nave_ork', 'Kroozer Ork', 'naves', 1.4], ['nave_caos', 'Nave do Caos', 'naves', 1.4],
+  ['nave_aeldari', 'Nave Aeldari', 'naves', 1.26], ['nave_necron', 'Nave Necron', 'naves', 1.33], ['space_hulk', 'Space Hulk', 'naves', 1.75],
+  ['estacao_imperial', 'Estação Orbital Imperial', 'estacoes', 1.32], ['fortaleza_estelar', 'Fortaleza Estelar', 'estacoes', 1.38],
+  ['posto_mechanicus', 'Posto do Mechanicus', 'estacoes', 1.2], ['retransmissor_astropatico', 'Retransmissor Astropático', 'estacoes', 1.2],
+  ['mundo_colmeia', 'Mundo-Colmeia', 'planetas', 1.2], ['mundo_forja', 'Mundo-Forja', 'planetas', 1.2], ['mundo_morte', 'Mundo da Morte', 'planetas', 1.1],
+  ['mundo_agricola', 'Mundo Agrícola', 'planetas', 1.1], ['mundo_gelo', 'Mundo Gelado', 'planetas', 1.05], ['mundo_deserto', 'Mundo Desértico', 'planetas', 1.05],
+  ['mundo_santuario', 'Mundo-Santuário', 'planetas', 1.2], ['mundo_morto', 'Lua / Mundo Morto', 'planetas', 0.85], ['gigante_gasoso', 'Gigante Gasoso', 'planetas', 1.45],
+  ['estrela', 'Estrela', 'planetas', 1.5],
+  ['tempestade_warp', 'Tempestade Warp', 'fenomenos', 1.5], ['campo_asteroides', 'Campo de Asteroides', 'fenomenos', 1.35],
+  ['ponto_salto', 'Ponto de Salto (Warp)', 'fenomenos', 1.1], ['nebulosa', 'Nebulosa', 'fenomenos', 1.6],
+  ['objetivo', 'Objetivo', 'marcadores', 0.8], ['perigo', 'Perigo', 'marcadores', 0.75], ['frota_inimiga', 'Frota Inimiga', 'marcadores', 0.9]
+];
+
+/* ===== v7.7: mapa 40k (ícones, arrastar, menu) + vídeo do YouTube no Enredo ===== */
+const RT_MAPA_CATS = [
+  ['naves', '🚀 NAVES'], ['estacoes', '🛰️ ESTAÇÕES'], ['planetas', '🪐 PLANETAS'], ['fenomenos', '🌀 FENÔMENOS'], ['marcadores', '📍 MARCADORES'], ['classicos', '🏰 CLÁSSICOS']
+];
+let RT_MAPA_CAT = 'naves';
+try { RT_MAPA_CAT = localStorage.getItem('rt_mapa_cat') || 'naves'; } catch (e) {}
+(function rtMapaKinds() {
+  MAP_ICON_KINDS.forEach((k) => { if (!k.cat) { k.cat = 'classicos'; k.s = 1; } });
+  const arte = (window.RT_IMG && window.RT_IMG.mapa_icones) || {};
+  RT_MAPA_NOVOS.forEach(([kind, label, cat, s]) => {
+    if (MAP_ICON_KINDS.some((k) => k.kind === kind)) return;
+    MAP_ICON_KINDS.push({ kind, label, cat, s, img: arte[kind] || RT_MAPA_SVG[kind], svg: RT_MAPA_SVG[kind] });
+  });
+})();
+function rtMapaArte() {
+  const arte = (window.RT_IMG && window.RT_IMG.mapa_icones) || {};
+  let mudou = false;
+  MAP_ICON_KINDS.forEach((k) => { if (arte[k.kind] && k.img !== arte[k.kind]) { k.img = arte[k.kind]; mudou = true; } });
+  if (mudou) { try { renderMapPalette(); renderMapView(); } catch (e) {} }
+}
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) {
+    try { if (typeof f === 'function') f.apply(this, arguments); } catch (e) {}
+    try { if (nome === 'cena') rtMapaArte(); } catch (e) {}
+  };
+}
+const rtMapaCfg = (kind) => MAP_ICON_KINDS.find((k) => k.kind === kind);
+const RT_MAPA_Z = { fenomenos: 1, planetas: 2, classicos: 3, estacoes: 3, naves: 4, marcadores: 5 };
+
+/* ---------- paleta por categoria + arrastar da paleta ---------- */
+renderMapPalette = function () {
+  if (!mapIconPalette) return;
+  mapIconPalette.innerHTML = '';
+  mapIconPalette.classList.add('rt-mp');
+  const cats = document.createElement('div');
+  cats.className = 'rt-mp-cats';
+  RT_MAPA_CATS.forEach(([c, nome]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rt-mp-cat' + (c === RT_MAPA_CAT ? ' on' : '');
+    b.textContent = nome;
+    b.addEventListener('click', () => { RT_MAPA_CAT = c; try { localStorage.setItem('rt_mapa_cat', c); } catch (e) {} renderMapPalette(); });
+    cats.appendChild(b);
+  });
+  mapIconPalette.appendChild(cats);
+  const grade = document.createElement('div');
+  grade.className = 'rt-mp-grade';
+  MAP_ICON_KINDS.filter((k) => k.cat === RT_MAPA_CAT).forEach((cfg) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'map-palette-icon' + (mapArmedIconKind === cfg.kind ? ' armed' : '');
+    btn.title = cfg.label + ' — arraste até o mapa, ou clique e depois clique no mapa';
+    btn.dataset.kind = cfg.kind;
+    btn.innerHTML = '<img src="' + cfg.img + '" alt="" draggable="false"><span>' + escapeHtml(cfg.label) + '</span>';
+    btn.addEventListener('click', () => {
+      if (Date.now() - RT_MAPA_SUPRIME < 400) return;
+      mapArmedIconKind = mapArmedIconKind === cfg.kind ? null : cfg.kind;
+      if (mapArmedIconKind && mapDrawMode) {
+        mapDrawMode = false;
+        mapDrawModeBtn.classList.remove('mode-active');
+        mapDrawModeBtn.setAttribute('aria-pressed', 'false');
+        mapOuterEl.classList.remove('map-drawing');
+      }
+      mapOuterEl.classList.toggle('map-armed', !!mapArmedIconKind);
+      renderMapPalette();
+    });
+    grade.appendChild(btn);
+  });
+  mapIconPalette.appendChild(grade);
+};
+
+/* ---------- decorar marcadores (id, escala, rotação, camada) ---------- */
+function rtMapaDecora() {
+  const ids = Object.keys(mapState.icons || {}).filter((id) => { const ic = mapState.icons[id]; return ic && rtMapaCfg(ic.kind); });
+  const ms = mapIconsLayerEl.querySelectorAll('.map-icon-marker');
+  const mestre = currentRole === 'mestre';
+  ms.forEach((m, i) => {
+    const id = ids[i];
+    const ic = id && mapState.icons[id];
+    if (!ic) return;
+    const cfg = rtMapaCfg(ic.kind);
+    m.dataset.id = id;
+    m.style.setProperty('--rt-ms', String((cfg.s || 1) * (+ic.s || 1)));
+    m.style.zIndex = String((RT_MAPA_Z[cfg.cat] || 3) * 1000 + i);
+    m.classList.add('rt-mi', 'rt-mi-' + (cfg.cat || 'classicos'));
+    if (mestre) m.classList.add('rt-mi-mestre');
+    const img = m.querySelector('img');
+    if (img) { img.draggable = false; if (+ic.r) img.style.transform = 'rotate(' + (+ic.r) + 'deg)'; }
+    if (ic.desc) {
+      const n = document.createElement('div');
+      n.className = 'rt-mi-nome';
+      n.textContent = ic.desc.length > 28 ? ic.desc.slice(0, 26) + '…' : ic.desc;
+      m.appendChild(n);
+    }
+  });
+}
+{
+  const f = renderMapView;
+  renderMapView = function () {
+    const r = f.apply(this, arguments);
+    try { rtMapaDecora(); } catch (e) { console.error(e); }
+    return r;
+  };
+}
+
+/* ---------- arrastar ícones já colocados (mestre) ---------- */
+let RT_MAPA_SUPRIME = 0;
+let RT_MDRAG = null;
+function rtMapaMarcador(id) { return mapIconsLayerEl.querySelector('.map-icon-marker[data-id="' + id + '"]'); }
+function rtMapaFimArrasto(e, cancela) {
+  const d = RT_MDRAG;
+  RT_MDRAG = null;
+  document.body.classList.remove('rt-mapa-arrastando');
+  if (!d) return;
+  if (d.tipo === 'paleta') {
+    if (d.fantasma) d.fantasma.remove();
+    if (!d.moveu) return;
+    RT_MAPA_SUPRIME = Date.now();
+    if (cancela || !e) return;
+    const alvo = document.elementFromPoint(e.clientX, e.clientY);
+    if (!alvo || !mapOuterEl.contains(alvo)) return;
+    if (!mapState.background) { rtMapaAviso('Coloque uma imagem de fundo no mapa primeiro (ou use 🌌 VAZIO ESTELAR).'); return; }
+    const p = mapClientToPercent(e.clientX, e.clientY);
+    const id = 'icon' + mapIconIdCounter++;
+    mapState.icons[id] = { kind: d.kind, x: +p.x.toFixed(2), y: +p.y.toFixed(2), desc: '' };
+    renderMapView();
+    scheduleMapContentPush();
+    const m = rtMapaMarcador(id);
+    if (m) { m.classList.add('rt-mi-caiu'); setTimeout(() => m.classList.remove('rt-mi-caiu'), 500); }
+    return;
+  }
+  const ic = mapState.icons[d.id];
+  const m = rtMapaMarcador(d.id);
+  if (m) m.classList.remove('rt-mi-arrastando');
+  if (!d.moveu || !ic) return;
+  RT_MAPA_SUPRIME = Date.now();
+  if (cancela) { renderMapView(); return; }
+  ic.x = +d.nx.toFixed(2);
+  ic.y = +d.ny.toFixed(2);
+  renderMapView();
+  scheduleMapContentPush();
+}
+mapIconsLayerEl.addEventListener('pointerdown', (e) => {
+  if (currentRole !== 'mestre' || e.button !== 0 || mapDrawMode) return;
+  const m = e.target.closest('.map-icon-marker');
+  if (!m || !m.dataset.id || !mapState.icons[m.dataset.id]) return;
+  e.preventDefault();
+  e.stopPropagation();
+  rtMapaMenuFecha();
+  const ic = mapState.icons[m.dataset.id];
+  const p0 = mapClientToPercent(e.clientX, e.clientY);
+  RT_MDRAG = { tipo: 'icone', id: m.dataset.id, x0: e.clientX, y0: e.clientY, dx: ic.x - p0.x, dy: ic.y - p0.y, nx: ic.x, ny: ic.y, moveu: false };
+});
+mapIconPalette && mapIconPalette.addEventListener('pointerdown', (e) => {
+  if (currentRole !== 'mestre' || e.button !== 0) return;
+  const b = e.target.closest('.map-palette-icon');
+  if (!b || !b.dataset.kind) return;
+  RT_MDRAG = { tipo: 'paleta', kind: b.dataset.kind, x0: e.clientX, y0: e.clientY, moveu: false };
+});
+window.addEventListener('pointermove', (e) => {
+  const d = RT_MDRAG;
+  if (!d) return;
+  if (!d.moveu) {
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 5) return;
+    d.moveu = true;
+    document.body.classList.add('rt-mapa-arrastando');
+    try { hideMouseTrackedTip(); } catch (er) {}
+    if (d.tipo === 'paleta') {
+      const cfg = rtMapaCfg(d.kind);
+      const g = document.createElement('img');
+      g.className = 'rt-mapa-fantasma';
+      g.src = cfg.img;
+      const r = mapOuterEl.getBoundingClientRect();
+      const lado = Math.max(34, Math.min(110, r.width * .058 * (cfg.s || 1)));
+      g.style.width = g.style.height = lado + 'px';
+      document.body.appendChild(g);
+      d.fantasma = g;
+    } else {
+      const m = rtMapaMarcador(d.id);
+      if (m) m.classList.add('rt-mi-arrastando');
+    }
+  }
+  e.preventDefault();
+  if (d.tipo === 'paleta') {
+    d.fantasma.style.left = e.clientX + 'px';
+    d.fantasma.style.top = e.clientY + 'px';
+    const alvo = document.elementFromPoint(e.clientX, e.clientY);
+    mapOuterEl.classList.toggle('rt-mapa-alvo', !!alvo && mapOuterEl.contains(alvo));
+    return;
+  }
+  const p = mapClientToPercent(e.clientX, e.clientY);
+  d.nx = Math.max(0, Math.min(100, p.x + d.dx));
+  d.ny = Math.max(0, Math.min(100, p.y + d.dy));
+  const m = rtMapaMarcador(d.id);
+  if (m) { m.style.left = d.nx + '%'; m.style.top = d.ny + '%'; }
+}, { passive: false });
+window.addEventListener('pointerup', (e) => { mapOuterEl.classList.remove('rt-mapa-alvo'); rtMapaFimArrasto(e, false); });
+window.addEventListener('pointercancel', () => { mapOuterEl.classList.remove('rt-mapa-alvo'); rtMapaFimArrasto(null, true); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (RT_MDRAG) rtMapaFimArrasto(null, true); rtMapaMenuFecha(); } });
+// clique logo após arrastar não abre a descrição
+mapIconsLayerEl.addEventListener('click', (e) => { if (Date.now() - RT_MAPA_SUPRIME < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+mapOuterEl.addEventListener('click', (e) => { if (Date.now() - RT_MAPA_SUPRIME < 400) e.stopImmediatePropagation(); }, true);
+// soltar fora da caixa depois de arrastar não fecha a janela do mapa
+try { mapModal.addEventListener('click', (e) => { if (e.target === mapModal && Date.now() - RT_MAPA_SUPRIME < 400) e.stopImmediatePropagation(); }, true); } catch (e) {}
+
+/* ---------- menu do botão direito (descrição, girar, tamanho, remover) ---------- */
+let RT_MAPA_MENU = null;
+function rtMapaMenuFecha() { if (RT_MAPA_MENU) { RT_MAPA_MENU.remove(); RT_MAPA_MENU = null; } }
+function rtMapaAviso(txt) {
+  let a = document.getElementById('rtMapaAviso');
+  if (!a) { a = document.createElement('div'); a.id = 'rtMapaAviso'; a.className = 'rt-mapa-aviso'; document.body.appendChild(a); }
+  a.textContent = txt;
+  a.classList.add('on');
+  clearTimeout(a.__t);
+  a.__t = setTimeout(() => a.classList.remove('on'), 2600);
+}
+function rtMapaMenu(id, x, y) {
+  rtMapaMenuFecha();
+  const ic = mapState.icons[id];
+  const cfg = ic && rtMapaCfg(ic.kind);
+  if (!cfg) return;
+  const M = document.createElement('div');
+  M.className = 'rt-mapa-menu';
+  M.innerHTML = '<div class="rt-mm-tit"><img src="' + cfg.img + '" alt="">' + escapeHtml(cfg.label) + '</div>' +
+    '<button data-a="desc">✎ DESCRIÇÃO</button>' +
+    '<div class="rt-mm-linha"><span>GIRAR</span><button data-a="rotE" title="Girar 45° à esquerda">⟲</button><button data-a="rotD" title="Girar 45° à direita">⟳</button></div>' +
+    '<div class="rt-mm-linha"><span>TAMANHO</span><button data-a="menor" title="Diminuir">−</button><b>' + Math.round((+ic.s || 1) * 100) + '%</b><button data-a="maior" title="Aumentar">+</button></div>' +
+    '<button data-a="frente">⬆ TRAZER PRA FRENTE</button>' +
+    '<button data-a="rem" class="rt-mm-rem">🗑 REMOVER</button>';
+  document.body.appendChild(M);
+  const r = M.getBoundingClientRect();
+  M.style.left = Math.min(x, innerWidth - r.width - 8) + 'px';
+  M.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
+  RT_MAPA_MENU = M;
+  M.addEventListener('pointerdown', (e) => e.stopPropagation());
+  M.addEventListener('contextmenu', (e) => e.preventDefault());
+  M.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-a]');
+    if (!b) return;
+    const a = b.dataset.a;
+    const atual = mapState.icons[id];
+    if (!atual) return rtMapaMenuFecha();
+    if (a === 'desc') {
+      rtMapaMenuFecha();
+      const novo = prompt('Descrição deste ícone (' + cfg.label + '):', atual.desc || '');
+      if (novo === null) return;
+      atual.desc = novo.trim();
+    } else if (a === 'rotE' || a === 'rotD') {
+      atual.r = (((+atual.r || 0) + (a === 'rotD' ? 45 : -45)) % 360 + 360) % 360;
+    } else if (a === 'menor' || a === 'maior') {
+      const passos = [.5, .65, .8, 1, 1.25, 1.5, 1.8, 2.2, 2.7];
+      let i = passos.indexOf(+atual.s || 1); if (i < 0) i = 3;
+      i = Math.max(0, Math.min(passos.length - 1, i + (a === 'maior' ? 1 : -1)));
+      atual.s = passos[i];
+      const bb = M.querySelector('.rt-mm-linha b'); if (bb) bb.textContent = Math.round(atual.s * 100) + '%';
+    } else if (a === 'frente') {
+      // reinsere no fim (desenhado por último dentro da mesma camada)
+      delete mapState.icons[id];
+      mapState.icons[id] = atual;
+      rtMapaMenuFecha();
+    } else if (a === 'rem') {
+      rtMapaMenuFecha();
+      if (!confirm('Remover este ícone do mapa (' + cfg.label + ')?')) return;
+      delete mapState.icons[id];
+    }
+    renderMapView();
+    scheduleMapContentPush();
+  });
+}
+mapIconsLayerEl.addEventListener('contextmenu', (e) => {
+  if (currentRole !== 'mestre') return;
+  const m = e.target.closest('.map-icon-marker');
+  if (!m || !m.dataset.id) return;
+  e.preventDefault();
+  e.stopPropagation();
+  rtMapaMenu(m.dataset.id, e.clientX, e.clientY);
+}, true);
+document.addEventListener('pointerdown', (e) => { if (RT_MAPA_MENU && !RT_MAPA_MENU.contains(e.target)) rtMapaMenuFecha(); });
+/* ---------- fundo "vazio estelar" gerado ---------- */
+function rtMapaCampoEstelar() {
+  const W = 1600, H = 1000;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  let sem = (Date.now() % 100000) + 7;
+  const rnd = () => { sem = (sem * 16807) % 2147483647; return sem / 2147483647; };
+  const fundo = g.createRadialGradient(W * .5, H * .45, 50, W * .5, H * .5, W * .75);
+  fundo.addColorStop(0, '#0d1426'); fundo.addColorStop(1, '#020309');
+  g.fillStyle = fundo; g.fillRect(0, 0, W, H);
+  const cores = ['120,40,160', '30,90,170', '170,40,70', '40,130,140', '160,90,30'];
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++) {
+    const x = rnd() * W, y = rnd() * H, r = 160 + rnd() * 380, cor = cores[Math.floor(rnd() * cores.length)];
+    const n = g.createRadialGradient(x, y, 0, x, y, r);
+    n.addColorStop(0, 'rgba(' + cor + ',' + (.16 + rnd() * .14) + ')'); n.addColorStop(1, 'rgba(' + cor + ',0)');
+    g.fillStyle = n; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  for (let i = 0; i < 2200; i++) {
+    const x = rnd() * W, y = rnd() * H, t = rnd();
+    g.fillStyle = 'rgba(255,' + (220 + Math.floor(rnd() * 35)) + ',' + (200 + Math.floor(rnd() * 55)) + ',' + (.25 + t * .7) + ')';
+    g.fillRect(x, y, t > .97 ? 2 : 1, t > .97 ? 2 : 1);
+  }
+  for (let i = 0; i < 18; i++) {
+    const x = rnd() * W, y = rnd() * H, r = 6 + rnd() * 10;
+    const s = g.createRadialGradient(x, y, 0, x, y, r);
+    s.addColorStop(0, 'rgba(255,255,255,.95)'); s.addColorStop(.3, 'rgba(200,220,255,.5)'); s.addColorStop(1, 'rgba(200,220,255,0)');
+    g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2);
+    g.strokeStyle = 'rgba(220,235,255,.45)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x - r * 1.8, y); g.lineTo(x + r * 1.8, y); g.moveTo(x, y - r * 1.8); g.lineTo(x, y + r * 1.8); g.stroke();
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.strokeStyle = 'rgba(233,185,73,.06)'; g.lineWidth = 1;
+  for (let x = 0; x <= W; x += 100) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 0; y <= H; y += 100) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  return c.toDataURL('image/jpeg', .85);
+}
+(function rtMapaBotoes() {
+  if (!mapBgChooseBtn || document.getElementById('rtMapaEstelarBtn')) return;
+  const b = document.createElement('button');
+  b.id = 'rtMapaEstelarBtn';
+  b.type = 'button';
+  b.className = 'mini-btn';
+  b.textContent = '🌌 VAZIO ESTELAR';
+  b.title = 'Gera um fundo de espaço (estrelas e nebulosas) pra montar um mapa de sistema/setor';
+  b.addEventListener('click', () => {
+    if (mapState.background && !confirm('Trocar a imagem atual do mapa por um campo estelar gerado? (os ícones e linhas continuam)')) return;
+    mapState.background = rtMapaCampoEstelar();
+    renderMapView();
+    scheduleMapMetaPush();
+  });
+  mapBgChooseBtn.after(b);
+  const dica = document.querySelector('#mapModal .modal-sub.mestre-only') || [...document.querySelectorAll('.modal-sub.mestre-only')].find((p) => /paleta/.test(p.textContent));
+  if (dica) dica.innerHTML = '<b>Arraste</b> um ícone da paleta até o mapa (ou clique nele e depois no mapa). <b>Arraste</b> os ícones já colocados pra mudar de lugar — a posição fica salva pra todos. Clique num ícone pra escrever a descrição; <b>botão direito</b> abre o menu (girar, tamanho, remover).';
+})();
+try { renderMapPalette(); renderMapView(); } catch (e) {}
+
+/* ===================== ENREDO: vídeos do YouTube ===================== */
+const RT_YT_RE = /(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?\S*?v=|shorts\/|embed\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})\S*/g;
+function rtYtInicio(url) {
+  const m = /[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?/.exec(url);
+  if (!m) return 0;
+  return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+}
+function rtYtExtrai(text) {
+  const vids = [];
+  const resto = String(text || '').replace(RT_YT_RE, (tudo, id) => { vids.push({ id, t: rtYtInicio(tudo) }); return '\u0001YT' + (vids.length - 1) + '\u0001'; });
+  return { vids, resto };
+}
+function rtYtHtml(v) {
+  const src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&modestbranding=1' + (v.t ? '&start=' + v.t : '');
+  return '<div class="rt-yt"><iframe src="' + src + '" title="Vídeo do YouTube" loading="lazy" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
+}
+{
+  const f = renderEnredoMarkup;
+  renderEnredoMarkup = function (text) {
+    const { vids, resto } = rtYtExtrai(text);
+    if (!vids.length) return f.call(this, text);
+    let html = f.call(this, resto);
+    html = html.replace(/\u0001YT(\d+)\u0001/g, (x, i) => '<span class="rt-yt-marca" data-i="' + i + '"></span>');
+    return html.replace(/<span class="rt-yt-marca" data-i="(\d+)"><\/span>/g, (x, i) => '<span class="rt-yt-marca" data-yt="' + vids[+i].id + '" data-t="' + vids[+i].t + '"></span>');
+  };
+}
+{
+  const f = renderEnredoList;
+  renderEnredoList = function () {
+    const r = f.apply(this, arguments);
+    try {
+      enredoList.querySelectorAll('.enredo-entry').forEach((row) => {
+        const p = row.querySelector('.enredo-entry-text');
+        if (!p) return;
+        const marcas = [...p.querySelectorAll('.rt-yt-marca')];
+        if (!marcas.length) return;
+        const frag = document.createElement('div');
+        frag.className = 'rt-yt-lista';
+        marcas.forEach((mk) => { frag.insertAdjacentHTML('beforeend', rtYtHtml({ id: mk.dataset.yt, t: +mk.dataset.t || 0 })); mk.remove(); });
+        // limpa espaços/linhas que sobraram onde estava o link
+        p.innerHTML = p.innerHTML.replace(/[ \t]*\n[ \t]*/g, '\n').replace(/^\s+|\s+$/g, '').replace(/\n{3,}/g, '\n\n');
+        if (!p.textContent.trim() && !p.querySelector('img')) p.remove();
+        row.classList.add('rt-enredo-video');
+        const rm = row.querySelector('.enredo-entry-remove');
+        row.insertBefore(frag, rm || null);
+      });
+    } catch (e) { console.error(e); }
+    return r;
+  };
+}
+(function rtEnredoBotaoVideo() {
+  if (!enredoChooseImageBtn || document.getElementById('rtEnredoVideoBtn')) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'mini-btn';
+  b.id = 'rtEnredoVideoBtn';
+  b.textContent = '🎬 VÍDEO';
+  b.title = 'Colar um link do YouTube — o vídeo aparece dentro da caixa';
+  b.addEventListener('click', () => {
+    const link = prompt('Cole o link do vídeo do YouTube:', '');
+    if (link === null) return;
+    const { vids } = rtYtExtrai(link.trim());
+    if (!vids.length) { alert('Esse link não parece ser de um vídeo do YouTube.'); return; }
+    const leg = prompt('Texto acima do vídeo (opcional — pode deixar em branco):', '');
+    const txt = (leg && leg.trim() ? leg.trim() + '\n' : '') + link.trim();
+    currentEnredoTab().entries.push({ type: 'texto', text: txt });
+    renderEnredoList();
+    markEnredoDirty();
+    resetEnredoAddUI();
+  });
+  enredoChooseImageBtn.after(b);
+  const dica = document.getElementById('enredoTextInput');
+  if (dica && !/YouTube/.test(dica.placeholder || '')) dica.placeholder = (dica.placeholder ? dica.placeholder + ' ' : '') + '(links do YouTube viram vídeo)';
+})();
+
+/* ---------- novidades e wiki ---------- */
+try { RT_NOVIDADES.unshift(["🪐 Mapa estelar 40k", "A guia MAPA ganhou 30 ícones no tema: naves (Imperiais, do Mercador Livre, Ork, Caos, Aeldari, Necron, Space Hulk), estações (orbital, fortaleza estelar, Mechanicus, retransmissor astropático), planetas (colmeia, forja, morte, agrícola, gelo, deserto, santuário, lua, gigante gasoso, estrela), fenômenos (tempestade warp, asteroides, ponto de salto, nebulosa) e marcadores. O mestre arrasta da paleta direto pro mapa e arrasta os ícones já colocados — a posição final fica salva pra todo mundo. Botão direito: girar, tamanho, trazer pra frente, remover. Novo botão 🌌 VAZIO ESTELAR gera um fundo de espaço."], ["🎬 Vídeo no Enredo", "No Enredo, um link do YouTube vira o vídeo dentro da caixa (o link some). Use o botão 🎬 VÍDEO ou cole o link no meio de um texto."]); } catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
+      if (it && it.html.indexOf("Mapa estelar:") < 0) it.html += `<p><b>Mapa estelar:</b> na guia MAPA o mestre escolhe uma categoria da paleta (naves, estações, planetas, fenômenos, marcadores ou os clássicos) e <b>arrasta</b> o ícone até o mapa (ou clica nele e depois no mapa). Os ícones colocados também podem ser arrastados; quando o mestre solta, a posição é gravada e todos os jogadores veem o ícone parado ali. Clique no ícone para escrever a descrição (aparece como plaquinha embaixo dele e ao passar o mouse). O <b>botão direito</b> abre um menu para girar 45°, mudar o tamanho, trazer para a frente ou remover. O botão <b>🌌 VAZIO ESTELAR</b> gera um fundo de espaço com estrelas e nebulosas para mapas de sistema ou setor.</p><p><b>Vídeo no Enredo:</b> colando um link do YouTube (youtube.com, youtu.be ou shorts) numa entrada de texto, o vídeo aparece dentro da caixa e o link não é mostrado. O botão 🎬 VÍDEO faz isso direto, com um texto opcional acima do vídeo.</p>`;
+    } catch (e) {}
+  };
+}
+try { RT_NOVIDADES.unshift(["🎨 Arte do mapa estelar", "Os 30 ícones do mapa (naves, estações, planetas, fenômenos e marcadores) ganharam a arte pintada."]); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -75509,6 +76263,69 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 .rt-dado-quadro.dano.crit{ border-color:#ff8a2a; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 26px 6px rgba(255,120,40,.75); }
 .rt-dado-quadro.dano.crit .rt-dado-cap{ color:#ffc36b; }
 @media (max-width:640px){ .rt-dado-quadro{ width:170px; margin-left:-85px; } }
+
+/* ===== v7.7: mapa 40k ===== */
+.map-icon-palette.rt-mp{ flex:1 1 100%; display:flex; flex-direction:column; gap:7px; order:-1; }
+.rt-mp-cats{ display:flex; flex-wrap:wrap; gap:5px; }
+.rt-mp-cat{ padding:5px 10px; cursor:pointer; border-radius:4px; border:1px solid #4a3a20; background:linear-gradient(180deg,#1d1610,#120d09);
+  color:#b9a57c; font-family:'Cinzel Decorative',serif; font-weight:700; font-size:11px; letter-spacing:.06em; }
+.rt-mp-cat:hover{ color:#f1dfb0; border-color:#8a6a2e; }
+.rt-mp-cat.on{ color:#ffe7a8; border-color:#e9b949; background:linear-gradient(180deg,#3a2a12,#1c140b); box-shadow:inset 0 -2px 0 #e9b949, 0 0 10px rgba(233,185,73,.25); }
+.rt-mp-grade{ display:flex; flex-wrap:wrap; gap:6px; padding:8px; border-radius:6px;
+  background:radial-gradient(ellipse at 50% 0%, #16203a, #05070d 75%); border:1px solid #3a2d18; box-shadow:inset 0 0 18px rgba(0,0,0,.8); }
+.rt-mp .map-palette-icon{ width:74px; padding:5px 3px 4px; background:rgba(4,6,12,.55); border:1px solid #3a3020; border-radius:6px; touch-action:none; cursor:grab; }
+.rt-mp .map-palette-icon:hover{ border-color:#c9a24a; box-shadow:0 0 10px rgba(233,185,73,.3); }
+.rt-mp .map-palette-icon.armed{ border-color:#ffd36b; box-shadow:0 0 0 2px rgba(255,211,107,.5), 0 0 14px rgba(255,211,107,.45); }
+.rt-mp .map-palette-icon img{ width:48px; height:48px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)); }
+.rt-mp .map-palette-icon span{ font-size:8.5px; color:#e9c46a; }
+.rt-mapa-fantasma{ position:fixed; z-index:99999; pointer-events:none; transform:translate(-50%,-50%) scale(1.08); object-fit:contain;
+  filter:drop-shadow(0 0 10px rgba(255,211,107,.8)) drop-shadow(0 6px 8px rgba(0,0,0,.8)); opacity:.92; }
+body.rt-mapa-arrastando, body.rt-mapa-arrastando *{ cursor:grabbing !important; user-select:none; }
+body.rt-mapa-arrastando .map-icon-tip-float{ display:none !important; }
+.map-outer.rt-mapa-alvo{ box-shadow:var(--shadow), 0 0 0 3px rgba(255,211,107,.55); }
+
+/* marcadores */
+.map-icon-marker.rt-mi{ width:calc(clamp(30px, 5.8cqw, 96px) * var(--rt-ms, 1)); height:calc(clamp(30px, 5.8cqw, 96px) * var(--rt-ms, 1)); }
+.map-icon-marker.rt-mi img{ transition:transform .2s ease, filter .15s ease; filter:drop-shadow(0 2px 4px rgba(0,0,0,.9)); }
+.map-icon-marker.rt-mi:hover img{ filter:drop-shadow(0 0 6px rgba(255,211,107,.75)) drop-shadow(0 2px 4px rgba(0,0,0,.9)); }
+.map-icon-marker.rt-mi-mestre{ cursor:grab; touch-action:none; }
+.map-icon-marker.rt-mi-arrastando{ z-index:99998 !important; cursor:grabbing; }
+.map-icon-marker.rt-mi-arrastando img{ filter:drop-shadow(0 0 10px rgba(255,211,107,.9)) drop-shadow(0 10px 10px rgba(0,0,0,.8)); scale:1.1; }
+.map-icon-marker.rt-mi-caiu{ animation:rtMiCai .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes rtMiCai{ 0%{ scale:1.5; opacity:.4; } 100%{ scale:1; opacity:1; } }
+.rt-mi-nome{ position:absolute; left:50%; top:100%; transform:translate(-50%, 1px); white-space:nowrap; pointer-events:none;
+  font-family:'Cinzel',serif; font-weight:700; font-size:clamp(8px, .85cqw, 13px); letter-spacing:.04em; color:#ffe7a8;
+  padding:1px 6px; border-radius:3px; background:rgba(5,6,10,.72); border:1px solid rgba(233,185,73,.35); text-shadow:0 1px 2px #000; }
+
+/* menu do botão direito */
+.rt-mapa-menu{ position:fixed; z-index:100000; min-width:190px; padding:6px; display:flex; flex-direction:column; gap:4px;
+  background:linear-gradient(180deg,#1f170f,#0f0b07); border:1px solid #8a6a2e; border-radius:7px; box-shadow:0 8px 24px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.6);
+  font-family:'Cinzel Decorative',serif; }
+.rt-mm-tit{ display:flex; align-items:center; gap:7px; padding:2px 4px 6px; border-bottom:1px solid #3a2d18; color:#ffd36b; font-size:11.5px; font-weight:700; letter-spacing:.04em; }
+.rt-mm-tit img{ width:28px; height:28px; object-fit:contain; }
+.rt-mapa-menu button{ cursor:pointer; padding:6px 8px; border-radius:4px; border:1px solid #3a2d18; background:#17110b; color:#e9d8b0;
+  font-family:inherit; font-weight:700; font-size:11px; letter-spacing:.05em; text-align:left; }
+.rt-mapa-menu button:hover{ border-color:#c9a24a; color:#fff2cc; background:#2a1f12; }
+.rt-mm-linha{ display:flex; align-items:center; gap:4px; }
+.rt-mm-linha span{ flex:1; color:#b9a57c; font-size:10.5px; letter-spacing:.06em; padding-left:4px; }
+.rt-mm-linha button{ width:32px; text-align:center; padding:4px 0; font-size:15px; font-family:Roboto, Arial, sans-serif; }
+.rt-mm-linha b{ min-width:42px; text-align:center; color:#ffd36b; font:700 12px Roboto, Arial, sans-serif; }
+.rt-mapa-menu button.rt-mm-rem{ color:#ff8a7a; border-color:#5e1a1a; }
+.rt-mapa-menu button.rt-mm-rem:hover{ background:#4a1010; color:#ffd2ca; }
+.rt-mapa-aviso{ position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px); opacity:0; pointer-events:none; z-index:100001;
+  padding:9px 16px; border-radius:6px; background:#1a120a; border:1px solid #c9a24a; color:#ffe7a8; font:600 14px 'EB Garamond', serif; transition:opacity .2s, transform .2s; }
+.rt-mapa-aviso.on{ opacity:1; transform:translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce){ .map-icon-marker.rt-mi-caiu{ animation:none; } }
+
+/* ===== v7.7: vídeo no Enredo ===== */
+.rt-yt-lista{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+.enredo-entry-text + .rt-yt-lista{ margin-top:8px; }
+.rt-yt{ position:relative; width:100%; max-width:820px; aspect-ratio:16/9; border-radius:5px; overflow:hidden; background:#000;
+  border:1px solid var(--border-brown, #6b5426); box-shadow:0 3px 10px rgba(0,0,0,.45); }
+.rt-yt iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+/* caixas de adicionar do Enredo respeitam o "hidden" */
+#enredoAddArea [hidden]{ display:none !important; }
 
 </style>
 </body>
