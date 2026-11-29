@@ -65710,7 +65710,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "7.4";
+const RT_VERSAO_APP = "7.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -74407,6 +74407,13 @@ function rtGavSincroniza() {
   if (L && board) { const h = !!board.hidden; if (L.hidden !== h) L.hidden = h; }
   const tabs = document.getElementById("chatTabs");
   if (tabs) tabs.classList.toggle("rt-so-chat", currentRole !== "mestre");
+  // v7.5: os painéis dos lados acompanham a altura do painel do tabuleiro
+  try {
+    if (board && !board.hidden && window.innerWidth > 1100) {
+      const h = board.offsetHeight + "px";
+      [L, chat].forEach(p => { if (p && p.style.height !== h) p.style.height = h; });
+    } else [L, chat].forEach(p => { if (p && p.style.height) p.style.height = ""; });
+  } catch (e) {}
 }
 try { rtGavMonta(); } catch (e) { console.error("gavetas", e); }
 rtTique(() => { try { rtGavMonta(); rtGavSincroniza(); } catch (e) {} }, 800);
@@ -74414,6 +74421,7 @@ rtTique(() => { try { rtGavMonta(); rtGavSincroniza(); } catch (e) {} }, 800);
 // ---------- wiki e novidades ----------
 try {
   RT_NOVIDADES.unshift(
+    ["📐 Mesa alinhada", "Os botões do topo ficam todos do mesmo tamanho, em linhas centralizadas; o tabuleiro ocupa a largura toda do painel (alinhado com as barras de chefe e a moral) e os painéis dos lados têm a mesma altura dele."],
     ["🗄️ Painéis em gaveta", "O RESUMO DO TABULEIRO agora fica à esquerda e o chat à direita. Os dois recolhem para os lados como gavetas (botão « » no topo de cada um; clique na aba para abrir de novo)."],
     ["📦 Cobertura parcial", "Elementos novos de cenário: caixas de suprimentos e de munição, sacos de areia, ouriço antitanque, barris, escombros, mureta em ruínas e cogitador quebrado. Bloqueiam a passagem mas não a visão e, colados no alvo, têm 50% de chance de parar cada tiro. A porta ganhou cara de porta blindada do Imperium."]
   );
@@ -75538,6 +75546,24 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 .tray-coin.rt-cob-parcial{ background-size:contain !important; background-repeat:no-repeat; background-position:center; background-color:transparent; box-shadow:0 0 0 2px #c9a24a; }
 /* v7.0: arte dos elementos de cenário sem a moldura escura do bloco */
 .board-token.token-porta, .board-token.token-caixa_suprimentos, .board-token.token-caixa_municao, .board-token.token-sacos_areia, .board-token.token-ourico, .board-token.token-barris, .board-token.token-escombros, .board-token.token-mureta, .board-token.token-cogitador{ background-color:transparent !important; background-size:contain !important; background-repeat:no-repeat !important; background-position:center !important; box-shadow:none !important; border:0 !important; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+/* ===== v7.5: alinhamento da página ===== */
+/* botões do topo: todos do mesmo tamanho, em linhas centralizadas */
+.toolbar{ max-width:1340px !important; margin-left:auto; margin-right:auto; gap:8px !important; justify-content:center !important; }
+.toolbar > button{ flex:0 0 212px !important; width:212px !important; min-width:0 !important; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0 !important; }
+@media (max-width:1400px){ .toolbar{ max-width:900px !important; } }
+@media (max-width:760px){ .toolbar > button{ flex-basis:calc(50% - 6px) !important; width:calc(50% - 6px) !important; } }
+/* linha de botões do mestre em cima do tabuleiro: centralizada, a ordem sorteada numa linha própria embaixo */
+.mesa-fixed-top-actions{ justify-content:center !important; }
+.mesa-fixed-top-actions > #iniciativaTabuleiroHint, .mesa-fixed-top-actions > #boardSendHint{ order:99; flex:1 1 100%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; }
+.mesa-fixed-top-actions > #iniciativaTabuleiroHint:empty, .mesa-fixed-top-actions > #boardSendHint:empty{ display:none; }
+.mesa-fixed-toolbar{ justify-content:space-between; }
+/* tabuleiro: ocupa a largura toda do painel (as bordas do tabuleiro, das barras e da moral se alinham) */
+.live-board-wrap{ max-width:none !important; height:clamp(560px, 68vh, 840px) !important; }
+.rt-boss-bars.rt-boss-v66{ width:100% !important; box-sizing:border-box; }
+/* painéis laterais com a mesma altura do painel do tabuleiro */
+.mesa-fixed-body > .live-board-panel{ align-self:flex-start; }
+.mesa-fixed-body .rt-gaveta{ max-height:none !important; }
+.mesa-fixed-body .rt-gaveta-dir .chat-messages{ min-height:0; }
 
 /* ===== v7.3: o dado da mesa (cubo d100) num quadro embaixo da cena ===== */
 .rt-dado-quadro{ position:fixed; z-index:9420; width:210px; margin-left:-105px; padding:8px 10px 10px; border-radius:12px; pointer-events:none; box-sizing:border-box;
