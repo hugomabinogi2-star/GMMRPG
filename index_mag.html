@@ -65710,7 +65710,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "7.2";
+const RT_VERSAO_APP = "7.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -74437,7 +74437,7 @@ try {
 try { RT_NOVIDADES.unshift(["🖼️ Arte do cenário", "A porta blindada e os 8 elementos de cobertura parcial ganharam a arte pintada no tabuleiro."]); } catch (e) {}
 
 // =====================================================================================
-// VERSÃO 7.1 / 7.2 (contador de cogitador no lugar do cubo)
+// VERSÃO 7.1 / 7.3 (o dado da cena é o mesmo cubo d100 da mesa)
 // · Rolagem do dado animada antes da cena: um quadrado embaixo da janela da cena, centralizado,
 //   onde o dado d100 rola, quica e para no resultado (verde se deu certo para quem age, vermelho se
 //   não). Só depois disso a cena acontece.
@@ -74451,66 +74451,103 @@ try { RT_NOVIDADES.unshift(["🖼️ Arte do cenário", "A porta blindada e os 8
     return o;
   };
 }
-// ---------- v7.2: contador de cogitador (dois rolos: dezenas e unidades) + régua de 1 a 100 ----------
-// (sem setInterval: aqui ele vira o relógio único da página e não pararia)
-const RT_DADO_H = 30;                    // altura de um dígito no rolo
-const RT_DADO_VOLTAS = 3;                // voltas completas antes de parar
+// ---------- v7.3: o dado da cena é o MESMO dado da mesa (cubo d100 que ricocheteia), num quadro embaixo da cena ----------
+// (sem setInterval: no build ele vira o relógio único da página e não pararia)
 const rtEspera = ms => new Promise(r => setTimeout(r, ms));
-function rtDadoQuadro(C) {
-  let q = C.el.querySelector(".rt-dado-quadro");
+// dois quadros embaixo da cena: o da ação (à esquerda) e o do dano (à direita, só se acertou)
+function rtDadoCaixa(C, tipo) {
+  const sel = ".rt-dado-quadro." + tipo;
+  let q = C.el.querySelector(sel);
   if (!q) {
-    const fita = Array.from({ length: (RT_DADO_VOLTAS + 1) * 10 + 1 }, (_, i) => "<i>" + (i % 10) + "</i>").join("");
-    q = document.createElement("div"); q.className = "rt-dado-quadro";
-    q.innerHTML = '<div class="rt-dado-topo"><span class="rt-dado-k"></span><span class="rt-dado-cog">⚙</span></div>'
-      + '<div class="rt-dado-rolos"><div class="rt-dado-rolo"><div class="rt-dado-fita">' + fita + '</div></div><div class="rt-dado-rolo"><div class="rt-dado-fita">' + fita + "</div></div></div>"
-      + '<div class="rt-dado-regua"><div class="rt-dado-zona"></div><div class="rt-dado-marca"></div><div class="rt-dado-ponteiro"></div></div>'
-      + '<div class="rt-dado-alvo"></div>';
+    q = document.createElement("div"); q.className = "rt-dado-quadro " + tipo;
+    q.innerHTML = '<div class="rt-dado-arena"></div><div class="rt-d100-cap rt-dado-cap"></div>';
     C.el.appendChild(q);
   }
-  const r = C.caixa.getBoundingClientRect();
-  q.style.left = (r.left + r.width / 2) + "px";
-  q.style.top = Math.min(window.innerHeight - 150, r.bottom + 12) + "px";
+  rtDadoPosiciona(C);
   return q;
 }
+function rtDadoPosiciona(C) {
+  const r = C.caixa.getBoundingClientRect(), meio = r.left + r.width / 2;
+  // a caixa da cena entra com escala menor e depois a câmera aproxima: usa a maior borda de baixo (normal ou com zoom)
+  const nominal = (parseFloat(C.caixa.style.top) || (r.top + r.height / 2)) + C.caixa.offsetHeight / 2;
+  const baixo = Math.max(nominal, r.bottom);
+  C.el.querySelectorAll(".rt-dado-quadro").forEach(q => {
+    const d = window.innerWidth < 640 ? 90 : 118, dx = q.classList.contains("dano") ? d : -d;
+    q.style.left = (meio + dx) + "px";
+    q.style.top = Math.max(8, Math.min(window.innerHeight - (q.offsetHeight || 170) - 8, baixo + 34)) + "px";
+  });
+}
+const rtDadoQuadro = C => rtDadoCaixa(C, "acao");
+// acompanha a câmera da cena enquanto os quadros estão na tela
+function rtDadoSegue(C) {
+  if (C.__dadoSegue) return; C.__dadoSegue = true;
+  const passo = () => { if (!C.el || !C.el.isConnected || !C.el.querySelector(".rt-dado-quadro")) { C.__dadoSegue = false; return; } rtDadoPosiciona(C); requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+function rtDadoCubo(arena, cor, cls) {
+  arena.innerHTML = "";
+  const die = buildCubeDieEl("rt-d10 rt-d100" + (cls ? " " + cls : ""));
+  die.style.setProperty("--die-color", cor);
+  try { die.style.setProperty("--die-glow", hexToRgba(cor, .55)); } catch (e) {}
+  die.classList.add("ricochet"); cubeOf(die).classList.add("rolling");
+  arena.appendChild(die);
+  return die;
+}
+async function rtDadoGira(q, die, sorteia, final, ms) {
+  let rolando = true;
+  const tic = () => { if (!rolando) return; die.querySelectorAll(".cube-face").forEach(f => { f.textContent = String(sorteia()); }); try { playDiceTick(); } catch (e) {} setTimeout(tic, 65); };
+  tic();
+  await animateDiceRicochet(q.querySelector(".rt-dado-arena"), [die], ms);
+  rolando = false;
+  die.classList.remove("ricochet");
+  const cb = cubeOf(die); cb.classList.remove("rolling", "settle"); void die.offsetWidth; cb.classList.add("settle");
+  die.querySelectorAll(".cube-face").forEach(f => { f.textContent = String(final); });
+  rtSetD10Face(die, String(final));
+}
+const rtDadoRapido = () => (typeof RTV_REDUZ !== "undefined" && RTV_REDUZ) || (typeof RT_PREFS !== "undefined" && RT_PREFS.semAnim);
 async function rtDadoRola(C, val) {
   if (!C || !C.el || !C.el.isConnected || !val || !val.dice) return;
-  const q = rtDadoQuadro(C);
+  C.el.querySelectorAll(".rt-dado-quadro.dano").forEach(x => x.remove());
+  const q = rtDadoCaixa(C, "acao"), cap = q.querySelector(".rt-dado-cap");
   const v = Math.max(1, Math.min(100, Math.round(+val.dice) || 1));
-  const dez = Math.floor(v / 10) % 10, uni = v % 10;            // 100 aparece como 00
   const ok = val.outcome === "acerto";
-  const acerto = !val.dk || val.dk === "Acerto";
-  const K = { Acerto: "TESTE DE ACERTO", Esquiva: "TESTE DE ESQUIVA", Aparar: "TESTE DE APARAR" }[val.dk] || "1D100";
-  q.querySelector(".rt-dado-k").textContent = K;
-  const alvo = val.da != null ? Math.max(0, Math.min(100, +val.da)) : null;
-  q.querySelector(".rt-dado-alvo").textContent = alvo != null ? (acerto ? "PRECISA DE " + alvo + " OU MENOS" : "A DEFESA PRECISA DE " + alvo + " OU MENOS") : "";
-  // régua: a faixa até o alvo é boa para quem age no acerto e ruim na esquiva/aparar
-  const zona = q.querySelector(".rt-dado-zona"), marca = q.querySelector(".rt-dado-marca"), pont = q.querySelector(".rt-dado-ponteiro");
-  zona.style.width = (alvo != null ? alvo : 0) + "%"; zona.classList.toggle("ruim", !acerto); marca.style.left = (alvo != null ? alvo : 0) + "%";
-  marca.hidden = zona.hidden = alvo == null;
-  pont.style.left = "0%";
-  q.classList.remove("ok", "falha", "parou", "sai", "rolando"); void q.offsetWidth; q.classList.add("on", "rolando");
-  const rapido = (typeof RTV_REDUZ !== "undefined" && RTV_REDUZ) || (typeof RT_PREFS !== "undefined" && RT_PREFS.semAnim);
-  const fitas = q.querySelectorAll(".rt-dado-fita");
-  const fim = (d, i) => -((RT_DADO_VOLTAS + (i ? 0 : -1)) * 10 + d) * RT_DADO_H;
-  const t1 = rapido ? 120 : rtCenaMs(900), t2 = rapido ? 160 : rtCenaMs(1350);
-  try { playVushSound && playVushSound(); } catch (e) {}
-  [[fitas[0], dez, t1, 0], [fitas[1], uni, t2, 1]].forEach(([f, d, t, i]) => {
-    f.getAnimations && f.getAnimations().forEach(a => a.cancel());
-    const y = fim(d, i);
-    f.style.transform = "translateY(" + y + "px)";
-    try { f.animate([{ transform: "translateY(0)", filter: "blur(2px)" }, { transform: "translateY(" + (y - RT_DADO_H * .35) + "px)", filter: "blur(.6px)", offset: .88 }, { transform: "translateY(" + y + "px)", filter: "blur(0)" }], { duration: t, easing: "cubic-bezier(.15,.55,.25,1)" }); } catch (e) {}
-  });
-  // ponteiro: passeia pela régua e para no resultado junto com o rolo das unidades
-  try { pont.animate([{ left: "0%" }, { left: Math.min(100, v + 18) + "%", offset: .55 }, { left: Math.max(0, v - 6) + "%", offset: .8 }, { left: v + "%" }], { duration: t2, easing: "ease-out" }); } catch (e) {}
-  pont.style.left = v + "%";
-  setTimeout(() => { try { fitas[0].parentElement.classList.add("travou"); playChiimSound && playChiimSound(); } catch (e) {} }, t1);
-  await rtEspera(t2);
-  fitas[1].parentElement.classList.add("travou");
-  q.classList.remove("rolando"); q.classList.add("parou", ok ? "ok" : "falha");
-  try { (ok ? playBlingSound : playVushSound)(); } catch (e) {}
-  await rtEspera(rapido ? 250 : rtCenaMs(650));
-  q.classList.add("sai");
-  setTimeout(() => q.querySelectorAll(".rt-dado-rolo").forEach(r => r.classList.remove("travou")), 400);
+  const K = { Acerto: "ACERTO", Esquiva: "ESQUIVA", Aparar: "APARAR" }[val.dk] || "D100";
+  let cor = "#e0b656"; try { cor = DEITY_EYE_COLOR[val.deidade] || cor; } catch (e) {}
+  const die = rtDadoCubo(q.querySelector(".rt-dado-arena"), cor);
+  cap.className = "rt-d100-cap rt-dado-cap";
+  cap.textContent = K + (val.da != null ? " · alvo " + val.da : "");
+  q.classList.remove("ok", "falha", "sai"); void q.offsetWidth; q.classList.add("on");
+  rtDadoPosiciona(C); rtDadoSegue(C);
+  const rap = rtDadoRapido();
+  await rtDadoGira(q, die, () => 1 + Math.floor(Math.random() * 100), v, rap ? 200 : rtCenaMs(1150));
+  die.classList.toggle("hit-glow", ok); die.classList.toggle("miss-shadow", !ok);
+  const defesa = val.dk && val.dk !== "Acerto";
+  cap.textContent = K + ": " + v + (val.da != null ? " / " + val.da : "") + " — " + (ok ? (defesa ? "FALHOU A DEFESA" : "ACERTOU") : (defesa ? "DEFENDEU" : "ERROU"));
+  cap.classList.add(ok ? "ok" : "fail"); q.classList.add(ok ? "ok" : "falha");
+  try { if (ok) playChiimSound(); else playAttrSadSound(); } catch (e) {}
+  if (ok) await rtDadoDano(C, val, cor);
+  await rtEspera(rap ? 250 : rtCenaMs(600));
+  C.el.querySelectorAll(".rt-dado-quadro").forEach(x => x.classList.add("sai"));
+}
+// o dano: um dado com a faixa da arma, que para no valor rolado; embaixo, o que sobrou depois da armadura
+async function rtDadoDano(C, val, cor) {
+  const L = (Array.isArray(val.dd) ? val.dd : []).filter(d => d && d.v != null);
+  if (!L.length) return;
+  const q = rtDadoCaixa(C, "dano"), cap = q.querySelector(".rt-dado-cap");
+  const lo = L.reduce((s, d) => s + (+d.a || 0), 0), hi = L.reduce((s, d) => s + (+d.b || 0), 0);
+  const bruto = L.reduce((s, d) => s + (+d.v || 0), 0), fin = L.reduce((s, d) => s + (+d.f || 0), 0);
+  const crit = L.some(d => d.c);
+  const die = rtDadoCubo(q.querySelector(".rt-dado-arena"), crit ? "#ff5a2a" : "#c4161c", "dano-result");
+  cap.className = "rt-d100-cap rt-dado-cap";
+  cap.textContent = "DANO" + (L.length > 1 ? " · " + L.length + " TIROS" : "") + " · " + lo + "–" + hi;
+  q.classList.remove("ok", "falha", "sai", "crit"); void q.offsetWidth; q.classList.add("on");
+  rtDadoPosiciona(C);
+  const rap = rtDadoRapido();
+  await rtDadoGira(q, die, () => lo + Math.floor(Math.random() * Math.max(1, hi - lo + 1)), bruto, rap ? 200 : rtCenaMs(1000));
+  die.classList.add(crit ? "crit-hit" : "hit-glow");
+  cap.textContent = (crit ? "CRÍTICO! " : "DANO: ") + bruto + (L.length > 1 ? " (" + L.map(d => d.v).join("+") + ")" : "") + (fin !== bruto ? " → " + fin + " após a defesa" : "");
+  cap.classList.add("dano"); q.classList.add(crit ? "crit" : "ok");
+  try { playBlingSound(); } catch (e) {}
 }
 // o dado rola antes da câmera e da ação
 {
@@ -74534,14 +74571,14 @@ async function rtDadoRola(C, val) {
   const f = rtCenaMonta;
   rtCenaMonta = function () { const C = f.apply(this, arguments); try { C.__dadoFeito = false; } catch (e) {} return C; };
 }
-try { RT_NOVIDADES.unshift(["⚙️ Cogitador do d100", "O dado da cena virou um contador de cogitador: o rolo das dezenas trava primeiro, depois o das unidades, e o ponteiro para na régua de 1 a 100 ao lado da marca do que era preciso. Verde se deu certo para quem age, vermelho se não. Corrigido: os números não ficam mais trocando depois do resultado."]); } catch (e) {}
+try { RT_NOVIDADES.unshift(["🎲 Dado da mesa na cena", "Antes de cada ataque, o mesmo dado d100 das rolagens da mesa ricocheteia num quadro embaixo da janela da cena e para no resultado, com o alvo do teste. Verde se deu certo para quem age, vermelho se não. Se acertou, um segundo quadro à direita rola o dado de dano (faixa da arma, o valor rolado e quanto sobrou depois da defesa). Corrigido: os números não ficam mais trocando depois do resultado."]); } catch (e) {}
 {
   const f = rtWikiExtra;
   rtWikiExtra = function (cats) {
     f.apply(this, arguments);
     try {
       const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
-      if (it && it.html.indexOf("Dado animado:") < 0) it.html += `<p><b>Dado animado:</b> nos ataques, antes da cena acontecer, o d100 rola num contador de cogitador embaixo da janela da cena: o rolo das dezenas trava primeiro e depois o das unidades. Embaixo, uma régua de 1 a 100 mostra a faixa do que era preciso (no acerto, a faixa até o alvo é boa para quem ataca; na esquiva e no aparar, é a faixa da defesa) e o ponteiro para no resultado. O quadro fica verde se deu certo para quem age e vermelho se não. Depois a cena segue com o golpe ou o tiro.</p>`;
+      if (it && it.html.indexOf("Dado animado:") < 0) it.html += `<p><b>Dado animado:</b> nos ataques, antes da cena acontecer, o mesmo dado d100 das rolagens da mesa ricocheteia num quadro embaixo da janela da cena, mostrando qual teste foi rolado (acerto, esquiva ou aparar) e o alvo, e para no resultado. O quadro fica verde se deu certo para quem age e vermelho se não. Se o ataque acertou, um segundo quadro à direita rola o <b>dado de dano</b>: mostra a faixa da arma, para no valor rolado (com CRÍTICO! em laranja) e diz quanto sobrou depois da defesa do alvo; numa rajada, soma os tiros. Depois a cena segue com o golpe ou o tiro.</p>`;
     } catch (e) {}
   };
 }
@@ -74559,6 +74596,80 @@ window.addEventListener("resize", () => setTimeout(rtTabCentraliza, 60));
 {
   const tic = () => { rtTabCentraliza(); setTimeout(tic, 700); };
   setTimeout(tic, 1200);
+}
+
+// ---------- v7.2: tabuleiro centralizado (também quando o mapa fica menor que a área, no zoom menor) ----------
+function rtTabCentraliza() {
+  try {
+    const w = document.getElementById("liveBoardWrap"), sp = document.getElementById("liveBoardZoomSpacer"), o = document.getElementById("liveBoardOuter");
+    if (!w || !sp || !o || !w.clientWidth) return;
+    const sobra = w.clientWidth - o.offsetWidth - 4;
+    const L = sobra > 2 ? Math.floor(sobra / 2) + "px" : "0px";
+    if (sp.style.left !== L) sp.style.left = L;
+  } catch (e) {}
+}
+window.addEventListener("resize", () => setTimeout(rtTabCentraliza, 60));
+{
+  const tic = () => { rtTabCentraliza(); setTimeout(tic, 700); };
+  setTimeout(tic, 1200);
+}
+
+// ---------- v7.3: os dois d10 (relicário e culto da máquina) caem por cima do contador ----------
+const RT_D10 = (window.RT_IMG && window.RT_IMG.d10) || null;
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) { const r = f.apply(this, arguments); try { if (nome === "cena" && window.RT_IMG && window.RT_IMG.d10 && !RT_D10_OK()) { window.__rtD10 = window.RT_IMG.d10; rtD10Carrega(); } } catch (e) {} return r; };
+}
+const RT_D10_OK = () => !!(window.__rtD10 || RT_D10);
+function rtD10Carrega() { const D = window.__rtD10 || RT_D10; if (!D) return; ["dez", "uni"].forEach(k => (D[k] || []).forEach(u => { const i = new Image(); i.src = u; })); }
+rtD10Carrega();
+function rtD10Palco(q) {
+  let p = q.querySelector(".rt-d10-palco");
+  if (!p) {
+    p = document.createElement("div"); p.className = "rt-d10-palco";
+    p.innerHTML = '<div class="rt-d10 dez"><img alt=""><b></b></div><div class="rt-d10 uni"><img alt=""><b></b></div>';
+    q.insertBefore(p, q.firstChild);
+  }
+  return p;
+}
+function rtD10Joga(el, frames, num, dur, atraso) {
+  return new Promise(res => {
+    const im = el.querySelector("img"), n = el.querySelector("b");
+    n.textContent = num; el.classList.remove("parou"); el.style.opacity = "0";
+    setTimeout(() => {
+      el.style.opacity = "1";
+      const passos = frames.length - 1, dt = dur / passos;
+      let i = 0;
+      const troca = () => { im.src = frames[Math.min(i, passos)]; if (i < passos) { i++; setTimeout(troca, dt * (0.75 + i / passos * .5)); } else { el.classList.add("parou"); res(); } };
+      try {
+        el.animate([
+          { transform: "translate(70px, -70px) scale(.75)" },
+          { transform: "translate(22px, 0) scale(1)", offset: .32 },
+          { transform: "translate(10px, -16px)", offset: .5 },
+          { transform: "translate(3px, 0)", offset: .7 },
+          { transform: "translate(1px, -4px)", offset: .84 },
+          { transform: "translate(0, 0)" },
+        ], { duration: dur, easing: "linear", fill: "forwards" });
+      } catch (e) {}
+      troca();
+    }, atraso || 0);
+  });
+}
+{
+  const f = rtDadoRola;
+  rtDadoRola = async function (C, val) {
+    const D = window.__rtD10 || RT_D10;
+    if (!D || !D.dez || !D.uni || !C || !C.el || !val || !val.dice) return f.apply(this, arguments);
+    let q = rtDadoQuadro(C); q.classList.add("com-d10");
+    const p = rtD10Palco(q); q = rtDadoQuadro(C);
+    const v = Math.max(1, Math.min(100, Math.round(+val.dice) || 1));
+    const dez = Math.floor(v / 10) % 10, uni = v % 10;
+    const rapido = (typeof RTV_REDUZ !== "undefined" && RTV_REDUZ) || (typeof RT_PREFS !== "undefined" && RT_PREFS.semAnim);
+    const d1 = rapido ? 120 : rtCenaMs(900), d2 = rapido ? 160 : rtCenaMs(1000);
+    rtD10Joga(p.querySelector(".dez"), D.dez, dez + "0", d1, 0);
+    rtD10Joga(p.querySelector(".uni"), D.uni, String(uni), d2, rapido ? 0 : rtCenaMs(300));
+    return f.apply(this, arguments);       // o contador roda junto e trava no mesmo ritmo
+  };
 }
 
 rtInit();
@@ -75428,41 +75539,29 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 /* v7.0: arte dos elementos de cenário sem a moldura escura do bloco */
 .board-token.token-porta, .board-token.token-caixa_suprimentos, .board-token.token-caixa_municao, .board-token.token-sacos_areia, .board-token.token-ourico, .board-token.token-barris, .board-token.token-escombros, .board-token.token-mureta, .board-token.token-cogitador{ background-color:transparent !important; background-size:contain !important; background-repeat:no-repeat !important; background-position:center !important; box-shadow:none !important; border:0 !important; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
 
-/* ===== v7.2: contador de cogitador do d100 embaixo da cena ===== */
-.rt-dado-quadro{ position:fixed; z-index:9420; width:236px; margin-left:-118px; padding:7px 12px 8px; border-radius:10px; pointer-events:none; box-sizing:border-box;
-  background:linear-gradient(180deg, #3a2a14, #1a1209 40%, #0d0906); border:2px solid #b8892e;
-  box-shadow:0 8px 24px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,220,140,.25), inset 0 0 18px rgba(0,0,0,.7);
+/* ===== v7.3: o dado da mesa (cubo d100) num quadro embaixo da cena ===== */
+.rt-dado-quadro{ position:fixed; z-index:9420; width:210px; margin-left:-105px; padding:8px 10px 10px; border-radius:12px; pointer-events:none; box-sizing:border-box;
+  background:radial-gradient(circle at 50% 35%, #2a1e10, #0b0704 75%); border:2px solid #c9a24a;
+  box-shadow:0 8px 24px rgba(0,0,0,.75), inset 0 0 18px rgba(0,0,0,.8), 0 0 14px rgba(201,162,74,.35);
   opacity:0; transform:translateY(14px) scale(.88); transition:opacity .22s, transform .3s cubic-bezier(.2,1.3,.4,1), box-shadow .3s, border-color .3s;
-  display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+  display:flex; flex-direction:column; align-items:center; gap:4px; }
 .rt-dado-quadro.on{ opacity:1; transform:none; }
-.rt-dado-quadro.sai{ opacity:.8; transform:scale(.82); }
+.rt-dado-quadro.sai{ opacity:.7; transform:scale(.8); }
 .rt-cena.sai .rt-dado-quadro{ opacity:0; }
-.rt-dado-topo{ display:flex; justify-content:space-between; align-items:center; font:700 10px 'Cinzel', serif; letter-spacing:.12em; color:#e0b656; }
-.rt-dado-cog{ font-size:14px; color:#b8892e; display:inline-block; }
-.rt-dado-quadro.rolando .rt-dado-cog{ animation:rtDadoCog .6s linear infinite; }
-@keyframes rtDadoCog{ to{ transform:rotate(360deg); } }
-.rt-dado-rolos{ display:flex; justify-content:center; gap:6px; }
-.rt-dado-rolo{ position:relative; width:46px; height:30px; overflow:hidden; border-radius:5px; border:2px solid #6b5426;
-  background:linear-gradient(180deg, #050a05, #0f1d10 50%, #050a05); box-shadow:inset 0 0 10px #000; }
-.rt-dado-rolo::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.75), transparent 30%, transparent 70%, rgba(0,0,0,.75)); pointer-events:none; }
-.rt-dado-fita{ display:flex; flex-direction:column; will-change:transform; }
-.rt-dado-fita i{ display:block; height:30px; line-height:30px; text-align:center; font:900 24px/30px 'Courier New', monospace; font-style:normal; color:#57ff7a; text-shadow:0 0 6px rgba(87,255,122,.8); }
-.rt-dado-rolo.travou{ border-color:#e0b656; animation:rtDadoTrava .3s ease-out; }
-@keyframes rtDadoTrava{ 0%{ transform:translateY(0); } 40%{ transform:translateY(3px); } 100%{ transform:none; } }
-.rt-dado-regua{ position:relative; height:10px; border-radius:5px; background:#2a1414; border:1px solid #5a4421; overflow:visible; }
-.rt-dado-zona{ position:absolute; left:0; top:0; bottom:0; border-radius:5px 0 0 5px; background:linear-gradient(90deg, #1f6a2a, #3fc256); }
-.rt-dado-zona.ruim{ background:linear-gradient(90deg, #6a1f1f, #c2443f); }
-.rt-dado-marca{ position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; background:#ffe7a8; box-shadow:0 0 4px #ffe7a8; }
-.rt-dado-ponteiro{ position:absolute; top:-7px; width:0; height:0; margin-left:-6px; border-left:6px solid transparent; border-right:6px solid transparent; border-top:9px solid #fff; filter:drop-shadow(0 1px 1px #000); }
-.rt-dado-alvo{ text-align:center; font:700 9px Georgia, serif; letter-spacing:.06em; color:#a8915e; }
+.rt-dado-arena{ position:relative; width:100%; height:104px; display:flex; align-items:center; justify-content:center; }
+.rt-dado-arena .dice-result{ margin:0; }
+.rt-dado-quadro .rt-dado-cap{ margin-top:0; font-size:12px !important; max-width:190px !important; line-height:1.2; text-align:center; color:#e8dcc0; }
+.rt-dado-quadro .rt-dado-cap.ok{ color:#9be37f; } .rt-dado-quadro .rt-dado-cap.fail{ color:#ff7a6a; }
 .rt-dado-quadro.ok{ border-color:#5fd35a; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 22px 4px rgba(95,211,90,.6); }
-.rt-dado-quadro.ok .rt-dado-fita i{ color:#b8ffb0; }
 .rt-dado-quadro.falha{ border-color:#ff4a36; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 22px 4px rgba(255,74,54,.6); }
-.rt-dado-quadro.falha .rt-dado-fita i{ color:#ff9a8a; text-shadow:0 0 6px rgba(255,80,60,.8); }
-.rt-dado-quadro.falha .rt-dado-rolo{ background:linear-gradient(180deg, #0a0505, #1d0f0f 50%, #0a0505); }
-@media (max-width:640px){ .rt-dado-quadro{ width:200px; margin-left:-100px; } }
 /* v7.2: tabuleiro centralizado na área livre */
 .live-board-wrap{ margin-left:auto !important; margin-right:auto !important; width:100%; box-sizing:border-box; }
+/* v7.4: quadro do dano à direita do quadro da ação */
+.rt-dado-quadro.dano .rt-dado-cap.dano{ color:#ffb08a; }
+.rt-dado-quadro.dano.ok{ border-color:#d8433a; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 20px 4px rgba(216,67,58,.55); }
+.rt-dado-quadro.dano.crit{ border-color:#ff8a2a; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 26px 6px rgba(255,120,40,.75); }
+.rt-dado-quadro.dano.crit .rt-dado-cap{ color:#ffc36b; }
+@media (max-width:640px){ .rt-dado-quadro{ width:170px; margin-left:-85px; } }
 
 </style>
 </body>
