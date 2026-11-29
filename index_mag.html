@@ -12494,6 +12494,7 @@ label: "Forte com Paliçada",
 img: "https://raw.githubusercontent.com/hugomabinogi2-star/GMMRPG/main/40K/assets/forte.webp"
 } ];
 const LEGACY_BLOCK_KINDS = [ "marmore", "tijolo", "marrom", "vermelho", "turquesa", "jade", "marmore1", "marmore2", "marmore3", "tijolo1", "tijolo2", "tijolo3", "marrom1", "marrom2", "marrom3", "vermelho1", "vermelho2", "vermelho3", "turquesa1", "turquesa2", "turquesa3", "jade1", "jade2", "jade3" ];
+var RT_COB_PARCIAL = new Set([ "barreira_meia" ]);
 const BLOCK_KIND_SET = new Set(OBSTACLE_KINDS.map((k => k.kind)).concat(LEGACY_BLOCK_KINDS));
 function isBlockKind(kind) {
 return BLOCK_KIND_SET.has(kind);
@@ -12502,7 +12503,7 @@ function isHiddenBlockKind(kind) {
 return kind === "barreira" || kind === "barreira_meia";
 }
 function isSightBlockKind(kind) {
-return isBlockKind(kind) && kind !== "barreira_meia";
+return isBlockKind(kind) && !RT_COB_PARCIAL.has(kind);
 }
 const CHEST_KINDS = [ {
 kind: "bau_madeira",
@@ -32141,7 +32142,7 @@ for (let i = 0; i < cells.length - 1; i++) {
 const [r, c] = cells[i];
 const occ = pool[rtBoardKeyOf(r, c)];
 if (!occ || !isBlockKind(occ.kind) || occ.id === att.id || occ.id === tgt.id) continue;
-if (occ.kind === "barreira_meia") {
+if (RT_COB_PARCIAL.has(occ.kind)) {
 if (rtDistTokCell(tgt, r, c) <= 1) out.pct = Math.max(out.pct, 50);
 } else {
 out.bloqueada = true;
@@ -44641,7 +44642,7 @@ let melhor = 0;
 for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
 const o = rtTokenPool()[rtBoardKeyOf(p.r + dr, p.c + dc)];
 if (!o) continue;
-if (o.kind === "barreira_meia") melhor = Math.max(melhor, 1); else if (typeof isSightBlockKind === "function" && isSightBlockKind(o.kind)) melhor = 2;
+if (RT_COB_PARCIAL.has(o.kind)) melhor = Math.max(melhor, 1); else if (typeof isSightBlockKind === "function" && isSightBlockKind(o.kind)) melhor = 2;
 }
 return melhor;
 }
@@ -52044,7 +52045,7 @@ for (let i = 0; i < cells.length - 1; i++) {
 const [r, c] = cells[i];
 const o = rtTokenPool()[rtBoardKeyOf(r, c)];
 if (!o || !isBlockKind(o.kind)) continue;
-if (o.kind === "barreira_meia") {
+if (RT_COB_PARCIAL.has(o.kind)) {
 if (rtDistTokCell(alvo, r, c) <= 1) pct = Math.max(pct, 50);
 } else return 100;
 }
@@ -52061,7 +52062,7 @@ const cells = computeLineCells(p.r, p.c, r, c);
 for (let i = 1; i < cells.length - 1; i++) {
 const o = rtTokenPool()[rtBoardKeyOf(cells[i][0], cells[i][1])];
 if (o && isBlockKind(o.kind)) {
-s += o.kind === "barreira_meia" ? chebyshevDist(cells[i][0], cells[i][1], r, c) <= 1 ? .5 : 0 : 1;
+s += RT_COB_PARCIAL.has(o.kind) ? chebyshevDist(cells[i][0], cells[i][1], r, c) <= 1 ? .5 : 0 : 1;
 break;
 }
 }
@@ -52256,7 +52257,7 @@ if (!pp) return false;
 const cells = computeLineCells(pp[0].r, pp[0].c, pp[1].r, pp[1].c);
 for (let i = 1; i < cells.length - 1; i++) {
 const o = rtTokenPool()[rtBoardKeyOf(cells[i][0], cells[i][1])];
-if (o && isBlockKind(o.kind) && o.kind !== "barreira_meia") return false;
+if (o && isBlockKind(o.kind) && !RT_COB_PARCIAL.has(o.kind)) return false;
 }
 return true;
 }
@@ -65709,7 +65710,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "6.8";
+const RT_VERSAO_APP = "6.9";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -74269,6 +74270,171 @@ rtDecorateBossBars = function (grid) {
 try { RT_NOVIDADES.unshift(["👑 Barras de chefe compactas", "As barras de vida dos chefes e veículos ficam lado a lado e menores: inimigos à esquerda, aliados à direita (uma só fica no centro)."]); } catch (e) {}
 try { RT_NOVIDADES.unshift(["🛞 Encontro com veículo", "O montador de encontro ganhou a opção COM VEÍCULO, igual à do chefe: coloca o tanque da facção no encontro."]); } catch (e) {}
 
+// =====================================================================================
+// VERSÃO 6.9
+// · Tabuleiro: o RESUMO DO TABULEIRO vai para um painel à esquerda; à direita fica o chat
+//   (e, só para o mestre, o gerenciador do tabuleiro). Os dois painéis recolhem para os lados
+//   como gavetas (o da esquerda para a esquerda, o da direita para a direita).
+// · Cenário: porta com cara de Warhammer 40k e elementos de COBERTURA PARCIAL (caixas, sacos de
+//   areia, ouriço antitanque, barris, escombros, mureta, cogitador): bloqueiam a passagem, não
+//   bloqueiam a visão e, colados no alvo, têm 50% de chance de parar cada tiro.
+// =====================================================================================
+
+// ---------- elementos de cenário ----------
+const rtSvgUrl = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + s + "</svg>");
+const RT_CEN_SOMBRA = '<ellipse cx="50" cy="86" rx="40" ry="9" fill="#000" opacity=".45"/>';
+const RT_CEN_SVG = {
+  porta: rtSvgUrl('<rect x="6" y="6" width="88" height="88" rx="6" fill="#2b2a28" stroke="#111" stroke-width="3"/><rect x="12" y="12" width="76" height="76" fill="#4a4c4f" stroke="#151515" stroke-width="2"/>'
+    + '<rect x="12" y="12" width="37" height="76" fill="#55585c"/><rect x="51" y="12" width="37" height="76" fill="#505357"/>'
+    + '<g fill="#e0b22a">' + [0, 1, 2, 3, 4].map(i => '<path d="M' + (12 + i * 16) + ' 74 l10 0 l-10 14 l-10 0 z"/>').join("") + '</g><rect x="12" y="74" width="76" height="2" fill="#151515"/>'
+    + '<line x1="50" y1="12" x2="50" y2="88" stroke="#151515" stroke-width="3"/><path d="M50 26 l-16 6 l8 2 l-8 4 l16 -2 l16 2 l-8 -4 l8 -2 z" fill="#c9a24a" stroke="#3a2a10" stroke-width="1"/><circle cx="50" cy="30" r="3.5" fill="#c9a24a"/>'
+    + '<rect x="44" y="46" width="12" height="10" rx="2" fill="#7a1010" stroke="#151515"/><circle cx="50" cy="51" r="2.5" fill="#ff4a3a"/>'),
+  caixa_suprimentos: rtSvgUrl(RT_CEN_SOMBRA + '<path d="M18 34 L50 22 L82 34 L82 74 L50 86 L18 74 Z" fill="#5d6a33" stroke="#1d200f" stroke-width="3"/><path d="M18 34 L50 46 L82 34" fill="none" stroke="#1d200f" stroke-width="3"/><path d="M50 46 L50 86" stroke="#1d200f" stroke-width="3"/>'
+    + '<path d="M18 34 L50 22 L82 34 L50 46 Z" fill="#76853f"/><path d="M50 46 L82 34 L82 74 L50 86 Z" fill="#4d5829"/><path d="M27 58 l14 5 M27 66 l14 5" stroke="#d8cfa0" stroke-width="3"/><path d="M58 60 l16 -6 M58 70 l16 -6" stroke="#2a2f14" stroke-width="3"/>'),
+  caixa_municao: rtSvgUrl(RT_CEN_SOMBRA + '<path d="M14 42 L50 30 L86 42 L86 72 L50 84 L14 72 Z" fill="#3c4a2a" stroke="#141a0d" stroke-width="3"/><path d="M14 42 L50 30 L86 42 L50 54 Z" fill="#4f5f36"/><path d="M50 54 L86 42 L86 72 L50 84 Z" fill="#33401f"/>'
+    + '<path d="M14 54 L50 66 L86 54" stroke="#e0b22a" stroke-width="5" fill="none"/><path d="M34 40 l10 -3 l2 3 l-10 3 z M56 37 l10 3 l-2 3 l-10 -3 z" fill="#9a9a90"/>'),
+  sacos_areia: rtSvgUrl(RT_CEN_SOMBRA + [[30, 72], [50, 74], [70, 72], [40, 58], [60, 58], [50, 44]].map(([x, y]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="15" ry="9" fill="#b39a6a" stroke="#4a3a22" stroke-width="2.5"/><path d="M' + (x - 9) + " " + (y - 2) + " q9 5 18 0" + '" stroke="#7a6440" stroke-width="1.5" fill="none"/>').join("")),
+  ourico: rtSvgUrl(RT_CEN_SOMBRA + '<g stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"><path d="M20 82 L64 22 L72 26 L30 86 Z" fill="#5a5d62"/><path d="M80 82 L36 22 L28 26 L70 86 Z" fill="#6b6f75"/><path d="M14 58 L86 58 L86 66 L14 66 Z" fill="#4c4f54"/></g><path d="M24 80 L62 28" stroke="#8a4a20" stroke-width="2" opacity=".7"/>'),
+  barris: rtSvgUrl(RT_CEN_SOMBRA + [[36, "#8a1c14"], [64, "#a8321f"]].map(([x, c]) => '<rect x="' + (x - 15) + '" y="30" width="30" height="52" rx="5" fill="' + c + '" stroke="#1a0a06" stroke-width="3"/><ellipse cx="' + x + '" cy="31" rx="15" ry="5" fill="#5a1410" stroke="#1a0a06" stroke-width="2"/><rect x="' + (x - 15) + '" y="44" width="30" height="4" fill="#2a1a10"/><rect x="' + (x - 15) + '" y="66" width="30" height="4" fill="#2a1a10"/><path d="M' + (x - 6) + ' 52 l6 8 l6 -8 z" fill="#e0b22a"/>').join("")),
+  escombros: rtSvgUrl(RT_CEN_SOMBRA + '<path d="M12 84 L22 58 L36 62 L44 40 L60 46 L70 34 L84 56 L88 84 Z" fill="#6a6560" stroke="#1d1b19" stroke-width="3"/><path d="M28 70 l12 -4 l4 8 z M56 60 l10 -2 l2 10 z M70 70 l8 2 l-2 8 z" fill="#8a847c" stroke="#1d1b19" stroke-width="1.5"/>'
+    + '<path d="M46 44 L52 18 M62 46 L74 22" stroke="#7a4a2a" stroke-width="3"/><path d="M30 80 l10 -8 l12 6" stroke="#3a3632" stroke-width="2" fill="none"/>'),
+  mureta: rtSvgUrl(RT_CEN_SOMBRA + '<path d="M10 82 L10 46 L22 46 L22 38 L34 38 L34 50 L46 50 L46 36 L58 36 L58 52 L70 52 L70 44 L80 44 L80 58 L90 64 L90 82 Z" fill="#7a7266" stroke="#1d1b19" stroke-width="3"/>'
+    + '<path d="M10 60 L90 60 M10 72 L90 72 M28 60 L28 72 M52 60 L52 72 M74 60 L74 72 M40 72 L40 82 M64 72 L64 82" stroke="#3e3a34" stroke-width="2"/><path d="M40 50 q6 -10 12 0 l0 10 l-12 0 z" fill="#2a2622"/>'),
+  cogitador: rtSvgUrl(RT_CEN_SOMBRA + '<path d="M20 84 L20 40 L36 26 L80 26 L80 84 Z" fill="#3c3a36" stroke="#151412" stroke-width="3"/><rect x="40" y="32" width="34" height="24" fill="#0e2a14" stroke="#151412" stroke-width="2"/>'
+    + '<path d="M44 38 h14 M44 44 h22 M44 50 h10" stroke="#57ff7a" stroke-width="2.5" opacity=".9"/><path d="M60 40 l8 10 l-12 -2 z" fill="#0b0b0b" opacity=".7"/><g fill="#c9a24a"><circle cx="30" cy="50" r="3"/><circle cx="30" cy="60" r="3"/></g><rect x="40" y="62" width="34" height="14" fill="#2a2824" stroke="#151412" stroke-width="2"/><path d="M28 30 q-10 -8 -6 -18" stroke="#5a5650" stroke-width="3" fill="none"/>'),
+};
+const RT_CEN_NOVOS = [
+  { kind: "caixa_suprimentos", label: "Caixa de Suprimentos" },
+  { kind: "caixa_municao", label: "Caixa de Munição" },
+  { kind: "sacos_areia", label: "Sacos de Areia" },
+  { kind: "ourico", label: "Ouriço Antitanque" },
+  { kind: "barris", label: "Barris de Prometeu" },
+  { kind: "escombros", label: "Escombros" },
+  { kind: "mureta", label: "Mureta em Ruínas" },
+  { kind: "cogitador", label: "Cogitador Quebrado" },
+];
+const RT_CEN_IMG = Object.assign({}, (window.RT_IMG && window.RT_IMG.cenario_obj) || {});    // arte gerada (quando chegar)
+function rtCenImg(kind) { return RT_CEN_IMG[kind] || RT_CEN_SVG[kind] || null; }
+RT_CEN_NOVOS.forEach(o => {
+  if (!OBSTACLE_KINDS.some(k => k.kind === o.kind)) OBSTACLE_KINDS.push({ kind: o.kind, label: o.label, img: rtCenImg(o.kind), resizable: false, parcial: true });
+  BLOCK_KIND_SET.add(o.kind); RT_COB_PARCIAL.add(o.kind);
+});
+{ const p = OBSTACLE_KINDS.find(k => k.kind === "porta"); if (p) { p.imgAntiga = p.img; p.img = rtCenImg("porta"); p.label = "Porta Blindada"; } }
+function rtCenAtualizaImgs() {
+  OBSTACLE_KINDS.forEach(k => { const u = rtCenImg(k.kind); if (u && (k.parcial || k.kind === "porta")) k.img = u; });
+  try { renderObstacleCoins(); } catch (e) {}
+}
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) {
+    const r = f.apply(this, arguments);
+    try { if (nome === "cena" && window.RT_IMG && window.RT_IMG.cenario_obj) { Object.assign(RT_CEN_IMG, window.RT_IMG.cenario_obj); rtCenAtualizaImgs(); } } catch (e) {}
+    return r;
+  };
+}
+// a bandeja: dica certa para os elementos de cobertura parcial
+{
+  const f = renderObstacleCoins;
+  renderObstacleCoins = function () {
+    const r = f.apply(this, arguments);
+    try {
+      boardObstacleCoins.querySelectorAll(".tray-coin").forEach(c => {
+        const nm = (c.parentElement.querySelector(".tray-coin-name") || {}).textContent || "";
+        const k = OBSTACLE_KINDS.find(o => o.label === nm);
+        if (k && k.parcial) { c.title = "Arraste para o tabuleiro (ocupa 1 casa, visível para todos) — COBERTURA PARCIAL: bloqueia a passagem, não bloqueia a visão e, colado no alvo, tem 50% de chance de parar cada tiro. Pode repetir quantas vezes quiser."; c.classList.add("rt-cob-parcial"); }
+      });
+    } catch (e) {}
+    return r;
+  };
+}
+try { renderObstacleCoins(); } catch (e) {}
+try {
+  const ph = document.querySelector("#boardPanelBlocos > .board-tray-hint");
+  if (ph && ph.textContent.indexOf("Cobertura parcial") < 0) ph.insertAdjacentHTML("beforeend", " <b>Cobertura parcial</b> (caixas, sacos de areia, ouriço, barris, escombros, mureta, cogitador): visíveis para todos, bloqueiam a passagem mas não a visão e, colados no alvo, têm 50% de chance de parar cada tiro.");
+} catch (e) {}
+
+// ---------- painéis laterais em gaveta ----------
+const RT_GAV = (() => { try { return JSON.parse(localStorage.getItem("rtGavetas") || "{}") || {}; } catch (e) { return {}; } })();
+function rtGavSalva() { try { localStorage.setItem("rtGavetas", JSON.stringify(RT_GAV)); } catch (e) {} }
+function rtGavAplica(painel, lado) {
+  if (!painel) return;
+  const f = !!RT_GAV[lado];
+  painel.classList.toggle("rt-gaveta-fechada", f);
+  const b = painel.querySelector(".rt-gaveta-alca");
+  if (b) { b.textContent = lado === "esq" ? (f ? "»" : "«") : (f ? "«" : "»"); b.title = f ? "Abrir" : "Recolher para o lado"; }
+}
+function rtGavToggle(lado) {
+  RT_GAV[lado] = !RT_GAV[lado]; rtGavSalva();
+  rtGavAplica(lado === "esq" ? document.getElementById("rtResumoPanel") : document.getElementById("chatPanel"), lado);
+  setTimeout(() => { try { window.dispatchEvent(new Event("resize")); } catch (e) {} }, 420);
+}
+function rtGavMonta() {
+  const body = document.getElementById("mesaFixedBody"), board = document.getElementById("liveBoardPanel"), chat = document.getElementById("chatPanel"), res = document.getElementById("fichaSummaryTabBody");
+  if (!body || !board || !chat || !res) return;
+  // esquerda: resumo do tabuleiro
+  let L = document.getElementById("rtResumoPanel");
+  if (!L) {
+    L = document.createElement("div"); L.id = "rtResumoPanel"; L.className = "panel rt-gaveta rt-gaveta-esq";
+    L.innerHTML = '<div class="rt-gaveta-miolo"><div class="rt-gaveta-topo"><b>🧾 RESUMO DO TABULEIRO</b><button type="button" class="rt-gaveta-alca" data-gaveta="esq"></button></div></div><button type="button" class="rt-gaveta-aba" data-gaveta="esq">🧾 RESUMO</button>';
+    body.insertBefore(L, body.firstChild);
+    L.querySelector(".rt-gaveta-miolo").appendChild(res);
+    res.hidden = false; res.classList.add("rt-resumo-corpo");
+    try { delete CHAT_TABS.fichas; } catch (e) {}
+    const tb = document.getElementById("chatTabBtnFichas"); if (tb) tb.remove();
+    try { if (!CHAT_TABS.mesa || CHAT_TABS.mesa.body.hidden) setChatActiveTab("chat"); } catch (e) {}
+  }
+  // direita: chat (e gerenciador do mestre)
+  if (!chat.classList.contains("rt-gaveta")) {
+    chat.classList.add("rt-gaveta", "rt-gaveta-dir");
+    const m = document.createElement("div"); m.className = "rt-gaveta-miolo";
+    while (chat.firstChild) m.appendChild(chat.firstChild);
+    chat.appendChild(m);
+    const tabs = m.querySelector("#chatTabs");
+    const alca = document.createElement("button"); alca.type = "button"; alca.className = "rt-gaveta-alca"; alca.dataset.gaveta = "dir";
+    if (tabs) tabs.insertBefore(alca, tabs.firstChild); else m.insertBefore(alca, m.firstChild);
+    const aba = document.createElement("button"); aba.type = "button"; aba.className = "rt-gaveta-aba"; aba.dataset.gaveta = "dir"; aba.textContent = "💬 CHAT";
+    chat.appendChild(aba);
+  }
+  rtGavAplica(L, "esq"); rtGavAplica(chat, "dir");
+  if (!body.dataset.gavEv) {
+    body.dataset.gavEv = "1";
+    body.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-gaveta]"); if (b) { e.preventDefault(); e.stopPropagation(); rtGavToggle(b.dataset.gaveta); } });
+  }
+}
+// o resumo aparece junto com o tabuleiro; para os jogadores a linha de guias some (só existe o chat)
+function rtGavSincroniza() {
+  const L = document.getElementById("rtResumoPanel"), board = document.getElementById("liveBoardPanel"), chat = document.getElementById("chatPanel");
+  if (L && board) { const h = !!board.hidden; if (L.hidden !== h) L.hidden = h; }
+  const tabs = document.getElementById("chatTabs");
+  if (tabs) tabs.classList.toggle("rt-so-chat", currentRole !== "mestre");
+}
+try { rtGavMonta(); } catch (e) { console.error("gavetas", e); }
+rtTique(() => { try { rtGavMonta(); rtGavSincroniza(); } catch (e) {} }, 800);
+
+// ---------- wiki e novidades ----------
+try {
+  RT_NOVIDADES.unshift(
+    ["🗄️ Painéis em gaveta", "O RESUMO DO TABULEIRO agora fica à esquerda e o chat à direita. Os dois recolhem para os lados como gavetas (botão « » no topo de cada um; clique na aba para abrir de novo)."],
+    ["📦 Cobertura parcial", "Elementos novos de cenário: caixas de suprimentos e de munição, sacos de areia, ouriço antitanque, barris, escombros, mureta em ruínas e cogitador quebrado. Bloqueiam a passagem mas não a visão e, colados no alvo, têm 50% de chance de parar cada tiro. A porta ganhou cara de porta blindada do Imperium."]
+  );
+} catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "cobertura");
+      if (it && it.html.indexOf("Elementos de cobertura parcial") < 0) {
+        it.sub = "Barreiras, porta e elementos de cobertura parcial";
+        it.html += `<h5>Elementos de cobertura parcial</h5><p>Na aba de obstáculos do gerenciador do tabuleiro (só o mestre) há elementos de cenário que <b>todos veem</b> e que funcionam como a <b>Barreira 50%</b>: bloqueiam a passagem, não bloqueiam a visão e, se estiverem <b>colados no alvo</b> na linha do tiro, cada tiro que acerta tem <b>50% de chance</b> de parar neles. A IA procura ficar atrás deles.</p><ul>`
+          + RT_CEN_NOVOS.map(o => '<li><img src="' + rtCenImg(o.kind) + '" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">' + rtEsc(o.label) + "</li>").join("") + "</ul><p>A <b>Porta Blindada</b> continua bloqueando visão, passagem e tiro.</p>";
+      }
+      const I = R && R.itens.find(x => x.id === "interface");
+      if (I && I.html.indexOf("Painéis em gaveta:") < 0) I.html += `<p><b>Painéis em gaveta:</b> ao lado do tabuleiro, o <b>🧾 RESUMO DO TABULEIRO</b> fica à esquerda e o <b>💬 chat</b> à direita (para o mestre, junto com o 📂 gerenciador do tabuleiro). O botão « » no topo de cada painel recolhe ele para o lado, como uma gaveta; a aba estreita que sobra abre de novo. Cada um escolhe para si e a escolha fica salva no navegador.</p>`;
+    } catch (e) {}
+  };
+}
+
 rtInit();
 recalc();
 })();
@@ -75095,6 +75261,44 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
   box-shadow:0 0 0 2px var(--rt-base), inset 0 0 18px rgba(0,0,0,.5), 0 0 10px 1px var(--rt-base); }
 .board-token.rt-peca-boneco.rt-boneco-vei > .rt-boneco-img{ bottom:auto; top:50%; transform:translate(-50%, -50%); }
 .board-token.rt-peca-boneco.rt-boneco-vei.rt-boneco-esq > .rt-boneco-img{ transform:translate(-50%, -50%) scaleX(-1); }
+
+/* ===== v6.9: painéis laterais em gaveta ===== */
+.mesa-fixed-body{ align-items:stretch; }
+.rt-gaveta{ position:relative; overflow:hidden; transition:flex-basis .4s cubic-bezier(.4,0,.2,1), max-width .4s cubic-bezier(.4,0,.2,1), min-width .4s cubic-bezier(.4,0,.2,1), padding .4s; }
+.mesa-fixed-body .rt-gaveta-esq{ --gw:290px; flex:0 0 var(--gw); max-width:var(--gw); min-width:0; margin-bottom:0; display:flex; flex-direction:column; max-height:940px; }
+.mesa-fixed-body .chat-panel.rt-gaveta-dir{ --gw:400px; flex:0 0 var(--gw); max-width:var(--gw); }
+.rt-gaveta-miolo{ width:calc(var(--gw) - 26px); flex:1 1 auto; min-height:0; display:flex; flex-direction:column; transition:transform .4s cubic-bezier(.4,0,.2,1), opacity .3s; }
+.rt-gaveta-esq .rt-gaveta-miolo{ overflow:hidden; }
+.rt-gaveta-topo{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--ink-faint); font:700 11.5px 'Cinzel', serif; letter-spacing:.06em; color:var(--gold-text, #e0b656); }
+.rt-resumo-corpo{ overflow-y:auto; flex:1 1 auto; min-height:0; }
+.rt-gaveta-alca{ flex:none; width:26px; height:26px; border-radius:5px; border:1px solid var(--ink-faint); background:rgba(0,0,0,.25); color:var(--ink-soft); font:700 15px/1 serif; cursor:pointer; padding:0; }
+.rt-gaveta-alca:hover{ border-color:var(--gold-bright); color:var(--ink); }
+.chat-tabs > .rt-gaveta-alca{ order:99; }
+.chat-tabs.rt-so-chat > .chat-tab-btn{ display:none; }
+.chat-tabs.rt-so-chat{ justify-content:flex-end; margin-bottom:4px; }
+/* a aba estreita que sobra com o painel recolhido */
+.rt-gaveta-aba{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; text-orientation:mixed; letter-spacing:.18em;
+  font:700 12px 'Cinzel', serif; color:var(--gold-text, #e0b656); background:linear-gradient(180deg, rgba(40,28,14,.9), rgba(18,12,7,.95)); border:0; cursor:pointer;
+  opacity:0; pointer-events:none; transition:opacity .3s .1s; }
+.rt-gaveta-esq .rt-gaveta-aba{ transform:rotate(180deg); }
+.rt-gaveta-aba:hover{ color:#ffe7a8; box-shadow:inset 0 0 12px rgba(233,185,73,.35); }
+/* recolhido */
+.mesa-fixed-body .rt-gaveta.rt-gaveta-fechada{ flex-basis:36px; max-width:36px; min-width:36px; padding-left:0; padding-right:0; }
+.rt-gaveta.rt-gaveta-fechada > .rt-gaveta-miolo{ opacity:0; pointer-events:none; }
+.rt-gaveta-esq.rt-gaveta-fechada > .rt-gaveta-miolo{ transform:translateX(-105%); }
+.rt-gaveta-dir.rt-gaveta-fechada > .rt-gaveta-miolo{ transform:translateX(105%); }
+.rt-gaveta.rt-gaveta-fechada > .rt-gaveta-aba{ opacity:1; pointer-events:auto; }
+@media (prefers-reduced-motion: reduce){ .rt-gaveta, .rt-gaveta-miolo{ transition:none; } }
+@media (max-width:1100px){
+  .mesa-fixed-body{ flex-wrap:wrap; }
+  .mesa-fixed-body .live-board-panel{ order:-1; flex:1 1 100%; }
+  .mesa-fixed-body .rt-gaveta-esq{ --gw:calc(45% - 6px); }
+  .mesa-fixed-body .chat-panel.rt-gaveta-dir{ --gw:calc(55% - 6px); }
+  .rt-gaveta-miolo{ width:100%; }
+}
+@media (max-width:640px){ .mesa-fixed-body .rt-gaveta-esq, .mesa-fixed-body .chat-panel.rt-gaveta-dir{ --gw:100%; } }
+/* elementos de cobertura parcial na bandeja */
+.tray-coin.rt-cob-parcial{ background-size:contain !important; background-repeat:no-repeat; background-position:center; background-color:transparent; box-shadow:0 0 0 2px #c9a24a; }
 
 </style>
 </body>
