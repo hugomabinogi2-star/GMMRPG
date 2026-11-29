@@ -65710,7 +65710,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "7.1";
+const RT_VERSAO_APP = "7.2";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -74437,7 +74437,7 @@ try {
 try { RT_NOVIDADES.unshift(["🖼️ Arte do cenário", "A porta blindada e os 8 elementos de cobertura parcial ganharam a arte pintada no tabuleiro."]); } catch (e) {}
 
 // =====================================================================================
-// VERSÃO 7.1
+// VERSÃO 7.1 / 7.2 (contador de cogitador no lugar do cubo)
 // · Rolagem do dado animada antes da cena: um quadrado embaixo da janela da cena, centralizado,
 //   onde o dado d100 rola, quica e para no resultado (verde se deu certo para quem age, vermelho se
 //   não). Só depois disso a cena acontece.
@@ -74451,54 +74451,66 @@ try { RT_NOVIDADES.unshift(["🖼️ Arte do cenário", "A porta blindada e os 8
     return o;
   };
 }
-const RT_DADO_FACES = ["frente", "tras", "dir", "esq", "cima", "baixo"];
+// ---------- v7.2: contador de cogitador (dois rolos: dezenas e unidades) + régua de 1 a 100 ----------
+// (sem setInterval: aqui ele vira o relógio único da página e não pararia)
+const RT_DADO_H = 30;                    // altura de um dígito no rolo
+const RT_DADO_VOLTAS = 3;                // voltas completas antes de parar
+const rtEspera = ms => new Promise(r => setTimeout(r, ms));
 function rtDadoQuadro(C) {
   let q = C.el.querySelector(".rt-dado-quadro");
   if (!q) {
+    const fita = Array.from({ length: (RT_DADO_VOLTAS + 1) * 10 + 1 }, (_, i) => "<i>" + (i % 10) + "</i>").join("");
     q = document.createElement("div"); q.className = "rt-dado-quadro";
-    q.innerHTML = '<div class="rt-dado-palco"><div class="rt-dado">' + RT_DADO_FACES.map(f => '<i class="rt-dado-f ' + f + '"><b></b></i>').join("") + '</div><div class="rt-dado-sombra"></div></div><div class="rt-dado-leg"><span class="rt-dado-k"></span><span class="rt-dado-alvo"></span></div>';
+    q.innerHTML = '<div class="rt-dado-topo"><span class="rt-dado-k"></span><span class="rt-dado-cog">⚙</span></div>'
+      + '<div class="rt-dado-rolos"><div class="rt-dado-rolo"><div class="rt-dado-fita">' + fita + '</div></div><div class="rt-dado-rolo"><div class="rt-dado-fita">' + fita + "</div></div></div>"
+      + '<div class="rt-dado-regua"><div class="rt-dado-zona"></div><div class="rt-dado-marca"></div><div class="rt-dado-ponteiro"></div></div>'
+      + '<div class="rt-dado-alvo"></div>';
     C.el.appendChild(q);
   }
   const r = C.caixa.getBoundingClientRect();
   q.style.left = (r.left + r.width / 2) + "px";
-  q.style.top = Math.min(window.innerHeight - 140, r.bottom + 12) + "px";
+  q.style.top = Math.min(window.innerHeight - 150, r.bottom + 12) + "px";
   return q;
 }
-const rtDadoN = v => String(Math.max(1, Math.min(100, v))).padStart(2, "0").replace(/^100$/, "00");
 async function rtDadoRola(C, val) {
   if (!C || !C.el || !C.el.isConnected || !val || !val.dice) return;
-  const q = rtDadoQuadro(C), d = q.querySelector(".rt-dado"), faces = q.querySelectorAll(".rt-dado-f b");
+  const q = rtDadoQuadro(C);
+  const v = Math.max(1, Math.min(100, Math.round(+val.dice) || 1));
+  const dez = Math.floor(v / 10) % 10, uni = v % 10;            // 100 aparece como 00
   const ok = val.outcome === "acerto";
-  const K = { Acerto: "ACERTO", Esquiva: "ESQUIVA", Aparar: "APARAR" }[val.dk] || "1D100";
+  const acerto = !val.dk || val.dk === "Acerto";
+  const K = { Acerto: "TESTE DE ACERTO", Esquiva: "TESTE DE ESQUIVA", Aparar: "TESTE DE APARAR" }[val.dk] || "1D100";
   q.querySelector(".rt-dado-k").textContent = K;
-  q.querySelector(".rt-dado-alvo").textContent = val.da != null ? (val.dk === "Acerto" ? "PRECISA ≤ " : "DEFESA ≤ ") + val.da : "";
-  q.classList.remove("ok", "falha", "parou", "sai"); void q.offsetWidth; q.classList.add("on", "rolando");
-  const dur = rtCenaMs(1150);
+  const alvo = val.da != null ? Math.max(0, Math.min(100, +val.da)) : null;
+  q.querySelector(".rt-dado-alvo").textContent = alvo != null ? (acerto ? "PRECISA DE " + alvo + " OU MENOS" : "A DEFESA PRECISA DE " + alvo + " OU MENOS") : "";
+  // régua: a faixa até o alvo é boa para quem age no acerto e ruim na esquiva/aparar
+  const zona = q.querySelector(".rt-dado-zona"), marca = q.querySelector(".rt-dado-marca"), pont = q.querySelector(".rt-dado-ponteiro");
+  zona.style.width = (alvo != null ? alvo : 0) + "%"; zona.classList.toggle("ruim", !acerto); marca.style.left = (alvo != null ? alvo : 0) + "%";
+  marca.hidden = zona.hidden = alvo == null;
+  pont.style.left = "0%";
+  q.classList.remove("ok", "falha", "parou", "sai", "rolando"); void q.offsetWidth; q.classList.add("on", "rolando");
   const rapido = (typeof RTV_REDUZ !== "undefined" && RTV_REDUZ) || (typeof RT_PREFS !== "undefined" && RT_PREFS.semAnim);
-  const ate = Date.now() + (rapido ? 150 : dur);
-  // números trocando nas faces enquanto o dado gira
-  const tic = rtTique(() => faces.forEach(b => { b.textContent = rtDadoN(1 + Math.floor(Math.random() * 100)); }), 70);
+  const fitas = q.querySelectorAll(".rt-dado-fita");
+  const fim = (d, i) => -((RT_DADO_VOLTAS + (i ? 0 : -1)) * 10 + d) * RT_DADO_H;
+  const t1 = rapido ? 120 : rtCenaMs(900), t2 = rapido ? 160 : rtCenaMs(1350);
   try { playVushSound && playVushSound(); } catch (e) {}
-  if (!rapido && d.animate) {
-    const rx = 720 + Math.floor(Math.random() * 3) * 90, ry = 540 + Math.floor(Math.random() * 3) * 90;
-    try {
-      d.animate([
-        { transform: "translateY(-46px) rotateX(0deg) rotateY(0deg) rotateZ(0deg)" },
-        { transform: "translateY(4px) rotateX(" + rx * .45 + "deg) rotateY(" + ry * .4 + "deg) rotateZ(40deg)", offset: .35 },
-        { transform: "translateY(-16px) rotateX(" + rx * .75 + "deg) rotateY(" + ry * .7 + "deg) rotateZ(10deg)", offset: .6 },
-        { transform: "translateY(2px) rotateX(" + rx * .95 + "deg) rotateY(" + ry * .93 + "deg) rotateZ(0deg)", offset: .82 },
-        { transform: "translateY(-4px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) rotateZ(0deg)", offset: .92 },
-        { transform: "translateY(0) rotateX(" + rx + "deg) rotateY(" + ry + "deg) rotateZ(0deg)" },
-      ], { duration: dur, easing: "cubic-bezier(.25,.6,.35,1)", fill: "forwards" });
-    } catch (e) {}
-  }
-  while (Date.now() < ate) await new Promise(r => setTimeout(r, 40));
-  clearInterval(tic);
-  faces.forEach(b => { b.textContent = rtDadoN(val.dice); });
+  [[fitas[0], dez, t1, 0], [fitas[1], uni, t2, 1]].forEach(([f, d, t, i]) => {
+    f.getAnimations && f.getAnimations().forEach(a => a.cancel());
+    const y = fim(d, i);
+    f.style.transform = "translateY(" + y + "px)";
+    try { f.animate([{ transform: "translateY(0)", filter: "blur(2px)" }, { transform: "translateY(" + (y - RT_DADO_H * .35) + "px)", filter: "blur(.6px)", offset: .88 }, { transform: "translateY(" + y + "px)", filter: "blur(0)" }], { duration: t, easing: "cubic-bezier(.15,.55,.25,1)" }); } catch (e) {}
+  });
+  // ponteiro: passeia pela régua e para no resultado junto com o rolo das unidades
+  try { pont.animate([{ left: "0%" }, { left: Math.min(100, v + 18) + "%", offset: .55 }, { left: Math.max(0, v - 6) + "%", offset: .8 }, { left: v + "%" }], { duration: t2, easing: "ease-out" }); } catch (e) {}
+  pont.style.left = v + "%";
+  setTimeout(() => { try { fitas[0].parentElement.classList.add("travou"); playChiimSound && playChiimSound(); } catch (e) {} }, t1);
+  await rtEspera(t2);
+  fitas[1].parentElement.classList.add("travou");
   q.classList.remove("rolando"); q.classList.add("parou", ok ? "ok" : "falha");
   try { (ok ? playBlingSound : playVushSound)(); } catch (e) {}
-  await new Promise(r => setTimeout(r, rtCenaMs(rapido ? 250 : 520)));
-  q.classList.add("sai");      // fica pequeno e apagado enquanto a cena acontece
+  await rtEspera(rapido ? 250 : rtCenaMs(650));
+  q.classList.add("sai");
+  setTimeout(() => q.querySelectorAll(".rt-dado-rolo").forEach(r => r.classList.remove("travou")), 400);
 }
 // o dado rola antes da câmera e da ação
 {
@@ -74522,16 +74534,31 @@ async function rtDadoRola(C, val) {
   const f = rtCenaMonta;
   rtCenaMonta = function () { const C = f.apply(this, arguments); try { C.__dadoFeito = false; } catch (e) {} return C; };
 }
-try { RT_NOVIDADES.unshift(["🎲 Dado animado", "Antes de cada ataque na cena, o d100 rola num quadrado embaixo da janela: gira, quica e para no resultado, verde se deu certo para quem age e vermelho se não. Só depois a cena acontece."]); } catch (e) {}
+try { RT_NOVIDADES.unshift(["⚙️ Cogitador do d100", "O dado da cena virou um contador de cogitador: o rolo das dezenas trava primeiro, depois o das unidades, e o ponteiro para na régua de 1 a 100 ao lado da marca do que era preciso. Verde se deu certo para quem age, vermelho se não. Corrigido: os números não ficam mais trocando depois do resultado."]); } catch (e) {}
 {
   const f = rtWikiExtra;
   rtWikiExtra = function (cats) {
     f.apply(this, arguments);
     try {
       const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
-      if (it && it.html.indexOf("Dado animado:") < 0) it.html += `<p><b>Dado animado:</b> nos ataques, antes da cena acontecer, o dado d100 rola num quadrado embaixo da janela da cena. Ele mostra qual teste foi rolado (acerto, esquiva ou aparar) e o número que precisava, e para no resultado: verde se deu certo para quem age, vermelho se não. Depois a cena segue com o golpe ou o tiro.</p>`;
+      if (it && it.html.indexOf("Dado animado:") < 0) it.html += `<p><b>Dado animado:</b> nos ataques, antes da cena acontecer, o d100 rola num contador de cogitador embaixo da janela da cena: o rolo das dezenas trava primeiro e depois o das unidades. Embaixo, uma régua de 1 a 100 mostra a faixa do que era preciso (no acerto, a faixa até o alvo é boa para quem ataca; na esquiva e no aparar, é a faixa da defesa) e o ponteiro para no resultado. O quadro fica verde se deu certo para quem age e vermelho se não. Depois a cena segue com o golpe ou o tiro.</p>`;
     } catch (e) {}
   };
+}
+// ---------- v7.2: tabuleiro centralizado (também quando o mapa fica menor que a área, no zoom menor) ----------
+function rtTabCentraliza() {
+  try {
+    const w = document.getElementById("liveBoardWrap"), sp = document.getElementById("liveBoardZoomSpacer"), o = document.getElementById("liveBoardOuter");
+    if (!w || !sp || !o || !w.clientWidth) return;
+    const sobra = w.clientWidth - o.offsetWidth - 4;
+    const L = sobra > 2 ? Math.floor(sobra / 2) + "px" : "0px";
+    if (sp.style.left !== L) sp.style.left = L;
+  } catch (e) {}
+}
+window.addEventListener("resize", () => setTimeout(rtTabCentraliza, 60));
+{
+  const tic = () => { rtTabCentraliza(); setTimeout(tic, 700); };
+  setTimeout(tic, 1200);
 }
 
 rtInit();
@@ -75401,36 +75428,41 @@ body.rt-cena-brilho #rtVfxCanvas{ filter:drop-shadow(0 0 5px rgba(255,255,255,.4
 /* v7.0: arte dos elementos de cenário sem a moldura escura do bloco */
 .board-token.token-porta, .board-token.token-caixa_suprimentos, .board-token.token-caixa_municao, .board-token.token-sacos_areia, .board-token.token-ourico, .board-token.token-barris, .board-token.token-escombros, .board-token.token-mureta, .board-token.token-cogitador{ background-color:transparent !important; background-size:contain !important; background-repeat:no-repeat !important; background-position:center !important; box-shadow:none !important; border:0 !important; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
 
-/* ===== v7.1: dado animado embaixo da cena ===== */
-.rt-dado-quadro{ position:fixed; z-index:9420; width:112px; height:128px; margin-left:-56px; border-radius:12px; pointer-events:none;
-  background:radial-gradient(circle at 50% 40%, #2a1e10, #0b0704 75%); border:2px solid #c9a24a; box-shadow:0 8px 24px rgba(0,0,0,.75), inset 0 0 18px rgba(0,0,0,.8), 0 0 14px rgba(201,162,74,.35);
-  opacity:0; transform:translateY(14px) scale(.85); transition:opacity .22s, transform .3s cubic-bezier(.2,1.3,.4,1), box-shadow .3s, border-color .3s; display:flex; flex-direction:column; align-items:center; }
+/* ===== v7.2: contador de cogitador do d100 embaixo da cena ===== */
+.rt-dado-quadro{ position:fixed; z-index:9420; width:236px; margin-left:-118px; padding:7px 12px 8px; border-radius:10px; pointer-events:none; box-sizing:border-box;
+  background:linear-gradient(180deg, #3a2a14, #1a1209 40%, #0d0906); border:2px solid #b8892e;
+  box-shadow:0 8px 24px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,220,140,.25), inset 0 0 18px rgba(0,0,0,.7);
+  opacity:0; transform:translateY(14px) scale(.88); transition:opacity .22s, transform .3s cubic-bezier(.2,1.3,.4,1), box-shadow .3s, border-color .3s;
+  display:flex; flex-direction:column; align-items:stretch; gap:6px; }
 .rt-dado-quadro.on{ opacity:1; transform:none; }
-.rt-dado-quadro.sai{ opacity:.85; transform:scale(.8); }
-.rt-dado-palco{ position:relative; width:100%; height:92px; perspective:340px; display:flex; align-items:center; justify-content:center; }
-.rt-dado{ position:relative; width:48px; height:48px; transform-style:preserve-3d; }
-.rt-dado-f{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:9px; backface-visibility:hidden;
-  background:linear-gradient(145deg, #f4e6c4, #c9b083 60%, #9a8256); border:2px solid #3a2a14; box-shadow:inset 0 0 8px rgba(80,50,10,.6); }
-.rt-dado-f b{ font:900 20px/1 Cinzel, Georgia, serif; color:#3a0f0a; letter-spacing:-.02em; text-shadow:0 1px 0 rgba(255,255,255,.5); }
-.rt-dado-f.frente{ transform:translateZ(24px); } .rt-dado-f.tras{ transform:rotateY(180deg) translateZ(24px); }
-.rt-dado-f.dir{ transform:rotateY(90deg) translateZ(24px); } .rt-dado-f.esq{ transform:rotateY(-90deg) translateZ(24px); }
-.rt-dado-f.cima{ transform:rotateX(90deg) translateZ(24px); } .rt-dado-f.baixo{ transform:rotateX(-90deg) translateZ(24px); }
-.rt-dado-sombra{ position:absolute; left:50%; bottom:12px; width:46px; height:10px; margin-left:-23px; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.7), transparent); }
-.rt-dado-quadro.rolando .rt-dado-sombra{ animation:rtDadoSombra .38s ease-in-out infinite alternate; }
-@keyframes rtDadoSombra{ to{ transform:scale(.6); opacity:.5; } }
-.rt-dado-leg{ display:flex; flex-direction:column; align-items:center; gap:1px; margin-top:-4px; }
-.rt-dado-k{ font:700 10px 'Cinzel', serif; letter-spacing:.12em; color:#e0b656; }
-.rt-dado-alvo{ font:700 9px Georgia, serif; letter-spacing:.06em; color:#a8915e; }
-.rt-dado-quadro.parou .rt-dado{ animation:rtDadoPulo .35s cubic-bezier(.2,1.6,.4,1); }
-@keyframes rtDadoPulo{ 0%{ scale:1; } 50%{ scale:1.25; } 100%{ scale:1; } }
-.rt-dado-quadro.ok{ border-color:#5fd35a; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 22px 4px rgba(95,211,90,.65); }
-.rt-dado-quadro.ok .rt-dado-f{ background:linear-gradient(145deg, #dfffd8, #8fd486 60%, #4f9a48); border-color:#123a10; }
-.rt-dado-quadro.ok .rt-dado-f b{ color:#0b2a08; }
-.rt-dado-quadro.falha{ border-color:#ff4a36; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 22px 4px rgba(255,74,54,.65); }
-.rt-dado-quadro.falha .rt-dado-f{ background:linear-gradient(145deg, #ffd9d2, #e07a6a 60%, #a8392a); border-color:#3a0a06; }
-.rt-dado-quadro.falha .rt-dado-f b{ color:#3a0806; }
+.rt-dado-quadro.sai{ opacity:.8; transform:scale(.82); }
 .rt-cena.sai .rt-dado-quadro{ opacity:0; }
-@media (max-width:640px){ .rt-dado-quadro{ width:92px; height:110px; margin-left:-46px; } .rt-dado-palco{ height:76px; } }
+.rt-dado-topo{ display:flex; justify-content:space-between; align-items:center; font:700 10px 'Cinzel', serif; letter-spacing:.12em; color:#e0b656; }
+.rt-dado-cog{ font-size:14px; color:#b8892e; display:inline-block; }
+.rt-dado-quadro.rolando .rt-dado-cog{ animation:rtDadoCog .6s linear infinite; }
+@keyframes rtDadoCog{ to{ transform:rotate(360deg); } }
+.rt-dado-rolos{ display:flex; justify-content:center; gap:6px; }
+.rt-dado-rolo{ position:relative; width:46px; height:30px; overflow:hidden; border-radius:5px; border:2px solid #6b5426;
+  background:linear-gradient(180deg, #050a05, #0f1d10 50%, #050a05); box-shadow:inset 0 0 10px #000; }
+.rt-dado-rolo::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.75), transparent 30%, transparent 70%, rgba(0,0,0,.75)); pointer-events:none; }
+.rt-dado-fita{ display:flex; flex-direction:column; will-change:transform; }
+.rt-dado-fita i{ display:block; height:30px; line-height:30px; text-align:center; font:900 24px/30px 'Courier New', monospace; font-style:normal; color:#57ff7a; text-shadow:0 0 6px rgba(87,255,122,.8); }
+.rt-dado-rolo.travou{ border-color:#e0b656; animation:rtDadoTrava .3s ease-out; }
+@keyframes rtDadoTrava{ 0%{ transform:translateY(0); } 40%{ transform:translateY(3px); } 100%{ transform:none; } }
+.rt-dado-regua{ position:relative; height:10px; border-radius:5px; background:#2a1414; border:1px solid #5a4421; overflow:visible; }
+.rt-dado-zona{ position:absolute; left:0; top:0; bottom:0; border-radius:5px 0 0 5px; background:linear-gradient(90deg, #1f6a2a, #3fc256); }
+.rt-dado-zona.ruim{ background:linear-gradient(90deg, #6a1f1f, #c2443f); }
+.rt-dado-marca{ position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; background:#ffe7a8; box-shadow:0 0 4px #ffe7a8; }
+.rt-dado-ponteiro{ position:absolute; top:-7px; width:0; height:0; margin-left:-6px; border-left:6px solid transparent; border-right:6px solid transparent; border-top:9px solid #fff; filter:drop-shadow(0 1px 1px #000); }
+.rt-dado-alvo{ text-align:center; font:700 9px Georgia, serif; letter-spacing:.06em; color:#a8915e; }
+.rt-dado-quadro.ok{ border-color:#5fd35a; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 22px 4px rgba(95,211,90,.6); }
+.rt-dado-quadro.ok .rt-dado-fita i{ color:#b8ffb0; }
+.rt-dado-quadro.falha{ border-color:#ff4a36; box-shadow:0 8px 24px rgba(0,0,0,.75), 0 0 22px 4px rgba(255,74,54,.6); }
+.rt-dado-quadro.falha .rt-dado-fita i{ color:#ff9a8a; text-shadow:0 0 6px rgba(255,80,60,.8); }
+.rt-dado-quadro.falha .rt-dado-rolo{ background:linear-gradient(180deg, #0a0505, #1d0f0f 50%, #0a0505); }
+@media (max-width:640px){ .rt-dado-quadro{ width:200px; margin-left:-100px; } }
+/* v7.2: tabuleiro centralizado na área livre */
+.live-board-wrap{ margin-left:auto !important; margin-right:auto !important; width:100%; box-sizing:border-box; }
 
 </style>
 </body>
