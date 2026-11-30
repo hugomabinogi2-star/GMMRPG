@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "7.9";
+const RT_VERSAO_APP = "8.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -75402,6 +75402,134 @@ function rtMapaFundoPadrao() { return (window.RT_IMG && window.RT_IMG.mapa_fundo
 })();
 try { RT_NOVIDADES.unshift(["🧭 Carta estelar imperial", "Todo mapa sem imagem própria agora começa com a carta estelar imperial (moldura dourada, grade de navegação e nebulosas), pronta pra receber os ícones. O botão 🧭 CARTA IMPERIAL volta para ela depois de trocar a imagem."]); } catch (e) {}
 
+/* ===================== v8.0: zoom do mapa (roda do mouse, pinça, arrastar pra mover) ===================== */
+const RT_MZ = { z: 1, min: 1, max: 6 };
+const rtMzWrap = mapZoomSpacerEl.parentElement;
+try { localStorage.setItem('rpg_ficha_map_zoom', '1'); } catch (e) {}
+function rtMzAplica(z, cx, cy) {
+  if (!rtMzWrap || mapModal.hidden) return;
+  z = Math.max(RT_MZ.min, Math.min(RT_MZ.max, +z || 1));
+  if (Math.abs(z - 1) < .02) z = 1;
+  const wr = rtMzWrap.getBoundingClientRect();
+  if (cx == null) { cx = wr.left + wr.width / 2; cy = wr.top + wr.height / 2; }
+  const ox = cx - wr.left, oy = cy - wr.top;
+  const px = (ox + rtMzWrap.scrollLeft - mapZoomSpacerEl.offsetLeft) / RT_MZ.z;
+  const py = (oy + rtMzWrap.scrollTop - mapZoomSpacerEl.offsetTop) / RT_MZ.z;
+  const sl0 = rtMzWrap.scrollLeft, st0 = rtMzWrap.scrollTop;
+  mapZoomSpacerEl.style.width = ''; mapZoomSpacerEl.style.height = ''; mapOuterEl.style.width = '';
+  const W = mapOuterEl.offsetWidth, H = mapOuterEl.offsetHeight;
+  mapOuterEl.style.width = W + 'px';
+  mapOuterEl.style.transform = 'scale(' + z + ')';
+  mapOuterEl.style.setProperty('--rt-mz', String(z));
+  if (W > 0 && H > 0) {
+    mapZoomSpacerEl.style.width = W * z + 'px';
+    mapZoomSpacerEl.style.height = H * z + 'px';
+    rtMzWrap.style.height = H + 'px';
+  }
+  RT_MZ.z = z;
+  rtMzWrap.scrollLeft = px * z + mapZoomSpacerEl.offsetLeft - ox;
+  rtMzWrap.scrollTop = py * z + mapZoomSpacerEl.offsetTop - oy;
+  rtMzWrap.classList.toggle('rt-mz-zoom', z > 1);
+  const ro = document.getElementById('rtMzValor'); if (ro) ro.textContent = Math.round(z * 100) + '%';
+  const bm = document.getElementById('rtMzMenos'); if (bm) bm.disabled = z <= RT_MZ.min;
+  const bM = document.getElementById('rtMzMais'); if (bM) bM.disabled = z >= RT_MZ.max;
+  const b0 = document.getElementById('rtMzAjusta'); if (b0) b0.disabled = z === 1;
+}
+(function rtMzMonta() {
+  if (!rtMzWrap || document.getElementById('rtMzCtl')) return;
+  rtMzWrap.classList.add('rt-mz-wrap');
+  const caixa = document.createElement('div');
+  caixa.className = 'rt-mz-caixa';
+  rtMzWrap.parentNode.insertBefore(caixa, rtMzWrap);
+  caixa.appendChild(rtMzWrap);
+  const velho = caixa.nextElementSibling;
+  if (velho && velho.classList.contains('board-zoom-controls')) velho.style.display = 'none';
+  const C = document.createElement('div');
+  C.id = 'rtMzCtl';
+  C.className = 'rt-mz-ctl';
+  C.innerHTML = '<button type="button" id="rtMzMenos" title="Diminuir zoom">−</button><span id="rtMzValor">100%</span><button type="button" id="rtMzMais" title="Aumentar zoom">+</button><button type="button" id="rtMzAjusta" title="Ver o mapa inteiro (100%)">⤢</button>';
+  caixa.appendChild(C);
+  const dica = document.createElement('div');
+  dica.className = 'rt-mz-dica';
+  dica.textContent = 'Roda do mouse (ou pinça) dá zoom · arraste o fundo pra mover';
+  caixa.appendChild(dica);
+  C.addEventListener('pointerdown', (e) => e.stopPropagation());
+  document.getElementById('rtMzMenos').addEventListener('click', () => rtMzAplica(RT_MZ.z / 1.4));
+  document.getElementById('rtMzMais').addEventListener('click', () => rtMzAplica(RT_MZ.z * 1.4));
+  document.getElementById('rtMzAjusta').addEventListener('click', () => rtMzAplica(1));
+})();
+// abrir o mapa / redimensionar: recomeça no mapa inteiro (depois do zoom antigo)
+mapBtn.addEventListener('click', () => { RT_MZ.z = 1; requestAnimationFrame(() => rtMzAplica(1)); });
+{
+  let t = null;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => rtMzAplica(RT_MZ.z), 260); });
+}
+// roda do mouse em cima do mapa
+rtMzWrap && rtMzWrap.addEventListener('wheel', (e) => {
+  if (mapModal.hidden) return;
+  e.preventDefault();
+  const passo = Math.exp(-Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode === 1 ? 33 : 1))) / 600);
+  rtMzAplica(RT_MZ.z * passo, e.clientX, e.clientY);
+}, { passive: false });
+// arrastar o fundo pra mover + pinça com dois dedos
+const RT_MZ_P = new Map();
+let RT_MZ_PAN = null;
+rtMzWrap && rtMzWrap.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.map-icon-marker, .rt-mz-ctl')) return;
+  RT_MZ_P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (RT_MZ_P.size === 2) {
+    const [a, b] = [...RT_MZ_P.values()];
+    RT_MZ_PAN = { pinca: true, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: RT_MZ.z, moveu: true };
+    if (typeof mapDrawingLine !== 'undefined' && mapDrawingLine) { try { delete mapState.lines[mapDrawingLine.id]; mapDrawingLine = null; renderMapView(); } catch (er) {} }
+    return;
+  }
+  if (e.button === 1) e.preventDefault();
+  if (e.button !== 0 && e.button !== 1) return;
+  if (currentRole === 'mestre' && mapDrawMode && e.button === 0) return; // desenhando linha
+  RT_MZ_PAN = { x0: e.clientX, y0: e.clientY, sl: rtMzWrap.scrollLeft, st: rtMzWrap.scrollTop, moveu: false };
+});
+window.addEventListener('pointermove', (e) => {
+  if (RT_MZ_P.has(e.pointerId)) RT_MZ_P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const P = RT_MZ_PAN;
+  if (!P) return;
+  if (P.pinca) {
+    if (RT_MZ_P.size < 2) return;
+    const [a, b] = [...RT_MZ_P.values()];
+    rtMzAplica(P.z0 * Math.hypot(a.x - b.x, a.y - b.y) / P.d0, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    return;
+  }
+  if (!P.moveu) {
+    if (Math.hypot(e.clientX - P.x0, e.clientY - P.y0) < 5 || RT_MZ.z <= 1) return;
+    P.moveu = true;
+    rtMzWrap.classList.add('rt-mz-movendo');
+    try { hideMouseTrackedTip(); } catch (er) {}
+  }
+  rtMzWrap.scrollLeft = P.sl - (e.clientX - P.x0);
+  rtMzWrap.scrollTop = P.st - (e.clientY - P.y0);
+});
+function rtMzSolta(e) {
+  RT_MZ_P.delete(e.pointerId);
+  const P = RT_MZ_PAN;
+  if (!P) return;
+  if (P.pinca) { if (RT_MZ_P.size === 0) { RT_MZ_PAN = null; RT_MAPA_SUPRIME = Date.now(); } return; }
+  RT_MZ_PAN = null;
+  rtMzWrap.classList.remove('rt-mz-movendo');
+  if (P.moveu) RT_MAPA_SUPRIME = Date.now(); // não coloca ícone armado nem abre nada ao soltar
+}
+window.addEventListener('pointerup', rtMzSolta);
+window.addEventListener('pointercancel', rtMzSolta);
+try { RT_NOVIDADES.unshift(["🔍 Zoom no mapa", "O mapa ganhou zoom de verdade: roda do mouse (ou pinça no celular) aproxima onde o cursor está, até 600%, e arrastando o fundo você passeia pelo mapa. Os botões − / + / ⤢ ficam no canto do mapa (⤢ volta pro mapa inteiro)."]); } catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
+      if (it && it.html.indexOf("Zoom do mapa:") < 0) it.html += `<p><b>Zoom do mapa:</b> a roda do mouse em cima do mapa (ou a pinça com dois dedos) aproxima ou afasta mantendo o ponto do cursor no lugar, de 100% até 600%. Com zoom, arraste o fundo do mapa para passear por ele (o mestre arrasta os ícones normalmente; com "Desenhar linha" ligado, o arrasto desenha). Os botões − / + / ⤢ ficam no canto superior direito do mapa; ⤢ volta para o mapa inteiro.</p>`;
+    } catch (e) {}
+  };
+}
+
 rtInit();
 recalc();
 })();
@@ -76373,6 +76501,20 @@ body.rt-mapa-arrastando .map-icon-tip-float{ display:none !important; }
 
 /* caixas de adicionar do Enredo respeitam o "hidden" */
 #enredoAddArea [hidden]{ display:none !important; }
+
+/* ===== v8.0: zoom do mapa ===== */
+.rt-mz-caixa{ position:relative; margin:6px 0 10px; }
+.map-wrap.rt-mz-wrap{ position:relative; overflow:hidden; margin:0; overscroll-behavior:contain; touch-action:none; }
+.map-wrap.rt-mz-wrap.rt-mz-zoom .map-outer:not(.map-armed):not(.map-drawing){ cursor:grab; }
+.map-wrap.rt-mz-movendo, .map-wrap.rt-mz-movendo *{ cursor:grabbing !important; }
+.rt-mz-ctl{ position:absolute; top:10px; right:12px; z-index:5; display:flex; align-items:center; gap:3px; padding:4px; border-radius:7px;
+  background:rgba(8,8,12,.82); border:1px solid #8a6a2e; box-shadow:0 3px 10px rgba(0,0,0,.6); }
+.rt-mz-ctl button{ width:30px; height:28px; cursor:pointer; border-radius:4px; border:1px solid #4a3a20; background:#17110b; color:#ffe7a8; font:700 17px/1 Roboto, Arial, sans-serif; }
+.rt-mz-ctl button:hover:not(:disabled){ border-color:#e9b949; background:#2a1f12; }
+.rt-mz-ctl button:disabled{ opacity:.35; cursor:default; }
+.rt-mz-ctl span{ min-width:48px; text-align:center; color:#ffd36b; font:700 12.5px Roboto, Arial, sans-serif; }
+.rt-mz-dica{ text-align:center; margin-top:5px; font-family:'Cinzel', serif; font-size:11px; letter-spacing:.05em; color:#8d7d5e; }
+.rt-mi-nome{ transform-origin:50% 0; transform:translate(-50%, 1px) scale(calc(1 / var(--rt-mz, 1))); }
 
 </style>
 </body>
