@@ -16813,7 +16813,7 @@ y: y
 mapOuterEl.addEventListener("click", (e => {
 if (currentRole !== "mestre") return;
 if (e.target.closest(".map-icon-marker")) return;
-if (!mapArmedIconKind || !mapState.background) return;
+if (!mapArmedIconKind || !(mapState.background || rtMapaFundoPadrao())) return;
 const {x: x, y: y} = mapClientToPercent(e.clientX, e.clientY);
 const cfg = MAP_ICON_KINDS.find((k => k.kind === mapArmedIconKind));
 const desc = prompt("Descrição deste ícone (" + (cfg ? cfg.label : "") + "), pode deixar em branco:", "") || "";
@@ -16828,7 +16828,7 @@ renderMapView();
 scheduleMapContentPush();
 }));
 mapOuterEl.addEventListener("pointerdown", (e => {
-if (currentRole !== "mestre" || !mapDrawMode || !mapState.background) return;
+if (currentRole !== "mestre" || !mapDrawMode || !(mapState.background || rtMapaFundoPadrao())) return;
 if (e.target.closest(".map-icon-marker")) return;
 e.preventDefault();
 const {x: x, y: y} = mapClientToPercent(e.clientX, e.clientY);
@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "7.8";
+const RT_VERSAO_APP = "7.9";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72569,7 +72569,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "d57f6ae5d9", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "807dd16865", "avatar": "8770790f81", "cenarios2": "185dc0c8a0"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -75052,7 +75052,7 @@ function rtMapaFimArrasto(e, cancela) {
     if (cancela || !e) return;
     const alvo = document.elementFromPoint(e.clientX, e.clientY);
     if (!alvo || !mapOuterEl.contains(alvo)) return;
-    if (!mapState.background) { rtMapaAviso('Coloque uma imagem de fundo no mapa primeiro (ou use 🌌 VAZIO ESTELAR).'); return; }
+    if (!mapState.background && !rtMapaFundoPadrao()) { rtMapaAviso('A carta estelar ainda está carregando — tente de novo em instantes.'); return; }
     const p = mapClientToPercent(e.clientX, e.clientY);
     const id = 'icon' + mapIconIdCounter++;
     mapState.icons[id] = { kind: d.kind, x: +p.x.toFixed(2), y: +p.y.toFixed(2), desc: '' };
@@ -75349,11 +75349,58 @@ try { RT_NOVIDADES.unshift(["🪐 Mapa estelar 40k", "A guia MAPA ganhou 30 íco
     f.apply(this, arguments);
     try {
       const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
-      if (it && it.html.indexOf("Mapa estelar:") < 0) it.html += `<p><b>Mapa estelar:</b> na guia MAPA o mestre escolhe uma categoria da paleta (naves, estações, planetas, fenômenos, marcadores ou os clássicos) e <b>arrasta</b> o ícone até o mapa (ou clica nele e depois no mapa). Os ícones colocados também podem ser arrastados; quando o mestre solta, a posição é gravada e todos os jogadores veem o ícone parado ali. Clique no ícone para escrever a descrição (aparece como plaquinha embaixo dele e ao passar o mouse). O <b>botão direito</b> abre um menu para girar 45°, mudar o tamanho, trazer para a frente ou remover. O botão <b>🌌 VAZIO ESTELAR</b> gera um fundo de espaço com estrelas e nebulosas para mapas de sistema ou setor.</p><p><b>Vídeo no Enredo:</b> colando um link do YouTube (youtube.com, youtu.be ou shorts) numa entrada de texto, o vídeo aparece dentro da caixa e o link não é mostrado. O botão 🎬 VÍDEO faz isso direto, com um texto opcional acima do vídeo.</p>`;
+      if (it && it.html.indexOf("Mapa estelar:") < 0) it.html += `<p><b>Mapa estelar:</b> na guia MAPA o mestre escolhe uma categoria da paleta (naves, estações, planetas, fenômenos, marcadores ou os clássicos) e <b>arrasta</b> o ícone até o mapa (ou clica nele e depois no mapa). Os ícones colocados também podem ser arrastados; quando o mestre solta, a posição é gravada e todos os jogadores veem o ícone parado ali. Clique no ícone para escrever a descrição (aparece como plaquinha embaixo dele e ao passar o mouse). O <b>botão direito</b> abre um menu para girar 45°, mudar o tamanho, trazer para a frente ou remover. Mapas sem imagem própria usam a <b>carta estelar imperial</b> como fundo; o botão <b>🧭 CARTA IMPERIAL</b> volta para ela. O botão <b>🌌 VAZIO ESTELAR</b> gera um fundo de espaço com estrelas e nebulosas para mapas de sistema ou setor.</p><p><b>Vídeo no Enredo:</b> colando um link do YouTube (youtube.com, youtu.be ou shorts) numa entrada de texto, o vídeo aparece dentro da caixa e o link não é mostrado. O botão 🎬 VÍDEO faz isso direto, com um texto opcional acima do vídeo.</p>`;
     } catch (e) {}
   };
 }
 try { RT_NOVIDADES.unshift(["🎨 Arte do mapa estelar", "Os 30 ícones do mapa (naves, estações, planetas, fenômenos e marcadores) ganharam a arte pintada."]); } catch (e) {}
+
+/* ---------- v7.9: carta estelar imperial como fundo padrão ---------- */
+function rtMapaFundoPadrao() { return (window.RT_IMG && window.RT_IMG.mapa_fundo) || null; }
+{
+  const f = renderMapView;
+  renderMapView = function () {
+    const r = f.apply(this, arguments);
+    try {
+      const pad = rtMapaFundoPadrao();
+      if (!mapState.background && pad) {
+        if (mapBgImgEl.getAttribute('src') !== pad) mapBgImgEl.src = pad;
+        mapBgImgEl.hidden = false;
+        if (mapEmptyMsgEl) mapEmptyMsgEl.hidden = true;
+      }
+      const b = document.getElementById('rtMapaPadraoBtn');
+      if (b) b.disabled = !mapState.background;
+    } catch (e) {}
+    return r;
+  };
+}
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) {
+    try { if (typeof f === 'function') f.apply(this, arguments); } catch (e) {}
+    try { if (nome === 'cena') renderMapView(); } catch (e) {}
+  };
+}
+(function rtMapaBotaoPadrao() {
+  const ref = document.getElementById('rtMapaEstelarBtn') || mapBgChooseBtn;
+  if (!ref || document.getElementById('rtMapaPadraoBtn')) return;
+  const b = document.createElement('button');
+  b.id = 'rtMapaPadraoBtn';
+  b.type = 'button';
+  b.className = 'mini-btn';
+  b.textContent = '🧭 CARTA IMPERIAL';
+  b.title = 'Volta para a carta estelar padrão (os ícones e linhas continuam)';
+  b.addEventListener('click', () => {
+    if (!mapState.background) return;
+    if (!confirm('Voltar este mapa para a carta estelar imperial padrão? (os ícones e linhas continuam)')) return;
+    mapState.background = null;
+    renderMapView();
+    scheduleMapMetaPush();
+  });
+  ref.after(b);
+  try { renderMapView(); } catch (e) {}
+})();
+try { RT_NOVIDADES.unshift(["🧭 Carta estelar imperial", "Todo mapa sem imagem própria agora começa com a carta estelar imperial (moldura dourada, grade de navegação e nebulosas), pronta pra receber os ícones. O botão 🧭 CARTA IMPERIAL volta para ela depois de trocar a imagem."]); } catch (e) {}
 
 rtInit();
 recalc();
