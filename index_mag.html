@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "8.4";
+const RT_VERSAO_APP = "8.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72569,7 +72569,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "a114d4bff1", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "0e790c881c", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -75651,15 +75651,17 @@ try { RT_NOVIDADES.unshift(["🗂️ Menus do topo", "Os botões do topo viraram
 
 /* ===== v8.4: demônios do Caos por deus (retrato + miniatura) ===== */
 const RT_DEUSES = ['khorne', 'nurgle', 'tzeentch', 'slaanesh'];
+const RT_CAOS_TROPA = ['cultista', 'fanatico', 'feiticeiro', 'traidor'];
 const rtEhDemonioMU = (u) => u === 'demonio_menor' || u === 'demonio_maior';
 // miniatura: escolhe a do deus do bando (Caos Indiviso usa Khorne só na prévia; as peças já nascem com um deus)
 {
   const f = rtSprUnidade;
   rtSprUnidade = function (fa, v, u) {
     try {
-      if (fa === 'caos' && rtEhDemonioMU(u) && !(typeof RT_SPR_ARTE !== 'undefined' && RT_SPR_ARTE['u:caos:' + u])) {
+      const tropa = RT_CAOS_TROPA.includes(u);
+      if (fa === 'caos' && (rtEhDemonioMU(u) || tropa) && !(typeof RT_SPR_ARTE !== 'undefined' && RT_SPR_ARTE['u:caos:' + u])) {
         const F = (window.RT_IMG && window.RT_IMG.figuras) || {};
-        const k = 'u:caos:' + (RT_DEUSES.includes(v) ? v : 'khorne') + ':' + u;
+        const k = 'u:caos:' + (RT_DEUSES.includes(v) ? v : (tropa ? 'indiv' : 'khorne')) + ':' + u;
         if (F[k]) return F[k];
       }
     } catch (e) {}
@@ -75812,6 +75814,8 @@ try { RT_NOVIDADES.unshift(["🧱 Fundos do tabuleiro", "Em GERENCIAR TABULEIRO,
 }
 
 try { RT_NOVIDADES.unshift(["⚒️ A Forja na Campanha", "O botão A FORJA agora fica dentro da gaveta 🏛️ CAMPANHA, junto de Enredo, Mapa e Wiki."]); } catch (e) {}
+
+try { RT_NOVIDADES.unshift(["⛧ Caos de cada deus", "Cultistas, fanáticos, feiticeiros e fuzileiros traidores agora têm retrato e miniatura do seu bando: Khorne (Bloodbound, Dark Apostle, Berzerker), Nurgle (Poxwalker, Plaguecaster, Plague Marine), Tzeentch (acólito, mutante, Feiticeiro, Rubric Marine), Slaanesh (Noise Marine e companhia) e o Caos Indiviso (Legião Negra). O Bloodthirster e o Lord of Change ganharam miniaturas com as asas inteiras."]); } catch (e) {}
 
 rtInit();
 recalc();
