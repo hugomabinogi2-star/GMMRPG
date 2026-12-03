@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "9.8";
+const RT_VERSAO_APP = "10.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -67964,6 +67964,8 @@ async function rtEqMovimento(B) {
       const cam = rtEqPlaneja(t, e, reservado);
       if (cam && cam.length > 1) { const fim = cam[cam.length - 1]; rtEqFp(t, fim.r, fim.c).forEach(k => reservado.add(k)); movers.push({ id: t.id, cam }); }
     }
+    // o caminho de cada peça vai junto: os jogadores veem as peças andando casa a casa
+    try { const r = rtTurnRt(); r.eqCams = {}; movers.forEach(m => { r.eqCams[m.id] = { cam: m.cam.map(p => ({ r: p.r, c: p.c })), rd: ronda }; }); } catch (e) {}
     pushTurnState();
     if (movers.length) {
       postToDiscord(`${RT_EQ_IC[B.q]} ${RT_EQ_NOME[B.q]}: ${movers.length > 1 ? "as peças automáticas avançam juntas" : "a peça automática avança"}.`, null);
@@ -77108,6 +77110,84 @@ function rtAiEsperaP(ms) {
   };
 }
 
+/* ---------- visão compartilhada: os jogadores veem o que qualquer jogador vê; aliados e reforços somam a visão deles quando estão nessa área ---------- */
+function rtVisaoCompartilhada(toks) {
+  const vivos = toks.filter((t) => t && !isBlockKind(t.kind) && !t.pvp && boardActionSide(t) === 'jogador' && !rtIsDown(t));
+  const herois = vivos.filter((t) => rtEhHeroiJogador(t));
+  if (!herois.length) return null;
+  const vis = new Set(); const usados = new Set();
+  const soma = (t) => { usados.add(t.id); rtVisaoDe(t).forEach((k) => vis.add(k)); rtVisaoCasas(t).forEach((k) => vis.add(k)); };
+  herois.forEach(soma);
+  for (let mudou = true; mudou;) {
+    mudou = false;
+    vivos.forEach((t) => { if (!usados.has(t.id) && rtVisaoCasas(t).some((k) => vis.has(k))) { soma(t); mudou = true; } });
+  }
+  return vis;
+}
+{
+  const f = computeFogReachableKeys;
+  computeFogReachableKeys = function () {
+    try {
+      if (!rtReady) return f.apply(this, arguments);
+      const toks = [];
+      Object.keys(liveBoardState.tokens || {}).forEach((k) => { const t = liveBoardState.tokens[k]; if (t && k === liveBoardKey(t.anchorR, t.anchorC)) toks.push(t); });
+      return rtVisaoCompartilhada(toks) || f.apply(this, arguments);
+    } catch (e) { console.error('visão compartilhada', e); return f.apply(this, arguments); }
+  };
+}
+
+/* ---------- o que os jogadores veem = o que aparece na tela deles ---------- */
+// sem névoa: o tabuleiro inteiro; com névoa: a visão somada das peças do lado dos jogadores (a mesma conta da névoa)
+let RT_VISJ = null;
+function rtVisJogCasas() {
+  const agora = Date.now();
+  if (RT_VISJ && agora - RT_VISJ.t < 250) return RT_VISJ.s;
+  let s = null;
+  try {
+    const fog = currentRole === 'mestre' ? !!boardFogMode : !!(liveBoardState && liveBoardState.fog);
+    if (fog) {
+      const salva = liveBoardState;
+      if (currentRole === 'mestre') liveBoardState = Object.assign({}, salva, { rows: BOARD_ROWS, cols: BOARD_COLS, tokens: boardTokens });
+      try {
+        s = rtVisaoCompartilhada(rtAllTokens());
+      } finally { liveBoardState = salva; }
+    }
+  } catch (e) { s = null; }
+  RT_VISJ = { t: agora, s };
+  return s;
+}
+rtVistoJog = function (tok) {
+  if (!tok) return false;
+  if (rtEhHeroiJogador(tok)) return true;
+  const s = rtVisJogCasas();
+  if (!s) return true;
+  try { return rtVisaoCasas(tok).some((k) => s.has(k)); } catch (e) { return true; }
+};
+
+// peças automáticas: o jogador vê o caminho casa a casa (movimento da equipe e seta da IA)
+{
+  const f = rtMovCaminhoDe;
+  rtMovCaminhoDe = function (id, r, c) {
+    const x = f.apply(this, arguments);
+    if (x) return x;
+    try {
+      const rt = turnState.rt || {};
+      const cands = [];
+      const e = (rt.eqCams || {})[id];
+      if (e && Array.isArray(e.cam) && e.rd === (turnState.round || 1)) cands.push(e.cam);
+      if (rt.seta && rt.seta.id === id && Array.isArray(rt.seta.cam)) cands.push(rt.seta.cam);
+      const a = RT_MOV_POS[id];
+      for (const cam of cands) {
+        const i = cam.findIndex((p) => p.r === r && p.c === c); if (i < 1) continue;
+        const j = a ? cam.findIndex((p) => p.r === a.r && p.c === a.c) : 0;
+        if (j < 0 || j >= i) continue;
+        return cam.slice(j, i + 1).map((p) => ({ r: p.r, c: p.c }));
+      }
+    } catch (err) {}
+    return null;
+  };
+}
+
 /* ---------- lesões e traumas curados pelo mestre vão para a ficha do dono ---------- */
 function rtLesOpAplica(les, op) {
   const L = les && typeof les === 'object'
@@ -77190,6 +77270,8 @@ try {
     ['🟢 Peça da vez', 'A peça que está na vez ganha uma luz verde pulsando atrás da miniatura (no boneco, na base e no contorno da figura), para o mestre e para os jogadores.'],
     ['🦅 Reforços mais espertos', 'Os reforços atacam primeiro os inimigos que estão no campo de visão deles. Sem nenhum inimigo à vista, eles seguem o jogador mais perto (param a 2 casas dele) em vez de ficar parados.'],
     ['🎬 Cenas no mesmo tempo', 'As cenas de combate têm mais folga para chegar a todos ao mesmo tempo. Quem recebe atrasado vê a cena mais rápida até alcançar a mesa, e a cena aparece mesmo se a peça já caiu ou saiu do tabuleiro. O turno automático espera os jogadores terminarem de ver a cena antes da próxima ação (no máximo 12 s), e o combate só termina depois que todos viram o último golpe.'],
+    ['👁️ O que os jogadores veem é animado', 'Sem névoa, todas as cenas e movimentos aparecem para os jogadores, e as peças automáticas andam casa a casa pelo caminho que fizeram (antes deslizavam em linha reta do começo ao fim). Com névoa, aparece tudo o que está na visão das peças do lado dos jogadores (a mesma área que a névoa mostra); só o que acontece fora dela fica sem cena e anda rápido.'],
+    ['👥 Visão compartilhada', 'Com névoa, cada jogador vê tudo o que os outros jogadores veem. Aliados, reforços e pets também somam a visão deles quando estão dentro da área que os jogadores enxergam (e quem eles revelarem pode revelar outros).'],
     ['🩹 Lesões e traumas', 'Quando o mestre cura um trauma (✕) ou usa CURAR TUDO (NAVE) na ficha de um jogador, a cura vai direto para a ficha salva do dono e para a tela dele, sem precisar salvar de novo.']
   );
 } catch (e) {}
