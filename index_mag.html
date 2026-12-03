@@ -5960,9 +5960,9 @@ html.rt-arrastando, html.rt-arrastando *{ cursor:grabbing !important; user-selec
         <div class="board-size-control">
           <div class="board-size-fields">
             <label for="boardRowsInput">TAMANHO DO TABULEIRO</label>
-            <input type="number" id="boardRowsInput" min="2" max="40" value="8" title="Número de linhas">
+            <input type="number" id="boardRowsInput" min="9" max="33" value="9" title="Número de linhas">
             <span>x</span>
-            <input type="number" id="boardColsInput" min="2" max="40" value="8" title="Número de colunas">
+            <input type="number" id="boardColsInput" min="9" max="33" value="9" title="Número de colunas">
             <button id="boardResizeBtn" class="mini-btn" type="button">APLICAR</button>
           </div>
           <div class="board-grid-color-fields rt-cenario-fields">
@@ -12298,8 +12298,8 @@ setWebhook("");
 webhookInput.value = "";
 refreshWebhookStatus();
 }));
-let BOARD_ROWS = 8;
-let BOARD_COLS = 8;
+let BOARD_ROWS = 9;
+let BOARD_COLS = 9;
 const boardGrid = $("liveBoardGrid");
 const boardOuterEl = $("liveBoardOuter");
 const boardColHeader = $("liveBoardColHeader");
@@ -14087,8 +14087,8 @@ pushTurnState();
 renderTurnBars();
 }));
 boardResizeBtn.addEventListener("click", (() => {
-const rows = Math.max(2, Math.min(40, parseInt(boardRowsInput.value, 10) || BOARD_ROWS));
-const cols = Math.max(2, Math.min(40, parseInt(boardColsInput.value, 10) || BOARD_COLS));
+const rows = Math.max(9, Math.min(33, parseInt(boardRowsInput.value, 10) || BOARD_ROWS));
+const cols = Math.max(9, Math.min(33, parseInt(boardColsInput.value, 10) || BOARD_COLS));
 if (rows === BOARD_ROWS && cols === BOARD_COLS) {
 boardRowsInput.value = rows;
 boardColsInput.value = cols;
@@ -14165,8 +14165,8 @@ sw.addEventListener("click", (() => applyBoardGridColor(sw.dataset.hex)));
 }));
 applyBoardGridColor(boardGridColor);
 function applyBoardData(data) {
-BOARD_ROWS = Math.max(2, Math.min(40, parseInt(data.rows, 10) || 24));
-BOARD_COLS = Math.max(2, Math.min(40, parseInt(data.cols, 10) || 24));
+BOARD_ROWS = Math.max(9, Math.min(33, parseInt(data.rows, 10) || 24));
+BOARD_COLS = Math.max(9, Math.min(33, parseInt(data.cols, 10) || 24));
 boardRowsInput.value = BOARD_ROWS;
 boardColsInput.value = BOARD_COLS;
 boardMarks = Object.assign({}, data.marks || {});
@@ -51978,7 +51978,7 @@ fraco: 1
 };
 let RT_AI_RODANDO = null;
 const rtAiCaido = t => rtIsDown(t) || typeof isTokenKnockedOut === "function" && isTokenKnockedOut(t);
-const rtAiEspera = ms => new Promise((res => setTimeout(res, ms)));
+const rtAiEspera = ms => new Promise((res => setTimeout(res, rtAiEsperaMs(ms))));
 function rtAiLigado(tok) {
 return !!(tok && tok.bst) && !(rtTurnRt().aiOff || {})[rtCdKey(tok.id, "ai")];
 }
@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "8.6";
+const RT_VERSAO_APP = "8.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -75899,6 +75899,335 @@ window.addEventListener('mousemove', (e) => {
 window.addEventListener('mouseup', () => setTimeout(() => { rtGrabDesmarca(); RT_GRAB.n = 1; }, 0), true);
 try { RT_NOVIDADES.unshift(["🐘 Peças grandes", "Demônios maiores, chefes enormes e tanques: os efeitos (aura, fogo, sangramento, atordoado...) agora cobrem todas as casas da peça, a figura cabe no espaço dela sem invadir as vizinhas e, ao arrastar, a peça inteira acompanha o mouse pela casa onde você a pegou, com todas as casas de destino marcadas."]); } catch (e) {}
 
+/* ===== v8.7: turno dos inimigos mais rápido, avistar sem cena, sons novos, vida na cena, tabuleiro 9–33 ===== */
+
+/* ---------- quem os jogadores enxergam ---------- */
+function rtEhHeroiJogador(t) {
+  return !!(t && t.kind === 'hero' && !t.pvp && !(typeof t.id === 'string' && t.id.indexOf('mestre:') === 0));
+}
+function rtHeroisNaMesa() {
+  try { return rtAllTokens().filter((t) => rtEhHeroiJogador(t) && !rtIsDown(t)); } catch (e) { return []; }
+}
+function rtVistoJog(tok, herois) {
+  if (!tok) return false;
+  if (rtEhHeroiJogador(tok)) return true;
+  const H = herois || rtHeroisNaMesa();
+  if (!H.length) return true;
+  try { return H.some((h) => rtDistTok(h, tok) <= 1 || rtAiVe(h, tok)); } catch (e) { return true; }
+}
+// ação longe da vista dos jogadores (com pelo menos um jogador na mesa): sem animação
+function rtAcaoOculta(att, tgt) {
+  const H = rtHeroisNaMesa();
+  if (!H.length) return false;
+  return !rtVistoJog(att, H) && !rtVistoJog(tgt || att, H);
+}
+// as esperas do turno automático encurtam quando quem age está fora da vista
+function rtAiEsperaMs(ms) {
+  try {
+    const t = typeof RT_AI_RODANDO !== 'undefined' && RT_AI_RODANDO ? rtTokenById(RT_AI_RODANDO) : null;
+    if (t && rtHeroisNaMesa().length && !rtVistoJog(t)) return Math.min(ms, 15);
+  } catch (e) {}
+  return ms;
+}
+{
+  const f = rtPlayAndBroadcast;
+  rtPlayAndBroadcast = function (att, tgt, fxVal) {
+    try { if (rtAcaoOculta(att, tgt)) return Promise.resolve(); } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- avistar: sem cena, só o aviso no chat e um ❗ em cima da peça ---------- */
+function rtExclama(anc) {
+  try {
+    const grid = document.getElementById('liveBoardGrid'); if (!grid || !anc) return;
+    const cell = grid.querySelector('.board-cell[data-r="' + anc.r + '"][data-c="' + anc.c + '"]'); if (!cell) return;
+    const tok = rtTokenPool()[rtBoardKeyOf(anc.r, anc.c)];
+    if (tok && typeof rtCenaVisivel === 'function' && !rtCenaVisivel(tok)) return;
+    const n = (tok && tokenFootprintSize(tok)[0]) || 1;
+    const e = document.createElement('div');
+    e.className = 'rt-exclama';
+    e.textContent = '!';
+    e.style.left = (n * 50) + '%';
+    e.style.setProperty('--n', n);
+    cell.appendChild(e);
+    try { rtSom('alerta', 0); } catch (er) {}
+    setTimeout(() => e.remove(), 2600);
+  } catch (e) {}
+}
+{
+  const f = rtSpawnAttackFx;
+  rtSpawnAttackFx = function (aA, tA, val) {
+    if (val && val.kind === 'buff' && val.txt === 'ALERTA') { rtExclama(aA); return Promise.resolve(); }
+    try { RT_SOM_ARMA = { nome: String((val && (val.label || val.arma)) || ''), t: Date.now() }; } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- sons ---------- */
+let RT_SOM_ARMA = { nome: '', t: 0 };
+const rtsTinks = (d, n, dur, v) => {
+  for (let i = 0; i < n; i++) {
+    const t = rtsD(d) + Math.random() * dur, f = 2400 + Math.random() * 2600;
+    rtsO(f, .07 + Math.random() * .12, { type: 'sine', vol: (v || .05) * (.6 + Math.random() * .6), delay: t, eco: .25 });
+    rtsO(f * 2.7, .05, { type: 'sine', vol: (v || .05) * .35, delay: t, eco: .15 });
+    rtsN(.012, { tipo: 'bandpass', f0: 5000, q: 3, vol: .06, delay: t, eco: 0 });
+  }
+};
+Object.assign(RT_SOM, {
+  // dinheiro
+  moedas: (d) => { rtsTinks(d, 9, .45, .06); rtsN(.35, { tipo: 'bandpass', f0: 3800, q: 1.5, vol: .05, delay: rtsD(d) + .05, eco: .1 }); },
+  caixa: (d) => {
+    rtsN(.05, { tipo: 'bandpass', f0: 900, q: 2, vol: .35, delay: d, eco: .05 });           // tecla
+    rtsGrave(rtsD(d) + .02, 140, .12, .25);
+    rtsN(.3, { tipo: 'bandpass', f0: 500, f1: 1400, q: 2, vol: .22, delay: rtsD(d) + .12, eco: .05 });   // gaveta correndo
+    rtsN(.06, { tipo: 'lowpass', f0: 600, vol: .4, delay: rtsD(d) + .42, eco: .05 });         // gaveta batendo
+    [1760, 3520, 5280].forEach((f, i) => rtsO(f, 1.1 - i * .3, { type: 'sine', vol: .09 / (i + 1), delay: rtsD(d) + .44, eco: .45 }));   // sininho
+    rtsTinks(rtsD(d) + .5, 7, .4, .05);
+  },
+  // manutenção do equipamento: catraca, aperto, peças de metal, pistão
+  manutencao: (d) => {
+    for (let i = 0; i < 7; i++) rtsN(.014, { tipo: 'bandpass', f0: 3200 + (i % 2) * 600, q: 6, vol: .3, delay: rtsD(d) + i * .055, eco: .05 });
+    rtsN(.04, { tipo: 'bandpass', f0: 1700, q: 5, vol: .4, delay: rtsD(d) + .45, eco: .1 });          // clack da chave
+    rtsMetal(rtsD(d) + .47, 820, .06);
+    rtsN(.03, { tipo: 'bandpass', f0: 2400, q: 6, vol: .3, delay: rtsD(d) + .7, eco: .1 });
+    rtsMetal(rtsD(d) + .72, 1240, .04);
+    rtsN(.35, { tipo: 'highpass', f0: 5200, vol: .07, delay: rtsD(d) + .8, eco: .1 });                // óleo / ar
+  },
+  servo: (d) => {
+    rtsO(220, .4, { type: 'sawtooth', f1: 480, vol: .05, lp: 1500, delay: d, eco: .1 });
+    rtsO(480, .25, { type: 'sawtooth', f1: 300, vol: .04, lp: 1500, delay: rtsD(d) + .42, eco: .1 });
+    for (let i = 0; i < 4; i++) rtsN(.014, { tipo: 'bandpass', f0: 2800, q: 6, vol: .25, delay: rtsD(d) + .7 + i * .06, eco: .05 });
+    rtsMetal(rtsD(d) + .95, 900, .05);
+  },
+  // armas: lasers
+  las_pistola: (d) => {
+    rtsO(3400, .11, { type: 'sawtooth', f1: 700, vol: .07, lp: 6500, delay: d });
+    rtsO(5200, .06, { type: 'square', f1: 1800, vol: .025, delay: d });
+    rtsN(.05, { tipo: 'highpass', f0: 6500, vol: .08, delay: d });
+    rtsO(190, .07, { f1: 110, vol: .07, delay: d });
+  },
+  las_longo: (d) => {
+    rtsEstalo(d, .32);
+    rtsO(2700, .16, { type: 'sawtooth', f1: 320, vol: .1, lp: 5500, delay: d });
+    rtsO(120, .2, { f1: 60, vol: .14, delay: d });
+    rtsN(.7, { tipo: 'bandpass', f0: 2600, f1: 700, q: 1.2, vol: .07, delay: rtsD(d) + .03, eco: .7 });
+  },
+  las_pesado: (d) => {
+    rtsO(280, .36, { type: 'sawtooth', f1: 1500, vol: .05, lp: 2600, delay: d, eco: .1 });           // carga
+    const t = rtsD(d) + .32;
+    rtsO(95, .7, { type: 'sawtooth', f1: 38, vol: .26, lp: 1300, dist: 4, delay: t });
+    rtsO(1900, .45, { type: 'sawtooth', f1: 220, vol: .1, lp: 4500, delay: t });
+    rtsN(.8, { tipo: 'bandpass', f0: 700, f1: 180, q: .8, vol: .38, delay: t, eco: .4 });
+    rtsN(.2, { tipo: 'highpass', f0: 4500, vol: .14, delay: t });
+    rtsCauda(t, 1.3, .16);
+  },
+  // armas: calibres
+  cal_leve: (d) => { rtsEstalo(d, .3); rtsN(.12, { f0: 3300, f1: 650, vol: .3, delay: d }); rtsGrave(d, 170, .1, .2); rtsCauda(d, .4, .05); },
+  rifle: (d) => { rtsEstalo(d, .55); rtsN(.26, { f0: 3600, f1: 240, vol: .5, delay: d }); rtsGrave(d, 100, .3, .45); rtsCauda(d, 1.3, .13); },
+  canhao: (d) => {
+    rtsEstalo(d, .6); rtsGrave(d, 44, 1, .85);
+    rtsN(.95, { f0: 950, f1: 55, vol: .75, delay: d });
+    rtsN(1.7, { tipo: 'lowpass', f0: 320, f1: 50, vol: .28, ataque: .08, delay: rtsD(d) + .1, eco: .7 });
+    rtsCauda(d, 1.9, .2);
+  },
+  trilho: (d) => {
+    rtsO(700, .42, { type: 'sine', f1: 4200, vol: .05, delay: d, eco: .1 });
+    const t = rtsD(d) + .38;
+    rtsN(.07, { tipo: 'highpass', f0: 2600, vol: .6, delay: t });
+    rtsO(62, .55, { f1: 30, vol: .32, delay: t });
+    rtsN(.5, { tipo: 'bandpass', f0: 4000, f1: 900, q: 2, vol: .12, delay: t, eco: .5 });
+    rtsCauda(t, 1.2, .12);
+  },
+  bolt_pistola: (d) => { rtsEstalo(d, .38); rtsGrave(d, 125, .22, .36); rtsN(.22, { tipo: 'bandpass', f0: 600, f1: 2600, q: 1.5, vol: .2, ataque: .04, delay: d }); rtsCauda(d, .55, .08); },
+  bolt_pesado: (d) => {
+    for (let i = 0; i < 3; i++) {
+      const t = rtsD(d) + i * .1;
+      rtsEstalo(t, .5); rtsGrave(t, 78, .38, .55);
+      rtsN(.3, { tipo: 'bandpass', f0: 450, f1: 2200, q: 1.4, vol: .3, ataque: .05, delay: t });
+      rtsN(.18, { f0: 1800, f1: 260, vol: .4, delay: t });
+    }
+    rtsCauda(d, 1.2, .16);
+  },
+  missil: (d) => {
+    rtsWhoosh(d, .5, 300, 2600, .28);
+    rtsN(.5, { tipo: 'highpass', f0: 3000, vol: .06, delay: d, am: 31 });
+    RT_SOM.exp_grande(rtsD(d) + .45);
+  },
+  // explosões
+  exp_frag: (d) => {
+    rtsEstalo(d, .55); rtsGrave(d, 58, .6, .65);
+    rtsN(.5, { f0: 2600, f1: 140, vol: .6, delay: d });
+    for (let i = 0; i < 12; i++) rtsN(.02, { tipo: 'highpass', f0: 3500, vol: .05 + Math.random() * .05, delay: rtsD(d) + .05 + Math.random() * .6, eco: .05 });   // estilhaços
+    rtsCauda(d, 1.1, .14);
+  },
+  exp_krak: (d) => {
+    rtsEstalo(d, .65); rtsMetal(d, 420, .12);
+    rtsN(.28, { tipo: 'bandpass', f0: 1500, q: 2, vol: .55, delay: d });
+    rtsGrave(d, 72, .4, .5); rtsCauda(d, .8, .1);
+  },
+  exp_grande: (d) => {
+    rtsEstalo(d, .6); rtsGrave(d, 38, 1.2, .9);
+    rtsN(1.1, { f0: 1400, f1: 60, vol: .8, delay: d });
+    rtsN(2, { tipo: 'lowpass', f0: 280, f1: 40, vol: .3, ataque: .1, delay: rtsD(d) + .15, eco: .8 });
+    for (let i = 0; i < 10; i++) rtsN(.03, { tipo: 'lowpass', f0: 1200, vol: .08, delay: rtsD(d) + .4 + Math.random() * 1, eco: .1 });   // destroços caindo
+  },
+  alerta: (d) => { rtsO(880, .09, { type: 'triangle', vol: .06, delay: d }); rtsO(1320, .14, { type: 'triangle', vol: .06, delay: rtsD(d) + .09 }); }
+});
+// qual variante de som cada arma usa (pelo nome da arma, que chega a todos)
+function rtSomVariante(nome, arma) {
+  const a = String(arma || '').toLowerCase();
+  if (!a) return null;
+  if (/granada|bomba/.test(a)) return /krak|perfurante|antitanque/.test(a) ? 'exp_krak' : /frag/.test(a) ? 'exp_frag' : null;
+  if (/m[íi]ss|foguete|órgão|orgao/.test(a)) return 'missil';
+  if (/trilho/.test(a)) return 'trilho';
+  if (/canh(ão|ões|ao|oes) laser|laser gêmeo|lascannon/.test(a)) return 'las_pesado';
+  if (nome === 'laser' || nome === 'laser_hot') {
+    if (/alta energia|hotshot/.test(a)) return 'laser_hot';
+    if (/pistola/.test(a)) return 'las_pistola';
+    if (/precis/.test(a)) return 'las_longo';
+    return null;
+  }
+  if (nome === 'bolt') { if (/pistola/.test(a)) return 'bolt_pistola'; if (/pesad|profano/.test(a)) return 'bolt_pesado'; return null; }
+  if (nome === 'tiro' || nome === 'metralha' || nome === 'autocanhao' || nome === 'dakka') {
+    if (/canh(ão|ao)|kannon|macharius|batalha|predador/.test(a) && !/auto/.test(a)) return 'canhao';
+    if (/kroot|precis/.test(a)) return 'rifle';
+    if (/pistola|autopistola/.test(a) && nome === 'tiro') return 'cal_leve';
+    if (/bólter pesado|bolter pesado|profano/.test(a)) return 'bolt_pesado';
+    return null;
+  }
+  if (nome === 'explosao') return /krak/.test(a) ? 'exp_krak' : /frag/.test(a) ? 'exp_frag' : null;
+  return null;
+}
+{
+  const f = rtSom;
+  rtSom = function (nome, delayMs) {
+    try {
+      if (RT_SOM_ARMA.nome && Date.now() - RT_SOM_ARMA.t < 9000) {
+        const v = rtSomVariante(nome, RT_SOM_ARMA.nome);
+        if (v && RT_SOM[v]) return f.call(this, v, delayMs);
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// passos: tanque = esteira pesada; criatura grande = passo forte e alto
+{
+  const f = rtMovTipo;
+  rtMovTipo = function (tok) {
+    try {
+      const b = (tok && tok.bst) || {}, n = (tok && +tok.size) || 1;
+      if (n >= 4 || b.u === 'tanque' || (typeof rtTrait === 'function' && rtTrait(tok, 'veiculo'))) return 'esteira';
+      if (n >= 2 && !(b.f === 'tau' && b.u === 'riptide')) return 'colosso';
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtMovPasso;
+  rtMovPasso = function (tipo, delay) {
+    if (document.hidden) return;
+    const d = delay || 0;
+    try {
+      if (tipo === 'esteira') {
+        rtsN(.32, { tipo: 'lowpass', f0: 190, vol: .28, ataque: .04, delay: d, eco: .15 });            // ronco do motor/chão
+        rtsO(42 + Math.random() * 6, .34, { type: 'sawtooth', vol: .07, lp: 260, delay: d, eco: .1 });
+        for (let i = 0; i < 3; i++) rtsN(.035, { tipo: 'bandpass', f0: 850 + Math.random() * 300, q: 3, vol: .2, delay: d + i * .09, eco: .1 });   // elos da esteira
+        rtsO(1150, .07, { type: 'triangle', f1: 880, vol: .015, delay: d + .05 });                        // rangido
+        return;
+      }
+      if (tipo === 'colosso') {
+        rtsN(.26, { tipo: 'lowpass', f0: 210, vol: .5, delay: d, eco: .25 });
+        rtsO(46 + Math.random() * 8, .34, { f1: 26, vol: .4, delay: d, eco: .2 });
+        rtsN(.12, { tipo: 'highpass', f0: 2500, vol: .05, delay: d + .05, eco: .1 });                    // poeira/pedrinhas
+        return;
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// a forja: gastar Tronos = moedas; criar item = caixa registradora; mexer nos efeitos = manutenção
+let RT_FZ_SOM = null;
+{
+  const f = playCoinsSound;
+  playCoinsSound = function () { if (RT_FZ_SOM) return; return f.apply(this, arguments); };
+}
+{
+  const f = rtFzPaga;
+  rtFzPaga = function (preco, oque) {
+    const o = String(oque || '');
+    RT_FZ_SOM = /^FORJOU/.test(o) ? 'caixa' : /^APRIMOROU/.test(o) ? 'manutencao' : /^INSTALOU/.test(o) ? 'servo' : 'moedas';
+    let ok = false;
+    try { ok = f.apply(this, arguments); } finally {
+      const s = RT_FZ_SOM; RT_FZ_SOM = null;
+      if (ok) { try { rtSom('moedas', 0); if (s !== 'moedas') rtSom(s, 350); } catch (e) {} }
+    }
+    return ok;
+  };
+}
+
+/* ---------- personalizar o tabuleiro: dá para minimizar ---------- */
+(function rtTabPersonaliza() {
+  const box = document.querySelector('#mesaContent .board-section > .board-menu');
+  if (!box || box.querySelector('.rt-bm-cab')) return;
+  let fechado = false; try { fechado = localStorage.getItem('rt_tab_pers') === '0'; } catch (e) {}
+  const cab = document.createElement('button');
+  cab.type = 'button';
+  cab.className = 'rt-bm-cab';
+  cab.innerHTML = '<span class="rt-bm-seta">▾</span><b>⚙️ PERSONALIZAR TABULEIRO</b><span class="rt-bm-resumo"></span>';
+  const corpo = document.createElement('div');
+  corpo.className = 'rt-bm-corpo';
+  while (box.firstChild) corpo.appendChild(box.firstChild);
+  box.appendChild(cab); box.appendChild(corpo);
+  box.classList.add('rt-bm-dobra');
+  const aplica = () => { box.classList.toggle('rt-bm-fechado', fechado); try { localStorage.setItem('rt_tab_pers', fechado ? '0' : '1'); } catch (e) {} rtTabPersResumo(); };
+  cab.addEventListener('click', () => { fechado = !fechado; aplica(); });
+  aplica();
+})();
+function rtTabPersResumo() {
+  const r = document.querySelector('.rt-bm-resumo'); if (!r) return;
+  let fundo = 'xadrez';
+  try {
+    if (typeof boardBackground === 'string' && boardBackground.indexOf('rtfundo:') === 0) {
+      const [k, i] = boardBackground.slice(8).split('_'); const T = RT_TAB_FUNDOS.find((x) => x[0] === k);
+      fundo = T ? T[2][(+i || 1) - 1] : 'pronto';
+    } else if (boardBackground) fundo = 'imagem própria';
+  } catch (e) {}
+  let cen = ''; try { cen = (RT_CENARIOS.find((c) => c[0] === RT_CENARIO) || [, ''])[1]; } catch (e) {}
+  r.textContent = BOARD_ROWS + '×' + BOARD_COLS + ' · ' + (cen ? cen.toLowerCase() + ' · ' : '') + 'fundo: ' + fundo;
+}
+rtTique(() => { try { rtTabPersResumo(); } catch (e) {} }, 1500);
+
+/* ---------- tamanho do tabuleiro: de 9×9 a 33×33 ---------- */
+(function () {
+  ['boardRowsInput', 'boardColsInput'].forEach((id) => { const i = document.getElementById(id); if (i) { i.min = 9; i.max = 33; i.title = (i.title || '') + ' (9 a 33)'; } });
+  try {
+    if (currentRole === 'mestre' && (BOARD_ROWS < 9 || BOARD_COLS < 9) && !Object.keys(boardTokens).length) {
+      BOARD_ROWS = Math.max(9, BOARD_ROWS); BOARD_COLS = Math.max(9, BOARD_COLS);
+    }
+  } catch (e) {}
+})();
+
+/* ---------- novidades e wiki ---------- */
+try {
+  RT_NOVIDADES.unshift(
+    ["⏩ Turno dos inimigos mais rápido", "Com pelo menos um jogador na mesa, o que acontece fora da vista dos jogadores não é animado: a mesa calcula para onde as peças vão e o resultado das ações e segue direto. Quando um inimigo ou aliado avista alguém, não abre mais cena: sai o aviso no chat e um ❗ em cima da peça."],
+    ["🔊 Sons novos", "A Forja: gastar Tronos faz som de moedas, forjar um item novo é uma caixa registradora e aprimorar efeitos soa como manutenção (catraca, chave, metal). Armas: pistola laser, fuzil laser, laser de precisão, laser de alta energia e canhão laser soam diferentes; calibres leves, rifles, bólter, bólter pesado, canhões de tanque, canhão de trilho, mísseis e granadas de fragmentação e krak também. Tanques andam com som de esteira pesada e criaturas grandes pisam forte."],
+    ["❤️ Vida na cena", "A barra de vida da cena agora fica deitada, embaixo de cada figura."],
+    ["📐 Tabuleiro", "O tabuleiro vai de 9×9 a 33×33, e a área PERSONALIZAR TABULEIRO do gerenciador pode ser minimizada (mostra um resumo quando fechada)."]
+  );
+} catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
+      if (it && it.html.indexOf("Fora da vista:") < 0) it.html += `<p><b>Fora da vista:</b> quando há pelo menos um jogador no tabuleiro, as ações em que nem quem age nem o alvo estão à vista de algum jogador (alcance de visão, linha de visão e cone) acontecem sem cena e sem esperas: as peças vão direto para o lugar final e o resultado sai no chat. Assim que a peça entra na vista de alguém, volta a animar normalmente.</p><p><b>Avistar:</b> quando um inimigo ou aliado avista alguém, não abre cena: sai o aviso no chat (👁️) e um ❗ aparece por um instante em cima da peça.</p><p><b>Tamanho do tabuleiro:</b> de 9×9 a 33×33. A área PERSONALIZAR TABULEIRO (salvar/carregar, tamanho, cenário, fundo e cor do grid) pode ser minimizada clicando no título.</p>`;
+    } catch (e) {}
+  };
+}
+
 rtInit();
 recalc();
 })();
@@ -76952,6 +77281,42 @@ html.rt-sem-anim .rt-gav-aberta .rt-gav-itens > button{ animation:none; }
 #liveBoardGrid .board-cell.rt-drop-alvo-ext{ box-shadow:inset 0 0 0 3px #ffd36b, inset 0 0 14px rgba(255,200,80,.6) !important; z-index:4; }
 .rt-arr-fantasma.rt-arr-fantasma-grande{ border-radius:10px; background-color:rgba(255,211,107,.08); }
 .rt-cond-fx.rt-cond-vei, .rt-cond-fx.rt-cond-vei .rc{ border-radius:14% !important; }
+
+/* ===== v8.7 ===== */
+/* ❗ de quem avistou */
+.rt-exclama{ position:absolute; top:calc(-62% * var(--n, 1)); transform:translateX(-50%); z-index:30; pointer-events:none;
+  width:26px; height:34px; display:flex; align-items:center; justify-content:center; font:900 26px/1 'Cinzel', Georgia, serif; color:#2a1400;
+  background:linear-gradient(180deg, #ffe58a, #f0a92a); border:2px solid #3a2208; border-radius:8px 8px 8px 8px;
+  box-shadow:0 0 0 2px rgba(0,0,0,.5), 0 0 14px rgba(255,190,60,.9); animation:rtExclama 2.6s ease-out both; }
+.rt-exclama::after{ content:''; position:absolute; left:50%; bottom:-8px; transform:translateX(-50%); border:6px solid transparent; border-top-color:#3a2208; }
+@keyframes rtExclama{ 0%{ opacity:0; scale:.2; translate:0 12px; } 12%{ opacity:1; scale:1.25; translate:0 0; } 20%{ scale:1; } 80%{ opacity:1; } 100%{ opacity:0; translate:0 -8px; } }
+html.rt-sem-anim .rt-exclama{ animation:none; }
+
+/* vida na cena: deitada, embaixo de cada figura */
+.rt-cena-hp{ display:none !important; }
+.rt-cena-luta .rt-fig-vida{ display:block; width:min(150px, 94%); height:13px; margin:5px auto 0; border:1px solid #c9a24a; border-radius:3px;
+  background:linear-gradient(180deg, #0c0806, #1d130c); box-shadow:0 0 0 1px #000, 0 2px 6px rgba(0,0,0,.8), inset 0 0 4px #000; overflow:hidden; position:relative; }
+.rt-cena-luta .rt-fig-vida::after{ content:''; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.55) calc(10% - 1px) 10%); }
+.rt-cena-luta .rt-fig-vida i{ border-radius:0; background:linear-gradient(180deg, #ff8a7a 0%, #e0392b 45%, #8e1410 100%); box-shadow:0 0 8px rgba(230,50,40,.6); }
+.rt-cena-luta .rt-eq-j .rt-fig-vida i, .rt-cena-luta .rt-eq-a .rt-fig-vida i{ background:linear-gradient(180deg, #b6f7a8 0%, #4fd06c 45%, #17702c 100%); box-shadow:0 0 8px rgba(80,220,110,.55); }
+.rt-cena-luta .rt-fig-vida span{ z-index:1; font:800 10px/13px 'Cinzel', Georgia, serif; letter-spacing:.04em; color:#fff; text-shadow:0 0 2px #000, 0 1px 2px #000, 0 0 4px #000; }
+.rt-cena-luta .rt-fig-placa b{ font-size:11.5px; }
+
+/* personalizar tabuleiro: dobra */
+.rt-bm-dobra{ padding:0 !important; overflow:hidden; }
+.rt-bm-cab{ width:100%; display:flex; align-items:center; gap:8px; padding:9px 12px; cursor:pointer; border:0; border-bottom:1px solid var(--ink-faint, #4a3a20);
+  background:linear-gradient(180deg, rgba(233,185,73,.12), rgba(233,185,73,.03)); color:#f1e2bd; text-align:left; font-family:'Cinzel Decorative', serif; }
+.rt-bm-cab b{ font-size:12px; letter-spacing:.06em; color:#ffd36b; white-space:nowrap; }
+.rt-bm-cab:hover{ background:linear-gradient(180deg, rgba(233,185,73,.2), rgba(233,185,73,.06)); }
+.rt-bm-seta{ display:inline-block; font-size:12px; color:#e9b949; transition:transform .2s; }
+.rt-bm-resumo{ margin-left:auto; font:600 12px 'EB Garamond', serif; color:#b9a57c; text-transform:none; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.rt-bm-corpo{ padding:12px 14px; }
+.rt-bm-fechado .rt-bm-corpo{ display:none; }
+.rt-bm-fechado .rt-bm-seta{ transform:rotate(-90deg); }
+.rt-bm-fechado .rt-bm-cab{ border-bottom:0; }
+.rt-bm-cab{ flex-wrap:wrap; row-gap:2px; }
+.rt-bm-resumo{ flex-basis:100%; margin-left:20px; }
 
 </style>
 </body>
