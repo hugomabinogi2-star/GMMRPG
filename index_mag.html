@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "9.1";
+const RT_VERSAO_APP = "9.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72569,7 +72569,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "0e790c881c", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "0e790c881c", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "1c27cccb69", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -72589,7 +72589,7 @@ window.rtImgChegou = function (nome) {
 (function () {
   const I = window.RT_IMG || {};
   const ja = { cartas: !!I.cartas, cena: !!(I.figuras && I.cenarios), avatar: !!(I.avatar && I.capas) };
-  Object.keys(RT_IMG_VERS).forEach((nome, i) => {
+  Object.keys(RT_IMG_VERS).filter((n) => n.indexOf('mapa_') !== 0).forEach((nome, i) => {
     if (ja[nome]) { RT_IMG_OK[nome] = true; return; }
     setTimeout(() => {
       const s = document.createElement("script"); s.async = true;
@@ -72599,6 +72599,17 @@ window.rtImgChegou = function (nome) {
     }, 400 + i * 250);
   });
 })();
+
+// arquivos grandes que só carregam quando usados (mapas complexos de cada cenário)
+const RT_IMG_PEDIDO = {};
+function rtImgCarrega(nome) {
+  if (RT_IMG_OK[nome] || RT_IMG_PEDIDO[nome] || !RT_IMG_VERS[nome]) return;
+  RT_IMG_PEDIDO[nome] = true;
+  const s = document.createElement("script"); s.async = true;
+  s.src = "index_mag_" + nome + ".js?v=" + RT_IMG_VERS[nome];
+  s.onerror = () => { RT_IMG_PEDIDO[nome] = false; console.warn("não foi possível carregar index_mag_" + nome + ".js"); };
+  document.head.appendChild(s);
+}
 
 // ---------- brilho da arma pelo próprio item ----------
 const RT_AURA_STATS = ["pen", "acerto", "crit", "cad", "mun", "alc", "redEsq", "aparar", "bloq", "castigo", "infusao", "devast"];
@@ -75733,7 +75744,16 @@ let RT_TAB_CASAS = 3; // padrão: cada imagem cobre 3×3 casas e se repete (o me
 try { RT_TAB_CASAS = Math.max(1, Math.min(16, parseInt(localStorage.getItem('rt_tab_casas'), 10) || 3)); } catch (e) {}
 const rtTabFundoChave = (bg) => String(bg || '').slice(8).split('@')[0];
 const rtTabFundoCasas = (bg) => Math.max(1, Math.min(16, parseInt(String(bg || '').split('@')[1], 10) || 3));
+const RT_TAB_MAPAS = {
+  colmeia: ['Covil da Gangue', 'Distrito da Catedral', 'Manufactorum', 'Posto dos Arbites', 'Mercado do Subsolo', 'Mansão Nobre', 'Estação de Água', 'Estação de Trânsito', 'Covil do Culto'],
+  nave: ['Convés da Fragata', 'Seção de Comando', 'Convés do Motor', 'Porão e Prisão', 'Convés do Mercador Livre', 'Nave Infestada', 'Abordagem', 'Laboratórios', 'Capela e Quartéis'],
+  deserto: ['Posto Imperial', 'Tumba Xenos', 'Vila do Oásis', 'Refinaria de Promethium', 'Transporte Caído', 'Fortaleza do Cânion', 'Acampamento Ork', 'Templo Soterrado', 'Mina de Sal'],
+  floresta: ['Templo em Ruínas', 'Estação de Pesquisa', 'Vila do Pântano', 'Acampamento Madeireiro', 'Círculo de Pedras', 'Valkyrie Caída', 'Ninho do Culto', 'Árvore Gigante', 'Forte do Rio'],
+  savana: ['Fazenda Sitiada', 'Forte Ork de Sucata', 'Acampamento do Bebedouro', 'Base Avançada da Guarda', 'Vila Colonial em Ruínas', 'Hangar Caído', 'Cavernas do Rochedo', 'Estação Ferroviária', 'Mosteiro em Ruínas']
+};
+const rtEhMapa = (bg) => typeof bg === 'string' && bg.indexOf('rtmapa:') === 0;
 function rtTabFundoUrl(bg) {
+  if (rtEhMapa(bg)) { const k = bg.slice(7), c = k.split('_')[0], Mp = (window.RT_IMG && window.RT_IMG['mapa_' + c]) || {}; if (!Mp[k]) { try { rtImgCarrega('mapa_' + c); } catch (e) {} } return Mp[k] || ''; }
   if (typeof bg !== 'string' || bg.indexOf('rtfundo:') !== 0) return bg;
   const T = (window.RT_IMG && window.RT_IMG.tabuleiros) || {};
   return T[rtTabFundoChave(bg)] || '';
@@ -75742,6 +75762,14 @@ function rtTabFundoPinta(el, bg, cols, rows) {
   if (!el) return;
   const pronto = typeof bg === 'string' && bg.indexOf('rtfundo:') === 0;
   el.classList.toggle('rt-tab-fundo', pronto);
+  el.classList.toggle('rt-tab-mapa', rtEhMapa(bg));
+  if (rtEhMapa(bg)) {
+    const u = rtTabFundoUrl(bg);
+    el.style.backgroundImage = u ? 'url(' + u + ')' : '';
+    el.classList.add('has-custom-bg');
+    el.style.backgroundRepeat = 'no-repeat'; el.style.backgroundPosition = '0 0'; el.style.backgroundSize = '100% 100%';
+    return;
+  }
   if (!pronto) { el.style.backgroundSize = ''; el.style.backgroundRepeat = ''; el.style.backgroundPosition = ''; return; }
   const u = rtTabFundoUrl(bg);
   el.style.backgroundImage = u ? 'url(' + u + ')' : '';
@@ -75768,15 +75796,22 @@ function rtTabFundoRepinta() {
   const f = window.rtImgChegou;
   window.rtImgChegou = function (nome) {
     try { if (typeof f === 'function') f.apply(this, arguments); } catch (e) {}
-    if (nome === 'tabuleiros') { rtTabFundoRepinta(); rtTabFundoMonta(); }
+    if (nome === 'tabuleiros' || nome === 'mapas' || String(nome).indexOf('mapa_') === 0) { rtTabFundoRepinta(); rtTabFundoMonta(); }
   };
 }
 // mudar o tamanho do tabuleiro mantém o tamanho das casas na imagem
 rtTique(() => { try { if (typeof boardBackground === 'string' && boardBackground.indexOf('rtfundo:') === 0) { const s = boardGrid.style.backgroundSize, n = (100 * rtTabFundoCasas(boardBackground) / Math.max(1, BOARD_COLS)).toFixed(3) + '%'; if (s.indexOf(n) !== 0) rtTabFundoRepinta(); } } catch (e) {} }, 1000);
 function rtTabFundoMarca() {
-  const G = document.getElementById('rtTabFundoGrade'); if (!G) return;
-  const atual = typeof boardBackground === 'string' && boardBackground.indexOf('rtfundo:') === 0 ? rtTabFundoChave(boardBackground) : (boardBackground ? '__propria' : '__nenhum');
+  const G = document.getElementById('rtTabFundoBox'); if (!G) return;
+  const atual = rtEhMapa(boardBackground) ? 'mapa:' + boardBackground.slice(7) : typeof boardBackground === 'string' && boardBackground.indexOf('rtfundo:') === 0 ? rtTabFundoChave(boardBackground) : (boardBackground ? '__propria' : '__nenhum');
   G.querySelectorAll('[data-fundo]').forEach((b) => b.classList.toggle('on', b.dataset.fundo === atual));
+}
+function rtTabMapasHtml(cen, cenNome) {
+  const L = RT_TAB_MAPAS[cen];
+  if (!L) return '<div class="rt-tf-vazio">🏗️ <b>Em preparação.</b> Os mapas complexos de ' + cenNome + ' (mapas de aventura com várias salas, corredores e construções) chegam com as próximas artes: 9 mapas de 33×33 casas por cenário.</div>';
+  const Mm = (window.RT_IMG && window.RT_IMG.mapas_mini) || {};
+  return '<div class="rt-tf-mapas" id="rtTfMapas">' + L.map((n, i) => { const id = cen + '_' + (i + 1); return '<button type="button" data-fundo="mapa:' + id + '" title="' + n + '"' + (Mm[id] ? ' style="background-image:url(' + Mm[id] + ')"' : '') + '><em>' + n + '</em></button>'; }).join('') + '</div>' +
+    '<div class="rt-tf-dica">Mapas de 33×33 casas: cada parede cai na grade do tabuleiro.' + (Object.keys(Mm).length ? '' : ' <b>Carregando as imagens… (suba o index_mag_mapas.js junto)</b>') + '</div>';
 }
 let RT_TF_ABA = 'simples';
 try { RT_TF_ABA = localStorage.getItem('rt_tf_aba') || 'simples'; } catch (e) {}
@@ -75801,6 +75836,16 @@ function rtTabFundoMonta() {
       const b = e.target.closest('[data-fundo]'); if (!b || currentRole !== 'mestre') return;
       const k = b.dataset.fundo;
       if (k === '__propria') { try { boardBgChooseBtn.click(); } catch (er) {} return; }
+      if (k.indexOf('mapa:') === 0) {
+        if ((BOARD_ROWS !== 33 || BOARD_COLS !== 33) && confirm('Os mapas complexos são feitos para o tabuleiro de 33×33 (as paredes batem com a grade). Ajustar o tabuleiro para 33×33 agora?' + (Object.keys(boardTokens).length ? ' Isso tira as peças do tabuleiro.' : ''))) {
+          boardRowsInput.value = 33; boardColsInput.value = 33;
+          const c0 = window.confirm; window.confirm = () => true;
+          try { boardResizeBtn.click(); } finally { window.confirm = c0; }
+        }
+        applyBoardBackground('rtmapa:' + k.slice(5));
+        try { rtDropAviso('MAPA: ' + b.title.toUpperCase()); } catch (er) {}
+        return;
+      }
       applyBoardBackground(k === '__nenhum' ? null : 'rtfundo:' + k + '@' + RT_TAB_CASAS);
       try { if (k !== '__nenhum') rtDropAviso('FUNDO: ' + b.title.toUpperCase()); } catch (er) {}
     });
@@ -75810,7 +75855,7 @@ function rtTabFundoMonta() {
   box.__cen = cen;
   const cenNome = ((RT_TAB_FUNDOS.find((x) => x[0] === cen) || [, cen])[1] || '').toLowerCase();
   box.innerHTML = '<label for="rtTfTipo">TIPO DE FUNDO DO TABULEIRO</label><select id="rtTfTipo" class="rt-cenario-sel"><option value="simples"' + (aba === 'simples' ? ' selected' : '') + '>SIMPLES (TEXTURA REPETIDA)</option><option value="complexos"' + (aba === 'complexos' ? ' selected' : '') + '>COMPLEXO (MAPA COM SALAS)</option></select>' +
-    '<label class="rt-tf-tit">FUNDO DO TABULEIRO · ' + cenNome + '</label>' + (aba === 'complexos' ? '<div class="rt-tf-vazio">🏗️ <b>Em preparação.</b> Os mapas complexos de ' + cenNome + ' (mapas de aventura com várias salas, corredores e construções) chegam com as próximas artes: 9 mapas de 33×33 casas por cenário.</div>' : '<div class="rt-tabfundo-grade" id="rtTabFundoGrade">' +
+    '<label class="rt-tf-tit">FUNDO DO TABULEIRO · ' + cenNome + '</label>' + (aba === 'complexos' ? rtTabMapasHtml(cen, cenNome) : '<div class="rt-tabfundo-grade" id="rtTabFundoGrade">' +
     '<div class="rt-tabfundo-lin"><span>GERAL</span><button type="button" data-fundo="__nenhum" title="Sem fundo (casas claras e escuras)" class="rt-tf-xadrez"></button><button type="button" data-fundo="__propria" title="Imagem própria (escolher arquivo)" class="rt-tf-propria">🖼️</button></div>' +
     RT_TAB_FUNDOS.filter((x) => x[0] === cen).map(([k, nome, nomes]) => '<div class="rt-tabfundo-lin rt-tf-cen">' + nomes.map((n, i) => {
       const id = k + '_' + (i + 1);
@@ -76219,6 +76264,7 @@ function rtTabPersResumo() {
     if (typeof boardBackground === 'string' && boardBackground.indexOf('rtfundo:') === 0) {
       const [k, i] = rtTabFundoChave(boardBackground).split('_'); const T = RT_TAB_FUNDOS.find((x) => x[0] === k);
       fundo = (T ? T[2][(+i || 1) - 1] : 'pronto') + ' (' + rtTabFundoCasas(boardBackground) + '×' + rtTabFundoCasas(boardBackground) + ')';
+    } else if (rtEhMapa(boardBackground)) { const [k, i] = boardBackground.slice(7).split('_'); fundo = 'mapa ' + ((RT_TAB_MAPAS[k] || [])[(+i || 1) - 1] || '');
     } else if (boardBackground) fundo = 'imagem própria';
   } catch (e) {}
   let cen = ''; try { cen = (RT_CENARIOS.find((c) => c[0] === RT_CENARIO) || [, ''])[1]; } catch (e) {}
@@ -76696,6 +76742,127 @@ async function rtmRender(chave, seg) {
   return btoa(s);
 }
 try { RT_NOVIDADES.unshift(["🎼 Música de cada facção", "A trilha do combate agora é composta na hora pela própria mesa, sem arquivos: órgão e coro para o Império, tambores de guerra para os Orks, pulsos metálicos para os Necrons, sintetizador para os T'au, batidas de coração para os Tiranídeos, cordas dissonantes para os Drukhari e uma para cada deus do Caos (Khorne, Nurgle, Tzeentch e Slaanesh), além da tensão do fim do combate, da fanfarra de vitória e do lamento da derrota. Se houver um arquivo de música no repositório com o nome da facção, ele continua tendo prioridade."]); } catch (e) {}
+
+/* ===== v9.2: figuras da cena do mesmo tamanho e zoom que nunca corta a cabeça ===== */
+const RT_FIG_BB = new Map();
+// parte visível (sem o transparente) da imagem, em frações da altura/largura
+function rtFigConteudo(img) {
+  const src = img.getAttribute('src') || ''; const k = src.length + '|' + src.slice(-60);
+  if (RT_FIG_BB.has(k)) return RT_FIG_BB.get(k);
+  const W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return null;
+  let r = null;
+  try {
+    const s = Math.min(1, 200 / Math.max(W, H)), w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h).data;
+    let y0 = h, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (y < y0) y0 = y; if (y > y1) y1 = y; break; }
+    if (y1 >= 0) {
+      // linha de baixo: varre de baixo para cima
+      for (let y = h - 1; y >= 0; y--) { let tem = false; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { tem = true; break; } if (tem) { y1 = y; break; } }
+      r = { t: y0 / h, b: (y1 + 1) / h };
+    }
+  } catch (e) { r = null; }
+  RT_FIG_BB.set(k, r);
+  return r;
+}
+// todas as figuras ficam com a mesma altura visível (ajustada pelo porte: grandes um pouco maiores)
+function rtCenaFigTamanho(caixa) {
+  const palco = caixa && caixa.querySelector('.rt-cena-palco'); if (!palco) return;
+  const H = palco.offsetHeight || 250;
+  const varios = caixa.classList.contains('varios') || !!caixa.closest('.varios');
+  palco.querySelectorAll('.rt-fig.rt-fig-spr').forEach((fig) => {
+    if (fig.__tamOk) return;
+    const corpo = fig.querySelector('.rt-fig-corpo'); if (!corpo) return;
+    const box = corpo.querySelector(':scope > .rt-spr-box') || corpo.querySelector(':scope > img.rt-spr'); if (!box) return;
+    const img = box.tagName === 'IMG' ? box : box.querySelector('img.rt-spr'); if (!img) return;
+    const aplica = () => {
+      const bb = rtFigConteudo(img); if (!bb) return;
+      const k = Math.min(1.3, parseFloat(fig.style.getPropertyValue('--spr-k')) || 1);
+      const alvo = Math.min(H * .62, H * (varios ? .44 : .5) * k);          // altura visível desejada
+      const lado = Math.max(60, Math.min(H * 1.6, alvo / Math.max(.2, bb.b - bb.t)));
+      box.style.width = lado + 'px'; box.style.height = lado + 'px';
+      box.style.marginBottom = (-6 - (1 - bb.b) * lado) + 'px';              // os pés continuam no chão
+      if (box !== img) { img.style.width = '100%'; img.style.height = '100%'; }
+      fig.__tamOk = true;
+    };
+    if (img.complete && img.naturalWidth) aplica(); else img.addEventListener('load', aplica, { once: true });
+  });
+}
+{
+  const f = rtCenaMonta;
+  rtCenaMonta = function () {
+    const C = f.apply(this, arguments);
+    try { rtCenaFigTamanho(C.caixa); setTimeout(() => { try { rtCenaFigTamanho(C.caixa); } catch (e) {} }, 60); } catch (e) {}
+    return C;
+  };
+}
+// ponto do zoom: o mais baixo possível sem tirar a cabeça de nenhuma figura do quadro (nem por baixo das faixas pretas)
+function rtOffTopo(el, ate) { let y = 0, e = el; while (e && e !== ate) { y += e.offsetTop; e = e.offsetParent; } return e === ate ? y : null; }
+rtCamOrigem = function (C, z) {
+  const caixa = C && C.caixa, palco = caixa && caixa.querySelector('.rt-cena-palco'); if (!palco) return;
+  try { rtCenaFigTamanho(caixa); } catch (e) {}
+  const H = palco.offsetHeight || 0; if (!H) return;
+  let topo = Infinity;
+  palco.querySelectorAll('.rt-fig').forEach((f) => {
+    if (f.offsetParent === null) return;
+    const corpo = f.querySelector('.rt-fig-corpo'); if (!corpo) return;
+    const box = corpo.querySelector(':scope > .rt-spr-box') || corpo.querySelector(':scope > img') || corpo;
+    const img = box.tagName === 'IMG' ? box : (box.querySelector && box.querySelector('img')) || null;
+    let y = rtOffTopo(box, palco); if (y == null) { const pr = palco.getBoundingClientRect(), r = box.getBoundingClientRect(); y = r.top - pr.top; }
+    const bb = img && img.naturalWidth ? rtFigConteudo(img) : null;
+    topo = Math.min(topo, y + (bb ? bb.t : 0) * box.offsetHeight);
+  });
+  if (!isFinite(topo)) return;
+  // faixa preta de cima (cresce até 34px na câmera) em coordenadas do palco
+  const pTopo = rtOffTopo(palco, caixa); const vis = 34 - (pTopo == null ? 0 : pTopo) + 8;
+  const zz = (z || 1.3) + .17;                              // pior caso: o soco do crítico
+  const maxY = (topo * zz - vis) / (zz - 1);                // origem acima disso → a cabeça some
+  let y = Math.min(H * .66, maxY);
+  y = Math.max(-H * 1.5, y);
+  palco.style.transformOrigin = '50% ' + y.toFixed(1) + 'px';
+};
+try { RT_NOVIDADES.unshift(["🎥 Cena sem cabeça cortada", "As figuras da cena agora ficam todas com o mesmo tamanho (os grandes um pouco maiores) e, quando a câmera aproxima, ela corta só por baixo: a cabeça e a parte de cima do corpo ficam sempre à vista."]); } catch (e) {}
+
+try { RT_NOVIDADES.unshift(["🗺️ Mapas complexos da Cidade Colmeia", "No gerenciador do tabuleiro, com o cenário Cidade Colmeia e o tipo de fundo COMPLEXO, escolha um dos 9 mapas de aventura (covil da gangue, catedral, manufactorum, posto dos Arbites, mercado do subsolo, mansão nobre, estação de água, estação de trânsito e covil do culto). Eles ocupam o tabuleiro inteiro de 33×33 com as paredes na grade."]); } catch (e) {}
+
+/* ---------- fundo do tabuleiro numa camada do tamanho real das casas (vale com zoom e para o mapa inteiro) ---------- */
+rtTabFundoPinta = function (el, bg, cols, rows) {
+  if (!el) return;
+  const mapa = rtEhMapa(bg), pronto = typeof bg === 'string' && bg.indexOf('rtfundo:') === 0;
+  el.classList.toggle('rt-tab-fundo', pronto);
+  el.classList.toggle('rt-tab-mapa', mapa);
+  if (!bg) { el.classList.remove('rt-bg-camada', 'has-custom-bg'); el.style.removeProperty('--rt-bgimg'); el.style.backgroundImage = ''; return; }
+  const u = mapa || pronto ? rtTabFundoUrl(bg) : bg;
+  el.style.backgroundImage = 'none';
+  el.classList.add('rt-bg-camada', 'has-custom-bg');
+  el.style.setProperty('--rt-bgimg', u ? 'url("' + u + '")' : 'none');
+  el.__rtBg = { bg, cols: cols || 9, rows: rows || 9 };
+  rtTabFundoMede(el);
+};
+function rtTabFundoMede(el) {
+  const d = el && el.__rtBg; if (!d || !el.classList.contains('rt-bg-camada')) return;
+  const c0 = el.querySelector('.board-cell'); if (!c0) return;
+  const cw = c0.offsetWidth || 20, ch = c0.offsetHeight || cw;
+  const W = cw * d.cols, H = ch * d.rows;
+  const chave = W + 'x' + H + '|' + d.bg.length + d.bg.slice(-12);
+  if (el.__rtBgK === chave) return; el.__rtBgK = chave;
+  el.style.setProperty('--rt-bw', W + 'px'); el.style.setProperty('--rt-bh', H + 'px');
+  el.style.setProperty('--rt-bgpos', c0.offsetLeft + 'px ' + c0.offsetTop + 'px');
+  if (rtEhMapa(d.bg)) { el.style.setProperty('--rt-bgsize', '100% 100%'); el.style.setProperty('--rt-bgrep', 'no-repeat'); }
+  else if (d.bg.indexOf('rtfundo:') === 0) { const n = rtTabFundoCasas(d.bg); el.style.setProperty('--rt-bgsize', (cw * n) + 'px ' + (ch * n) + 'px'); el.style.setProperty('--rt-bgrep', 'repeat'); }
+  else { el.style.setProperty('--rt-bgsize', 'cover'); el.style.setProperty('--rt-bgrep', 'no-repeat'); }
+}
+rtTique(() => { try { document.querySelectorAll('.board-grid.rt-bg-camada').forEach((g) => { const d = g.__rtBg; if (d) { const atual = g === boardGrid && currentRole === 'mestre' ? [BOARD_COLS, BOARD_ROWS] : [liveBoardState.cols || 9, liveBoardState.rows || 9]; d.cols = atual[0]; d.rows = atual[1]; } rtTabFundoMede(g); }); } catch (e) {} }, 400);
+
+try { RT_NOVIDADES.unshift(["🚀 Mapas complexos da Nave", "Com o cenário Nave e o tipo de fundo COMPLEXO: convés da fragata, seção de comando, convés do motor, porão e prisão, convés do Mercador Livre, nave infestada, abordagem, laboratórios e capela com quartéis — todos em 33×33."]); } catch (e) {}
+
+try { RT_NOVIDADES.unshift(["🏜️ Mapas complexos do Deserto", "Com o cenário Deserto e o tipo de fundo COMPLEXO: posto imperial, tumba xenos, vila do oásis, refinaria de promethium, transporte caído, fortaleza do cânion, acampamento ork, templo soterrado e mina de sal — todos em 33×33."]); } catch (e) {}
+
+try { RT_NOVIDADES.unshift(["🌳 Mapas complexos da Floresta", "Com o cenário Floresta e o tipo de fundo COMPLEXO: templo em ruínas, estação de pesquisa, vila do pântano, acampamento madeireiro, círculo de pedras, Valkyrie caída, ninho do culto, árvore gigante e forte do rio — todos em 33×33."]); } catch (e) {}
+
+try { RT_NOVIDADES.unshift(["🦁 Mapas complexos da Savana", "Com o cenário Savana e o tipo de fundo COMPLEXO: fazenda sitiada, forte ork de sucata, acampamento do bebedouro, base avançada da Guarda, vila colonial em ruínas, hangar caído, cavernas do rochedo, estação ferroviária e mosteiro em ruínas — todos em 33×33."]); } catch (e) {}
 
 rtInit();
 recalc();
@@ -77765,6 +77932,13 @@ html.rt-sem-anim .rt-gav-aberta .rt-gav-itens > button{ animation:none; }
 .rt-tabfundo-lin.rt-tf-cen button em{ position:absolute; left:0; right:0; bottom:0; padding:2px 2px 3px; font:700 9.5px/1.1 'Cinzel', serif; font-style:normal; color:#ffe7a8;
   background:linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,0)); text-shadow:0 1px 2px #000; text-transform:none; border-radius:0 0 4px 4px; }
 #rtTfTipo{ width:100%; max-width:240px; padding:4px 6px; background:#140e09; color:#efe2bf; border:1px solid #6a4f2a; border-radius:6px; font:inherit; font-size:12px; margin-bottom:2px; }
+.board-grid.rt-tab-mapa{ background-repeat:no-repeat !important; background-size:100% 100% !important; background-position:0 0 !important; }
+.rt-tf-mapas{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:4px 0 6px; max-width:270px; }
+.rt-tf-mapas button{ position:relative; aspect-ratio:1; padding:0; cursor:pointer; border-radius:5px; border:2px solid #4a3a20; background:#1a140d center/cover no-repeat; box-shadow:0 2px 4px rgba(0,0,0,.5); transition:transform .12s, border-color .12s; }
+.rt-tf-mapas button:hover{ transform:scale(1.05); border-color:#c9a24a; z-index:1; }
+.rt-tf-mapas button.on{ border-color:#ffd36b; box-shadow:0 0 0 2px rgba(255,211,107,.45), 0 0 12px rgba(255,211,107,.45); }
+.rt-tf-mapas button em{ position:absolute; left:0; right:0; bottom:0; padding:2px 2px 3px; font:700 9px/1.1 'Cinzel', serif; font-style:normal; color:#ffe7a8; background:linear-gradient(0deg, rgba(0,0,0,.9), rgba(0,0,0,0)); text-shadow:0 1px 2px #000; text-transform:none; border-radius:0 0 3px 3px; }
+.rt-tf-dica{ font:600 12px 'EB Garamond', serif; color:#a8957a; text-transform:none; letter-spacing:0; margin-bottom:4px; }
 
 /* ===== v8.7 ===== */
 /* ❗ de quem avistou */
@@ -77825,6 +77999,11 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 .rt-mm-dobrar:hover{ border-color:#e9b949; }
 .board-menu.rt-mm-fechado > :not(.rt-mm-topo){ display:none !important; }
 .board-menu.rt-mm-fechado .rt-mm-cats, .board-menu.rt-mm-fechado .rt-mm-ds, .board-menu.rt-mm-fechado .rt-mm-tit small{ display:none !important; }
+
+/* fundo do tabuleiro numa camada com o tamanho real do tabuleiro */
+.board-grid.rt-bg-camada{ background-image:none !important; position:relative; isolation:isolate; }
+.board-grid.rt-bg-camada::before{ content:''; position:absolute; left:0; top:0; width:var(--rt-bw, 100%); height:var(--rt-bh, 100%); z-index:-1; pointer-events:none;
+  background-image:var(--rt-bgimg); background-size:var(--rt-bgsize, cover); background-repeat:var(--rt-bgrep, no-repeat); background-position:var(--rt-bgpos, 0 0); }
 
 </style>
 </body>
