@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "9.0";
+const RT_VERSAO_APP = "9.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -75810,7 +75810,7 @@ function rtTabFundoMonta() {
   box.__cen = cen;
   const cenNome = ((RT_TAB_FUNDOS.find((x) => x[0] === cen) || [, cen])[1] || '').toLowerCase();
   box.innerHTML = '<label for="rtTfTipo">TIPO DE FUNDO DO TABULEIRO</label><select id="rtTfTipo" class="rt-cenario-sel"><option value="simples"' + (aba === 'simples' ? ' selected' : '') + '>SIMPLES (TEXTURA REPETIDA)</option><option value="complexos"' + (aba === 'complexos' ? ' selected' : '') + '>COMPLEXO (MAPA COM SALAS)</option></select>' +
-    '<label class="rt-tf-tit">FUNDO DO TABULEIRO · ' + cenNome + '</label>' + (aba === 'complexos' ? '<div class="rt-tf-vazio">🏗️ <b>Em preparação.</b> Os mapas complexos de ' + cenNome + ' (salas, corredores e construções de verdade) chegam com as próximas artes: 9 blocos de 11×11 casas que se encaixam num mapa de 33×33.</div>' : '<div class="rt-tabfundo-grade" id="rtTabFundoGrade">' +
+    '<label class="rt-tf-tit">FUNDO DO TABULEIRO · ' + cenNome + '</label>' + (aba === 'complexos' ? '<div class="rt-tf-vazio">🏗️ <b>Em preparação.</b> Os mapas complexos de ' + cenNome + ' (mapas de aventura com várias salas, corredores e construções) chegam com as próximas artes: 9 mapas de 33×33 casas por cenário.</div>' : '<div class="rt-tabfundo-grade" id="rtTabFundoGrade">' +
     '<div class="rt-tabfundo-lin"><span>GERAL</span><button type="button" data-fundo="__nenhum" title="Sem fundo (casas claras e escuras)" class="rt-tf-xadrez"></button><button type="button" data-fundo="__propria" title="Imagem própria (escolher arquivo)" class="rt-tf-propria">🖼️</button></div>' +
     RT_TAB_FUNDOS.filter((x) => x[0] === cen).map(([k, nome, nomes]) => '<div class="rt-tabfundo-lin rt-tf-cen">' + nomes.map((n, i) => {
       const id = k + '_' + (i + 1);
@@ -76406,6 +76406,296 @@ try {
     } catch (e) {}
   };
 }
+
+/* ===== v9.1: música de cada facção composta na hora (Web Audio), sem arquivos ===== */
+const RTM = { ctx: null, bus: null, rev: null, ruido: null };
+function rtmImpulso(ctx, seg, decai) {
+  const n = Math.floor(ctx.sampleRate * seg), b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decai || 2.6); }
+  return b;
+}
+function rtmGrafo(ctx) {
+  const G = {};
+  G.ctx = ctx;
+  const master = ctx.createGain(); master.gain.value = 1;
+  ctx.__rtVol = master;                        // fica fora do volume dos efeitos sonoros
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.knee.value = 8;
+  comp.connect(master); master.connect(ctx.destination);
+  const rev = ctx.createConvolver(); rev.buffer = rtmImpulso(ctx, 3.4);
+  rev.connect(comp);
+  const n = ctx.sampleRate * 2, rb = ctx.createBuffer(1, n, ctx.sampleRate), d = rb.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  G.bus = comp; G.rev = rev; G.ruido = rb;
+  return G;
+}
+function rtmCtx() {
+  if (RTM.ctx) return RTM;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  Object.assign(RTM, rtmGrafo(new C()));
+  return RTM;
+}
+const rtmHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function rtmRng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+/* ---------- instrumentos (T = faixa: { ctx, mix, G }) ---------- */
+function rtmEnv(T, t, a, dur, r, vol) {
+  const g = T.ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + Math.max(.004, a));
+  g.gain.setValueAtTime(vol, t + Math.max(a, dur));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a, dur) + r);
+  g.connect(T.mix); return g;
+}
+function rtmOsc(T, tipo, f, t, dur, vol, o) {
+  o = o || {};
+  const ctx = T.ctx, a = o.a != null ? o.a : .01, r = o.r != null ? o.r : .2;
+  const g = rtmEnv(T, t, a, dur, r, vol);
+  let saida = g;
+  if (o.lp) {
+    const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = o.q || .7;
+    fl.frequency.setValueAtTime(o.lp, t);
+    if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + (o.lpT || dur));
+    fl.connect(g); saida = fl;
+  }
+  if (o.dist) {
+    const ws = ctx.createWaveShaper(), c = new Float32Array(257);
+    for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * o.dist); }
+    ws.curve = c; ws.connect(saida); saida = ws;
+  }
+  (o.det || [0]).forEach((dt) => {
+    const os = ctx.createOscillator(); os.type = tipo;
+    os.frequency.setValueAtTime(f, t); os.detune.value = dt;
+    if (o.para) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.para), t + (o.paraT || dur));
+    if (o.vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = o.vib; lg.gain.value = o.vibA || f * .012; l.connect(lg); lg.connect(os.frequency); l.start(t); l.stop(t + dur + r + .1); }
+    os.connect(saida); os.start(t); os.stop(t + dur + r + .1);
+  });
+}
+function rtmRuido(T, t, dur, vol, o) {
+  o = o || {};
+  const ctx = T.ctx, src = ctx.createBufferSource(); src.buffer = T.G.ruido; src.loop = true;
+  const fl = ctx.createBiquadFilter(); fl.type = o.tipo || 'bandpass'; fl.Q.value = o.q || 1;
+  fl.frequency.setValueAtTime(o.f || 1500, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+  const g = rtmEnv(T, t, o.a || .003, o.seg || 0, dur, vol);
+  src.connect(fl); fl.connect(g); src.start(t, Math.random()); src.stop(t + dur + (o.seg || 0) + .1);
+}
+const RTMI = {
+  orgao: (T, m, t, dur, v) => [[1, 1], [2, .5], [3, .25], [4, .22], [6, .1], [8, .08]].forEach(([h, a]) => rtmOsc(T, 'sine', rtmHz(m) * h, t, dur, v * a, { a: .08, r: .5 })),
+  coro: (T, m, t, dur, v) => rtmOsc(T, 'sawtooth', rtmHz(m), t, dur, v, { a: .5, r: 1, lp: 1300, det: [-9, 0, 8], vib: 4.8, vibA: rtmHz(m) * .006 }),
+  cordas: (T, m, t, dur, v, o) => rtmOsc(T, 'sawtooth', rtmHz(m), t, dur, v, Object.assign({ a: .18, r: .5, lp: 2400, det: [-6, 6] }, o || {})),
+  metal: (T, m, t, dur, v) => rtmOsc(T, 'sawtooth', rtmHz(m), t, dur, v, { a: .04, r: .25, lp: 500, lp2: 2200, lpT: .12, det: [-4, 4] }),
+  baixo: (T, m, t, dur, v) => rtmOsc(T, 'sawtooth', rtmHz(m), t, dur, v, { a: .005, r: .08, lp: 950, dist: 5 }),
+  pluck: (T, m, t, dur, v, tipo) => rtmOsc(T, tipo || 'square', rtmHz(m), t, .02, v, { a: .003, r: dur, lp: 3200, lp2: 500, lpT: dur }),
+  sino: (T, m, t, dur, v) => [[1, 1], [2.76, .45], [5.4, .2], [8.9, .08]].forEach(([h, a]) => rtmOsc(T, 'sine', rtmHz(m) * h, t, .01, v * a, { a: .002, r: dur / (h * .6 + .4) })),
+  tri: (T, m, t, dur, v) => rtmOsc(T, 'triangle', rtmHz(m), t, dur, v, { a: .005, r: .12 }),
+  bumbo: (T, t, v) => rtmOsc(T, 'sine', 150, t, .02, v, { a: .002, r: .38, para: 42, paraT: .14 }),
+  timpano: (T, m, t, v) => { rtmOsc(T, 'sine', rtmHz(m), t, .02, v, { a: .003, r: 1.3, para: rtmHz(m) * .85, paraT: .4 }); rtmRuido(T, t, .25, v * .3, { tipo: 'lowpass', f: 500 }); },
+  tom: (T, t, v, f) => { rtmOsc(T, 'sine', f || 170, t, .02, v, { a: .002, r: .32, para: (f || 170) * .55, paraT: .2 }); rtmRuido(T, t, .08, v * .3, { f: 900 }); },
+  caixa: (T, t, v) => { rtmRuido(T, t, .17, v, { f: 1900, q: .8 }); rtmOsc(T, 'triangle', 210, t, .01, v * .4, { a: .002, r: .09 }); },
+  chimbal: (T, t, v) => rtmRuido(T, t, .045, v, { tipo: 'highpass', f: 7500 })
+};
+
+/* ---------- estilos (passo = semicolcheia; compasso = 16 passos, ou 12 no 3/4) ---------- */
+const RTM_ESTILO = {
+  imperio: { bpm: 66, rev: .55, vol: .9, passo(T, i, t, b, s, P) {
+    const PR = [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]], ch = PR[b % 4], comp = P * 16;
+    if (s === 0) { ch.forEach((m) => RTMI.orgao(T, m, t, comp * .96, .05)); RTMI.orgao(T, ch[0] - 12, t, comp * .96, .06); ch.forEach((m) => RTMI.coro(T, m + 12, t, comp * .9, .035)); }
+    if (s === 0 || s === 8) RTMI.timpano(T, ch[0] - 24, t, .35);
+    if ((s === 4 || s === 12) && b % 2) RTMI.caixa(T, t, .08);
+    if (b % 4 === 3 && s >= 12) RTMI.caixa(T, t, .05 + (s - 12) * .025);
+    if (b % 2 === 0 && (s === 0 || s === 6 || s === 8)) RTMI.metal(T, ch[T.r() * 3 | 0] + 12, t, P * (s === 8 ? 7 : 5), .05);
+  } },
+  orks: { bpm: 132, rev: .2, vol: .85, passo(T, i, t, b, s, P) {
+    const R = [0, 0, 3, 0, 5, 0, 3, 7], raiz = 28 + (b % 4 === 3 ? 5 : 0);
+    if (s % 2 === 0) RTMI.baixo(T, raiz + 12 + R[(s / 2) % 8], t, P * 1.7, .08);
+    if ([0, 6, 8, 11].includes(s)) RTMI.bumbo(T, t, .55);
+    if (s === 4 || s === 12) { RTMI.caixa(T, t, .22); RTMI.tom(T, t, .2, 120); }
+    if (s === 14 || s === 15) RTMI.tom(T, t, .25, s === 14 ? 200 : 150);
+    if (s % 2 === 0) RTMI.chimbal(T, t, .05);
+    if (b % 4 === 0 && s === 0) [40, 47, 52].forEach((m) => RTMI.metal(T, m, t, P * 6, .06));
+  } },
+  necrons: { bpm: 84, rev: .6, vol: 1.1, passo(T, i, t, b, s, P) {
+    const comp = P * 16;
+    if (s === 0 && b % 2 === 0) { RTMI.cordas(T, 36, t, comp * 2, .05, { lp: 380, a: 1.2, r: 2 }); rtmOsc(T, 'sine', rtmHz(43), t, comp * 2, .05, { a: 1.5, r: 2, det: [0, 7] }); }
+    const N = [60, 61, 63, 67, 72];
+    if ((T.mapa[b % 4] >> s) & 1) RTMI.pluck(T, N[(s + b) % 5], t, .22, .04, 'square');
+    if (s === 0 && b % 2) RTMI.sino(T, 84 + (b % 4 === 3 ? 1 : 0), t, 3.5, .05);
+    if (s === 0 || s === 10) RTMI.bumbo(T, t, .3);
+    if (s % 4 === 2) rtmRuido(T, t, .03, .04, { f: 5200, q: 6 });
+  } },
+  tau: { bpm: 104, rev: .35, vol: 1.2, passo(T, i, t, b, s, P) {
+    const A = b % 4 < 2 ? [62, 66, 69, 73, 74] : [64, 68, 71, 74, 76], comp = P * 16;
+    RTMI.tri(T, A[[0, 1, 2, 3, 4, 3, 2, 1][s % 8]], t, P * .9, .045);
+    if (s === 0 && b % 2 === 0) A.slice(0, 3).forEach((m) => RTMI.cordas(T, m - 12, t, comp * 2, .025, { lp: 1600, a: .6, r: 1 }));
+    if (s === 0 || s === 8) RTMI.bumbo(T, t, .35);
+    if (s === 4 || s === 12) rtmRuido(T, t, .12, .07, { f: 2600, q: 1.5 });
+    RTMI.chimbal(T, t, s % 2 ? .02 : .035);
+  } },
+  tiranideos: { bpm: 76, rev: .45, vol: .9, passo(T, i, t, b, s, P) {
+    const comp = P * 16;
+    if (s === 0 || s === 8) RTMI.bumbo(T, t, .5);
+    if (s === 2 || s === 10) RTMI.bumbo(T, t, .3);
+    if (s === 0 && b % 2 === 0) [37, 38, 44, 49].forEach((m) => RTMI.cordas(T, m, t, comp * 2, .03, { lp: 600, a: 1, r: 2, det: [-14, 12] }));
+    if (T.r() < .25) rtmRuido(T, t, .03 + T.r() * .05, .03, { f: 3000 + T.r() * 3500, q: 8 });
+    if (s === 0 && b % 4 === 2) rtmRuido(T, t, comp * 1.5, .07, { tipo: 'lowpass', f: 120, f2: 700, a: comp });
+  } },
+  drukhari: { bpm: 112, rev: .45, vol: 1.7, passo(T, i, t, b, s, P) {
+    const H = [69, 71, 72, 74, 76, 77, 80, 81], comp = P * 16;
+    if (s % 2 === 0) RTMI.pluck(T, H[7 - ((s / 2 + b * 3) % 8)] - (b % 2 ? 12 : 0), t, .35, .05, 'sawtooth');
+    if (s === 0) RTMI.cordas(T, 45, t, comp, .03, { lp: 700, a: .4, r: 1 });
+    if (s === 8 && b % 2) rtmOsc(T, 'sawtooth', rtmHz(88), t, P * 7, .03, { a: .2, r: .6, lp: 4000, para: rtmHz(81), paraT: P * 7, vib: 6, vibA: 8 });
+    if (T.r() < .08) rtmRuido(T, t, .35, .03, { f: 1400 + T.r() * 1400, q: 4, a: .1 });
+    if (s === 0 || s === 7 || s === 10) RTMI.tom(T, t, .18, 140);
+  } },
+  caos: { bpm: 72, rev: .6, vol: .9, passo(T, i, t, b, s, P) {
+    const ch = b % 2 ? [41, 46, 53] : [40, 47, 52], comp = P * 16;
+    if (s === 0) { ch.forEach((m) => RTMI.coro(T, m + 12, t, comp * .95, .04)); RTMI.orgao(T, ch[0] - 12, t, comp * .95, .05); }
+    if (s === 0 || s === 6 || s === 8) RTMI.timpano(T, 28, t, .35);
+    if (s === 12 && b % 4 === 3) RTMI.metal(T, 46, t, P * 4, .06);
+  } },
+  'caos:khorne': { bpm: 144, rev: .25, vol: .85, passo(T, i, t, b, s, P) {
+    const R = [33, 33, 36, 33, 39, 38, 36, 34];
+    if (s % 2 === 0) RTMI.bumbo(T, t, .45);
+    if (s === 4 || s === 12) RTMI.caixa(T, t, .25);
+    if ([3, 7, 11, 14, 15].includes(s)) RTMI.tom(T, t, .22, 110);
+    if (s % 2 === 0) RTMI.baixo(T, R[(s / 2 + b * 2) % 8], t, P * 1.8, .07);
+    if (s === 0 && b % 2 === 0) [45, 52, 57].forEach((m) => RTMI.coro(T, m, t, P * 12, .045));
+    if (s === 0 && b % 4 === 3) [33, 40, 45].forEach((m) => RTMI.metal(T, m + 12, t, P * 8, .06));
+  } },
+  'caos:slaanesh': { bpm: 92, rev: .5, vol: 2.8, compasso: 12, passo(T, i, t, b, s, P) {
+    const M = [61, 62, 64, 66, 68, 69, 72, 73], comp = P * 12;
+    if (s === 0) RTMI.cordas(T, 37 + (b % 2 ? 1 : 0), t, P * 3, .05, { lp: 900 });
+    if (s === 4 || s === 8) [61, 64, 68].forEach((m) => RTMI.pluck(T, m - 12 + (b % 2 ? 1 : 0), t, .4, .025, 'square'));
+    if (s % 3 === 0 && T.r() < .8) rtmOsc(T, 'sawtooth', rtmHz(M[(T.r() * 8) | 0]), t, P * 2.6, .03, { a: .08, r: .4, lp: 2600, det: [-18, 4], vib: 5.5, vibA: 6 });
+    if (s === 0 && b % 4 === 0) RTMI.sino(T, 85, t, 3, .03);
+    void comp;
+  } },
+  'caos:tzeentch': { bpm: 116, rev: .55, vol: 1.35, passo(T, i, t, b, s, P) {
+    const raiz = 60 + [0, 2, 6, 4, 8, 10, 2, 6][b % 8], WT = [0, 2, 4, 6, 8, 10, 12, 14], comp = P * 16;
+    RTMI.sino(T, raiz + WT[(s * 3 + b) % 8], t, .9, .03);
+    if (s % 4 === 0) RTMI.pluck(T, raiz - 12 + WT[(s / 4) % 4 * 2], t, .3, .04, 'triangle');
+    if (s === 0) [0, 4, 8].forEach((k) => RTMI.cordas(T, raiz - 12 + k, t, comp, .02, { lp: 2200, a: .5, r: .8, vib: 3, vibA: 4 }));
+    if (s === 0 || s === 10) RTMI.bumbo(T, t, .3);
+    if (s === 12) rtmRuido(T, t, .4, .04, { f: 2500, f2: 7000, q: 3 });
+  } },
+  'caos:nurgle': { bpm: 58, rev: .5, vol: .9, passo(T, i, t, b, s, P) {
+    const raiz = 48 - (b % 8), comp = P * 16;
+    if (s === 0) [0, 3, 7].forEach((k) => rtmOsc(T, 'sine', rtmHz(raiz + k), t, comp * .95, .04, { a: .3, r: .8, det: [-25, 22] }));
+    if (s === 0 || s === 8) rtmOsc(T, 'sawtooth', rtmHz(raiz - 24 + (s ? 7 : 0)), t, P * 3, .08, { a: .03, r: .3, lp: 380 });
+    if (s === 4 || s === 12) [0, 3, 7].forEach((k) => rtmOsc(T, 'sawtooth', rtmHz(raiz - 12 + k), t, P * 1.5, .02, { a: .02, r: .2, lp: 600 }));
+    if (s === 0 && b % 2) rtmRuido(T, t, comp * .8, .03, { f: 210, q: 14, a: .5 });
+  } },
+  fim: { bpm: 126, rev: .35, vol: .85, passo(T, i, t, b, s, P) {
+    const r = 38 + (b % 4 === 3 ? 1 : 0);
+    RTMI.cordas(T, (s % 2 ? r + 1 : r) + 12, t, P * .8, .03, { a: .01, r: .08, lp: 1800 });
+    if (s % 4 === 0) RTMI.timpano(T, r - 12, t, .28);
+    if (s >= 12 && b % 2) RTMI.timpano(T, r - 12, t, .15);
+    if (s === 0 && b % 2 === 0) [r, r + 7, r + 12].forEach((m) => RTMI.metal(T, m + 12, t, P * 3, .05));
+  } },
+  vitoria: { bpm: 96, rev: .5, vol: .9, uma: 64, passo(T, i, t, b, s, P) {
+    const F = { 0: 62, 2: 62, 3: 62, 4: 66, 8: 69, 12: 74, 20: 71, 22: 74, 24: 78, 32: 74 };
+    if (F[i] != null) RTMI.metal(T, F[i], t, P * (i === 32 ? 12 : 3), .08);
+    if (i === 0 || i === 12 || i === 24) RTMI.timpano(T, 38, t, .4);
+    if (i === 32) { [62, 66, 69, 74].forEach((m) => RTMI.coro(T, m, t, P * 24, .045)); RTMI.orgao(T, 50, t, P * 24, .07); RTMI.timpano(T, 38, t, .5); }
+    if (i >= 28 && i < 32) RTMI.caixa(T, t, .08 + (i - 28) * .04);
+  } },
+  derrota: { bpm: 54, rev: .65, vol: .9, uma: 48, passo(T, i, t, b, s, P) {
+    const D = { 0: [62, 58, 53], 8: [60, 57, 53], 16: [58, 55, 50], 24: [57, 53, 49], 32: [50, 53, 57] };
+    if (D[i]) D[i].forEach((m) => RTMI.coro(T, m, t, P * (i === 32 ? 16 : 7.5), .045));
+    if (i === 0 || i === 32) { RTMI.orgao(T, 38, t, P * (i ? 16 : 30), .06); RTMI.timpano(T, 26, t, .45); }
+  } }
+};
+
+/* ---------- uma faixa tocando ---------- */
+function rtmFaixa(G, chave, saida) {
+  const ctx = G.ctx, E = RTM_ESTILO[chave] || RTM_ESTILO.caos;
+  const T = { ctx, G, E, chave, r: rtmRng(chave.length * 7919 + 17), passo: 0, prox: 0 };
+  T.mix = ctx.createGain(); T.mix.gain.value = E.vol || 1;
+  T.mix.connect(saida);
+  const env = ctx.createGain(); env.gain.value = E.rev || .4; T.mix.connect(env); env.connect(G.rev);
+  T.envio = env;
+  T.mapa = [0, 1, 2, 3].map(() => { let m = 0; for (let k = 0; k < 16; k++) if (T.r() < .4) m |= 1 << k; return m || 1; });
+  return T;
+}
+function rtmAgenda(T, ate) {
+  const E = T.E, P = 60 / E.bpm / 4, cps = E.compasso || 16;
+  while (T.prox < ate) {
+    if (E.uma && T.passo >= E.uma) return false;
+    try { E.passo(T, T.passo, T.prox, Math.floor(T.passo / cps), T.passo % cps, P); } catch (e) {}
+    T.passo++; T.prox += P;
+  }
+  return true;
+}
+// objeto com cara de <audio> para o player de música que já existe
+class RtMusSint {
+  constructor(chave, umaVez) { this.chave = chave; this.loop = !umaVez; this.paused = true; this.ended = false; this._v = 0; this._ls = {}; this._t = null; }
+  get volume() { return this._v; }
+  set volume(v) { this._v = Math.max(0, Math.min(1, +v || 0)); if (this.g) { try { const c = this.g.context; this.g.gain.cancelScheduledValues(c.currentTime); this.g.gain.setTargetAtTime(this._v * .9, c.currentTime, .04); } catch (e) {} } }
+  addEventListener(t, f) { (this._ls[t] = this._ls[t] || []).push(f); }
+  removeEventListener(t, f) { this._ls[t] = (this._ls[t] || []).filter((x) => x !== f); }
+  _dispara(t) { (this._ls[t] || []).forEach((f) => { try { f({ type: t }); } catch (e) {} }); }
+  play() {
+    const M = rtmCtx(); if (!M) return Promise.reject(new Error('sem áudio'));
+    return M.ctx.resume().then(() => {
+      if (M.ctx.state !== 'running') throw new Error('bloqueado');
+      if (!this.g) {
+        this.g = M.ctx.createGain(); this.g.gain.value = this._v * .9; this.g.connect(M.bus);
+        this.T = rtmFaixa(M, this.chave, this.g); this.T.prox = M.ctx.currentTime + .08;
+        if (!this.loop) this.T.E = Object.assign({}, this.T.E, { uma: this.T.E.uma || 64 });
+      } else this.T.prox = Math.max(this.T.prox, M.ctx.currentTime + .05);
+      this.paused = false; this.ended = false; this._laco();
+    });
+  }
+  _laco() {
+    clearTimeout(this._t);
+    if (this.paused) return;
+    const c = this.T.ctx, adiante = document.hidden ? 1.6 : .45;
+    const segue = rtmAgenda(this.T, c.currentTime + adiante);
+    if (!segue) { this._t = setTimeout(() => { this.paused = true; this.ended = true; this._dispara('ended'); }, Math.max(0, (this.T.prox - c.currentTime) * 1000) + 2500); return; }
+    this._t = setTimeout(() => this._laco(), document.hidden ? 900 : 120);
+  }
+  pause() { this.paused = true; clearTimeout(this._t); }
+  removeAttribute() { this.pause(); const g = this.g; this.g = null; if (g) setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 4000); }
+  load() {}
+}
+// o player procura o arquivo da faixa no repositório (HEAD rápido); se não houver, compõe a música na hora
+const RT_MUS_TEM = {};          // chave -> true (há arquivo) | false (não há)
+RT_MUS_ARQ['caos:nurgle'] = 'Chaos Nurgle';
+async function rtMusProcura(chave) {
+  if (chave in RT_MUS_TEM) return RT_MUS_TEM[chave];
+  const nomes = [].concat(RT_MUS_ARQ[chave] || []);
+  const tentativas = [];
+  nomes.forEach((n) => RT_MUS_DIRS.forEach((d) => RT_MUS_EXT.forEach((x) => tentativas.push(d + encodeURIComponent(n) + '.' + x))));
+  const achou = await Promise.all(tentativas.map((u) => fetch(u, { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok && !/text\/html/.test(r.headers.get('content-type') || '')).catch(() => false)));
+  RT_MUS_TEM[chave] = achou.some(Boolean);
+  return RT_MUS_TEM[chave];
+}
+{
+  const f = rtMusAbre;
+  rtMusAbre = function (chave, ok, umaVez) {
+    const self = this, args = arguments;
+    rtMusProcura(chave).then((tem) => {
+      if (tem) return f.apply(self, args);
+      const el = new RtMusSint(chave, umaVez); el.loop = !umaVez; ok(el);
+    });
+  };
+}
+// prévia: gera alguns segundos de uma faixa num WAV (usado para mostrar como fica)
+async function rtmRender(chave, seg) {
+  const O = new OfflineAudioContext(2, Math.floor(44100 * seg), 44100);
+  const G = rtmGrafo(O);
+  const g = O.createGain(); g.gain.value = .9; g.connect(G.bus);
+  const T = rtmFaixa(G, chave, g); T.prox = .05;
+  rtmAgenda(T, seg - .5);
+  const buf = await O.startRendering();
+  const n = buf.length, L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const dv = new DataView(new ArrayBuffer(44 + n * 4));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, 44100, true); dv.setUint32(28, 44100 * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { dv.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i])) * 32767, true); dv.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
+  let s = ''; const u = new Uint8Array(dv.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+  return btoa(s);
+}
+try { RT_NOVIDADES.unshift(["🎼 Música de cada facção", "A trilha do combate agora é composta na hora pela própria mesa, sem arquivos: órgão e coro para o Império, tambores de guerra para os Orks, pulsos metálicos para os Necrons, sintetizador para os T'au, batidas de coração para os Tiranídeos, cordas dissonantes para os Drukhari e uma para cada deus do Caos (Khorne, Nurgle, Tzeentch e Slaanesh), além da tensão do fim do combate, da fanfarra de vitória e do lamento da derrota. Se houver um arquivo de música no repositório com o nome da facção, ele continua tendo prioridade."]); } catch (e) {}
 
 rtInit();
 recalc();
