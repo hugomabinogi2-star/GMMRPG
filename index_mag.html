@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "8.8";
+const RT_VERSAO_APP = "9.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -75778,6 +75778,8 @@ function rtTabFundoMarca() {
   const atual = typeof boardBackground === 'string' && boardBackground.indexOf('rtfundo:') === 0 ? rtTabFundoChave(boardBackground) : (boardBackground ? '__propria' : '__nenhum');
   G.querySelectorAll('[data-fundo]').forEach((b) => b.classList.toggle('on', b.dataset.fundo === atual));
 }
+let RT_TF_ABA = 'simples';
+try { RT_TF_ABA = localStorage.getItem('rt_tf_aba') || 'simples'; } catch (e) {}
 function rtTabFundoMonta() {
   const ref = document.querySelector('.rt-cenario-fields'); if (!ref) return;
   let box = document.getElementById('rtTabFundoBox');
@@ -75788,6 +75790,7 @@ function rtTabFundoMonta() {
     box.className = 'board-grid-color-fields rt-tabfundo-fields';
     ref.after(box);
     box.addEventListener('click', (e) => {
+
       const bc = e.target.closest('[data-casas]');
       if (bc && currentRole === 'mestre') {
         RT_TAB_CASAS = +bc.dataset.casas; try { localStorage.setItem('rt_tab_casas', String(RT_TAB_CASAS)); } catch (er) {}
@@ -75802,14 +75805,20 @@ function rtTabFundoMonta() {
       try { if (k !== '__nenhum') rtDropAviso('FUNDO: ' + b.title.toUpperCase()); } catch (er) {}
     });
   }
-  box.innerHTML = '<label>FUNDO DO TABULEIRO</label><div class="rt-tabfundo-grade" id="rtTabFundoGrade">' +
+  const aba = RT_TF_ABA;
+  let cen = 'colmeia'; try { cen = RT_CENARIO || 'colmeia'; } catch (e) {}
+  box.__cen = cen;
+  const cenNome = ((RT_TAB_FUNDOS.find((x) => x[0] === cen) || [, cen])[1] || '').toLowerCase();
+  box.innerHTML = '<label for="rtTfTipo">TIPO DE FUNDO DO TABULEIRO</label><select id="rtTfTipo" class="rt-cenario-sel"><option value="simples"' + (aba === 'simples' ? ' selected' : '') + '>SIMPLES (TEXTURA REPETIDA)</option><option value="complexos"' + (aba === 'complexos' ? ' selected' : '') + '>COMPLEXO (MAPA COM SALAS)</option></select>' +
+    '<label class="rt-tf-tit">FUNDO DO TABULEIRO · ' + cenNome + '</label>' + (aba === 'complexos' ? '<div class="rt-tf-vazio">🏗️ <b>Em preparação.</b> Os mapas complexos de ' + cenNome + ' (salas, corredores e construções de verdade) chegam com as próximas artes: 9 blocos de 11×11 casas que se encaixam num mapa de 33×33.</div>' : '<div class="rt-tabfundo-grade" id="rtTabFundoGrade">' +
     '<div class="rt-tabfundo-lin"><span>GERAL</span><button type="button" data-fundo="__nenhum" title="Sem fundo (casas claras e escuras)" class="rt-tf-xadrez"></button><button type="button" data-fundo="__propria" title="Imagem própria (escolher arquivo)" class="rt-tf-propria">🖼️</button></div>' +
-    RT_TAB_FUNDOS.map(([k, nome, nomes]) => '<div class="rt-tabfundo-lin"><span>' + nome + '</span>' + nomes.map((n, i) => {
+    RT_TAB_FUNDOS.filter((x) => x[0] === cen).map(([k, nome, nomes]) => '<div class="rt-tabfundo-lin rt-tf-cen">' + nomes.map((n, i) => {
       const id = k + '_' + (i + 1);
-      return '<button type="button" data-fundo="' + id + '" title="' + n + '"' + (M[id] ? ' style="background-image:url(' + M[id] + ')"' : '') + '></button>';
+      return '<button type="button" data-fundo="' + id + '" title="' + n + '"' + (M[id] ? ' style="background-image:url(' + M[id] + ')"' : '') + '><em>' + n + '</em></button>';
     }).join('') + '</div>').join('') + '</div>' +
-    '<div class="rt-tabfundo-casas"><span>CADA REPETIÇÃO OCUPA</span>' + [2, 3, 4, 5, 6, 8, 10, 12].map((n) => '<button type="button" data-casas="' + n + '"' + (n === RT_TAB_CASAS ? ' class="on"' : '') + '>' + n + '×' + n + '</button>').join('') + '</div>' +
-    (Object.keys(M).length ? '' : '<div class="mesa-hint">Carregando as imagens… (suba o index_mag_tabuleiros.js junto)</div>');
+    ('<div class="rt-tabfundo-casas"><span>CADA REPETIÇÃO OCUPA</span>' + [2, 3, 4, 5, 6, 8, 10, 12].map((n) => '<button type="button" data-casas="' + n + '"' + (n === RT_TAB_CASAS ? ' class="on"' : '') + '>' + n + '×' + n + '</button>').join('') + '</div>') +
+    (Object.keys(M).length ? '' : '<div class="mesa-hint">Carregando as imagens… (suba o index_mag_tabuleiros.js junto)</div>')) +
+    (aba === 'complexos' ? '<div class="rt-tabfundo-grade" id="rtTabFundoGrade"><div class="rt-tabfundo-lin"><span>GERAL</span><button type="button" data-fundo="__nenhum" title="Sem fundo (casas claras e escuras)" class="rt-tf-xadrez"></button><button type="button" data-fundo="__propria" title="Imagem própria (escolher arquivo)" class="rt-tf-propria">🖼️</button></div></div>' : '');
   rtTabFundoMarca();
 }
 rtTabFundoMonta();
@@ -75910,6 +75919,13 @@ window.addEventListener('mousemove', (e) => {
 }, true);
 window.addEventListener('mouseup', () => setTimeout(() => { rtGrabDesmarca(); RT_GRAB.n = 1; }, 0), true);
 try { RT_NOVIDADES.unshift(["🐘 Peças grandes", "Demônios maiores, chefes enormes e tanques: os efeitos (aura, fogo, sangramento, atordoado...) agora cobrem todas as casas da peça, a figura cabe no espaço dela sem invadir as vizinhas e, ao arrastar, a peça inteira acompanha o mouse pela casa onde você a pegou, com todas as casas de destino marcadas."]); } catch (e) {}
+
+// tipo de fundo (simples/complexo) e troca de cenário redesenham o seletor
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'rtTfTipo') { RT_TF_ABA = e.target.value; try { localStorage.setItem('rt_tf_aba', RT_TF_ABA); } catch (er) {} rtTabFundoMonta(); }
+});
+rtTique(() => { try { const b = document.getElementById('rtTabFundoBox'); if (b && b.__cen !== RT_CENARIO) rtTabFundoMonta(); } catch (e) {} }, 500);
+try { RT_NOVIDADES.unshift(["🧭 Fundo pelo cenário", "No gerenciador do tabuleiro, logo abaixo do Cenário da cena, escolha o tipo de fundo (simples ou complexo). Aparecem só os fundos do cenário escolhido."]); } catch (e) {}
 
 /* ===== v8.7: turno dos inimigos mais rápido, avistar sem cena, sons novos, vida na cena, tabuleiro 9–33 ===== */
 
@@ -77449,6 +77465,16 @@ html.rt-sem-anim .rt-gav-aberta .rt-gav-itens > button{ animation:none; }
 .rt-tabfundo-casas button{ padding:4px 7px; cursor:pointer; border-radius:4px; border:1px solid #4a3a20; background:#17110b; color:#d9c9a3; font:700 11px Roboto, Arial, sans-serif; }
 .rt-tabfundo-casas button:hover{ border-color:#c9a24a; }
 .rt-tabfundo-casas button.on{ border-color:#ffd36b; color:#ffe7a8; background:#3a2a12; box-shadow:0 0 8px rgba(255,211,107,.35); }
+.rt-tf-abas{ display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:4px 0 6px; }
+.rt-tf-abas button{ padding:6px 4px; cursor:pointer; border-radius:5px; border:1px solid #4a3a20; background:linear-gradient(180deg,#1d1610,#120d09); color:#b9a57c; font:700 10.5px 'Cinzel Decorative', serif; letter-spacing:.04em; }
+.rt-tf-abas button.on{ color:#ffe7a8; border-color:#e9b949; background:linear-gradient(180deg,#3a2a12,#1c140b); box-shadow:inset 0 -2px 0 #e9b949; }
+.rt-tf-vazio{ text-transform:none; letter-spacing:0; padding:10px; border:1px dashed #6b5426; border-radius:6px; color:#d9c9a3; font:600 13.5px 'EB Garamond', serif; line-height:1.35; margin-bottom:6px; }
+.rt-tf-tit{ margin-top:6px; }
+.rt-tabfundo-lin.rt-tf-cen{ gap:8px; }
+.rt-tabfundo-lin.rt-tf-cen button{ width:78px; height:78px; position:relative; }
+.rt-tabfundo-lin.rt-tf-cen button em{ position:absolute; left:0; right:0; bottom:0; padding:2px 2px 3px; font:700 9.5px/1.1 'Cinzel', serif; font-style:normal; color:#ffe7a8;
+  background:linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,0)); text-shadow:0 1px 2px #000; text-transform:none; border-radius:0 0 4px 4px; }
+#rtTfTipo{ width:100%; max-width:240px; padding:4px 6px; background:#140e09; color:#efe2bf; border:1px solid #6a4f2a; border-radius:6px; font:inherit; font-size:12px; margin-bottom:2px; }
 
 /* ===== v8.7 ===== */
 /* ❗ de quem avistou */
