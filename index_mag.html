@@ -65717,7 +65717,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "9.6";
+const RT_VERSAO_APP = "9.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -76872,6 +76872,8 @@ try { RT_NOVIDADES.unshift(["⛰️ Mapas complexos da Montanha", "Com o cenári
 
 try { RT_NOVIDADES.unshift(["📐 Grade sempre escura e painel com rolagem", "As linhas do grid agora são sempre pretas semitransparentes (o seletor de cor das linhas saiu). O painel PERSONALIZAR TABULEIRO ganhou barra de rolagem própria e as miniaturas dos fundos não ficam mais por cima do texto."]); } catch (e) {}
 
+try { RT_NOVIDADES.unshift(["🖼️ Fundo do tabuleiro sem véu", "Os fundos e mapas do tabuleiro aparecem com as cores originais: saiu o véu claro que ficava por cima de cada casa. Só ficam as linhas pretas da grade."]); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -78025,6 +78027,10 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 /* miniaturas dos fundos não podem ser espremidas (o texto de baixo passava por trás delas) */
 .rt-tabfundo-fields{ flex-wrap:nowrap !important; }
 .rt-tabfundo-fields > *{ flex:none; }
+
+/* v9.7: sem véu claro por cima do fundo do tabuleiro (só ficam as linhas pretas da grade) */
+.board-grid.has-custom-bg .board-cell.cell-light,
+.board-grid.has-custom-bg .board-cell.cell-dark{ background-color:transparent; }
 
 </style>
 </body>
