@@ -5728,6 +5728,7 @@ html.rt-arrastando, html.rt-arrastando *{ cursor:grabbing !important; user-selec
   <button class="flip-btn" id="flipBtn">↺ VER VERSO</button>
   <button class="flip-btn rt-wiki-btn" id="wikiBtn" title="Wiki: regras do tabuleiro, habilidades, talentos, armas e o resto, com busca">📖 WIKI</button>
   <button class="flip-btn rt-forja-btn" id="forjaBtn" title="A Forja: compre armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos com Tronos">⚒️ A FORJA</button>
+  <button class="flip-btn rt-hosp-btn" id="hospitalBtn" title="Hospital: trate lesões e traumas pagando em Tronos">⚕️ HOSPITAL</button>
   <button class="flip-btn rt-prefs-btn" id="rtPrefsBtn" title="Ajustes: volume dos sons, reduzir animações e o que há de novo">⚙️</button>
   <button class="cloud-btn" id="cloudSaveBtn">SALVAR</button>
   <button id="silenceBtn" class="mestre-only silence-btn" aria-pressed="false" title="Quando marcado, nada do que acontecer na ficha é enviado ao Discord nem entra no histórico compartilhado">🔊 SILENCIAR</button>
@@ -29284,7 +29285,7 @@ add(R, "psiquico", "Poderes psíquicos e o Véu", "Fenômenos e Perigos da Disfo
 add(R, "granadas", "Granadas e consumíveis", "Arremesso e área", `\n      <ul><li>Ficam no painel <b>Granadas e consumíveis</b> da aba Equipamento; só a ficha aberta usa os próprios itens, e a quantidade cai sozinha.</li>\n      <li>As duas primeiras linhas do painel são os <b>🪙 Tronos</b> (o dinheiro, com −10/−1/+1/+10) e o <b>🩹 Kit de primeiros socorros</b>; eles saíram do Inventário e ficam só aqui.</li>\n      <li><b>Aumentos cibernéticos</b>: comprados na ⚒️ A FORJA (guia Aumentos); o botão 🦾 da ficha abre a Forja. Instalado, o aumento é permanente.</li>\n      <li>Arremesso até 8 casas, sem teste de acerto; a área de 3×3 atinge <b>todos</b>, inclusive aliados; quem está na área esquiva com metade da chance.</li>\n      <li>Barreira 100% no caminho bloqueia o arremesso. Granadas não contam no limite de ataques.</li>\n      <li>Granadeiro: a 1ª granada do combate custa 0 PA. Custo-Benefício: granadas e kit −1 PA.</li></ul>`, "granada consumivel estimulante");
 add(R, "kit", "Kit de primeiros socorros", "Cura no combate e lesões", `<p>1 PA, em você ou num aliado ao lado: cura <b>1d10 + Medicina/10</b>. Fora de combate trata 1 lesão antiga (painel Lesões e traumas).</p>`, "kit cura medicina");
 add(R, "lesoes", "Lesões e traumas", "Feridas que ficam depois do combate", `\n      <ul><li>Perder 60% dos ferimentos máximos numa rodada: <b>1 lesão</b>. Cair a 0: <b>1 trauma</b>.</li>\n      <li>Com qualquer lesão: −1 de Determinação. Qualquer cura durante o combate trata uma lesão fresca.</li>\n      <li>No fim do combate as frescas viram antigas; <b>4 antigas viram 1 trauma</b>. Fora de combate, 1 Kit trata 1 lesão antiga.</li>\n      <li>Traumas só saram na nave: o mestre cura pelo painel da ficha.</li></ul>` + rtWikiTab([ "Trauma", "Penalidade" ], Object.values(RT_TRAUMAS).map((t => [ E(t.pt), E(t.d) ]))), "lesao trauma ferido costelas braco perna cabeca");
-add(R, "fim", "Fim do combate e XP", "Quando acaba sozinho e o botão 🏁 do mestre", `\n      <p><b>Fim automático:</b> o combate no tabuleiro termina sozinho quando:</p>\n      <ol><li><b>todos os jogadores foram eliminados</b> (todos os personagens de jogador com a Vida zerada);</li>\n        <li><b>só restam inimigos no mapa</b> (nenhum jogador, aliado ou ficha aliada do mestre com vida);</li>\n        <li><b>todos os inimigos do mapa foram eliminados</b> (🏆). Inimigos 💤 que ainda não acordaram contam como vivos, então o combate não acaba enquanto houver algum escondido.</li></ol>\n      <p>O fim acontece 2 segundos depois (para dar tempo de uma cura) e só depois que todas as animações terminaram; o resumo abre normalmente. Inimigos nunca atacam quem já está com a Vida zerada.</p>\n      <p><b>Resumo para todos:</b> quando o combate acaba, o resumo abre também para os jogadores, só para ver (sem o XP extra para preencher). Quando o mestre concede XP extra, o valor aparece no resumo deles. Inimigos que não fizeram nada no combate (ficaram 💤 o tempo todo) não aparecem na lista.</p>\n      <p>No resumo final aparece <b>"SE ESTA É A VONTADE DO IMPERADOR..."</b> quando todos os jogadores caíram, ou <b>"HEREGES PURGADOS!!!"</b> quando todos os inimigos caíram.</p>\n      <p><b>⏸️ Pausa:</b> o último botão da linha em cima do tabuleiro (só o mestre) pausa a mesa. Enquanto pausada, a IA dos inimigos e reforços para e retoma do ponto em que estava, os jogadores não mexem no tabuleiro nem encerram a vez, e todos veem o aviso "MESA PAUSADA". Clique em ▶️ para continuar.</p>\n      <p><b>🚶 Movimento:</b> toda peça que muda de casa (andando sozinha, por habilidade, ou arrastada) desliza até a casa nova com som de passos: botas, passos pesados de armadura e máquinas, metal dos Necrons, zumbido dos drones. A IA anda casa a casa, devagar. A fumaça do "thumf" sai só no fim, na casa final, e só para quem enxerga a peça.</p>\n      <p><b>Aba em segundo plano:</b> a mesa continua rodando (IA, animações, fila) mesmo com a página do mestre ou do jogador minimizada ou em outra aba.</p>\n      <p><b>🔍 Zoom:</b> passar o mouse numa peça do tabuleiro mostra a imagem dela grande, um pouco à direita do mouse, com uma caixa ao lado: nome, facção e unidade, vida, defesas, armas, efeitos ativos e (para o mestre) se a peça está 💤 em espera ou ❗ em alerta.</p>\n      <p>O mestre também encerra quando quiser: botão 🏁 (ao lado da ampulheta) ou a aba <b>🏁 ENCERRAR COMBATE</b> no gerenciador do tabuleiro. Abre um resumo com dano causado e recebido, abates, críticos, curas, ataques e quem caiu, e os destaques do grupo.</p>\n      <p><b>XP por abate</b>: quando o HP de um inimigo zera, <b>cada jogador que causou dano ou aplicou algum efeito nele</b> durante o combate ganha na hora <b>15 × o nível do inimigo</b>; quem deu o <b>golpe final</b> ganha <b>1,5×</b> esse valor (aparece um aviso ⭐ no tabuleiro, no chat e no Discord). Vale para abates por ataque, poder, ataque de oportunidade ou queimadura, uma vez por inimigo. Errar o ataque não conta como contribuição.</p>\n      <p>No resumo do fim, a coluna "XP ganho" mostra o total de cada um. O campo "XP extra" serve para recompensas de missão: o mestre preenche e clica em ⭐ Conceder XP extra.</p>`, "fim combate resumo xp experiencia");
+add(R, "fim", "Fim do combate e XP", "Quando acaba sozinho e o botão 🏁 do mestre", `\n      <p><b>Fim automático:</b> o combate no tabuleiro termina sozinho quando:</p>\n      <ol><li><b>todos os jogadores foram eliminados</b> (todos os personagens de jogador com a Vida zerada);</li>\n        <li><b>só restam inimigos no mapa</b> (nenhum jogador, aliado ou ficha aliada do mestre com vida);</li>\n        <li><b>todos os inimigos do mapa foram eliminados</b> (🏆). Inimigos 💤 que ainda não acordaram contam como vivos, então o combate não acaba enquanto houver algum escondido.</li></ol>\n      <p>O fim acontece 2 segundos depois (para dar tempo de uma cura) e só depois que todas as animações terminaram; o resumo abre normalmente. Inimigos nunca atacam quem já está com a Vida zerada.</p>\n      <p><b>Resumo para todos:</b> quando o combate acaba, o resumo abre também para os jogadores, só para ver (sem o XP extra para preencher). Quando o mestre concede XP extra, o valor aparece no resumo deles. Inimigos que não fizeram nada no combate (ficaram 💤 o tempo todo) não aparecem na lista.</p>\n      <p>No resumo final aparece <b>"SE ESTA É A VONTADE DO IMPERADOR..."</b> quando todos os jogadores caíram, ou <b>"HEREGES PURGADOS!!!"</b> quando todos os inimigos caíram.</p>\n      <p><b>⏸️ Pausa:</b> o último botão da linha em cima do tabuleiro (só o mestre) pausa a mesa. Enquanto pausada, a IA dos inimigos e reforços para e retoma do ponto em que estava, os jogadores não mexem no tabuleiro nem encerram a vez, e todos veem o aviso "MESA PAUSADA". Clique em ▶️ para continuar.</p>\n      <p><b>🚶 Movimento:</b> toda peça que muda de casa (andando sozinha, por habilidade, ou arrastada) desliza até a casa nova com som de passos: botas, passos pesados de armadura e máquinas, metal dos Necrons, zumbido dos drones. A IA anda casa a casa, devagar. A fumaça do "thumf" sai só no fim, na casa final, e só para quem enxerga a peça.</p>\n      <p><b>Aba em segundo plano:</b> a mesa continua rodando (IA, animações, fila) mesmo com a página do mestre ou do jogador minimizada ou em outra aba.</p>\n      <p><b>🔍 Zoom:</b> passar o mouse numa peça do tabuleiro mostra a imagem dela grande, um pouco à direita do mouse, com uma caixa ao lado: nome, facção e unidade, vida, defesas, armas, efeitos ativos e (para o mestre) se a peça está 💤 em espera ou ❗ em alerta.</p>\n      <p>O mestre também encerra quando quiser: botão 🏁 (ao lado da ampulheta) ou a aba <b>🏁 ENCERRAR COMBATE</b> no gerenciador do tabuleiro. Abre um resumo com dano causado e recebido, abates, críticos, curas, ataques e quem caiu, e os destaques do grupo.</p>\n      <p><b>XP por abate</b>: quando o HP de um inimigo zera, <b>cada jogador que causou dano ou aplicou algum efeito nele</b> durante o combate ganha na hora <b>30 × o nível do inimigo</b>; quem deu o <b>golpe final</b> ganha <b>1,5×</b> esse valor (aparece um aviso ⭐ no tabuleiro, no chat e no Discord). Vale para abates por ataque, poder, ataque de oportunidade ou queimadura, uma vez por inimigo. Errar o ataque não conta como contribuição.</p>\n      <p>No resumo do fim, a coluna "XP ganho" mostra o total de cada um. O campo "XP extra" serve para recompensas de missão: o mestre preenche e clica em ⭐ Conceder XP extra.</p>`, "fim combate resumo xp experiencia");
 add(R, "visao", "Campo de visão dos inimigos", "Quem dorme, quem acorda e por quê", rtWikiScene({
 cols: 14,
 rows: 7,
@@ -29778,7 +29779,7 @@ if (typeof RT_BFAC !== "undefined") {
 const BZ = cat("bestiario", "Bestiário", "👹", "Os inimigos conhecidos do Setor Koronus, no nível mínimo. No tabuleiro eles ficam mais fortes conforme o nível.");
 const imgs = (typeof RT_BEST_DB !== "undefined" && RT_BEST_DB || {}).imgs || {};
 if (currentRole === "mestre") add(BZ, "best-ia", "🤖 Turno automático dos inimigos (só o mestre vê)", "Para o mestre", `<p>Os inimigos colocados pelo <b>Bestiário</b> jogam sozinhos quando chega a vez deles. Fichas completas de inimigo, fichas do mestre e aliados continuam sendo jogadas à mão.</p>\n        <ul><li><b>Como decide:</b> é uma regra de pontuação, não uma IA de texto. A cada turno ela testa todas as casas que a peça alcança com os PM, cada arma e modo, cada habilidade de inimigo e cada alvo. Estima a chance de acertar (aparar, esquiva, cobertura, distância) e o dano depois de armadura e deflexão, e executa a jogada com a maior nota.</li>\n        <li><b>O que pesa na nota:</b> chance de derrubar o alvo, alvos já feridos, inimigos extras atingidos por área (e aliados no caminho, que contam contra), ataques de oportunidade ao sair de perto de alguém (evita), cobertura para quem atira e a distância a andar.</li>\n        <li><b>Personalidade:</b> Orks e Khorne preferem o corpo a corpo e avançam sem medo de ataques de oportunidade; Slaanesh e Drukhari caçam os mais feridos; Tzeentch fica à distância e usa cobertura; Necrons avançam atirando; Nurgle segura a linha.</li>\n        <li><b>Habilidades de inimigo:</b> as de apoio (Grito do Caos, Aura de Terror, Bênção Sombria, Escudo de Fase, WAAAGH!, Drogas de Combate, Invocar Cultistas) são usadas quando têm efeito e ainda sobra PA para atacar; Fogo Disforme, Arco Tesla e Tortura entram na disputa como ataques.</li>\n        <li><b>Campo de visão:</b> cada inimigo enxerga <b>8 casas + bônus de Percepção</b> (no mínimo 6). Barreiras 100%, paredes e obstáculos tapam a visão; barreira 50% não. Enquanto não avistar nem for avistada por um jogador, aliado ou ficha do mestre (quem vê usa a mesma conta: 8 + bônus de Percepção), a peça fica <b>💤 aguardando</b>: continua na fila de iniciativa, mas passa a vez em silêncio, sem anúncio no chat ou no Discord. Ao avistar alguém, ser avistada ou levar dano ela entra em <b>❗ alerta</b>, avisa no chat e passa a agir até o fim do combate. Em mapas grandes, só os grupos avistados avançam. O círculo da peça mostra 💤/❗ e o alcance da visão.</li>\n        <li><b>Regras respeitadas:</b> Atordoado e Dominado perdem o turno, Frenesi e Provocação continuam valendo, munição acaba (a peça recarrega quando não tem alvo), ataques de oportunidade acontecem no caminho.</li>\n        <li><b>Assumir:</b> enquanto um inimigo joga aparece o botão <b>⏸ Assumir o turno</b> embaixo da tela. Clicando, a jogada para e você termina o turno à mão; o turno automático daquela peça fica desligado.</li>\n        <li><b>Ligar ou desligar:</b> clique na própria peça → aba defensiva → <b>🤖 Turno automático</b>. Vale para os próximos turnos dela.</li>\n        <li>Só roda no navegador do mestre. Se o mestre estiver fora, os turnos do Bestiário esperam.</li></ul>`, "ia automatico turno inimigo bestiario assumir");
-if (currentRole === "mestre") add(BZ, "best-como", "📚 Como usar o Bestiário (só o mestre vê)", "Para o mestre", `<ul><li>Abra a aba <b>📚 BESTIÁRIO</b> no painel de fichas do mestre, embaixo do tabuleiro (depois de PVP), escolha facção → vertente → unidade, defina <b>nível</b>, <b>papel</b> e <b>quantidade</b> e clique em ➕ Colocar.</li>\n        <li><b>Papéis</b>: ` + Object.keys(RT_PAPEL).map((p => "<b>" + E(RT_PAPEL[p].pt) + "</b> — " + E(RT_PAPEL[p].desc))).join("; ") + `.</li>\n        <li>Tudo escala pelo nível (características +½ por nível, ferimentos, armadura e dano); XP por abate = 15 × nível.</li>\n        <li><b>✏️ Personalizar</b> + <b>💾 Salvar variante</b> guardam inimigos próprios em ⭐ Minhas variantes (não aparecem aqui para os jogadores).</li>\n        <li><b>🖼️ Imagem desta unidade</b> troca o emblema; a imagem aparece no tabuleiro e nesta página para todos.</li></ul>`, "bestiario mestre");
+if (currentRole === "mestre") add(BZ, "best-como", "📚 Como usar o Bestiário (só o mestre vê)", "Para o mestre", `<ul><li>Abra a aba <b>📚 BESTIÁRIO</b> no painel de fichas do mestre, embaixo do tabuleiro (depois de PVP), escolha facção → vertente → unidade, defina <b>nível</b>, <b>papel</b> e <b>quantidade</b> e clique em ➕ Colocar.</li>\n        <li><b>Papéis</b>: ` + Object.keys(RT_PAPEL).map((p => "<b>" + E(RT_PAPEL[p].pt) + "</b> — " + E(RT_PAPEL[p].desc))).join("; ") + `.</li>\n        <li>Tudo escala pelo nível (características +½ por nível, ferimentos, armadura e dano); XP por abate = 30 × nível.</li>\n        <li><b>✏️ Personalizar</b> + <b>💾 Salvar variante</b> guardam inimigos próprios em ⭐ Minhas variantes (não aparecem aqui para os jogadores).</li>\n        <li><b>🖼️ Imagem desta unidade</b> troca o emblema; a imagem aparece no tabuleiro e nesta página para todos.</li></ul>`, "bestiario mestre");
 {
 const ex = [ 1, 20, 40 ].map((n => rtBestSpec("caos", "indiv", "cultista", n, "tropa")));
 const arma = sp => {
@@ -29786,7 +29787,7 @@ const w = sp.armas.find((x => x.tipo !== "cac")) || sp.armas[0];
 return w ? w.min + "–" + w.max : "—";
 };
 const linha = (rot, f) => "<tr><td>" + rot + "</td>" + ex.map((sp => "<td>" + f(sp) + "</td>")).join("") + "</tr>";
-add(BZ, "best-nivel", "📈 Como os inimigos ficam mais fortes com o nível", "O que cada nível dá", `<p>Ao subir o nível, o inimigo melhora quase tudo. <b>Não mudam</b>: traços, habilidades, papel, PA e PM.</p>` + rtWikiTab([ "O que muda", "Quanto ganha" ], [ [ "Características (HA, HB, FOR, RES, AGI, INT, PER, VON, CAR)", "+1 a cada 2 níveis (máximo 90)" ], [ "Ferimentos", "+6% do valor base por nível (no nível 20 = 2,2× a base)" ], [ "Armadura", "+1% a cada 4 níveis (máximo 80%)" ], [ "Deflexão", "+1 a cada 12 níveis" ], [ "Esquiva e aparar", "+1% a cada 4 níveis" ], [ "Dano das armas", "mínimo +1 a cada 3 níveis; máximo +1 a cada 2" ], [ "XP por abate", "15 × nível" ] ]) + `<h5>O que sobe junto</h5><ul><li><b>Acerto à distância</b> = 30 + HB, então melhora com a HB.</li><li>Os <b>bônus</b> das características valem para crítico, testes de resistência e iniciativa.</li>\n            <li>Habilidades e traços de dano: <b>Fogo Disforme</b> (5 + nível/2) a (10 + nível); <b>Arco Tesla</b> (6 + nível/2) a (12 + nível); <b>Tortura</b> 3 + nível/8; <b>Sangria</b> e <b>Tóxico</b> 2 + nível/10.</li>\n            <li><b>Cultistas invocados</b> chegam no mesmo nível de quem invocou.</li></ul>` + '<h5>Exemplo: Cultista (Tropa, Indivisível)</h5><table class="rt-wiki-tab"><tr><th></th>' + ex.map((sp => "<th>Nível " + sp.nivel + "</th>")).join("") + "</tr>" + linha("HA / HB", (sp => sp.ch.WS + " / " + sp.ch.BS)) + linha("Ferimentos", (sp => sp.fer)) + linha("Armadura", (sp => sp.arm + "%")) + linha("Esquiva", (sp => sp.esq + "%")) + linha("Acerto", (sp => Math.min(95, 30 + sp.ch.BS) + "%")) + linha("Fuzil Automático", arma) + linha("XP por abate", (sp => 15 * sp.nivel)) + "</table>" + "<h5>Papéis</h5>" + rtWikiTab([ "Papel", "Ferimentos", "Outras mudanças" ], [ [ "Tropa", "×1", "—" ], [ "Elite", "×1,4", "+5 nas características, +5% de esquiva" ], [ "Chefe", "×2,5", "+10 nas características, +1 PA, imune a Dominar e Frenesi, barra de vida no topo" ], [ "Horda", "×2,5", "−10% de esquiva; dano de −25% a +25% conforme os ferimentos que restam" ] ]), "nivel escala inimigo papel elite chefe horda ferimentos");
+add(BZ, "best-nivel", "📈 Como os inimigos ficam mais fortes com o nível", "O que cada nível dá", `<p>Ao subir o nível, o inimigo melhora quase tudo. <b>Não mudam</b>: traços, habilidades, papel, PA e PM.</p>` + rtWikiTab([ "O que muda", "Quanto ganha" ], [ [ "Características (HA, HB, FOR, RES, AGI, INT, PER, VON, CAR)", "+1 a cada 2 níveis (máximo 90)" ], [ "Ferimentos", "+6% do valor base por nível (no nível 20 = 2,2× a base)" ], [ "Armadura", "+1% a cada 4 níveis (máximo 80%)" ], [ "Deflexão", "+1 a cada 12 níveis" ], [ "Esquiva e aparar", "+1% a cada 4 níveis" ], [ "Dano das armas", "mínimo +1 a cada 3 níveis; máximo +1 a cada 2" ], [ "XP por abate", "30 × nível" ] ]) + `<h5>O que sobe junto</h5><ul><li><b>Acerto à distância</b> = 30 + HB, então melhora com a HB.</li><li>Os <b>bônus</b> das características valem para crítico, testes de resistência e iniciativa.</li>\n            <li>Habilidades e traços de dano: <b>Fogo Disforme</b> (5 + nível/2) a (10 + nível); <b>Arco Tesla</b> (6 + nível/2) a (12 + nível); <b>Tortura</b> 3 + nível/8; <b>Sangria</b> e <b>Tóxico</b> 2 + nível/10.</li>\n            <li><b>Cultistas invocados</b> chegam no mesmo nível de quem invocou.</li></ul>` + '<h5>Exemplo: Cultista (Tropa, Indivisível)</h5><table class="rt-wiki-tab"><tr><th></th>' + ex.map((sp => "<th>Nível " + sp.nivel + "</th>")).join("") + "</tr>" + linha("HA / HB", (sp => sp.ch.WS + " / " + sp.ch.BS)) + linha("Ferimentos", (sp => sp.fer)) + linha("Armadura", (sp => sp.arm + "%")) + linha("Esquiva", (sp => sp.esq + "%")) + linha("Acerto", (sp => Math.min(95, 30 + sp.ch.BS) + "%")) + linha("Fuzil Automático", arma) + linha("XP por abate", (sp => 30 * sp.nivel)) + "</table>" + "<h5>Papéis</h5>" + rtWikiTab([ "Papel", "Ferimentos", "Outras mudanças" ], [ [ "Tropa", "×1", "—" ], [ "Elite", "×1,4", "+5 nas características, +5% de esquiva" ], [ "Chefe", "×2,5", "+10 nas características, +1 PA, imune a Dominar e Frenesi, barra de vida no topo" ], [ "Horda", "×2,5", "−10% de esquiva; dano de −25% a +25% conforme os ferimentos que restam" ] ]), "nivel escala inimigo papel elite chefe horda ferimentos");
 }
 const card = sp => {
 const img = imgs[rtBestImgKey(sp)] || rtBestRetrato({
@@ -32508,7 +32509,7 @@ r.xpPend = r.xpPend && typeof r.xpPend === "object" ? r.xpPend : {};
 const kd = rtCdKey(tgt.id || "x", "xp");
 if (r.xpDone[kd]) return;
 r.xpDone[kd] = 1;
-const xp = 15 * Math.max(1, parseInt(rtcOrDefault(tgt).nivel, 10) || 1) * rtXpPapelMult(tgt);
+const xp = 30 * Math.max(1, parseInt(rtcOrDefault(tgt).nivel, 10) || 1) * rtXpPapelMult(tgt);
 const vistos = new Set, quem = [];
 const contrib = r.contrib && r.contrib[rtCdKey(tgt.id || "x", "c")] || {};
 const ids = new Set(Object.values(contrib));
@@ -37357,7 +37358,7 @@ q: 0
 });
 }));
 const grupo = stats.filter((s => s.l === "jogador")), inimigos = stats.filter((s => s.l && s.l !== "jogador"));
-const xpBase = inimigos.filter((s => s.q)).reduce(((t, s) => t + 15 * Math.max(1, s.nv || 1)), 0);
+const xpBase = inimigos.filter((s => s.q)).reduce(((t, s) => t + 30 * Math.max(1, s.nv || 1)), 0);
 return {
 stats: stats,
 grupo: grupo,
@@ -37498,7 +37499,7 @@ if (k) s.fm = k;
 const inpXp = s => s.u ? `<input type="number" min="0" step="5" data-xp-uid="${rtEsc(s.u)}" data-xp-nome="${rtEsc(s.n)}" value="0">` + ((D.extra || {})[s.u] ? ` <small>já: +${(D.extra || {})[s.u]}</small>` : "") : s.fm ? `<input type="number" min="0" step="5" data-xp-fm="${rtEsc(s.fm)}" data-xp-nome="${rtEsc(s.n)}" value="0">` + ((D.extra || {})[s.fm] ? ` <small>já: +${(D.extra || {})[s.fm]}</small>` : "") : "<small>sem ficha</small>";
 const inpTr = s => s.u ? `<input type="number" min="0" step="5" data-tr-uid="${rtEsc(s.u)}" data-tr-nome="${rtEsc(s.n)}" value="0">` + ((D.extraTr || {})[s.u] ? ` <small>já: +${(D.extraTr || {})[s.u]}</small>` : "") : s.fm ? `<input type="number" min="0" step="5" data-tr-fm="${rtEsc(s.fm)}" data-tr-nome="${rtEsc(s.n)}" value="0">` + ((D.extraTr || {})[s.fm] ? ` <small>já: +${(D.extraTr || {})[s.fm]}</small>` : "") : "<small>sem ficha</small>";
 const tabela = (lista, xp) => '<table class="rt-summary-tab"><tr><th>Personagem</th><th>Dano causado</th><th>Dano recebido</th><th>Abates</th><th>Críticos</th><th>Curas</th><th>Ataques</th>' + (xp ? "<th>XP ganho</th><th>XP extra</th><th>Tronos ganhos</th><th>Tronos extras</th>" : "") + "</tr>" + lista.map((s => `<tr class="${s.q ? "caiu" : ""}"><td>${rtEsc(s.n)}${s.q ? " 💀" : ""}</td><td>${s.dc}</td><td>${s.dr}</td><td>${s.ab}</td><td>${s.cr}</td><td>${s.cu}</td><td>${s.at}</td>` + (xp ? `<td>⭐ ${s.xp || 0}</td><td>${soVer ? (D.extra || {})[s.u || s.fm] ? "⭐ +" + (D.extra || {})[s.u || s.fm] : "—" : inpXp(s)}</td>` + `<td>🪙 ${s.tr || 0}</td><td>${soVer ? (D.extraTr || {})[s.u || s.fm] ? "🪙 +" + (D.extraTr || {})[s.u || s.fm] : "—" : inpTr(s)}</td>` : "") + "</tr>")).join("") + "</table>";
-box.innerHTML = '<div class="rt-summary-card"><div class="rt-summary-head">🏁 Fim do combate <small>' + D.rodadas + ' rodada(s)</small><button type="button" class="rt-btn" data-x>✕</button></div>' + (D.fim === "imperador" ? '<div class="rt-summary-fim rt-fim-imperador">💀 SE ESTA É A VONTADE DO IMPERADOR... 💀</div>' : D.fim === "hereges" ? '<div class="rt-summary-fim rt-fim-hereges">🔥 HEREGES PURGADOS!!! 🔥</div>' : "") + (dest ? '<div class="rt-summary-dest">' + dest + "</div>" : "") + "<h4>Grupo</h4>" + tabela(D.grupo, true) + (D.inimigos.length ? "<h4>Inimigos</h4>" + tabela(D.inimigos, D.inimigos.some((s => s.fm))) : "") + '<div class="rt-hint">🪙 Tronos: cada inimigo abatido rende tronos só para quem deu o golpe final (conforme o nível e o papel dele; demônios não deixam tronos). O XP já foi entregue automaticamente a cada abate: 15 × nível do inimigo (chefe: ×3) para cada jogador que causou dano ou aplicou efeito nele, e 1,5× para quem deu o golpe final. ' + (soVer ? 'O "XP extra" é dado pelo mestre.' : 'Use "XP extra" para recompensas de missão ou bônus do mestre.') + "</div>" + '<div class="rt-summary-acoes">' + (soVer ? "" : '<button type="button" class="rt-btn" data-dar-xp>⭐ Conceder XP extra</button><button type="button" class="rt-btn" data-dar-tr>🪙 Conceder tronos extras</button>') + '<button type="button" class="rt-btn" data-x>Fechar</button></div></div>';
+box.innerHTML = '<div class="rt-summary-card"><div class="rt-summary-head">🏁 Fim do combate <small>' + D.rodadas + ' rodada(s)</small><button type="button" class="rt-btn" data-x>✕</button></div>' + (D.fim === "imperador" ? '<div class="rt-summary-fim rt-fim-imperador">💀 SE ESTA É A VONTADE DO IMPERADOR... 💀</div>' : D.fim === "hereges" ? '<div class="rt-summary-fim rt-fim-hereges">🔥 HEREGES PURGADOS!!! 🔥</div>' : "") + (dest ? '<div class="rt-summary-dest">' + dest + "</div>" : "") + "<h4>Grupo</h4>" + tabela(D.grupo, true) + (D.inimigos.length ? "<h4>Inimigos</h4>" + tabela(D.inimigos, D.inimigos.some((s => s.fm))) : "") + '<div class="rt-hint">🪙 Tronos: cada inimigo abatido rende tronos só para quem deu o golpe final (10 × o nível dele; demônios não deixam tronos). O XP já foi entregue automaticamente a cada abate: 30 × nível do inimigo (chefe: ×3) para cada jogador que causou dano ou aplicou efeito nele, e 1,5× para quem deu o golpe final. ' + (soVer ? 'O "XP extra" é dado pelo mestre.' : 'Use "XP extra" para recompensas de missão ou bônus do mestre.') + "</div>" + '<div class="rt-summary-acoes">' + (soVer ? "" : '<button type="button" class="rt-btn" data-dar-xp>⭐ Conceder XP extra</button><button type="button" class="rt-btn" data-dar-tr>🪙 Conceder tronos extras</button>') + '<button type="button" class="rt-btn" data-x>Fechar</button></div></div>';
 document.body.appendChild(box);
 box.addEventListener("click", (e => {
 if (e.target === box || e.target.closest("[data-x]")) {
@@ -43709,7 +43710,7 @@ rtBestRender();
 }
 function rtBestStats(sp) {
 const ch = RT_CH.map((c => "<span><small>" + rtEsc((RT_CH_BY[c] || {}).sig || c) + "</small><b>" + (sp.ch[c] || 0) + "</b></span>")).join("");
-const der = [ [ "Ferimentos", sp.fer ], [ "Armadura", sp.arm + "%" ], [ "Deflexão", sp.defl ], [ "Esquiva", sp.esq + "%" ], [ "Aparar", sp.apa + "%" ], [ "PA / PM", (sp.pa || 3) + " / " + (sp.pm || 6) ], [ "Acerto", Math.min(95, 30 + (sp.ch.BS || 0)) + "%" ], rtBestAli() ? [ "XP por abate", "não dá" ] : [ "XP por abate", 15 * sp.nivel * (sp.papel === "chefe" ? 3 : 1) ] ];
+const der = [ [ "Ferimentos", sp.fer ], [ "Armadura", sp.arm + "%" ], [ "Deflexão", sp.defl ], [ "Esquiva", sp.esq + "%" ], [ "Aparar", sp.apa + "%" ], [ "PA / PM", (sp.pa || 3) + " / " + (sp.pm || 6) ], [ "Acerto", Math.min(95, 30 + (sp.ch.BS || 0)) + "%" ], rtBestAli() ? [ "XP por abate", "não dá" ] : [ "XP por abate", 30 * sp.nivel * (sp.papel === "chefe" ? 3 : 1) ] ];
 return '<div class="rt-best-ch">' + ch + '</div><div class="rt-best-der">' + der.map((d => "<span><small>" + d[0] + "</small><b>" + d[1] + "</b></span>")).join("") + "</div>";
 }
 function rtBestDetalhes(sp) {
@@ -57017,7 +57018,7 @@ poeDepois(R, "turnos", "testes");
 const xp = RT.xp || {};
 const niv = Object.keys(xp).map(Number).sort(((a, b) => a - b));
 const marcos = niv.filter((n => n <= 16 || n % 5 === 0 || n === 36 || n === 55));
-add(R, "niveis", "Níveis, XP e talentos", "Como a ficha evolui", `<ul><li>Cada nível libera escolhas na aba de progressão: aumento de característica (+5), de perícia (+10), talentos, habilidades e aprimoramentos, conforme o arquétipo.</li>\n        <li><b>Grau I</b> no nível 1, <b>arquétipo avançado (Grau II)</b> no nível 16 e <b>Exemplar</b> no nível 36. PA +1 nos níveis 20, 45 e 55.</li>\n        <li><b>Pré-requisitos</b>: o talento ou poder exigido precisa ter sido escolhido num <b>nível anterior</b>. Se você tirar um requisito, os talentos que dependiam dele saem junto (a ficha avisa quais).</li>\n        <li>As janelas de escolha só mostram o que a ficha pode pegar naquele nível.</li>\n        <li>XP vem dos abates no tabuleiro (15 × nível do inimigo, 1,5× para quem dá o golpe final) e do XP extra dado pelo mestre no fim do combate.</li></ul>` + "<h5>XP necessário</h5>" + rtWikiTab([ "Nível", "XP total" ], marcos.map((n => [ n, String(xp[n]).replace(/\B(?=(\d{3})+(?!\d))/g, ".") ]))), "nivel xp experiencia talento prerequisito requisito progressao grau exemplar");
+add(R, "niveis", "Níveis, XP e talentos", "Como a ficha evolui", `<ul><li>Cada nível libera escolhas na aba de progressão: aumento de característica (+5), de perícia (+10), talentos, habilidades e aprimoramentos, conforme o arquétipo.</li>\n        <li><b>Grau I</b> no nível 1, <b>arquétipo avançado (Grau II)</b> no nível 16 e <b>Exemplar</b> no nível 36. PA +1 nos níveis 20, 45 e 55.</li>\n        <li><b>Pré-requisitos</b>: o talento ou poder exigido precisa ter sido escolhido num <b>nível anterior</b>. Se você tirar um requisito, os talentos que dependiam dele saem junto (a ficha avisa quais).</li>\n        <li>As janelas de escolha só mostram o que a ficha pode pegar naquele nível.</li>\n        <li>XP vem dos abates no tabuleiro (30 × nível do inimigo, 1,5× para quem dá o golpe final) e do XP extra dado pelo mestre no fim do combate.</li></ul>` + "<h5>XP necessário</h5>" + rtWikiTab([ "Nível", "XP total" ], marcos.map((n => [ n, String(xp[n]).replace(/\B(?=(\d{3})+(?!\d))/g, ".") ]))), "nivel xp experiencia talento prerequisito requisito progressao grau exemplar");
 poeDepois(R, "fim", "niveis");
 add(R, "mesa", "Preparar a mesa (mestre)", "Tabuleiro, revelar, iniciativa e fim", `<ol><li>Monte o mapa e coloque as peças pelo painel do mestre (fichas, aliados e a aba <b>📚 BESTIÁRIO</b>, logo depois de PVP).</li>\n        <li>Enquanto o tabuleiro <b>não está revelado</b>, os jogadores veem tudo escuro e o mestre pode mover e reposicionar qualquer peça livremente.</li>\n        <li>Clique em <b>REVELAR</b> para mostrar o tabuleiro e depois role a <b>iniciativa</b>: a fila sai na barra de turnos.</li>\n        <li>Os inimigos do Bestiário jogam sozinhos e só agem depois de avistar alguém (${rtWikiLink("regras", "visao", "Campo de visão")}).</li>\n        <li>O combate termina sozinho quando todos os jogadores caem, quando só sobram inimigos de pé ou quando todos os inimigos do mapa caem; ou pelo botão 🏁 (${rtWikiLink("regras", "fim", "Fim do combate")}).</li></ol>`, "mestre revelar iniciativa preparar mesa tabuleiro pvp bestiario");
 poeDepois(R, null, "mesa");
@@ -61711,7 +61712,7 @@ add(R, "sets", "Sets de armas e de armadura", "Guias na aba Equipamento e a Troc
 poeDepois(R, "maos", "sets");
 const au = R.itens.find((x => x.id === "aumentos"));
 if (au) au.html = `<p class="rt-wk-aviso">🔒 <b>Aumento instalado é permanente:</b> só é instalado pela ⚒️ A Forja e nunca mais sai. Os talentos de aumento só aparecem para escolha se o personagem tiver o aumento: <b>Determinação Calculada</b> exige a Inserção cortical, <b>Precisão Letal</b> exige a Inserção óptica e os demais exigem pelo menos um aumento instalado.</p>` + au.html;
-add(R, "forja", "⚒️ A Forja (loja) e os Tronos", "Comprar armas, armaduras, efeitos, granadas, consumíveis e aumentos", `<p>Botão <b>⚒️ A FORJA</b> no topo. A lista fica à esquerda e o item escolhido aparece à direita, com o preço. Tudo é pago em <b>🪙 Tronos</b> e o valor é debitado da ficha na hora, inclusive quando o mestre usa a Forja; sem Tronos suficientes, nada é gerado e nada é debitado (e a Forja xinga quem tentou). A Forja fecha durante o combate.</p>\n      <h5>Armas e armaduras</h5>\n      <ol><li>Escolha a <b>guia</b> (set) onde o item vai ficar, ou <b>＋ NOVA GUIA</b>.</li>\n        <li>Armas: escolha a <b>mão</b> (principal ou secundária).</li>\n        <li>Escolha um item novo da lista, ou <b>🔧 MELHORAR A ATUAL</b>. Um item novo descarta o que estava naquele lugar.</li>\n        <li>Coloque <b>efeitos especiais</b>: cada nível custa <b>+10</b> e soma 1 no nível do item.</li></ol>\n      <ul><li><b>Preço da arma:</b> começa em 10 (uma mão) ou 20 (duas mãos) e sobe +10 a cada posição dentro do grupo da lista. Ex.: Faca 10, Espada 20, Machado 30, Espada-Serra 40.</li>\n        <li><b>Preço da armadura:</b> leve 10, média 20, pesada 30, energizada 30, e +10 a cada posição dentro da classe.</li>\n        <li>Efeitos especiais só entram pela Forja (clicar num efeito na ficha abre a Forja naquele item). Arma e armadura novas só vêm da Forja: a ficha não escolhe mais da lista, nem na criação, nem pelo mestre. Tronos nunca ficam negativos.</li></ul>\n      <h5>Granadas e consumíveis</h5>\n      <ul><li>Granada <b>10</b>; kit de primeiros socorros e estimulante de combate <b>5</b>.</li>\n        <li>Na ficha ninguém (nem o mestre) muda a quantidade: ela sobe com a compra e cai sozinha quando o item é usado no tabuleiro.</li></ul>\n      <h5>Aumentos cibernéticos</h5>\n      <ul><li>Cada aumento custa <b>30</b> (<b>10</b> para quem vem de <b>Mundo Forja</b>). Instalado, é permanente.</li></ul>\n      <h5>Como ganhar Tronos</h5>\n      <ul><li>Toda ficha nova começa com <b>500 Tronos</b>.</li>\n        <li>Cada inimigo abatido rende Tronos <b>só para quem deu o golpe final</b>: Tropa 4, Patrulha 4, Horda 6, Elite 10, Chefe 45, × (1 + nível ÷ 10). Ex.: Chefe nível 10 = 90. O chefe também dá o triplo de XP. <b>Demônios não deixam Tronos.</b></li>\n        <li>No resumo do fim do combate, o mestre pode dar <b>Tronos extras</b> (como o XP extra).</li>\n        <li>Os Tronos entram na ficha sozinhos (mesmo com o jogador desconectado) e aparecem na guia Granadas e consumíveis.</li></ul>`, "forja loja comprar tronos dinheiro preco efeito especial nivel granada kit estimulante aumento");
+add(R, "forja", "⚒️ A Forja (loja) e os Tronos", "Comprar armas, armaduras, efeitos, granadas, consumíveis e aumentos", `<p>Botão <b>⚒️ A FORJA</b> no topo. A lista fica à esquerda e o item escolhido aparece à direita, com o preço. Tudo é pago em <b>🪙 Tronos</b> e o valor é debitado da ficha na hora, inclusive quando o mestre usa a Forja; sem Tronos suficientes, nada é gerado e nada é debitado (e a Forja xinga quem tentou). A Forja fecha durante o combate.</p>\n      <h5>Armas e armaduras</h5>\n      <ol><li>Escolha a <b>guia</b> (set) onde o item vai ficar, ou <b>＋ NOVA GUIA</b>.</li>\n        <li>Armas: escolha a <b>mão</b> (principal ou secundária).</li>\n        <li>Escolha um item novo da lista, ou <b>🔧 MELHORAR A ATUAL</b>. Um item novo descarta o que estava naquele lugar.</li>\n        <li>Coloque <b>efeitos especiais</b>: cada nível custa <b>+10</b> e soma 1 no nível do item.</li></ol>\n      <ul><li><b>Preço da arma:</b> começa em 10 (uma mão) ou 20 (duas mãos) e sobe +10 a cada posição dentro do grupo da lista. Ex.: Faca 10, Espada 20, Machado 30, Espada-Serra 40.</li>\n        <li><b>Preço da armadura:</b> leve 10, média 20, pesada 30, energizada 30, e +10 a cada posição dentro da classe.</li>\n        <li>Efeitos especiais só entram pela Forja (clicar num efeito na ficha abre a Forja naquele item). Arma e armadura novas só vêm da Forja: a ficha não escolhe mais da lista, nem na criação, nem pelo mestre. Tronos nunca ficam negativos.</li></ul>\n      <h5>Granadas e consumíveis</h5>\n      <ul><li>Granada <b>10</b>; kit de primeiros socorros e estimulante de combate <b>5</b>.</li>\n        <li>Na ficha ninguém (nem o mestre) muda a quantidade: ela sobe com a compra e cai sozinha quando o item é usado no tabuleiro.</li></ul>\n      <h5>Aumentos cibernéticos</h5>\n      <ul><li>Cada aumento custa <b>30</b> (<b>10</b> para quem vem de <b>Mundo Forja</b>). Instalado, é permanente.</li></ul>\n      <h5>Como ganhar Tronos</h5>\n      <ul><li>Toda ficha nova começa com <b>500 Tronos</b>.</li>\n        <li>Cada inimigo abatido rende Tronos <b>só para quem deu o golpe final</b>: <b>10 × o nível do inimigo</b> (ex.: nível 10 = 100 tronos). O chefe também dá o triplo de XP. <b>Demônios não deixam Tronos.</b></li>\n        <li>No resumo do fim do combate, o mestre pode dar <b>Tronos extras</b> (como o XP extra).</li>\n        <li>Os Tronos entram na ficha sozinhos (mesmo com o jogador desconectado) e aparecem na guia Granadas e consumíveis.</li></ul>`, "forja loja comprar tronos dinheiro preco efeito especial nivel granada kit estimulante aumento");
 poeDepois(R, "sets", "forja");
 {
 const gr = R.itens.find((x => x.id === "granadas"));
@@ -61721,7 +61722,7 @@ add(R, "turno-mesa", "🕯️ Turno do tabuleiro", "O primeiro turno de cada rod
 poeDepois(R, "turnos", "turno-mesa");
 const BZ2 = C("bestiario");
 if (BZ2) {
-add(BZ2, "patrulha-spawn", "🧭 Patrulha e 🌀 SpawnWarp", "Papel Patrulha e o portal de todas as facções", `<h5>🧭 Papel Patrulha</h5>\n        <ul><li>Escolha "Patrulha" em <b>Papel</b> no Bestiário. Vale como Tropa nos valores.</li>\n          <li>Sempre ativa: mesmo sem ver ninguém, anda um número aleatório de casas numa direção aleatória, vira para um lado qualquer e passa a vez.</li>\n          <li>Se alguém do lado dos jogadores (jogador, aliado ou reforço) atacou nas últimas 2 rodadas, ela vai na direção de quem atacou por último.</li>\n          <li>Quando avista alguém, entra no combate com o turno automático normal. Até ser vista, os jogadores não a veem na fila nem no chat.</li></ul>\n        <h5>🌀 SpawnWarp</h5>\n        <ul><li>Existe em todas as facções, com a mesma aparência: um portal roxo girando.</li>\n          <li><b>50 de vida + 2 por nível</b> (nível 10 = 70), não ataca e está sempre ativo.</li>\n          <li>Em cada vez dele surge, ao lado, um inimigo <b>patrulha do mesmo nível e da mesma vertente</b>. Quanto menos vida o portal tem, mais forte é o que sai: 100–80, 79–50, 49–30 e abaixo de 30. Ex.: Caos = Fanático → Demônio Menor → Fuzileiro Traidor → Feiticeiro.</li>\n          <li>A patrulha que sai nunca é 2×2 nem chefe. Mas em cada vez há <b>8% de chance</b> de o portal cuspir um <b>CHEFE</b> da facção (pode ser 2×2, se houver espaço), já em alerta — no máximo um chefe por portal.</li></ul>\n        <h5>🐾 Pets (familiares)</h5>\n        <ul><li>Entram no combate ao lado do dono e jogam sozinhos (como os reforços); o mestre pode desligar o turno automático na roda de ações.</li>\n          <li><b>Mastim</b> (defensivo): muita vida (22 + 4/nível), 25% de armadura, deflexão, aparar 40.</li>\n          <li><b>Enxame de servo-crânios</b> (defensivo/suporte): 14 + 3/nível de vida, 20% de armadura, deflexão, esquiva 45.</li>\n          <li><b>Águia</b> (agressiva): frágil (9 + 2/nível), esquiva 55, garras fortes com 20% de penetração e 25% de crítico.</li>\n          <li><b>Corvo</b> (agressivo): o mais frágil (7 + 2/nível), esquiva 60, bicadas certeiras que reduzem a esquiva do alvo e 20% de crítico.</li></ul>\n        <h5>👑 Chefe</h5><p>Abater um chefe dá o <b>triplo de XP</b> e 45 tronos de base (em vez de 30).</p>`, "patrulha spawnwarp portal invocar chefe xp tronos pet familiar mastim aguia corvo enxame");
+add(BZ2, "patrulha-spawn", "🧭 Patrulha e 🌀 SpawnWarp", "Papel Patrulha e o portal de todas as facções", `<h5>🧭 Papel Patrulha</h5>\n        <ul><li>Escolha "Patrulha" em <b>Papel</b> no Bestiário. Vale como Tropa nos valores.</li>\n          <li>Sempre ativa: mesmo sem ver ninguém, anda um número aleatório de casas numa direção aleatória, vira para um lado qualquer e passa a vez.</li>\n          <li>Se alguém do lado dos jogadores (jogador, aliado ou reforço) atacou nas últimas 2 rodadas, ela vai na direção de quem atacou por último.</li>\n          <li>Quando avista alguém, entra no combate com o turno automático normal. Até ser vista, os jogadores não a veem na fila nem no chat.</li></ul>\n        <h5>🌀 SpawnWarp</h5>\n        <ul><li>Existe em todas as facções, com a mesma aparência: um portal roxo girando.</li>\n          <li><b>50 de vida + 2 por nível</b> (nível 10 = 70), não ataca e está sempre ativo.</li>\n          <li>Em cada vez dele surge, ao lado, um inimigo <b>patrulha do mesmo nível e da mesma vertente</b>. Quanto menos vida o portal tem, mais forte é o que sai: 100–80, 79–50, 49–30 e abaixo de 30. Ex.: Caos = Fanático → Demônio Menor → Fuzileiro Traidor → Feiticeiro.</li>\n          <li>A patrulha que sai nunca é 2×2 nem chefe. Mas em cada vez há <b>8% de chance</b> de o portal cuspir um <b>CHEFE</b> da facção (pode ser 2×2, se houver espaço), já em alerta — no máximo um chefe por portal.</li></ul>\n        <h5>🐾 Pets (familiares)</h5>\n        <ul><li>Entram no combate ao lado do dono e jogam sozinhos (como os reforços); o mestre pode desligar o turno automático na roda de ações.</li>\n          <li><b>Mastim</b> (defensivo): muita vida (22 + 4/nível), 25% de armadura, deflexão, aparar 40.</li>\n          <li><b>Enxame de servo-crânios</b> (defensivo/suporte): 14 + 3/nível de vida, 20% de armadura, deflexão, esquiva 45.</li>\n          <li><b>Águia</b> (agressiva): frágil (9 + 2/nível), esquiva 55, garras fortes com 20% de penetração e 25% de crítico.</li>\n          <li><b>Corvo</b> (agressivo): o mais frágil (7 + 2/nível), esquiva 60, bicadas certeiras que reduzem a esquiva do alvo e 20% de crítico.</li></ul>\n        <h5>👑 Chefe</h5><p>Abater um chefe dá o <b>triplo de XP</b>.</p>`, "patrulha spawnwarp portal invocar chefe xp tronos pet familiar mastim aguia corvo enxame");
 }
 add(R, "glossario", "Glossário de termos", "Cada termo de regra usado nas habilidades", "<p>Estes termos aparecem nas descrições de talentos, habilidades e poderes. Em cada uma delas, a caixa <b>📘 Como funciona na mesa</b> explica os termos usados.</p>" + rtWikiTab([ "Termo", "Como funciona" ], RT_GLOSS.map((g => [ "<b>" + E(g.t) + "</b>", E(g.d) + (g.go.includes("/") ? " " + rtWikiLink(g.go.split("/")[0], g.go.split("/")[1], "ver regra") : "") ]))), "glossario termos regras significado");
 poeDepois(R, null, "glossario");
@@ -65228,8 +65229,8 @@ function rtEncEstimativa(lista, nivel) {
 let xp = 0, tr = 0;
 lista.forEach((it => {
 const n = Math.max(1, nivel);
-xp += it.q * 15 * n * (it.p === "veiculo" ? 4 : it.p === "chefe" ? 3 : 1);
-if (it.u !== "spawnwarp" && !/demonio/.test(it.u)) tr += it.q * Math.round((RT_TR_PAPEL[it.p] || 4) * (1 + n / 10));
+xp += it.q * 30 * n * (it.p === "veiculo" ? 4 : it.p === "chefe" ? 3 : 1);
+if (it.u !== "spawnwarp" && !/demonio/.test(it.u)) tr += it.q * 10 * n;
 }));
 return {
 xp: xp,
@@ -65717,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "10.0";
+const RT_VERSAO_APP = "10.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72572,7 +72573,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "0e790c881c", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "0e790c881c", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "cca6f5066f"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -75624,9 +75625,9 @@ function rtOpcoesPainel() {
   const $id = (i) => document.getElementById(i);
   const poe = (w, ids) => { const it = w.querySelector('.rt-gav-itens'); ids.forEach((i) => { const b = $id(i); if (b) it.appendChild(b); }); };
   // CAMPANHA (no lugar do ENREDO)
-  const camp = rtTopoGaveta('rtGavCampanhaBtn', '🏛️ CAMPANHA', 'Enredo, Mapa, Wiki e A Forja', 'campanha');
+  const camp = rtTopoGaveta('rtGavCampanhaBtn', '🏛️ CAMPANHA', 'Enredo, Mapa, Wiki, A Forja e o Hospital', 'campanha');
   tb.insertBefore(camp, $id('enredoBtn') || tb.firstChild);
-  poe(camp, ['enredoBtn', 'mapBtn', 'wikiBtn', 'forjaBtn']);
+  poe(camp, ['enredoBtn', 'mapBtn', 'wikiBtn', 'forjaBtn', 'hospitalBtn']);
   // OPÇÕES (no lugar da roda dentada)
   const op = rtTopoGaveta('rtGavOpcoesBtn', '⚙️ OPÇÕES', 'Áudio, vídeo, token do GitHub e Discord', 'opcoes');
   const prefs = $id('rtPrefsBtn');
@@ -77271,8 +77272,307 @@ try {
     ['🦅 Reforços mais espertos', 'Os reforços atacam primeiro os inimigos que estão no campo de visão deles. Sem nenhum inimigo à vista, eles seguem o jogador mais perto (param a 2 casas dele) em vez de ficar parados.'],
     ['🎬 Cenas no mesmo tempo', 'As cenas de combate têm mais folga para chegar a todos ao mesmo tempo. Quem recebe atrasado vê a cena mais rápida até alcançar a mesa, e a cena aparece mesmo se a peça já caiu ou saiu do tabuleiro. O turno automático espera os jogadores terminarem de ver a cena antes da próxima ação (no máximo 12 s), e o combate só termina depois que todos viram o último golpe.'],
     ['👁️ O que os jogadores veem é animado', 'Sem névoa, todas as cenas e movimentos aparecem para os jogadores, e as peças automáticas andam casa a casa pelo caminho que fizeram (antes deslizavam em linha reta do começo ao fim). Com névoa, aparece tudo o que está na visão das peças do lado dos jogadores (a mesma área que a névoa mostra); só o que acontece fora dela fica sem cena e anda rápido.'],
-    ['👥 Visão compartilhada', 'Com névoa, cada jogador vê tudo o que os outros jogadores veem. Aliados, reforços e pets também somam a visão deles quando estão dentro da área que os jogadores enxergam (e quem eles revelarem pode revelar outros).'],
-    ['🩹 Lesões e traumas', 'Quando o mestre cura um trauma (✕) ou usa CURAR TUDO (NAVE) na ficha de um jogador, a cura vai direto para a ficha salva do dono e para a tela dele, sem precisar salvar de novo.']
+    ['👥 Visão compartilhada', 'Com névoa, cada jogador vê tudo o que os outros jogadores veem. Aliados, reforços e pets também somam a visão deles quando estão dentro da área que os jogadores enxergam (e quem eles revelarem pode revelar outros).']
+  );
+} catch (e) {}
+
+/* ===== v10.1: Hospital (cura de lesões e traumas por tronos), Aparência minimizável, XP e tronos por abate maiores ===== */
+
+/* ---------- tronos por abate: 10 × o nível do inimigo (demônios não deixam) ---------- */
+rtTronosDoInimigo = function (t) {
+  const c = rtcOrDefault(t);
+  if (rtTrait(t, 'demoniaco') || (t.bst && /demonio/.test(t.bst.u || ''))) return 0;
+  return 10 * Math.max(1, parseInt(c.nivel, 10) || 1);
+};
+
+/* ---------- Hospital ---------- */
+// nível da condição: quanto pior, mais caro (50 tronos por nível, com o desconto de Comércio)
+const RT_HP_NV_TRAUMA = { braco: 3, cabeca: 4, perna: 4, costelas: 5 };
+const RT_HP = { sel: null, fala: '', falaCat: 'abre', falaAte: 0 };
+const rtHpPrecoNv = (nv) => rtFzComDesc(50 * nv);
+function rtHpCondicoes() {
+  const L = (rtState && rtState.les) || { f: 0, a: 0, t: [] };
+  const out = [];
+  for (let i = 0; i < (L.f || 0); i++) out.push({ k: 'f', key: 'f' + i, nm: 'Lesão fresca', nv: 1, ico: '🩸', d: 'Ferida aberta neste combate. −1 de Determinação enquanto houver qualquer lesão. No fim do combate vira lesão antiga.' });
+  for (let i = 0; i < (L.a || 0); i++) out.push({ k: 'a', key: 'a' + i, nm: 'Lesão antiga', nv: 2, ico: '🩹', d: 'Ferida mal curada. −1 de Determinação enquanto houver qualquer lesão. A cada 4 lesões antigas, elas viram 1 trauma.' });
+  (L.t || []).forEach((id, i) => {
+    const T = RT_TRAUMAS[id]; if (!T) return;
+    out.push({ k: 't', id, key: 't' + i + ':' + id, nm: T.pt, nv: RT_HP_NV_TRAUMA[id] || 3, ico: '💀', d: T.d });
+  });
+  out.forEach((c) => { c.preco = rtHpPrecoNv(c.nv); });
+  return out;
+}
+const rtHpTotal = () => rtHpCondicoes().reduce((t, c) => t + c.preco, 0);
+function rtHpBloqueio() {
+  if (!rtReady) return 'A FICHA AINDA ESTÁ CARREGANDO.';
+  if (!rtCanEdit() || (typeof isFichaEditable === 'function' && !isFichaEditable())) return 'ABRA A SUA FICHA PARA USAR O HOSPITAL.';
+  if (currentRole === 'mestre' && !(typeof rtAutoFichaMestre === 'function' && rtAutoFichaMestre())) return 'SÓ O DONO DA FICHA PAGA O TRATAMENTO NO HOSPITAL.';
+  if (typeof rtSetsEmCombate === 'function' && rtSetsEmCombate()) return 'O HOSPITAL NÃO ATENDE DURANTE O COMBATE.';
+  return '';
+}
+
+// falas da Irmã Hospitalária (devota fiel do Imperador)
+const RT_HP_FALAS = {
+  abre: [
+    'Entre, filho do Imperador. Aqui a carne é remendada e a alma, lembrada.',
+    'O Imperador protege. E quando Ele está ocupado, eu costuro.',
+    'Deite-se. Reze se quiser. Eu vou trabalhar de qualquer jeito.',
+    'Toda cicatriz é uma prece que o corpo não esqueceu.',
+    'Mais um servo do Trono que volta quebrado. Bem-vindo de volta.',
+    'Respire fundo. O incenso esconde o cheiro do sangue.',
+    'Não tenha medo da agulha. Tenha medo de morrer sem servir.',
+    'O Trono Dourado sofre por nós a cada instante. Isto aqui não vai doer tanto.'
+  ],
+  sel: [
+    'Hm. Já vi pior em Cadia. Os de Cadia não reclamavam.',
+    'Essa ferida tem cheiro de heresia. Vamos limpá-la.',
+    'A carne é fraca, mas é do Imperador. Cuidarei dela.',
+    'Isto pode ser tratado. A fé faz o resto.',
+    'Não mexa. Deixe que as mãos santas trabalhem.',
+    'Uma prece à Santa Katherine e uma boa sutura. Nessa ordem.',
+    'Diga-me: foi um xenos ou um traidor? Rezo diferente para cada um.',
+    'O Imperador lhe deu esse corpo. Devolva-o inteiro quando Ele chamar.'
+  ],
+  trauma: [
+    'Um trauma. O Imperador testa os que mais ama.',
+    'Isto vai exigir bisturi, unguento sagrado e muita oração.',
+    'O osso se lembra de cada golpe. Vou fazê-lo esquecer.',
+    'Os servidores médicos vão segurar você. Não é pessoal.',
+    'Já recoloquei membros em santos e em pecadores. Você fica no meio.'
+  ],
+  cura: [
+    'Pronto. Levante-se e volte a servir.',
+    'Curado pela graça do Imperador. E pelas minhas mãos.',
+    'Ave Imperator. A ferida se fechou.',
+    'Que essa carne nova sangre apenas por Terra.',
+    'Os tronos vão para o altar. A gratidão, para o Trono Dourado.',
+    'Feito. Acenda uma vela na capela ao sair.',
+    'Remendado e abençoado. Tente não voltar tão cedo.'
+  ],
+  tudo: [
+    'Inteiro outra vez. O Imperador sorri para você hoje.',
+    'Todas as feridas fechadas. Que a sua fé seja tão forte quanto a sua pele nova.',
+    'Purificado da cabeça aos pés. Vá e queime os inimigos do Trono.',
+    'Como novo. Agora prove que merecia a cura.',
+    'Corpo restaurado, alma em vigília. Ave Imperator!'
+  ],
+  falta: [
+    'Sem tronos, sem unguento. Nem a caridade do Ministorum é infinita.',
+    'O Imperador provê, mas o hospital tem contas a pagar.',
+    'Volte quando a sua bolsa estiver tão cheia quanto a sua fé.',
+    'Reze por um milagre. Ou traga mais tronos. O segundo é mais rápido.',
+    'Até as velas do altar custam. Você também.'
+  ],
+  nada: [
+    'Nenhuma ferida? O Imperador cuida bem de você. Não desperdice isso.',
+    'Você está inteiro. Volte quando o inimigo discordar.',
+    'Nada a tratar. Use o tempo para rezar.',
+    'Saudável como um Guardião em parada. Saia, há feridos de verdade esperando.'
+  ],
+  fecha: [
+    'Aqui só entram feridos e fiéis. Termine a batalha primeiro.',
+    'Lute agora. Sangre agora. Eu costuro depois.',
+    'Não abandone seus irmãos no campo. O hospital espera.'
+  ],
+  toque: [
+    'Cuidado com os frascos. Alguns ainda estão abençoados.',
+    'Não toque nos instrumentos. Foram ungidos esta manhã.',
+    'Paciência. A pressa é aliada da morte.',
+    'Fique quieto. Estou ouvindo o seu coração. Ele reza baixo.',
+    'O Imperador vê você. Eu também.',
+    'Silêncio. Os servidores ficam nervosos.'
+  ]
+};
+function rtHpNovaFala(cat) {
+  const L = RT_HP_FALAS[cat] || RT_HP_FALAS.toque;
+  let x, n = 0;
+  do { x = L[Math.floor(Math.random() * L.length)]; } while (L.length > 1 && x === RT_HP.fala && ++n < 8);
+  RT_HP.fala = x; RT_HP.falaCat = cat;
+  const f = document.querySelector('#rtHospital .rt-fz-fala');
+  if (f) {
+    f.textContent = '“' + x.toUpperCase() + '”';
+    f.classList.toggle('rt-hp-aviso', cat === 'falta' || cat === 'fecha');
+    f.classList.remove('rt-hp-nova'); void f.offsetWidth; f.classList.add('rt-hp-nova');
+  }
+}
+function rtHpPaga(preco, oque) {
+  const saldo = rtTronos();
+  if (!(preco > 0) || saldo < preco) { rtFzAviso('🪙 TRONOS INSUFICIENTES: FALTAM ' + Math.max(0, preco - saldo) + '.'); return false; }
+  RT_TR_MOTIVO = 'Hospital: ' + oque;
+  if (!rtTronosMuda(-preco)) { rtFzAviso('A FICHA NÃO TEM A LINHA DE TRONOS NO INVENTÁRIO.'); return false; }
+  try { postToDiscord(`⚕️ ${rtFzNome()} tratou ${oque} no Hospital por ${preco} tronos.`, null); } catch (e) {}
+  return true;
+}
+function rtHpRemove(c) {
+  const L = rtState.les || (rtState.les = { f: 0, a: 0, t: [] });
+  if (c.k === 'f') L.f = Math.max(0, (L.f || 0) - 1);
+  else if (c.k === 'a') L.a = Math.max(0, (L.a || 0) - 1);
+  else if (c.k === 't') { const i = (L.t || []).indexOf(c.id); if (i >= 0) L.t.splice(i, 1); }
+}
+function rtHpSalva() {
+  try { rtCommit(); } catch (e) {}
+  try {
+    const b = RT_ASAVE.base;
+    if (b) { b.rt = b.rt || {}; b.rt.les = JSON.parse(JSON.stringify(rtState.les)); }
+    if (typeof rtAutoPode === 'function' && rtAutoPode()) rtAutoSalvar();
+  } catch (e) { console.error('hospital: salvar', e); }
+}
+function rtHpCura(key) {
+  const why = rtHpBloqueio(); if (why) { rtFzAviso(why); rtHpNovaFala(/COMBATE/.test(why) ? 'fecha' : 'toque'); return; }
+  const c = rtHpCondicoes().find((x) => x.key === key); if (!c) return;
+  if (!rtHpPaga(c.preco, c.nm.toLowerCase())) { rtHpNovaFala('falta'); return; }
+  rtHpRemove(c);
+  RT_HP.sel = null;
+  rtHpSalva();
+  rtHpDesenha();
+  rtHpNovaFala('cura');
+  try { rtSom('cura', 0); } catch (e) {}
+}
+function rtHpCuraTudo() {
+  const why = rtHpBloqueio(); if (why) { rtFzAviso(why); rtHpNovaFala(/COMBATE/.test(why) ? 'fecha' : 'toque'); return; }
+  const C = rtHpCondicoes();
+  if (!C.length) { rtHpNovaFala('nada'); return; }
+  const total = C.reduce((t, c) => t + c.preco, 0);
+  if (!rtHpPaga(total, 'todas as lesões e traumas')) { rtHpNovaFala('falta'); return; }
+  rtState.les = { f: 0, a: 0, t: [] };
+  RT_HP.sel = null;
+  rtHpSalva();
+  rtHpDesenha();
+  rtHpNovaFala('tudo');
+  try { rtSom('cura', 0); } catch (e) {}
+}
+function rtHpEsqHtml() {
+  const E = rtEsc, C = rtHpCondicoes(), desc = rtFzDescontoPct();
+  let h = '<div class="rt-fz-tit">CONDIÇÕES — ' + E(rtFzNome().toUpperCase()) + '</div>'
+    + '<div class="rt-hint">Cada condição tem um nível: quanto pior, mais caro. Lesão fresca 50, lesão antiga 100, traumas de 150 a 250 tronos' + (desc ? ' (já com ' + desc + '% de desconto pela perícia Comércio)' : ' (a perícia Comércio dá desconto)') + '.</div>';
+  if (!C.length) return h + '<div class="rt-hp-vazio">✚ Nenhuma lesão nem trauma. O Imperador protege.</div>';
+  h += C.map((c) => '<div class="rt-fz-linha rt-hp-linha rt-hp-nv' + Math.min(5, c.nv) + (RT_HP.sel === c.key ? ' on' : '') + '" data-hp-sel="' + E(c.key) + '">'
+    + '<span class="rt-fz-ico">' + c.ico + '</span><span class="rt-fz-nm"><b>' + E(c.nm.toUpperCase()) + ' <i class="rt-hp-nivel">NÍVEL ' + c.nv + '</i></b><small>' + E(c.d) + '</small></span>'
+    + '<button type="button" class="rt-btn rt-fz-buy rt-hp-buy" data-hp-cura="' + E(c.key) + '">⚕️ ' + c.preco + ' 🪙</button></div>').join('');
+  return h;
+}
+function rtHpDirHtml() {
+  const E = rtEsc, C = rtHpCondicoes(), total = C.reduce((t, c) => t + c.preco, 0);
+  const img = (window.RT_IMG && window.RT_IMG.hospital) || '';
+  const fala = RT_HP.fala || '';
+  let h = '<div class="rt-fz-retrato rt-hp-retrato">' + (img ? '<img src="' + img + '" alt="Hospital">' : '<div class="rt-hp-semimg">⚕️</div>')
+    + '<div class="rt-fz-fala' + (RT_HP.falaCat === 'falta' || RT_HP.falaCat === 'fecha' ? ' rt-hp-aviso' : '') + '">' + (fala ? '“' + E(fala.toUpperCase()) + '”' : '') + '</div></div>';
+  h += '<div class="rt-fz-item-box">';
+  h += '<button type="button" class="rt-btn rt-hp-tudo" data-hp-tudo' + (C.length ? '' : ' disabled') + (total > rtTronos() ? ' data-hp-falta' : '') + '>⚕️ CURAR COMPLETAMENTE <b>' + (C.length ? total + ' 🪙' : '—') + '</b></button>';
+  const c = C.find((x) => x.key === RT_HP.sel);
+  if (c) h += '<div class="rt-fz-big">' + c.ico + '</div><b class="rt-fz-nome">' + E(c.nm.toUpperCase()) + ' · NÍVEL ' + c.nv + '</b><p>' + E(c.d) + '</p>'
+    + '<div class="rt-fz-conta"><span>PREÇO</span><b class="rt-fz-total">' + c.preco + ' 🪙</b></div>'
+    + '<button type="button" class="rt-btn rt-hp-cura1" data-hp-cura="' + E(c.key) + '">⚕️ TRATAR — ' + c.preco + ' 🪙</button>';
+  else h += '<div class="rt-hint">' + (C.length ? 'Clique numa condição para ver os detalhes, ou cure tudo de uma vez.' : 'Nada a tratar.') + '</div>';
+  return h + '</div>';
+}
+function rtHpDesenha() {
+  const box = document.getElementById('rtHospital'); if (!box) return;
+  const esq = box.querySelector('[data-hp-esq]'), dir = box.querySelector('[data-hp-dir]');
+  const sc = esq.scrollTop;
+  const d = rtFzDescontoPct();
+  box.querySelector('[data-hp-saldo]').innerHTML = '🪙 <b>' + rtTronos() + '</b> TRONOS' + (d ? ' <span class="rt-fz-desc" title="Desconto pela perícia Comércio">🤝 −' + d + '%</span>' : '');
+  const why = rtHpBloqueio();
+  const bl = box.querySelector('[data-hp-bloq]'); bl.textContent = why ? '🔒 ' + why : ''; bl.hidden = !why;
+  esq.innerHTML = rtHpEsqHtml(); esq.scrollTop = sc;
+  dir.innerHTML = rtHpDirHtml();
+}
+function rtHospitalAbrir() {
+  if (!rtReady) { rtFzAviso('A FICHA AINDA ESTÁ CARREGANDO.'); return; }
+  try { if (typeof rtImgCarrega === 'function' && !(window.RT_IMG && window.RT_IMG.hospital)) rtImgCarrega('hospital'); } catch (e) {}
+  const old = document.getElementById('rtHospital'); if (old) old.remove();
+  RT_HP.sel = null;
+  const box = document.createElement('div');
+  box.id = 'rtHospital'; box.className = 'rt-fz-veu rt-hp-veu';
+  box.innerHTML = '<div class="rt-fz rt-hp" role="dialog" aria-modal="true" aria-label="Hospital">'
+    + '<div class="rt-fz-head"><b>⚕️ HOSPITAL</b><span class="rt-hp-sub">Irmã Hospitalária · Adepta Sororitas</span><span class="rt-fz-saldo" data-hp-saldo></span><button type="button" class="rt-btn" data-hp-x title="Fechar">✕</button></div>'
+    + '<div class="rt-fz-bloq" data-hp-bloq hidden></div>'
+    + '<div class="rt-fz-corpo"><div class="rt-fz-esq" data-hp-esq></div><div class="rt-fz-dir" data-hp-dir></div></div></div>';
+  document.body.appendChild(box);
+  const why = rtHpBloqueio();
+  RT_HP.fala = ''; rtHpDesenha();
+  rtHpNovaFala(/COMBATE/.test(why) ? 'fecha' : rtHpCondicoes().length ? 'abre' : 'nada');
+  box.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t === box || t.closest('[data-hp-x]')) { box.remove(); return; }
+    let b;
+    if ((b = t.closest('[data-hp-tudo]'))) { rtHpCuraTudo(); return; }
+    if ((b = t.closest('[data-hp-cura]'))) { rtHpCura(b.dataset.hpCura); return; }
+    if ((b = t.closest('[data-hp-sel]'))) {
+      RT_HP.sel = b.dataset.hpSel; rtHpDesenha();
+      rtHpNovaFala(/^t/.test(RT_HP.sel) ? 'trauma' : 'sel');
+      return;
+    }
+    if (t.closest('.rt-hp-retrato')) { rtHpNovaFala('toque'); return; }
+    if (t.closest('.rt-fz')) rtHpNovaFala('toque');
+  });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('#hospitalBtn, [data-rt-hosp]');
+  if (!b) return;
+  e.preventDefault();
+  rtHospitalAbrir();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const b = document.getElementById('rtHospital'); if (b) b.remove(); } });
+rtTique(() => {
+  try {
+    const box = document.getElementById('rtHospital'); if (!box) return;
+    const s = box.querySelector('[data-hp-saldo] b');
+    const k = rtTronos() + '|' + JSON.stringify(rtState && rtState.les) + '|' + rtHpBloqueio();
+    if (box.__k !== k) { box.__k = k; if (s) rtHpDesenha(); }
+  } catch (e) {}
+}, 800);
+
+/* ---------- ficha: o mestre não cura mais lesões e traumas; o caminho é o Hospital ---------- */
+rtRenderLesoes = function () {
+  const L = rtState.les || { f: 0, a: 0, t: [] };
+  const emCombate = typeof turnState !== 'undefined' && turnState.active;
+  const kits = typeof getLockedItemQty === 'function' ? getLockedItemQty('KIT DE PRIMEIROS SOCORROS') : 0;
+  let h = '<div class="rt-les-linha"><span>Lesões frescas</span><b>' + L.f + '</b><span>Lesões antigas</span><b>' + L.a + ' / ' + RT_LES_PARA_TRAUMA + '</b></div>';
+  if (L.f + L.a > 0) h += '<div class="rt-hint">Com qualquer lesão: −1 de Determinação.</div>';
+  h += L.t.length ? L.t.map((id) => RT_TRAUMAS[id] ? '<div class="rt-trauma"><b>💀 ' + rtEsc(RT_TRAUMAS[id].pt) + '</b><span>' + rtEsc(RT_TRAUMAS[id].d) + '</span></div>' : '').join('') : '<div class="rt-hint">Nenhum trauma.</div>';
+  h += '<div class="rt-les-acoes"><button type="button" class="rt-btn" data-rt-les="kit"' + (L.a > 0 && kits > 0 && !emCombate && rtCanEdit() ? '' : ' disabled') + ' title="Fora de combate: gasta 1 Kit de primeiros socorros e trata 1 lesão antiga">🩹 Tratar lesão antiga (1 kit)</button>'
+    + '<button type="button" class="rt-btn rt-hp-abre" data-rt-hosp title="Abrir o Hospital">⚕️ Hospital</button></div>'
+    + '<div class="rt-hint">Lesões e traumas são tratados no ⚕️ HOSPITAL (em Campanha, no topo), pagando em tronos. Lesões frescas também saram com qualquer cura durante o combate.</div>';
+  return h;
+};
+
+/* ---------- guia APARÊNCIA minimizável ---------- */
+function rtAparenciaDobra() {
+  const el = document.getElementById('rtAvEditor'); if (!el) return;
+  const h3 = el.querySelector(':scope > h3'); if (!h3 || h3.querySelector('.rt-av-dobrar')) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'rt-av-dobrar'; b.title = 'Minimizar / abrir a aparência';
+  h3.appendChild(b); h3.classList.add('rt-av-tit');
+  let fechado = false; try { fechado = localStorage.getItem('rt_aparencia') === '0'; } catch (e) {}
+  const aplica = () => { el.classList.toggle('rt-av-fechado', fechado); b.textContent = fechado ? '▸' : '▾'; try { localStorage.setItem('rt_aparencia', fechado ? '0' : '1'); } catch (e) {} };
+  h3.addEventListener('click', (e) => { e.stopPropagation(); fechado = !fechado; aplica(); });
+  aplica();
+}
+rtTique(() => { try { rtAparenciaDobra(); } catch (e) {} }, 700);
+
+/* ---------- wiki e novidades ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (it.id === 'lesoes' && it.html.indexOf('HOSPITAL') < 0) {
+          it.html = it.html.replace('Traumas só saram na nave: o mestre cura pelo painel da ficha.', 'Lesões e traumas são tratados no <b>⚕️ HOSPITAL</b>, pagando em tronos.');
+          it.html += '<h5>⚕️ Hospital</h5><p>Botão <b>⚕️ HOSPITAL</b> em Campanha, no topo (verde, ao lado da Forja). Mostra todas as condições do personagem, cada uma com um nível e um preço: quanto pior, mais caro.</p>'
+            + rtWikiTab(['Condição', 'Nível', 'Preço'], [['Lesão fresca', '1', '50'], ['Lesão antiga', '2', '100'], ['Braço Aleijado', '3', '150'], ['Trauma Craniano', '4', '200'], ['Perna Aleijada', '4', '200'], [rtEsc((RT_TRAUMAS.costelas || {}).pt || 'Costelas'), '5', '250']])
+            + '<ul><li>A perícia <b>Comércio</b> dá o mesmo desconto da Forja (até 25%).</li><li><b>CURAR COMPLETAMENTE</b> (embaixo da foto) trata tudo de uma vez pelo valor somado.</li><li>O Hospital não atende durante o combate, e só o dono da ficha paga o tratamento (o mestre não remove mais lesões e traumas pela ficha).</li></ul>';
+        }
+      }));
+    } catch (e) {}
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['⚕️ Hospital', 'Botão verde HOSPITAL em Campanha, ao lado da Forja (que agora é vermelha). A Irmã Hospitalária mostra todas as lesões e traumas do personagem com o preço de cada um: lesão fresca 50, lesão antiga 100 e traumas de 150 a 250 tronos, com desconto de Comércio. Embaixo da foto, CURAR COMPLETAMENTE cura tudo pelo valor somado. O mestre não remove mais lesões e traumas pela ficha.'],
+    ['🧑 Aparência minimizável', 'A guia APARÊNCIA da ficha pode ser minimizada clicando no título.'],
+    ['⭐ Mais XP e tronos', 'Cada inimigo abatido agora dá 30 × o nível dele de XP (chefe ×3, golpe final ×1,5) e 10 × o nível dele em tronos para quem deu o golpe final (demônios não deixam tronos).']
   );
 } catch (e) {}
 
@@ -78457,6 +78757,50 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
   .board-token.rt-vez:not(.rt-peca-boneco):not(.rt-brilho) { animation: none !important; box-shadow: 0 0 0 3px #3dff72, 0 0 16px 6px rgba(61,255,114,.85) !important; }
   .board-token.rt-peca-boneco.rt-vez:not(.rt-brilho)::before, .board-token.rt-peca-boneco.rt-vez:not(.rt-brilho) > .rt-boneco-img { animation: none; }
 }
+
+/* ===== v10.1: Forja vermelha, Hospital verde ===== */
+.rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
+.rt-hosp-btn{ background:linear-gradient(#14602f,#06260f) !important; border-color:#3ddc7a !important; color:#d6ffe3 !important; box-shadow:0 0 8px rgba(60,220,120,.25); }
+
+/* página do Hospital (reaproveita a estrutura da Forja, com as cores do hospital) */
+.rt-hp{ border-color:#2f9e5a; box-shadow:0 0 40px rgba(40,200,110,.22), 0 10px 40px rgba(0,0,0,.8); background:linear-gradient(#0f1a14,#08110c); color:#dcefe2; }
+.rt-hp .rt-fz-head{ background:linear-gradient(90deg,#0f4a26,#0a2a16 60%,#0f1a14); border-bottom-color:#2f9e5a; }
+.rt-hp .rt-fz-head > b{ color:#8dffb6; text-shadow:0 0 10px rgba(60,230,130,.5); }
+.rt-hp-sub{ font:italic 600 12px Georgia, serif; color:#a9d8b8; letter-spacing:.04em; }
+.rt-hp .rt-fz-dir{ border-left-color:rgba(47,158,90,.5); }
+.rt-hp .rt-fz-tit{ color:#7fe0a3; }
+.rt-hp .rt-fz-linha{ background:rgba(16,34,24,.9); border-color:rgba(90,200,130,.22); }
+.rt-hp .rt-fz-linha.on{ border-color:#3ddc7a; box-shadow:0 0 10px rgba(60,220,120,.3); }
+.rt-hp .rt-fz-nm small{ color:#9cb8a6; }
+.rt-hp-nivel{ font-style:normal; font-size:9px; letter-spacing:.08em; padding:1px 6px; margin-left:4px; border-radius:8px; background:rgba(0,0,0,.4); border:1px solid currentColor; vertical-align:middle; }
+.rt-hp-nv1 .rt-hp-nivel{ color:#9fe6b4; }
+.rt-hp-nv2 .rt-hp-nivel{ color:#e6dc8f; }
+.rt-hp-nv3 .rt-hp-nivel{ color:#ffb46b; }
+.rt-hp-nv4 .rt-hp-nivel{ color:#ff8a5c; }
+.rt-hp-nv5 .rt-hp-nivel{ color:#ff5c5c; }
+.rt-hp-buy{ background:linear-gradient(#1f7a43,#0c3a1e) !important; border-color:#3ddc7a !important; color:#eafff0 !important; }
+.rt-hp-retrato img{ height:390px; object-position:center 14%; border-bottom-color:rgba(47,158,90,.6); }
+.rt-hp-semimg{ height:260px; display:flex; align-items:center; justify-content:center; font-size:90px; color:#3ddc7a; }
+.rt-hp .rt-fz-fala{ border-color:rgba(61,220,122,.55); color:#c9ffd9; background:rgba(4,12,8,.82); font-size:12px; }
+.rt-hp .rt-fz-fala.rt-hp-aviso{ border-color:#ffb43a; color:#ffe3b0; background:rgba(40,24,4,.88); }
+.rt-hp .rt-fz-fala.rt-hp-nova{ animation:rtHpFala .5s ease-out; }
+@keyframes rtHpFala{ 0%{ opacity:0; transform:translateY(6px); } 100%{ opacity:1; transform:none; } }
+.rt-hp-tudo{ display:flex !important; justify-content:space-between; align-items:center; gap:8px; background:linear-gradient(#26a058,#0f4a26) !important; border-color:#5dffa0 !important; color:#f2fff6 !important; font-weight:800 !important; letter-spacing:.08em; padding:10px 12px !important; box-shadow:0 0 12px rgba(60,220,120,.35); }
+.rt-hp-tudo b{ color:#fff3b0; font-size:14px; }
+.rt-hp-tudo[disabled]{ filter:grayscale(.8); opacity:.55; box-shadow:none; }
+.rt-hp-tudo[data-hp-falta]{ filter:saturate(.6); }
+.rt-hp-cura1{ background:linear-gradient(#1f7a43,#0c3a1e) !important; border-color:#3ddc7a !important; color:#eafff0 !important; font-weight:800 !important; padding:8px !important; }
+.rt-hp .rt-fz-conta{ border-color:rgba(90,200,130,.35); }
+.rt-hp .rt-fz-conta b, .rt-hp .rt-fz-total{ color:#a6ffc4 !important; }
+.rt-hp .rt-fz-nome{ color:#c9ffd9; }
+.rt-hp-vazio{ margin:16px 0; padding:14px; text-align:center; font:700 13px Cinzel, Georgia, serif; letter-spacing:.06em; color:#9fe6b4; border:1px dashed rgba(90,200,130,.45); border-radius:8px; }
+.rt-hp-abre{ background:linear-gradient(#1f7a43,#0c3a1e) !important; border-color:#3ddc7a !important; color:#eafff0 !important; }
+@media (max-width:820px){ .rt-hp .rt-fz-dir{ border-top-color:rgba(47,158,90,.5); } .rt-hp-retrato img{ height:240px; } }
+
+/* guia APARÊNCIA minimizável */
+.rt-av-tit{ cursor:pointer; display:flex; align-items:center; gap:8px; user-select:none; }
+.rt-av-dobrar{ margin-left:auto; background:none; border:1px solid rgba(201,162,74,.5); color:#e9b949; border-radius:4px; width:22px; height:20px; line-height:16px; padding:0; cursor:pointer; font-size:12px; }
+.rt-av-fechado > :not(h3){ display:none !important; }
 
 </style>
 </body>
