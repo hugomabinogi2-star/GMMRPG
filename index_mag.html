@@ -65719,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "12.0";
+const RT_VERSAO_APP = "12.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -79511,6 +79511,16 @@ document.addEventListener('input', rtEspNivelMuda, true);
 document.addEventListener('change', rtEspNivelMuda, true);
 try { RT_MM_DESC.rtAliBtn = 'Aliados do Império que entram pela esquerda e jogam sozinhos (a comitiva Von Winterscale fica na aba ⭐ Especiais).'; } catch (e) {}
 try { RT_NOVIDADES.unshift(['⭐ Especiais dentro de REFORÇOS', 'A comitiva Von Winterscale agora também aparece numa aba ⭐ Especiais dentro da janela de REFORÇOS, ao lado das facções e de Minhas variantes.']); } catch (e) {}
+// o botão avulso ⭐ REFORÇOS ESPECIAIS sai do Arsenal (a comitiva fica só na aba ⭐ Especiais de REFORÇOS)
+try {
+  const c = RT_MM_CATS.find((x) => x.k === 'inimigos');
+  if (c) c.tabs = c.tabs.filter((t) => t !== '#rtAliEspBtn');
+  delete RT_MM_DESC.rtAliEspBtn;
+} catch (e) {}
+{
+  const tira = () => { const b = document.getElementById('rtAliEspBtn'); if (b) b.remove(); };
+  tira(); setTimeout(tira, 0); setTimeout(tira, 1500);
+}
 
 rtInit();
 recalc();
