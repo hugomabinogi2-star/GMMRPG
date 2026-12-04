@@ -29285,7 +29285,7 @@ add(R, "psiquico", "Poderes psíquicos e o Véu", "Fenômenos e Perigos da Disfo
 add(R, "granadas", "Granadas e consumíveis", "Arremesso e área", `\n      <ul><li>Ficam no painel <b>Granadas e consumíveis</b> da aba Equipamento; só a ficha aberta usa os próprios itens, e a quantidade cai sozinha.</li>\n      <li>As duas primeiras linhas do painel são os <b>🪙 Tronos</b> (o dinheiro, com −10/−1/+1/+10) e o <b>🩹 Kit de primeiros socorros</b>; eles saíram do Inventário e ficam só aqui.</li>\n      <li><b>Aumentos cibernéticos</b>: comprados na ⚒️ A FORJA (guia Aumentos); o botão 🦾 da ficha abre a Forja. Instalado, o aumento é permanente.</li>\n      <li>Arremesso até 8 casas, sem teste de acerto; a área de 3×3 atinge <b>todos</b>, inclusive aliados; quem está na área esquiva com metade da chance.</li>\n      <li>Barreira 100% no caminho bloqueia o arremesso. Granadas não contam no limite de ataques.</li>\n      <li>Granadeiro: a 1ª granada do combate custa 0 PA. Custo-Benefício: granadas e kit −1 PA.</li></ul>`, "granada consumivel estimulante");
 add(R, "kit", "Kit de primeiros socorros", "Cura no combate e lesões", `<p>1 PA, em você ou num aliado ao lado: cura <b>1d10 + Medicina/10</b>. Fora de combate trata 1 lesão antiga (painel Lesões e traumas).</p>`, "kit cura medicina");
 add(R, "lesoes", "Lesões e traumas", "Feridas que ficam depois do combate", `\n      <ul><li>Perder 60% dos ferimentos máximos numa rodada: <b>1 lesão</b>. Cair a 0: <b>1 trauma</b>.</li>\n      <li>Com qualquer lesão: −1 de Determinação. Qualquer cura durante o combate trata uma lesão fresca.</li>\n      <li>No fim do combate as frescas viram antigas; <b>4 antigas viram 1 trauma</b>. Fora de combate, 1 Kit trata 1 lesão antiga.</li>\n      <li>Traumas só saram na nave: o mestre cura pelo painel da ficha.</li></ul>` + rtWikiTab([ "Trauma", "Penalidade" ], Object.values(RT_TRAUMAS).map((t => [ E(t.pt), E(t.d) ]))), "lesao trauma ferido costelas braco perna cabeca");
-add(R, "fim", "Fim do combate e XP", "Quando acaba sozinho e o botão 🏁 do mestre", `\n      <p><b>Fim automático:</b> o combate no tabuleiro termina sozinho quando:</p>\n      <ol><li><b>todos os jogadores foram eliminados</b> (todos os personagens de jogador com a Vida zerada);</li>\n        <li><b>só restam inimigos no mapa</b> (nenhum jogador, aliado ou ficha aliada do mestre com vida);</li>\n        <li><b>todos os inimigos do mapa foram eliminados</b> (🏆). Inimigos 💤 que ainda não acordaram contam como vivos, então o combate não acaba enquanto houver algum escondido.</li></ol>\n      <p>O fim acontece 2 segundos depois (para dar tempo de uma cura) e só depois que todas as animações terminaram; o resumo abre normalmente. Inimigos nunca atacam quem já está com a Vida zerada.</p>\n      <p><b>Resumo para todos:</b> quando o combate acaba, o resumo abre também para os jogadores, só para ver (sem o XP extra para preencher). Quando o mestre concede XP extra, o valor aparece no resumo deles. Inimigos que não fizeram nada no combate (ficaram 💤 o tempo todo) não aparecem na lista.</p>\n      <p>No resumo final aparece <b>"SE ESTA É A VONTADE DO IMPERADOR..."</b> quando todos os jogadores caíram, ou <b>"HEREGES PURGADOS!!!"</b> quando todos os inimigos caíram.</p>\n      <p><b>⏸️ Pausa:</b> o último botão da linha em cima do tabuleiro (só o mestre) pausa a mesa. Enquanto pausada, a IA dos inimigos e reforços para e retoma do ponto em que estava, os jogadores não mexem no tabuleiro nem encerram a vez, e todos veem o aviso "MESA PAUSADA". Clique em ▶️ para continuar.</p>\n      <p><b>🚶 Movimento:</b> toda peça que muda de casa (andando sozinha, por habilidade, ou arrastada) desliza até a casa nova com som de passos: botas, passos pesados de armadura e máquinas, metal dos Necrons, zumbido dos drones. A IA anda casa a casa, devagar. A fumaça do "thumf" sai só no fim, na casa final, e só para quem enxerga a peça.</p>\n      <p><b>Aba em segundo plano:</b> a mesa continua rodando (IA, animações, fila) mesmo com a página do mestre ou do jogador minimizada ou em outra aba.</p>\n      <p><b>🔍 Zoom:</b> passar o mouse numa peça do tabuleiro mostra a imagem dela grande, um pouco à direita do mouse, com uma caixa ao lado: nome, facção e unidade, vida, defesas, armas, efeitos ativos e (para o mestre) se a peça está 💤 em espera ou ❗ em alerta.</p>\n      <p>O mestre também encerra quando quiser: botão 🏁 (ao lado da ampulheta) ou a aba <b>🏁 ENCERRAR COMBATE</b> no gerenciador do tabuleiro. Abre um resumo com dano causado e recebido, abates, críticos, curas, ataques e quem caiu, e os destaques do grupo.</p>\n      <p><b>XP por abate</b>: quando o HP de um inimigo zera, <b>cada jogador que causou dano ou aplicou algum efeito nele</b> durante o combate ganha na hora <b>30 × o nível do inimigo</b>; quem deu o <b>golpe final</b> ganha <b>1,5×</b> esse valor (aparece um aviso ⭐ no tabuleiro, no chat e no Discord). Vale para abates por ataque, poder, ataque de oportunidade ou queimadura, uma vez por inimigo. Errar o ataque não conta como contribuição.</p>\n      <p>No resumo do fim, a coluna "XP ganho" mostra o total de cada um. O campo "XP extra" serve para recompensas de missão: o mestre preenche e clica em ⭐ Conceder XP extra.</p>`, "fim combate resumo xp experiencia");
+add(R, "fim", "Fim do combate e XP", "Quando acaba sozinho e o botão 🏁 do mestre", `\n      <p><b>Fim automático:</b> o combate no tabuleiro termina sozinho quando:</p>\n      <ol><li><b>todos os jogadores foram eliminados</b> (todos os personagens de jogador com a Vida zerada);</li>\n        <li><b>só restam inimigos no mapa</b> (nenhum jogador, aliado ou ficha aliada do mestre com vida);</li>\n        <li><b>todos os inimigos do mapa foram eliminados</b> (🏆). Inimigos 💤 que ainda não acordaram contam como vivos, então o combate não acaba enquanto houver algum escondido.</li></ol>\n      <p>O fim acontece 2 segundos depois (para dar tempo de uma cura) e só depois que todas as animações terminaram; o resumo abre normalmente. Inimigos nunca atacam quem já está com a Vida zerada.</p>\n      <p><b>Resumo para todos:</b> quando o combate acaba, o resumo abre também para os jogadores, só para ver (sem o XP extra para preencher). Quando o mestre concede XP extra, o valor aparece no resumo deles. Inimigos que não fizeram nada no combate (ficaram 💤 o tempo todo) não aparecem na lista.</p>\n      <p>No resumo final aparece <b>"SE ESTA É A VONTADE DO IMPERADOR..."</b> quando todos os jogadores caíram, ou <b>"HEREGES PURGADOS!!!"</b> quando todos os inimigos caíram.</p>\n      <p><b>⏸️ Pausa:</b> o último botão da linha em cima do tabuleiro (só o mestre) pausa a mesa. Enquanto pausada, a IA dos inimigos e reforços para e retoma do ponto em que estava, os jogadores não mexem no tabuleiro nem encerram a vez, e todos veem o aviso "MESA PAUSADA". Clique em ▶️ para continuar.</p>\n      <p><b>🚶 Movimento:</b> toda peça que muda de casa (andando sozinha, por habilidade, ou arrastada) desliza até a casa nova com som de passos: botas, passos pesados de armadura e máquinas, metal dos Necrons, zumbido dos drones. A IA anda casa a casa, devagar. A fumaça do "thumf" sai só no fim, na casa final, e só para quem enxerga a peça.</p>\n      <p><b>Aba em segundo plano:</b> a mesa continua rodando (IA, animações, fila) mesmo com a página do mestre ou do jogador minimizada ou em outra aba.</p>\n      <p><b>🔍 Zoom:</b> passar o mouse numa peça do tabuleiro mostra a imagem dela grande, um pouco à direita do mouse, com uma caixa ao lado: nome, facção e unidade, vida, defesas, armas, efeitos ativos e (para o mestre) se a peça está 💤 em espera ou ❗ em alerta.</p>\n      <p>O mestre também encerra quando quiser: botão 🏁 (ao lado da ampulheta) ou a aba <b>🏁 ENCERRAR COMBATE</b> no gerenciador do tabuleiro. Abre um resumo com dano causado e recebido, abates, críticos, curas, ataques e quem caiu, e os destaques do grupo.</p>\n      <p><b>XP por abate</b>: quando o HP de um inimigo zera, <b>cada jogador que causou dano ou aplicou algum efeito nele</b> durante o combate ganha na hora <b>15 × o nível do inimigo</b>; quem deu o <b>golpe final</b> ganha <b>1,5×</b> esse valor (aparece um aviso ⭐ no tabuleiro, no chat e no Discord). Vale para abates por ataque, poder, ataque de oportunidade ou queimadura, uma vez por inimigo. Errar o ataque não conta como contribuição.</p>\n      <p>No resumo do fim, a coluna "XP ganho" mostra o total de cada um. O campo "XP extra" serve para recompensas de missão: o mestre preenche e clica em ⭐ Conceder XP extra.</p>`, "fim combate resumo xp experiencia");
 add(R, "visao", "Campo de visão dos inimigos", "Quem dorme, quem acorda e por quê", rtWikiScene({
 cols: 14,
 rows: 7,
@@ -29779,7 +29779,7 @@ if (typeof RT_BFAC !== "undefined") {
 const BZ = cat("bestiario", "Bestiário", "👹", "Os inimigos conhecidos do Setor Koronus, no nível mínimo. No tabuleiro eles ficam mais fortes conforme o nível.");
 const imgs = (typeof RT_BEST_DB !== "undefined" && RT_BEST_DB || {}).imgs || {};
 if (currentRole === "mestre") add(BZ, "best-ia", "🤖 Turno automático dos inimigos (só o mestre vê)", "Para o mestre", `<p>Os inimigos colocados pelo <b>Bestiário</b> jogam sozinhos quando chega a vez deles. Fichas completas de inimigo, fichas do mestre e aliados continuam sendo jogadas à mão.</p>\n        <ul><li><b>Como decide:</b> é uma regra de pontuação, não uma IA de texto. A cada turno ela testa todas as casas que a peça alcança com os PM, cada arma e modo, cada habilidade de inimigo e cada alvo. Estima a chance de acertar (aparar, esquiva, cobertura, distância) e o dano depois de armadura e deflexão, e executa a jogada com a maior nota.</li>\n        <li><b>O que pesa na nota:</b> chance de derrubar o alvo, alvos já feridos, inimigos extras atingidos por área (e aliados no caminho, que contam contra), ataques de oportunidade ao sair de perto de alguém (evita), cobertura para quem atira e a distância a andar.</li>\n        <li><b>Personalidade:</b> Orks e Khorne preferem o corpo a corpo e avançam sem medo de ataques de oportunidade; Slaanesh e Drukhari caçam os mais feridos; Tzeentch fica à distância e usa cobertura; Necrons avançam atirando; Nurgle segura a linha.</li>\n        <li><b>Habilidades de inimigo:</b> as de apoio (Grito do Caos, Aura de Terror, Bênção Sombria, Escudo de Fase, WAAAGH!, Drogas de Combate, Invocar Cultistas) são usadas quando têm efeito e ainda sobra PA para atacar; Fogo Disforme, Arco Tesla e Tortura entram na disputa como ataques.</li>\n        <li><b>Campo de visão:</b> cada inimigo enxerga <b>8 casas + bônus de Percepção</b> (no mínimo 6). Barreiras 100%, paredes e obstáculos tapam a visão; barreira 50% não. Enquanto não avistar nem for avistada por um jogador, aliado ou ficha do mestre (quem vê usa a mesma conta: 8 + bônus de Percepção), a peça fica <b>💤 aguardando</b>: continua na fila de iniciativa, mas passa a vez em silêncio, sem anúncio no chat ou no Discord. Ao avistar alguém, ser avistada ou levar dano ela entra em <b>❗ alerta</b>, avisa no chat e passa a agir até o fim do combate. Em mapas grandes, só os grupos avistados avançam. O círculo da peça mostra 💤/❗ e o alcance da visão.</li>\n        <li><b>Regras respeitadas:</b> Atordoado e Dominado perdem o turno, Frenesi e Provocação continuam valendo, munição acaba (a peça recarrega quando não tem alvo), ataques de oportunidade acontecem no caminho.</li>\n        <li><b>Assumir:</b> enquanto um inimigo joga aparece o botão <b>⏸ Assumir o turno</b> embaixo da tela. Clicando, a jogada para e você termina o turno à mão; o turno automático daquela peça fica desligado.</li>\n        <li><b>Ligar ou desligar:</b> clique na própria peça → aba defensiva → <b>🤖 Turno automático</b>. Vale para os próximos turnos dela.</li>\n        <li>Só roda no navegador do mestre. Se o mestre estiver fora, os turnos do Bestiário esperam.</li></ul>`, "ia automatico turno inimigo bestiario assumir");
-if (currentRole === "mestre") add(BZ, "best-como", "📚 Como usar o Bestiário (só o mestre vê)", "Para o mestre", `<ul><li>Abra a aba <b>📚 BESTIÁRIO</b> no painel de fichas do mestre, embaixo do tabuleiro (depois de PVP), escolha facção → vertente → unidade, defina <b>nível</b>, <b>papel</b> e <b>quantidade</b> e clique em ➕ Colocar.</li>\n        <li><b>Papéis</b>: ` + Object.keys(RT_PAPEL).map((p => "<b>" + E(RT_PAPEL[p].pt) + "</b> — " + E(RT_PAPEL[p].desc))).join("; ") + `.</li>\n        <li>Tudo escala pelo nível (características +½ por nível, ferimentos, armadura e dano); XP por abate = 30 × nível.</li>\n        <li><b>✏️ Personalizar</b> + <b>💾 Salvar variante</b> guardam inimigos próprios em ⭐ Minhas variantes (não aparecem aqui para os jogadores).</li>\n        <li><b>🖼️ Imagem desta unidade</b> troca o emblema; a imagem aparece no tabuleiro e nesta página para todos.</li></ul>`, "bestiario mestre");
+if (currentRole === "mestre") add(BZ, "best-como", "📚 Como usar o Bestiário (só o mestre vê)", "Para o mestre", `<ul><li>Abra a aba <b>📚 BESTIÁRIO</b> no painel de fichas do mestre, embaixo do tabuleiro (depois de PVP), escolha facção → vertente → unidade, defina <b>nível</b>, <b>papel</b> e <b>quantidade</b> e clique em ➕ Colocar.</li>\n        <li><b>Papéis</b>: ` + Object.keys(RT_PAPEL).map((p => "<b>" + E(RT_PAPEL[p].pt) + "</b> — " + E(RT_PAPEL[p].desc))).join("; ") + `.</li>\n        <li>Tudo escala pelo nível (características +½ por nível, ferimentos, armadura e dano); XP por abate = 15 × nível.</li>\n        <li><b>✏️ Personalizar</b> + <b>💾 Salvar variante</b> guardam inimigos próprios em ⭐ Minhas variantes (não aparecem aqui para os jogadores).</li>\n        <li><b>🖼️ Imagem desta unidade</b> troca o emblema; a imagem aparece no tabuleiro e nesta página para todos.</li></ul>`, "bestiario mestre");
 {
 const ex = [ 1, 20, 40 ].map((n => rtBestSpec("caos", "indiv", "cultista", n, "tropa")));
 const arma = sp => {
@@ -29787,7 +29787,7 @@ const w = sp.armas.find((x => x.tipo !== "cac")) || sp.armas[0];
 return w ? w.min + "–" + w.max : "—";
 };
 const linha = (rot, f) => "<tr><td>" + rot + "</td>" + ex.map((sp => "<td>" + f(sp) + "</td>")).join("") + "</tr>";
-add(BZ, "best-nivel", "📈 Como os inimigos ficam mais fortes com o nível", "O que cada nível dá", `<p>Ao subir o nível, o inimigo melhora quase tudo. <b>Não mudam</b>: traços, habilidades, papel, PA e PM.</p>` + rtWikiTab([ "O que muda", "Quanto ganha" ], [ [ "Características (HA, HB, FOR, RES, AGI, INT, PER, VON, CAR)", "+1 a cada 2 níveis (máximo 90)" ], [ "Ferimentos", "+6% do valor base por nível (no nível 20 = 2,2× a base)" ], [ "Armadura", "+1% a cada 4 níveis (máximo 80%)" ], [ "Deflexão", "+1 a cada 12 níveis" ], [ "Esquiva e aparar", "+1% a cada 4 níveis" ], [ "Dano das armas", "mínimo +1 a cada 3 níveis; máximo +1 a cada 2" ], [ "XP por abate", "30 × nível" ] ]) + `<h5>O que sobe junto</h5><ul><li><b>Acerto à distância</b> = 30 + HB, então melhora com a HB.</li><li>Os <b>bônus</b> das características valem para crítico, testes de resistência e iniciativa.</li>\n            <li>Habilidades e traços de dano: <b>Fogo Disforme</b> (5 + nível/2) a (10 + nível); <b>Arco Tesla</b> (6 + nível/2) a (12 + nível); <b>Tortura</b> 3 + nível/8; <b>Sangria</b> e <b>Tóxico</b> 2 + nível/10.</li>\n            <li><b>Cultistas invocados</b> chegam no mesmo nível de quem invocou.</li></ul>` + '<h5>Exemplo: Cultista (Tropa, Indivisível)</h5><table class="rt-wiki-tab"><tr><th></th>' + ex.map((sp => "<th>Nível " + sp.nivel + "</th>")).join("") + "</tr>" + linha("HA / HB", (sp => sp.ch.WS + " / " + sp.ch.BS)) + linha("Ferimentos", (sp => sp.fer)) + linha("Armadura", (sp => sp.arm + "%")) + linha("Esquiva", (sp => sp.esq + "%")) + linha("Acerto", (sp => Math.min(95, 30 + sp.ch.BS) + "%")) + linha("Fuzil Automático", arma) + linha("XP por abate", (sp => 30 * sp.nivel)) + "</table>" + "<h5>Papéis</h5>" + rtWikiTab([ "Papel", "Ferimentos", "Outras mudanças" ], [ [ "Tropa", "×1", "—" ], [ "Elite", "×1,4", "+5 nas características, +5% de esquiva" ], [ "Chefe", "×2,5", "+10 nas características, +1 PA, imune a Dominar e Frenesi, barra de vida no topo" ], [ "Horda", "×2,5", "−10% de esquiva; dano de −25% a +25% conforme os ferimentos que restam" ] ]), "nivel escala inimigo papel elite chefe horda ferimentos");
+add(BZ, "best-nivel", "📈 Como os inimigos ficam mais fortes com o nível", "O que cada nível dá", `<p>Ao subir o nível, o inimigo melhora quase tudo. <b>Não mudam</b>: traços, habilidades, papel, PA e PM.</p>` + rtWikiTab([ "O que muda", "Quanto ganha" ], [ [ "Características (HA, HB, FOR, RES, AGI, INT, PER, VON, CAR)", "+1 a cada 2 níveis (máximo 90)" ], [ "Ferimentos", "+6% do valor base por nível (no nível 20 = 2,2× a base)" ], [ "Armadura", "+1% a cada 4 níveis (máximo 80%)" ], [ "Deflexão", "+1 a cada 12 níveis" ], [ "Esquiva e aparar", "+1% a cada 4 níveis" ], [ "Dano das armas", "mínimo +1 a cada 3 níveis; máximo +1 a cada 2" ], [ "XP por abate", "15 × nível" ] ]) + `<h5>O que sobe junto</h5><ul><li><b>Acerto à distância</b> = 30 + HB, então melhora com a HB.</li><li>Os <b>bônus</b> das características valem para crítico, testes de resistência e iniciativa.</li>\n            <li>Habilidades e traços de dano: <b>Fogo Disforme</b> (5 + nível/2) a (10 + nível); <b>Arco Tesla</b> (6 + nível/2) a (12 + nível); <b>Tortura</b> 3 + nível/8; <b>Sangria</b> e <b>Tóxico</b> 2 + nível/10.</li>\n            <li><b>Cultistas invocados</b> chegam no mesmo nível de quem invocou.</li></ul>` + '<h5>Exemplo: Cultista (Tropa, Indivisível)</h5><table class="rt-wiki-tab"><tr><th></th>' + ex.map((sp => "<th>Nível " + sp.nivel + "</th>")).join("") + "</tr>" + linha("HA / HB", (sp => sp.ch.WS + " / " + sp.ch.BS)) + linha("Ferimentos", (sp => sp.fer)) + linha("Armadura", (sp => sp.arm + "%")) + linha("Esquiva", (sp => sp.esq + "%")) + linha("Acerto", (sp => Math.min(95, 30 + sp.ch.BS) + "%")) + linha("Fuzil Automático", arma) + linha("XP por abate", (sp => 15 * sp.nivel)) + "</table>" + "<h5>Papéis</h5>" + rtWikiTab([ "Papel", "Ferimentos", "Outras mudanças" ], [ [ "Tropa", "×1", "—" ], [ "Elite", "×1,4", "+5 nas características, +5% de esquiva" ], [ "Chefe", "×2,5", "+10 nas características, +1 PA, imune a Dominar e Frenesi, barra de vida no topo" ], [ "Horda", "×2,5", "−10% de esquiva; dano de −25% a +25% conforme os ferimentos que restam" ] ]), "nivel escala inimigo papel elite chefe horda ferimentos");
 }
 const card = sp => {
 const img = imgs[rtBestImgKey(sp)] || rtBestRetrato({
@@ -32509,7 +32509,7 @@ r.xpPend = r.xpPend && typeof r.xpPend === "object" ? r.xpPend : {};
 const kd = rtCdKey(tgt.id || "x", "xp");
 if (r.xpDone[kd]) return;
 r.xpDone[kd] = 1;
-const xp = 30 * Math.max(1, parseInt(rtcOrDefault(tgt).nivel, 10) || 1) * rtXpPapelMult(tgt);
+const xp = 15 * Math.max(1, parseInt(rtcOrDefault(tgt).nivel, 10) || 1) * rtXpPapelMult(tgt);
 const vistos = new Set, quem = [];
 const contrib = r.contrib && r.contrib[rtCdKey(tgt.id || "x", "c")] || {};
 const ids = new Set(Object.values(contrib));
@@ -37358,7 +37358,7 @@ q: 0
 });
 }));
 const grupo = stats.filter((s => s.l === "jogador")), inimigos = stats.filter((s => s.l && s.l !== "jogador"));
-const xpBase = inimigos.filter((s => s.q)).reduce(((t, s) => t + 30 * Math.max(1, s.nv || 1)), 0);
+const xpBase = inimigos.filter((s => s.q)).reduce(((t, s) => t + 15 * Math.max(1, s.nv || 1)), 0);
 return {
 stats: stats,
 grupo: grupo,
@@ -37499,7 +37499,7 @@ if (k) s.fm = k;
 const inpXp = s => s.u ? `<input type="number" min="0" step="5" data-xp-uid="${rtEsc(s.u)}" data-xp-nome="${rtEsc(s.n)}" value="0">` + ((D.extra || {})[s.u] ? ` <small>já: +${(D.extra || {})[s.u]}</small>` : "") : s.fm ? `<input type="number" min="0" step="5" data-xp-fm="${rtEsc(s.fm)}" data-xp-nome="${rtEsc(s.n)}" value="0">` + ((D.extra || {})[s.fm] ? ` <small>já: +${(D.extra || {})[s.fm]}</small>` : "") : "<small>sem ficha</small>";
 const inpTr = s => s.u ? `<input type="number" min="0" step="5" data-tr-uid="${rtEsc(s.u)}" data-tr-nome="${rtEsc(s.n)}" value="0">` + ((D.extraTr || {})[s.u] ? ` <small>já: +${(D.extraTr || {})[s.u]}</small>` : "") : s.fm ? `<input type="number" min="0" step="5" data-tr-fm="${rtEsc(s.fm)}" data-tr-nome="${rtEsc(s.n)}" value="0">` + ((D.extraTr || {})[s.fm] ? ` <small>já: +${(D.extraTr || {})[s.fm]}</small>` : "") : "<small>sem ficha</small>";
 const tabela = (lista, xp) => '<table class="rt-summary-tab"><tr><th>Personagem</th><th>Dano causado</th><th>Dano recebido</th><th>Abates</th><th>Críticos</th><th>Curas</th><th>Ataques</th>' + (xp ? "<th>XP ganho</th><th>XP extra</th><th>Tronos ganhos</th><th>Tronos extras</th>" : "") + "</tr>" + lista.map((s => `<tr class="${s.q ? "caiu" : ""}"><td>${rtEsc(s.n)}${s.q ? " 💀" : ""}</td><td>${s.dc}</td><td>${s.dr}</td><td>${s.ab}</td><td>${s.cr}</td><td>${s.cu}</td><td>${s.at}</td>` + (xp ? `<td>⭐ ${s.xp || 0}</td><td>${soVer ? (D.extra || {})[s.u || s.fm] ? "⭐ +" + (D.extra || {})[s.u || s.fm] : "—" : inpXp(s)}</td>` + `<td>🪙 ${s.tr || 0}</td><td>${soVer ? (D.extraTr || {})[s.u || s.fm] ? "🪙 +" + (D.extraTr || {})[s.u || s.fm] : "—" : inpTr(s)}</td>` : "") + "</tr>")).join("") + "</table>";
-box.innerHTML = '<div class="rt-summary-card"><div class="rt-summary-head">🏁 Fim do combate <small>' + D.rodadas + ' rodada(s)</small><button type="button" class="rt-btn" data-x>✕</button></div>' + (D.fim === "imperador" ? '<div class="rt-summary-fim rt-fim-imperador">💀 SE ESTA É A VONTADE DO IMPERADOR... 💀</div>' : D.fim === "hereges" ? '<div class="rt-summary-fim rt-fim-hereges">🔥 HEREGES PURGADOS!!! 🔥</div>' : "") + (dest ? '<div class="rt-summary-dest">' + dest + "</div>" : "") + "<h4>Grupo</h4>" + tabela(D.grupo, true) + (D.inimigos.length ? "<h4>Inimigos</h4>" + tabela(D.inimigos, D.inimigos.some((s => s.fm))) : "") + '<div class="rt-hint">🪙 Tronos: cada inimigo abatido rende tronos só para quem deu o golpe final (10 × o nível dele; demônios não deixam tronos). O XP já foi entregue automaticamente a cada abate: 30 × nível do inimigo (chefe: ×3) para cada jogador que causou dano ou aplicou efeito nele, e 1,5× para quem deu o golpe final. ' + (soVer ? 'O "XP extra" é dado pelo mestre.' : 'Use "XP extra" para recompensas de missão ou bônus do mestre.') + "</div>" + '<div class="rt-summary-acoes">' + (soVer ? "" : '<button type="button" class="rt-btn" data-dar-xp>⭐ Conceder XP extra</button><button type="button" class="rt-btn" data-dar-tr>🪙 Conceder tronos extras</button>') + '<button type="button" class="rt-btn" data-x>Fechar</button></div></div>';
+box.innerHTML = '<div class="rt-summary-card"><div class="rt-summary-head">🏁 Fim do combate <small>' + D.rodadas + ' rodada(s)</small><button type="button" class="rt-btn" data-x>✕</button></div>' + (D.fim === "imperador" ? '<div class="rt-summary-fim rt-fim-imperador">💀 SE ESTA É A VONTADE DO IMPERADOR... 💀</div>' : D.fim === "hereges" ? '<div class="rt-summary-fim rt-fim-hereges">🔥 HEREGES PURGADOS!!! 🔥</div>' : "") + (dest ? '<div class="rt-summary-dest">' + dest + "</div>" : "") + "<h4>Grupo</h4>" + tabela(D.grupo, true) + (D.inimigos.length ? "<h4>Inimigos</h4>" + tabela(D.inimigos, D.inimigos.some((s => s.fm))) : "") + '<div class="rt-hint">🪙 Tronos: cada inimigo abatido rende tronos só para quem deu o golpe final (10 × o nível dele; demônios não deixam tronos). O XP já foi entregue automaticamente a cada abate: 15 × nível do inimigo (chefe: ×3) para cada jogador que causou dano ou aplicou efeito nele, e 1,5× para quem deu o golpe final. ' + (soVer ? 'O "XP extra" é dado pelo mestre.' : 'Use "XP extra" para recompensas de missão ou bônus do mestre.') + "</div>" + '<div class="rt-summary-acoes">' + (soVer ? "" : '<button type="button" class="rt-btn" data-dar-xp>⭐ Conceder XP extra</button><button type="button" class="rt-btn" data-dar-tr>🪙 Conceder tronos extras</button>') + '<button type="button" class="rt-btn" data-x>Fechar</button></div></div>';
 document.body.appendChild(box);
 box.addEventListener("click", (e => {
 if (e.target === box || e.target.closest("[data-x]")) {
@@ -43710,7 +43710,7 @@ rtBestRender();
 }
 function rtBestStats(sp) {
 const ch = RT_CH.map((c => "<span><small>" + rtEsc((RT_CH_BY[c] || {}).sig || c) + "</small><b>" + (sp.ch[c] || 0) + "</b></span>")).join("");
-const der = [ [ "Ferimentos", sp.fer ], [ "Armadura", sp.arm + "%" ], [ "Deflexão", sp.defl ], [ "Esquiva", sp.esq + "%" ], [ "Aparar", sp.apa + "%" ], [ "PA / PM", (sp.pa || 3) + " / " + (sp.pm || 6) ], [ "Acerto", Math.min(95, 30 + (sp.ch.BS || 0)) + "%" ], rtBestAli() ? [ "XP por abate", "não dá" ] : [ "XP por abate", 30 * sp.nivel * (sp.papel === "chefe" ? 3 : 1) ] ];
+const der = [ [ "Ferimentos", sp.fer ], [ "Armadura", sp.arm + "%" ], [ "Deflexão", sp.defl ], [ "Esquiva", sp.esq + "%" ], [ "Aparar", sp.apa + "%" ], [ "PA / PM", (sp.pa || 3) + " / " + (sp.pm || 6) ], [ "Acerto", Math.min(95, 30 + (sp.ch.BS || 0)) + "%" ], rtBestAli() ? [ "XP por abate", "não dá" ] : [ "XP por abate", 15 * sp.nivel * (sp.papel === "chefe" ? 3 : 1) ] ];
 return '<div class="rt-best-ch">' + ch + '</div><div class="rt-best-der">' + der.map((d => "<span><small>" + d[0] + "</small><b>" + d[1] + "</b></span>")).join("") + "</div>";
 }
 function rtBestDetalhes(sp) {
@@ -57018,7 +57018,7 @@ poeDepois(R, "turnos", "testes");
 const xp = RT.xp || {};
 const niv = Object.keys(xp).map(Number).sort(((a, b) => a - b));
 const marcos = niv.filter((n => n <= 16 || n % 5 === 0 || n === 36 || n === 55));
-add(R, "niveis", "Níveis, XP e talentos", "Como a ficha evolui", `<ul><li>Cada nível libera escolhas na aba de progressão: aumento de característica (+5), de perícia (+10), talentos, habilidades e aprimoramentos, conforme o arquétipo.</li>\n        <li><b>Grau I</b> no nível 1, <b>arquétipo avançado (Grau II)</b> no nível 16 e <b>Exemplar</b> no nível 36. PA +1 nos níveis 20, 45 e 55.</li>\n        <li><b>Pré-requisitos</b>: o talento ou poder exigido precisa ter sido escolhido num <b>nível anterior</b>. Se você tirar um requisito, os talentos que dependiam dele saem junto (a ficha avisa quais).</li>\n        <li>As janelas de escolha só mostram o que a ficha pode pegar naquele nível.</li>\n        <li>XP vem dos abates no tabuleiro (30 × nível do inimigo, 1,5× para quem dá o golpe final) e do XP extra dado pelo mestre no fim do combate.</li></ul>` + "<h5>XP necessário</h5>" + rtWikiTab([ "Nível", "XP total" ], marcos.map((n => [ n, String(xp[n]).replace(/\B(?=(\d{3})+(?!\d))/g, ".") ]))), "nivel xp experiencia talento prerequisito requisito progressao grau exemplar");
+add(R, "niveis", "Níveis, XP e talentos", "Como a ficha evolui", `<ul><li>Cada nível libera escolhas na aba de progressão: aumento de característica (+5), de perícia (+10), talentos, habilidades e aprimoramentos, conforme o arquétipo.</li>\n        <li><b>Grau I</b> no nível 1, <b>arquétipo avançado (Grau II)</b> no nível 16 e <b>Exemplar</b> no nível 36. PA +1 nos níveis 20, 45 e 55.</li>\n        <li><b>Pré-requisitos</b>: o talento ou poder exigido precisa ter sido escolhido num <b>nível anterior</b>. Se você tirar um requisito, os talentos que dependiam dele saem junto (a ficha avisa quais).</li>\n        <li>As janelas de escolha só mostram o que a ficha pode pegar naquele nível.</li>\n        <li>XP vem dos abates no tabuleiro (15 × nível do inimigo, 1,5× para quem dá o golpe final) e do XP extra dado pelo mestre no fim do combate.</li></ul>` + "<h5>XP necessário</h5>" + rtWikiTab([ "Nível", "XP total" ], marcos.map((n => [ n, String(xp[n]).replace(/\B(?=(\d{3})+(?!\d))/g, ".") ]))), "nivel xp experiencia talento prerequisito requisito progressao grau exemplar");
 poeDepois(R, "fim", "niveis");
 add(R, "mesa", "Preparar a mesa (mestre)", "Tabuleiro, revelar, iniciativa e fim", `<ol><li>Monte o mapa e coloque as peças pelo painel do mestre (fichas, aliados e a aba <b>📚 BESTIÁRIO</b>, logo depois de PVP).</li>\n        <li>Enquanto o tabuleiro <b>não está revelado</b>, os jogadores veem tudo escuro e o mestre pode mover e reposicionar qualquer peça livremente.</li>\n        <li>Clique em <b>REVELAR</b> para mostrar o tabuleiro e depois role a <b>iniciativa</b>: a fila sai na barra de turnos.</li>\n        <li>Os inimigos do Bestiário jogam sozinhos e só agem depois de avistar alguém (${rtWikiLink("regras", "visao", "Campo de visão")}).</li>\n        <li>O combate termina sozinho quando todos os jogadores caem, quando só sobram inimigos de pé ou quando todos os inimigos do mapa caem; ou pelo botão 🏁 (${rtWikiLink("regras", "fim", "Fim do combate")}).</li></ol>`, "mestre revelar iniciativa preparar mesa tabuleiro pvp bestiario");
 poeDepois(R, null, "mesa");
@@ -65229,7 +65229,7 @@ function rtEncEstimativa(lista, nivel) {
 let xp = 0, tr = 0;
 lista.forEach((it => {
 const n = Math.max(1, nivel);
-xp += it.q * 30 * n * (it.p === "veiculo" ? 4 : it.p === "chefe" ? 3 : 1);
+xp += it.q * 15 * n * (it.p === "veiculo" ? 4 : it.p === "chefe" ? 3 : 1);
 if (it.u !== "spawnwarp" && !/demonio/.test(it.u)) tr += it.q * 10 * n;
 }));
 return {
@@ -65718,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "10.1";
+const RT_VERSAO_APP = "10.2";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -77572,7 +77572,155 @@ try {
   RT_NOVIDADES.unshift(
     ['⚕️ Hospital', 'Botão verde HOSPITAL em Campanha, ao lado da Forja (que agora é vermelha). A Irmã Hospitalária mostra todas as lesões e traumas do personagem com o preço de cada um: lesão fresca 50, lesão antiga 100 e traumas de 150 a 250 tronos, com desconto de Comércio. Embaixo da foto, CURAR COMPLETAMENTE cura tudo pelo valor somado. O mestre não remove mais lesões e traumas pela ficha.'],
     ['🧑 Aparência minimizável', 'A guia APARÊNCIA da ficha pode ser minimizada clicando no título.'],
-    ['⭐ Mais XP e tronos', 'Cada inimigo abatido agora dá 30 × o nível dele de XP (chefe ×3, golpe final ×1,5) e 10 × o nível dele em tronos para quem deu o golpe final (demônios não deixam tronos).']
+    ['🪙 Mais tronos', 'Cada inimigo abatido agora dá 10 × o nível dele em tronos para quem deu o golpe final (demônios não deixam tronos).']
+  );
+} catch (e) {}
+
+/* ===== v10.2: inimigos só perseguem quem veem; sem ninguém à vista, vão até onde viram por último e depois patrulham; cena sempre com as figuras; barras de chefe só depois de vistos ===== */
+
+/* ---------- inimigos automáticos enxergam só o que está no campo de visão deles ---------- */
+function rtEhInimigoAi(t) {
+  try {
+    if (!t || !t.bst || t.famOf || boardActionSide(t) !== 'inimigo') return false;
+    if (typeof rtEhPortal === 'function' && rtEhPortal(t)) return false;
+    if (typeof rtTrait === 'function' && rtTrait(t, 'civil')) return false;
+    return true;
+  } catch (e) { return false; }
+}
+const RT_SO_VISTOS = new Set();
+{
+  const f = rtFoesOf;
+  rtFoesOf = function (tok) {
+    const out = f.apply(this, arguments);
+    try { if (tok && RT_SO_VISTOS.has(tok.id)) return out.filter((x) => rtAiVe(tok, x)); } catch (e) {}
+    return out;
+  };
+}
+function rtSoVistos(t, fn) {
+  const ja = RT_SO_VISTOS.has(t.id);
+  RT_SO_VISTOS.add(t.id);
+  try { return fn(); } finally { if (!ja) RT_SO_VISTOS.delete(t.id); }
+}
+function rtInimVistos(t) {
+  try { return rtFoesOf(t).filter((x) => !rtIsDown(x) && !rtHasEffect(x, 'voando') && !rtAiCaido(x) && rtAiVe(t, x)); } catch (e) { return []; }
+}
+// memória: onde cada inimigo viu alguém pela última vez (só no navegador que roda a IA)
+const RT_AI_MEM = {};
+function rtInimMemoriza(t, vistos) {
+  const v = (vistos || rtInimVistos(t)).sort((a, b) => rtDistTok(t, a) - rtDistTok(t, b))[0];
+  if (!v) return;
+  const p = rtPosOf(v); if (!p) return;
+  RT_AI_MEM[t.id] = { r: p.r, c: p.c, rd: turnState.round || 1 };
+}
+rtTique(() => {
+  try {
+    if (!rtReady || !turnState.active || !rtEqPodeRodar()) return;
+    rtAllTokens().forEach((t) => {
+      if (!rtEhInimigoAi(t) || rtIsDown(t) || !rtAiAlerta(t)) return;
+      const v = rtInimVistos(t); if (v.length) rtInimMemoriza(t, v);
+    });
+  } catch (e) {}
+}, 500);
+// sem ninguém à vista: vai até onde viu alguém (até 1 rodada depois); senão anda numa direção aleatória
+function rtInimVaga(t, reservado) {
+  const mp = rtEqMpDe(t); if (!mp) return null;
+  const livreRes = (r, c) => !rtEqFp(t, r, c).some((k) => reservado && reservado.has(k));
+  const pos = rtPosOf(t); if (!pos) return null;
+  const mem = RT_AI_MEM[t.id];
+  if (mem && (turnState.round || 1) - mem.rd <= 1) {
+    const dist = Math.max(Math.abs(pos.r - mem.r), Math.abs(pos.c - mem.c));
+    if (dist > 1) {
+      const r = rtTurnRt(); const salva = r.mp;
+      try {
+        r.mp = mp;
+        const perf = rtAiPerfil(t);
+        const m = rtAiAlcance(t, mp).filter((no) => livreRes(no.r, no.c)).map((no) => ({ no, d: Math.max(Math.abs(no.r - mem.r), Math.abs(no.c - mem.c)), risco: rtAiRiscoAoo(t, rtAiCaminho(no), perf) }))
+          .sort((a, b) => (a.d + 3 * a.risco) - (b.d + 3 * b.risco) || a.no.d - b.no.d)[0];
+        if (m && m.no.d > 0) return rtAiCaminho(m.no);
+      } catch (e) { console.error('inimigo: última posição', e); }
+      finally { r.mp = salva; }
+    }
+    delete RT_AI_MEM[t.id];            // chegou lá e não achou ninguém
+  }
+  const dirs = RT_DIRS8.slice().sort(() => Math.random() - 0.5);
+  const passos = 1 + Math.floor(Math.random() * mp);
+  for (const [, dr, dc] of dirs) {
+    const cam = [{ r: pos.r, c: pos.c }];
+    for (let i = 1; i <= passos; i++) {
+      const nr = pos.r + dr * i, nc = pos.c + dc * i;
+      if (!rtAiLivre(t, nr, nc) || !livreRes(nr, nc)) break;
+      cam.push({ r: nr, c: nc });
+    }
+    if (cam.length > 1) return cam;
+  }
+  return null;
+}
+{
+  const f = rtEqPlaneja;
+  rtEqPlaneja = function (t, entry, reservado) {
+    if (!rtEhInimigoAi(t)) return f.apply(this, arguments);
+    const a = arguments, self = this;
+    const v = rtInimVistos(t);
+    if (v.length) { rtInimMemoriza(t, v); return rtSoVistos(t, () => f.apply(self, a)); }
+    try { return rtInimVaga(t, reservado); } catch (e) { console.error('inimigo vaga', e); return null; }
+  };
+}
+// na vez de cada um: só ataca, usa habilidade ou avança contra quem está no campo de visão
+{
+  const f = rtAiTurno;
+  rtAiTurno = function (id) {
+    const t = rtTokenById(id);
+    if (!rtEhInimigoAi(t)) return f.apply(this, arguments);
+    const ja = RT_SO_VISTOS.has(id);
+    RT_SO_VISTOS.add(id);
+    let p;
+    try { p = f.apply(this, arguments); } catch (e) { if (!ja) RT_SO_VISTOS.delete(id); throw e; }
+    return Promise.resolve(p).finally(() => { if (!ja) RT_SO_VISTOS.delete(id); });
+  };
+}
+
+/* ---------- cena: quem está na cena aparece com a figura e o nome (nada de ???) ---------- */
+let RT_CENA_TODOS = 0;
+{
+  const f = rtCenaVisivel;
+  rtCenaVisivel = function (tok) { if (RT_CENA_TODOS > 0 && tok) return true; return f.apply(this, arguments); };
+}
+{
+  const f = rtCenaFigura;
+  rtCenaFigura = function () { RT_CENA_TODOS++; try { return f.apply(this, arguments); } finally { RT_CENA_TODOS--; } };
+}
+
+/* ---------- barras dos chefes inimigos: para os jogadores, só depois de o chefe ser visto ---------- */
+const RT_CHEFE_VISTO = new Set();
+function rtChefeVisto(t) {
+  if (!t) return false;
+  if (RT_CHEFE_VISTO.has(t.id)) return true;
+  try {
+    if (typeof rtIniOculto === 'function' && rtIniOculto({ id: t.id })) return false;
+    if (!rtCenaVisivel(t)) return false;
+  } catch (e) { return true; }
+  RT_CHEFE_VISTO.add(t.id);
+  return true;
+}
+{
+  const f = rtDecorateBossBars;
+  rtDecorateBossBars = function () {
+    if (currentRole === 'mestre') return f.apply(this, arguments);
+    const g = rtAllTokens;
+    rtAllTokens = function () {
+      return g.apply(this, arguments).filter((t) => !(t && boardActionSide(t) === 'inimigo' && rtTrait(t, 'chefe')) || rtChefeVisto(t));
+    };
+    try { return f.apply(this, arguments); } finally { rtAllTokens = g; }
+  };
+}
+rtTique(() => { try { if (!turnState.active) RT_CHEFE_VISTO.clear(); } catch (e) {} }, 2000);
+
+try {
+  RT_NOVIDADES.unshift(
+    ['👁️ Inimigos que só veem o que enxergam', 'Os inimigos automáticos só avançam e atacam quem está no campo de visão deles (alcance de visão e linha de visão, barreiras bloqueiam). Se perdem o alvo de vista, vão até o último lugar onde o viram (por 1 rodada); depois disso, ou se nunca viram ninguém, andam numa direção aleatória a cada turno, como uma patrulha.'],
+    ['🎬 Cena sem ???', 'Quem aparece na cena de combate aparece sempre com a figura, o nome e a vida, também para os jogadores.'],
+    ['👑 Chefes escondidos', 'A barra de vida de um chefe inimigo só aparece para os jogadores depois que eles o viram (ou depois que ele entra em alerta).'],
+    ['⭐ XP', 'O XP por abate voltou a 15 × o nível do inimigo (chefe ×3, golpe final ×1,5).']
   );
 } catch (e) {}
 
