@@ -65719,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "11.9";
+const RT_VERSAO_APP = "12.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -79437,6 +79437,81 @@ setTimeout(() => {
 }, 1500);
 try { RT_NOVIDADES.unshift(['🖼️ Comitiva sempre com as imagens', 'Os retratos (recortados no rosto de cada personagem) e as miniaturas da comitiva Von Winterscale agora vêm dentro da própria página: aparecem sempre, para o mestre e para os jogadores.']); } catch (e) {}
 
+/* ===== v12.0: aba ⭐ ESPECIAIS dentro da janela de REFORÇOS ===== */
+function rtEspCorpoHtml() {
+  const N = RT_ESP_N || (typeof rtBestNivelGrupo === 'function' ? rtBestNivelGrupo() : 5) || 5;
+  RT_ESP_N = N;
+  return '<div class="rt-esp-topo"><span>A comitiva da Dinastia Von Winterscale: seis aliados únicos, todos no nível de <b>chefe</b>. Entram pela esquerda e jogam sozinhos, como os reforços. Cada um só pode estar uma vez no tabuleiro.</span>'
+    + '<label>Nível <input type="number" min="1" max="55" value="' + N + '" data-esp-n></label></div>'
+    + '<div class="rt-esp-grade">' + RT_ESP_ORDEM.map((u) => rtEspCard(u, N)).join('') + '</div>';
+}
+function rtEspConvoca(u) {
+  if (rtEspNaMesa(u)) return;
+  const antes = RT_BUI.lado;
+  rtBestModo('aliado');
+  const sp = rtBestSpec('especiais', 'dinastia', u, RT_ESP_N || 5, null);
+  if (sp && rtAliPlace(sp, 1)) { try { scheduleBoardTokensPush(); } catch (er) {} postToDiscord(`⭐ ${sp.nome.toUpperCase()} se junta ao grupo!`, null); }
+  if (antes !== 'aliado') rtBestModo(antes);
+}
+// as duas janelas (a avulsa e a aba dentro de REFORÇOS) usam o mesmo conteúdo
+rtEspDesenha = function () {
+  const m = document.getElementById('rtAliEsp');
+  if (m && !m.hidden) { const c = m.querySelector('.rt-aliesp-corpo'); if (c) c.innerHTML = rtEspCorpoHtml(); }
+  const b = document.getElementById('rtBestiario');
+  if (b && !b.hidden && RT_BUI.aba === 'esp' && rtBestAli()) rtBestRender();
+};
+{
+  const f = rtBestRender;
+  rtBestRender = function () {
+    const S = RT_BUI, ALI = rtBestAli();
+    if (S.aba === 'esp' && !ALI) S.aba = 'fac';
+    f.apply(this, arguments);
+    try {
+      const m = document.getElementById('rtBestiario'); if (!m || !ALI) return;
+      const tabs = m.querySelector('.rt-best-tabs'); if (!tabs) return;
+      const bt = document.createElement('button');
+      bt.type = 'button'; bt.className = 'rt-best-tab rt-best-tab-esp' + (S.aba === 'esp' ? ' on' : ''); bt.dataset.besp = '1';
+      bt.textContent = '⭐ Especiais';
+      const v = tabs.querySelector('[data-baba="var"]');
+      tabs.insertBefore(bt, v || null);
+      if (S.aba !== 'esp') return;
+      tabs.querySelectorAll('.rt-best-tab').forEach((x) => { if (x !== bt) x.classList.remove('on'); });
+      let n = tabs.nextSibling;
+      while (n) { const p = n.nextSibling; n.remove(); n = p; }
+      const d = document.createElement('div'); d.className = 'rt-best-esp'; d.innerHTML = rtEspCorpoHtml();
+      tabs.parentNode.appendChild(d);
+    } catch (e) { console.error('aba especiais', e); }
+  };
+}
+// cliques e nível da aba (antes do tratador geral do bestiário)
+document.addEventListener('click', (e) => {
+  const m = document.getElementById('rtBestiario');
+  if (!m || !m.contains(e.target)) return;
+  if (e.target.closest('[data-besp]')) {
+    e.stopPropagation();
+    RT_BUI.aba = 'esp'; RT_BUI.edit = null; RT_BUI.varId = null; RT_BUI.msg = '';
+    rtBestRender(); return;
+  }
+  const b = e.target.closest('.rt-best-esp [data-esp]');
+  if (b) { e.stopPropagation(); const i = m.querySelector('[data-esp-n]'); if (i) RT_ESP_N = Math.max(1, Math.min(55, parseInt(i.value, 10) || RT_ESP_N || 1)); if (!b.disabled) { rtEspConvoca(b.dataset.esp); rtBestRender(); } }
+}, true);
+const rtEspNivelMuda = (e) => {
+  const i = e.target.closest && e.target.closest('#rtBestiario [data-esp-n]');
+  if (!i) return;
+  e.stopPropagation();
+  const n = parseInt(i.value, 10); if (!n) return;
+  const N = Math.max(1, Math.min(55, n));
+  if (N === RT_ESP_N) return;
+  RT_ESP_N = N;
+  // só redesenha os cartões (o campo de nível fica, para não perder o foco no meio do clique)
+  const g = document.querySelector('#rtBestiario .rt-best-esp .rt-esp-grade');
+  if (g) g.innerHTML = RT_ESP_ORDEM.map((u) => rtEspCard(u, RT_ESP_N)).join('');
+};
+document.addEventListener('input', rtEspNivelMuda, true);
+document.addEventListener('change', rtEspNivelMuda, true);
+try { RT_MM_DESC.rtAliBtn = 'Aliados do Império que entram pela esquerda e jogam sozinhos (a comitiva Von Winterscale fica na aba ⭐ Especiais).'; } catch (e) {}
+try { RT_NOVIDADES.unshift(['⭐ Especiais dentro de REFORÇOS', 'A comitiva Von Winterscale agora também aparece numa aba ⭐ Especiais dentro da janela de REFORÇOS, ao lado das facções e de Minhas variantes.']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -80703,6 +80778,10 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 .rt-wk-esp img{ width:88px; height:88px; border-radius:50%; object-fit:cover; border:2px solid #c9a24a; flex:none; }
 .rt-wk-esp h5{ margin:0 0 4px; }
 .rt-fz-sub{ font:italic 600 12px Georgia, serif; color:#ffcf9a; }
+.rt-best-tab-esp{ border-color:#c9a24a !important; color:#ffd36b !important; }
+.rt-best-tab-esp.on{ background:linear-gradient(#8a6a1a,#4a360a) !important; color:#fff4cc !important; }
+.rt-best-esp{ margin-top:8px; }
+.rt-best-esp .rt-esp-topo span, .rt-best-esp .rt-esp-info p{ text-transform:none; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
