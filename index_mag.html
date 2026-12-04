@@ -65719,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "11.6";
+const RT_VERSAO_APP = "11.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72574,7 +72574,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "c386c2d043", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "cca6f5066f", "icones": "3348633793"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "4dbb76092e", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "3695f6a170"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -78258,7 +78258,7 @@ rtTique(() => {
     try {
       const v = rtHpVidaInfo();
       if (v.max > 0 && v.cur < v.max) {
-        const linha = '<div class="rt-fz-linha rt-hp-linha rt-hp-vidalinha"><span class="rt-fz-ico">❤️</span><span class="rt-fz-nm"><b>VIDA ' + Math.max(0, v.cur) + ' / ' + v.max + '</b><small>Repouso e cuidados da Irmã Hospitalária: restaura toda a vida, sem custo.</small></span>'
+        const linha = '<div class="rt-fz-linha rt-hp-linha rt-hp-vidalinha"><span class="rt-fz-ico">❤️</span><span class="rt-fz-nm"><b>VIDA ' + Math.max(0, v.cur) + ' / ' + v.max + '</b><small>Repouso e cuidados de Donovan: restaura toda a vida, sem custo.</small></span>'
           + '<button type="button" class="rt-btn rt-fz-buy rt-hp-buy" data-hp-vida>❤️ GRÁTIS</button></div>';
         const i = h.indexOf('</div>', h.indexOf('rt-hint')) + 6;
         h = h.slice(0, i) + linha + h.slice(i);
@@ -79076,6 +79076,337 @@ try {
   );
 } catch (e) {}
 try { RT_NOVIDADES.unshift(['🖼️ Arte do Mechanicus', 'Os 9 reforços do Adeptus Mechanicus ganharam a pixel art da cena e do tabuleiro e o retrato pintado (bolinha da peça, zoom e bestiário).']); } catch (e) {}
+
+/* ===== v11.7: REFORÇOS ESPECIAIS — a comitiva da Dinastia Von Winterscale (6 chefes únicos) ===== */
+
+const RT_ESP_DEF = {
+  pt: 'Reforços especiais', icon: '⭐', cor: '#c9a24a',
+  vert: { dinastia: { pt: 'Comitiva Von Winterscale', cor: '#c9a24a', sim: 'star', tr: ['sem_medo'], desc: 'A comitiva pessoal do Rogue Trader Ludwig Von Winterscale.' } },
+  uni: {
+    ludwig: { pt: 'Ludwig Von Winterscale', emoji: '👑', papel: 'chefe', ch: RT_CH0({ WS: 48, BS: 50, STR: 38, TGH: 40, AGI: 40, INT: 45, PER: 45, WP: 50, FEL: 60 }), fer: 18, arm: 45, defl: 3, esq: 15, apa: 30,
+      armas: [CW('Pistola de Plasma da Dinastia', 'distancia', 14, 22, 40, { alc: 12, fam: 'plasma', modos: ['unico', 'sobrecarga'] }), CW('Espada de Energia Ancestral', 'cac', 14, 22, 35, { arma: 'espada', fam: 'energizada' })],
+      eab: ['ordem_dinastia'],
+      ds: 'O Rogue Trader. O mais versátil da comitiva: atira de longe com a pistola de plasma e luta de perto com a espada de energia. Dá ordens que aumentam o dano e o acerto dos aliados por perto.' },
+    emanuela: { pt: 'Emanuela Orsellio', emoji: '👁️', papel: 'chefe', ch: RT_CH0({ WS: 25, BS: 32, STR: 22, TGH: 30, AGI: 35, INT: 50, PER: 50, WP: 65, FEL: 45 }), fer: 13, arm: 20, defl: 1, esq: 20, apa: 10,
+      armas: ['laspistola'], eab: ['olhar_disforme', 'mare_disforme'],
+      ds: 'A Navegadora. Especialista em ataques psíquicos em área: o Olhar da Disformidade atinge o alvo e quem estiver em volta, e a Maré Disforme fere todos os inimigos perto dela.' },
+    donovan: { pt: 'Donovan', emoji: '💉', papel: 'chefe', ch: RT_CH0({ WS: 20, BS: 20, STR: 28, TGH: 35, AGI: 35, INT: 55, PER: 45, WP: 45, FEL: 35 }), fer: 15, arm: 25, defl: 1, esq: 15, apa: 5,
+      armas: [], eab: ['cura_campo', 'soro_regen'],
+      ds: 'O médico pessoal de Ludwig. Não ataca: segue o grupo e, a cada turno, cura quem está ferido por perto, remove efeitos negativos e aplica soro de regeneração.' },
+    bhaskara: { pt: 'Bhaskara', emoji: '⚙️', papel: 'chefe', ch: RT_CH0({ WS: 30, BS: 54, STR: 32, TGH: 40, AGI: 35, INT: 55, PER: 50, WP: 45, FEL: 25 }), fer: 16, arm: 45, defl: 2, esq: 10, apa: 15,
+      armas: [CW('Arcabuz Arqueotec', 'distancia', 13, 20, 35, { alc: 18, maos: 2, cad: 3, fam: 'solido', modos: ['unico', 'rajada', 'certeiro'] }), CW('Mecadendritos', 'cac', 6, 10, 15)],
+      tr: ['maquina'], eab: ['bencao_omnissiah'],
+      ds: 'A tecnossacerdotisa do Adeptus Mechanicus. Atira de muito longe com o arcabuz arqueotec e abençoa as armas dos aliados por perto (mais acerto, dano e deflexão).' },
+    bertha: { pt: 'Bertha', emoji: '🪚', papel: 'chefe', ch: RT_CH0({ WS: 58, BS: 15, STR: 55, TGH: 48, AGI: 50, INT: 22, PER: 35, WP: 55, FEL: 15 }), fer: 22, arm: 15, defl: 1, esq: 40, apa: 25,
+      armas: [CW('Eviscerador Penitente', 'cac', 20, 32, 35, { maos: 2, arma: 'espada', fam: 'serra' })], tr: ['furia_sangue'],
+      ds: 'Uma Repentia enorme. Dano corpo a corpo devastador com o eviscerador e esquiva muito alta, quase sem armadura.' },
+    barbara: { pt: 'Barbara', emoji: '⚜️', papel: 'chefe', ch: RT_CH0({ WS: 55, BS: 40, STR: 45, TGH: 48, AGI: 38, INT: 35, PER: 40, WP: 60, FEL: 40 }), fer: 22, arm: 72, defl: 5, esq: 8, apa: 40,
+      armas: ['espada_energizada', 'bolt_pistola'],
+      ds: 'Uma Adepta Sororitas veterana. Especialista em corpo a corpo com a espada de energia, com a armadura mais alta da comitiva.' },
+  },
+};
+// fora da aba REFORÇOS comum (só a aba REFORÇOS ESPECIAIS usa)
+Object.defineProperty(RT_AFAC, 'especiais', { value: RT_ESP_DEF, enumerable: false, configurable: true, writable: true });
+const RT_ESP_ORDEM = ['ludwig', 'emanuela', 'donovan', 'bhaskara', 'bertha', 'barbara'];
+try { Object.assign(RT_AI_PERFIL, { especiais: { cac: 1, cobertura: 1.1, fraco: 1.1 }, dinastia: { cac: 1, cobertura: 1.1, fraco: 1.1 } }); } catch (e) {}
+try { RT_PX_PAL['especiais:dinastia'] = { a: '#1a1a22', b: '#c9a24a', c: '#7a1820', luz: '#6dff9a' }; } catch (e) {}
+Object.assign(RT_PROMPT_UNI, {
+  'especiais:ludwig': 'Ludwig Von Winterscale, a Rogue Trader: bald man with a thick dark beard, a red glowing bionic eye, long black greatcoat with gold trim and a high red collar, gold spiked pauldrons, golden aquila on the chest, red cape, holding an ornate brass plasma pistol with green glowing coils and a power sword at the belt',
+  'especiais:emanuela': 'Emanuela Orsellio, a Navigator noblewoman: long dark blue hair tied in a bun with a gold sun hairpin, pale white eyes, a black third eye on the forehead, big gold and sapphire earrings, wide gold collar necklace, long dark navy and purple gown, purple psychic glow around her hands',
+  'especiais:donovan': 'Donovan, a field physician: middle-aged man with short messy dark hair, long brown leather coat with a high collar and brass buckles, grey sleeves, teal surgical gloves, holding a syringe with green fluid, belt full of vials',
+  'especiais:bhaskara': 'Bhaskara, an Adeptus Mechanicus tech-priestess: brown skin, very long white hair, green bionic eye lenses, a mechanical jaw and cables on the neck, red robe with white patterns and a skull-cog symbol, a floating servo-skull beside her, holding a long archeotech rifle',
+  'especiais:bertha': 'Bertha, a HUGE muscular Sister Repentia, taller and wider than everyone: short messy white hair, red eyes, scarred skin, a torn hood with an iron cross and skulls, ragged sackcloth and torn red robes, leather straps, wielding an enormous two-handed eviscerator chainsword',
+  'especiais:barbara': 'Barbara, a veteran Sister of Battle: shoulder-length white hair, ornate black and gold power armour with a golden winged skull on the chest, red cape, a golden spiked halo behind her head, holding a power sword point down',
+});
+
+/* ---------- habilidades novas ---------- */
+Object.assign(RT_EAB, {
+  ordem_dinastia: { pt: 'Ordem da Dinastia', icon: '📜', alvo: 'si', pa: 1, d: 'Aliados a até 5 casas (inclusive ele) causam +15% de dano e têm +10% de acerto até o próximo turno dele.' },
+  olhar_disforme: { pt: 'Olhar da Disformidade', icon: '👁️', alvo: 'inimigo', alc: 12, pa: 2, d: 'O terceiro olho se abre: o alvo e todos os inimigos a até 2 casas dele sofrem (6 + bônus de VON + nível/2) a (12 + 2×bônus de VON + nível) de dano psíquico, ignorando parte da armadura. Quem falhar em Vontade fica Desnorteado.' },
+  mare_disforme: { pt: 'Maré Disforme', icon: '🌀', alvo: 'si', pa: 1, d: 'Inimigos a até 3 casas dela sofrem (4 + nível/3) a (8 + nível/2) de dano psíquico.' },
+  cura_campo: { pt: 'Cura de Campo', icon: '🩺', alvo: 'si', pa: 1, d: 'Aliados feridos a até 4 casas (inclusive ele) recuperam (10 + bônus de INT + 0,8 × nível) ferimentos e perdem todos os efeitos negativos.' },
+  soro_regen: { pt: 'Soro Regenerador', icon: '💉', alvo: 'si', pa: 1, d: 'Aliados a até 4 casas ganham Regeneração: recuperam (4 + nível/4) ferimentos no começo de cada vez, por 3 rodadas.' },
+  bencao_omnissiah: { pt: 'Bênção do Omnissiah', icon: '⚙️', alvo: 'si', pa: 1, d: 'Aliados a até 5 casas (inclusive ela) ganham +10% de acerto, +10% de dano e +2 de deflexão por 2 rodadas.' },
+});
+const RT_EAB_ESP = new Set(['ordem_dinastia', 'olhar_disforme', 'mare_disforme', 'cura_campo', 'soro_regen', 'bencao_omnissiah']);
+const rtNegativos = (t) => { try { return rtFxOf(t).list.filter((e) => RT_NEGATIVOS.includes(e.t)).length; } catch (e) { return 0; } };
+const rtEspFerido = (t, lim) => { const h = rtHpInfo(t); return h.max > 0 && h.vida < h.max * (lim || 1); };
+{
+  const f = rtUseEab;
+  rtUseEab = function (att, id, tgt) {
+    if (!RT_EAB_ESP.has(id)) return f.apply(this, arguments);
+    const why = rtEabReason(att, id, tgt);
+    if (why) { postToDiscord('⛔ ' + why, null); return Promise.resolve(); }
+    const d = RT_EAB[id], entry = currentTurnEntry(), N = rtLvl(att), W = rtB(att, 'WP'), I = rtB(att, 'INT');
+    let txt = '', multi = null, vfx = 'sanct_area';
+    const golpe = (alvo, lo, hi, o) => { const res = rtPsyHit(att, alvo, lo, hi, Object.assign({ nome: d.pt }, o)); (multi = multi || []).push({ alvo, res }); return res; };
+    if (id === 'ordem_dinastia') {
+      const al = rtInRadius(att, 5, rtFriendsOf(att, true));
+      al.forEach((t) => rtAddEffect(t, { t: 'ordemDin', atk: { pct: 15 }, st: { ac: 10 }, exp: rtExpTurn(1), ic: '📜', nm: 'Ordem da Dinastia', ds: '+15% de dano e +10% de acerto' }));
+      txt = `${al.length} aliado(s) causam +15% de dano e têm +10% de acerto.`;
+    } else if (id === 'bencao_omnissiah') {
+      const al = rtInRadius(att, 5, rtFriendsOf(att, true));
+      al.forEach((t) => rtAddEffect(t, { t: 'bencaoOmni', atk: { pct: 10 }, st: { ac: 10, defl: 2 }, exp: rtExpTurn(2), ic: '⚙️', nm: 'Bênção do Omnissiah', ds: '+10% de acerto, +10% de dano e +2 de deflexão' }));
+      txt = `${al.length} aliado(s) ganham +10% de acerto, +10% de dano e +2 de deflexão por 2 rodadas.`;
+    } else if (id === 'cura_campo') {
+      vfx = 'cura';
+      const v = 10 + I + Math.floor(0.8 * N);
+      const al = rtInRadius(att, 4, rtFriendsOf(att, true)).filter((t) => !rtIsDown(t) && (rtEspFerido(t) || rtNegativos(t)));
+      const partes = al.map((t) => { const neg = rtNegativos(t); rtRemoveEffects(t, RT_NEGATIVOS); const c = rtHeal(t, v, att); return rtNm(t) + (c ? ' +' + c : '') + (neg ? ' (−' + neg + ' efeito' + (neg > 1 ? 's' : '') + ')' : ''); });
+      txt = partes.length ? partes.join('; ') : 'ninguém ferido por perto.';
+    } else if (id === 'soro_regen') {
+      vfx = 'cura';
+      const v = 4 + Math.floor(N / 4);
+      const al = rtInRadius(att, 4, rtFriendsOf(att, true)).filter((t) => !rtIsDown(t));
+      al.forEach((t) => rtAddEffect(t, { t: 'soroRegen', v, exp: rtExpTurn(3), ic: '💉', nm: 'Soro Regenerador', ds: `recupera ${v} no começo de cada vez` }));
+      txt = `${al.length} aliado(s) recuperam ${v} ferimentos no começo de cada vez, por 3 rodadas.`;
+    } else if (id === 'olhar_disforme') {
+      vfx = 'tele_escuro';
+      const alvos = [tgt].concat(rtInRadius(tgt, 2, rtFoesOf(att)).filter((t) => t.id !== tgt.id)).slice(0, 6);
+      txt = alvos.map((t) => {
+        const res = golpe(t, 6 + W + N / 2, 12 + 2 * W + N, { pen: 40 });
+        let ex = '';
+        if (!res.abate && !rtIsDown(t)) { const te = rtTestCh(t, 'WP'); if (!te.ok) { rtAddEffect(t, { t: 'desnorteado', exp: rtExpTurn(1), ic: '😵', nm: 'Desnorteado', ds: '−10 de HA e HB' }); ex = ' (desnorteado)'; } }
+        return `${rtNm(t)} −${res.dano}` + (res.abate ? ' (FORA DE COMBATE!)' : ex);
+      }).join('; ');
+    } else if (id === 'mare_disforme') {
+      vfx = 'tele_escuro';
+      const alvos = rtInRadius(att, 3, rtFoesOf(att)).filter((t) => !rtIsDown(t)).slice(0, 6);
+      txt = alvos.length ? alvos.map((t) => { const res = golpe(t, 4 + N / 3, 8 + N / 2, { pen: 20 }); return `${rtNm(t)} −${res.dano}` + (res.abate ? ' (FORA DE COMBATE!)' : ''); }).join('; ') : 'nenhum inimigo a até 3 casas.';
+    }
+    rtSpendAp(d.pa);
+    rtSetCooldown(entry.id, 'eab_' + id);
+    if (currentRole === 'mestre') rtAllTokens().forEach((t) => { if (t.anchorR != null) renderBoardCell(t.anchorR, t.anchorC); }); else renderLiveBoardMini();
+    const fxVal = multi ? { rt: 1, kind: 'multi', icon: d.icon, vfx, psy: 1, label: d.pt, dd: rtDanoDados(multi.map((g) => g.res)), multi: multi.map((g) => ({ r: g.alvo.anchorR, c: g.alvo.anchorC, out: 'acerto', txt: '-' + g.res.dano })), deidade: '' }
+      : { rt: 1, kind: 'buff', icon: d.icon, vfx, txt: d.pt, label: d.pt, deidade: '' };
+    return rtPlayAndBroadcast(att, multi ? att : tgt || att, fxVal).then(() => {
+      postToDiscord(`${d.icon} ${rtNm(att)} usa ${d.pt}${tgt && tgt.id !== att.id ? ' em ' + rtNm(tgt) : ''} (${d.pa} PA): ${txt}`, null);
+      rtAfterAction(entry, rtNm(att));
+    });
+  };
+}
+// soro: cura no começo da vez de quem tem o efeito
+{
+  const f = rtTurnStart;
+  rtTurnStart = function (entry) {
+    const o = f.apply(this, arguments);
+    try {
+      const t = entry && rtTokenById(entry.id);
+      const e = t && rtEff(t, 'soroRegen');
+      if (e && !rtIsDown(t)) {
+        const r = rtTurnRt(); r.soroDone = r.soroDone || {};
+        const k = rtCdKey(t.id, 'sr');
+        if (r.soroDone[k] !== (turnState.round || 1)) {
+          r.soroDone[k] = turnState.round || 1;
+          const c = rtHeal(t, e.v || 4);
+          if (c > 0) postToDiscord(`💉 Soro Regenerador: ${rtNm(t)} recupera ${c} ferimentos.`, null);
+        }
+      }
+    } catch (err) {}
+    return o;
+  };
+}
+// IA: quando usar cada habilidade
+{
+  const f = rtAiBuffs;
+  rtAiBuffs = function (tok) {
+    const out = f.apply(this, arguments);
+    try {
+      const eab = rtcOrDefault(tok).eab || [];
+      const pode = (id) => eab.includes(id) && !rtEabReason(tok, id, tok);
+      const perto = (r) => rtFoesOf(tok).some((x) => !rtIsDown(x) && rtDistTok(tok, x) <= r);
+      const al = (r) => rtInRadius(tok, r, rtFriendsOf(tok, true)).filter((t) => !rtIsDown(t));
+      if (pode('cura_campo') && al(4).some((t) => rtEspFerido(t, 0.85) || rtNegativos(t))) out.unshift('cura_campo');
+      if (pode('soro_regen') && al(4).some((t) => rtEspFerido(t, 0.75) && !rtHasEffect(t, 'soroRegen'))) out.push('soro_regen');
+      if (pode('ordem_dinastia') && al(5).length >= 2 && perto(14)) out.push('ordem_dinastia');
+      if (pode('bencao_omnissiah') && al(5).length >= 2 && perto(16)) out.push('bencao_omnissiah');
+      if (pode('mare_disforme') && perto(3)) out.push('mare_disforme');
+    } catch (e) {}
+    return out;
+  };
+}
+// a comitiva está sempre pronta (não fica "em espera"); Donovan segue o grupo e nunca avança contra inimigos
+const rtEhEsp = (t) => !!(t && t.bst && t.bst.f === 'especiais');
+{
+  const f = rtAiChecaAlerta;
+  rtAiChecaAlerta = function (tok) { if (rtEhEsp(tok) && turnState.active) { try { if (!rtAiAlerta(tok)) rtAiMarcaAlerta(tok); } catch (e) {} return true; } return f.apply(this, arguments); };
+}
+{
+  const f = rtAiDormindo;
+  rtAiDormindo = function (tok) { if (rtEhEsp(tok)) return false; return f.apply(this, arguments); };
+}
+{
+  const f = rtEqPlaneja;
+  rtEqPlaneja = function (t, entry, reservado) {
+    if (rtEhEsp(t) && t.bst.u === 'donovan') {
+      try {
+        // vai até o aliado mais ferido por perto; se ninguém está ferido, segue o jogador mais perto
+        const fer = rtFriendsOf(t).filter((x) => !rtIsDown(x) && rtEspFerido(x, 0.85)).sort((a, b) => rtHpInfo(a).vida / rtHpInfo(a).max - rtHpInfo(b).vida / rtHpInfo(b).max)[0];
+        if (fer && rtDistTok(t, fer) > 3) {
+          const r = rtTurnRt(); const salva = r.mp; r.mp = rtEqMpDe(t);
+          try {
+            const m = rtAiAlcance(t, r.mp).filter((no) => !rtEqFp(t, no.r, no.c).some((k) => reservado && reservado.has(k)))
+              .map((no) => ({ no, d: rtDistRect(rtFp(t, no.r, no.c), rtFp(fer)) })).sort((a, b) => a.d - b.d || a.no.d - b.no.d)[0];
+            if (m && m.no.d > 0) return rtAiCaminho(m.no);
+          } finally { r.mp = salva; }
+        }
+        return rtRefSegue(t, reservado);
+      } catch (e) { return null; }
+    }
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- retratos, Forja (Bhaskara) e Hospital (Donovan) ---------- */
+function rtEspImagens() {
+  try { const R = window.RT_IMG && window.RT_IMG.especiais_ret; if (R) { Object.assign(RT_BEST_PNG, R); Object.keys(RT_BEST_RET_CACHE).forEach((k) => delete RT_BEST_RET_CACHE[k]); } } catch (e) {}
+}
+rtEspImagens();
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) { const r = f.apply(this, arguments); try { if (nome === 'especiais') { rtEspImagens(); try { renderLiveBoardMini(); } catch (e) {} } } catch (e) {} return r; };
+}
+{
+  const f = rtFzDesenha;
+  rtFzDesenha = function () {
+    f.apply(this, arguments);
+    try {
+      const im = window.RT_IMG && window.RT_IMG.forja_esp;
+      const el = document.querySelector('#rtForja .rt-fz-retrato img');
+      if (im && el && el.getAttribute('src') !== im) el.setAttribute('src', im);
+      const h = document.querySelector('#rtForja .rt-fz-head');
+      if (h && !h.querySelector('.rt-fz-sub')) { const s = document.createElement('span'); s.className = 'rt-hp-sub rt-fz-sub'; s.textContent = 'Bhaskara · Adeptus Mechanicus'; h.querySelector('b').insertAdjacentElement('afterend', s); }
+    } catch (e) {}
+  };
+}
+// Hospital: agora atende Donovan, o médico pessoal de Ludwig
+Object.assign(RT_HP_FALAS, {
+  abre: ['Sente-se. Ludwig paga meu salário, você paga o tratamento.', 'Mais um herói voltando em pedaços. Mostre onde dói.', 'A carne é teimosa, mas eu sou mais.', 'Bem-vindo à enfermaria da Dinastia. Não toque em nada que borbulhe.', 'O Imperador protege. Eu costuro o que Ele deixou passar.', 'Respire fundo. O cheiro de antisséptico é o melhor que você vai sentir hoje.'],
+  sel: ['Hm. Feio, mas tratável.', 'Já vi pior em Ludwig depois de um jantar com xenos.', 'Isso vai precisar de pontos. Muitos pontos.', 'Fique parado. A agulha não erra; quem se mexe, sim.', 'Infeccionado. Quem foi o idiota que cauterizou isso com lasgun?', 'Tratável. Caro, mas tratável.'],
+  trauma: ['Um trauma. Isso pede bisturi, serra e paciência.', 'O osso lembra de cada golpe. Eu vou fazê-lo esquecer.', 'Vou precisar dos servidores para segurar você.', 'Isso aqui não sara com reza. Sara comigo.'],
+  cura: ['Pronto. Tente não estragar meu trabalho tão cedo.', 'Costurado. Os tronos vão para a conta da enfermaria.', 'Feito. Ludwig vai gostar de ver você de pé.', 'Remendado. Próximo!', 'Curado. A dor some em uma hora. Ou duas.'],
+  tudo: ['Inteiro outra vez. Esse foi o meu melhor trabalho da semana.', 'Como novo. Agora vá ser útil para a Dinastia.', 'Todas as feridas fechadas. Não me faça repetir isso amanhã.', 'Restaurado. Até o seu humor parece melhor.'],
+  falta: ['Sem tronos, sem tratamento. Nem Ludwig trabalha de graça.', 'A enfermaria não é caridade. Volte com a bolsa cheia.', 'Os soros custam. Você também.', 'Converse com o tesoureiro da Dinastia. Eu só corto e costuro.'],
+  nada: ['Você está ótimo. Saia da minha enfermaria.', 'Nada a tratar. Volte quando alguém atirar em você.', 'Saudável. Que desperdício de antisséptico.'],
+  fecha: ['Lute primeiro. Eu costuro depois.', 'A enfermaria abre quando o tiroteio fechar.', 'Não abandone o grupo no meio da luta. Eu espero.'],
+  toque: ['Cuidado com os frascos verdes. Eles mordem.', 'Não mexa nos instrumentos. Foram esterilizados... uma vez.', 'Paciência. Pressa mata mais que bala.', 'Fique quieto. Estou ouvindo o seu coração. Ele está nervoso.'],
+  vida: ['Sangue reposto, carne fechada. Essa parte é por conta da Dinastia.', 'Vida restaurada. A próxima ferida, você paga.', 'Pronto para sangrar de novo. Tente sangrar menos.'],
+});
+{
+  const f = rtHospitalAbrir;
+  rtHospitalAbrir = function () {
+    const r = f.apply(this, arguments);
+    try { const s = document.querySelector('#rtHospital .rt-hp-sub'); if (s) s.textContent = 'Donovan · médico pessoal de Ludwig Von Winterscale'; } catch (e) {}
+    return r;
+  };
+}
+
+/* ---------- janela REFORÇOS ESPECIAIS ---------- */
+let RT_ESP_N = 0;
+function rtEspNaMesa(u) {
+  try { return rtAllTokens().some((t) => t && t.bst && t.bst.f === 'especiais' && t.bst.u === u); } catch (e) { return false; }
+}
+function rtEspCard(u, N) {
+  const E = rtEsc, U = RT_ESP_DEF.uni[u];
+  let sp = null; try { rtBestModo('aliado'); sp = rtBestSpec('especiais', 'dinastia', u, N, null); } catch (e) {}
+  const ret = (window.RT_IMG && window.RT_IMG.especiais_ret && window.RT_IMG.especiais_ret['especiais_' + u]) ? 'data:image/webp;base64,' + window.RT_IMG.especiais_ret['especiais_' + u] : '';
+  const naMesa = rtEspNaMesa(u);
+  const hab = (U.eab || []).map((id) => RT_EAB[id] ? '<span title="' + E(RT_EAB[id].d) + '">' + RT_EAB[id].icon + ' ' + E(RT_EAB[id].pt) + '</span>' : '').join('');
+  const tr = (sp && sp.tr || []).filter((x) => x !== 'chefe').map((x) => RT_TRACOS[x] ? '<span title="' + E(RT_TRACOS[x][2]) + '">' + RT_TRACOS[x][0] + ' ' + E(RT_TRACOS[x][1]) + '</span>' : '').join('');
+  return '<div class="rt-esp-card' + (naMesa ? ' na-mesa' : '') + '">'
+    + '<div class="rt-esp-foto">' + (ret ? '<img src="' + ret + '" alt="">' : '<span>' + U.emoji + '</span>') + '</div>'
+    + '<div class="rt-esp-info"><b>' + E(U.pt) + '</b><p>' + E(U.ds) + '</p>'
+    + (sp ? '<div class="rt-esp-st"><span>❤️ ' + sp.fer + '</span><span>🛡️ ' + sp.arm + '%</span><span>💠 ' + sp.defl + '</span><span>💨 ' + sp.esq + '%</span><span>⚔️ ' + sp.apa + '%</span><span>PA ' + sp.pa + '</span></div>'
+      + '<div class="rt-esp-armas">' + (sp.armas.length ? sp.armas.map((a) => (a.tipo === 'cac' ? '🗡️ ' : '🔫 ') + E(a.nome) + ' <i>' + a.min + '–' + a.max + '</i>').join(' · ') : '🚫 não ataca') + '</div>' : '')
+    + (hab || tr ? '<div class="rt-esp-tags">' + hab + tr + '</div>' : '')
+    + '<button type="button" class="rt-btn rt-esp-poe" data-esp="' + u + '"' + (naMesa ? ' disabled' : '') + '>' + (naMesa ? '✔ JÁ ESTÁ NO TABULEIRO' : '⭐ CONVOCAR') + '</button></div></div>';
+}
+function rtEspDesenha() {
+  const m = document.getElementById('rtAliEsp'); if (!m) return;
+  const N = RT_ESP_N || (typeof rtBestNivelGrupo === 'function' ? rtBestNivelGrupo() : 5) || 5;
+  RT_ESP_N = N;
+  m.querySelector('.rt-aliesp-corpo').innerHTML = '<div class="rt-esp-topo"><span>A comitiva da Dinastia Von Winterscale: seis aliados únicos, todos no nível de <b>chefe</b>. Entram pela esquerda e jogam sozinhos, como os reforços. Cada um só pode estar uma vez no tabuleiro.</span>'
+    + '<label>Nível <input type="number" min="1" max="55" value="' + N + '" data-esp-n></label></div>'
+    + '<div class="rt-esp-grade">' + RT_ESP_ORDEM.map((u) => rtEspCard(u, N)).join('') + '</div>';
+}
+rtAliEspAbrir = function () {
+  if (currentRole !== 'mestre') return;
+  let m = document.getElementById('rtAliEsp');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'rtAliEsp'; m.className = 'rt-best-modal rt-aliesp';
+    m.innerHTML = '<div class="rt-aliesp-caixa"><div class="rt-aliesp-cab"><b>⭐ REFORÇOS ESPECIAIS</b><button type="button" class="rt-btn" data-x>✕</button></div><div class="rt-aliesp-corpo"></div></div>';
+    m.addEventListener('click', (e) => {
+      if (e.target === m || e.target.closest('[data-x]')) { m.hidden = true; return; }
+      const b = e.target.closest('[data-esp]');
+      if (b && !b.disabled) {
+        const u = b.dataset.esp;
+        if (rtEspNaMesa(u)) { rtEspDesenha(); return; }
+        rtBestModo('aliado');
+        const sp = rtBestSpec('especiais', 'dinastia', u, RT_ESP_N || 5, null);
+        if (sp && rtAliPlace(sp, 1)) { try { scheduleBoardTokensPush(); } catch (er) {} postToDiscord(`⭐ ${sp.nome.toUpperCase()} se junta ao grupo!`, null); }
+        rtEspDesenha();
+      }
+    });
+    m.addEventListener('change', (e) => { const i = e.target.closest('[data-esp-n]'); if (i) { RT_ESP_N = Math.max(1, Math.min(55, parseInt(i.value, 10) || 1)); rtEspDesenha(); } });
+    document.body.appendChild(m);
+  }
+  m.hidden = false;
+  rtEspDesenha();
+};
+// o botão da aba já foi ligado à versão antiga: troca o ouvinte
+rtTique(() => {
+  try {
+    const b = document.getElementById('rtAliEspBtn');
+    if (b && !b.dataset.ok2) { b.dataset.ok2 = '1'; const n = b.cloneNode(true); n.dataset.ok = '1'; n.dataset.ok2 = '1'; b.replaceWith(n); n.addEventListener('click', () => rtAliEspAbrir()); }
+  } catch (e) {}
+}, 700);
+try { RT_MM_DESC.rtAliEspBtn = 'A comitiva Von Winterscale: seis aliados únicos no nível de chefe.'; } catch (e) {}
+
+/* ---------- wiki ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats, add) {
+    f.apply(this, arguments);
+    try {
+      const BZ = cats.find((c) => c.id === 'bestiario'); if (!BZ || BZ.itens.some((x) => x.id === 'aliados-especiais')) return;
+      const E = rtEsc;
+      let h = '<p>O mestre convoca pela aba <b>⭐ REFORÇOS ESPECIAIS</b> do Arsenal do Mestre, escolhendo o nível. São seis aliados <b>únicos</b> (cada um só uma vez no tabuleiro), todos no nível de <b>chefe</b>: entram pela esquerda, jogam sozinhos como os reforços, nunca ficam em espera e não dão XP quando caem.</p>';
+      RT_ESP_ORDEM.forEach((u) => {
+        const U = RT_ESP_DEF.uni[u];
+        const ret = window.RT_IMG && window.RT_IMG.especiais_ret && window.RT_IMG.especiais_ret['especiais_' + u];
+        h += '<div class="rt-wk-esp">' + (ret ? '<img src="data:image/webp;base64,' + ret + '" alt="">' : '') + '<div><h5>' + U.emoji + ' ' + E(U.pt) + '</h5><p>' + E(U.ds) + '</p>'
+          + (U.eab || []).map((id) => '<p><b>' + RT_EAB[id].icon + ' ' + E(RT_EAB[id].pt) + '</b> (' + RT_EAB[id].pa + ' PA): ' + E(RT_EAB[id].d) + '</p>').join('') + '</div></div>';
+      });
+      h += '<p><b>Forja e Hospital:</b> a Forja é atendida por <b>Bhaskara</b> e o Hospital por <b>Donovan</b>.</p>';
+      add(BZ, 'aliados-especiais', '⭐ Reforços especiais: a comitiva Von Winterscale', '6 aliados únicos no nível de chefe', h, 'reforcos especiais ludwig winterscale emanuela orsellio donovan bhaskara bertha barbara navegadora medico repentia sororitas');
+    } catch (e) { console.error('wiki especiais', e); }
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['⭐ Reforços especiais', 'A aba REFORÇOS ESPECIAIS convoca a comitiva da Dinastia Von Winterscale, seis aliados únicos no nível de chefe: Ludwig Von Winterscale (Rogue Trader, versátil), Emanuela Orsellio (Navegadora, ataques psíquicos em área), Donovan (médico: cura, regeneração e remove efeitos negativos, não ataca), Bhaskara (Mechanicus, tiro de longe e bênçãos nos aliados), Bertha (Repentia, dano corpo a corpo e esquiva altíssima) e Barbara (Sororita veterana, corpo a corpo e armadura altíssima).'],
+    ['⚒️⚕️ Forja e Hospital', 'A Forja agora é atendida por Bhaskara e o Hospital por Donovan, o médico pessoal de Ludwig (com falas novas).']
+  );
+} catch (e) {}
+// IA da Emanuela: o Olhar da Disformidade vale pelo número de inimigos que pega
+{
+  const f = rtAiPlanos;
+  rtAiPlanos = function (tok) {
+    const P = f.apply(this, arguments);
+    try {
+      if (!Array.isArray(P) || !(rtcOrDefault(tok).eab || []).includes('olhar_disforme')) return P;
+      const N = rtLvl(tok), W = rtB(tok, 'WP'), med = ((6 + W + N / 2) + (12 + 2 * W + N)) / 2;
+      P.forEach((p) => {
+        if (p.tipo !== 'eab' || p.id !== 'olhar_disforme' || !p.alvo) return;
+        const n = 1 + rtInRadius(p.alvo, 2, rtFoesOf(tok)).filter((t) => t.id !== p.alvo.id && !rtIsDown(t)).length;
+        p.nota = med * Math.min(6, n) * 0.9 + 4 - 0.15 * ((p.no && p.no.d) || 0);
+      });
+      P.sort((a, b) => b.nota - a.nota);
+    } catch (e) {}
+    return P;
+  };
+}
+try { RT_NOVIDADES.unshift(['🖼️ Miniaturas da comitiva', 'Ludwig, Emanuela, Donovan, Bhaskara, Bertha e Barbara ganharam a pixel art própria na cena de combate e no tabuleiro.']); } catch (e) {}
 
 rtInit();
 recalc();
@@ -80317,6 +80648,32 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 .rt-aliesp-cab{ display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:linear-gradient(90deg,#4a3a10,#1c140e); border-bottom:1px solid #c9a24a; }
 .rt-aliesp-cab b{ font:800 16px Cinzel, Georgia, serif; letter-spacing:.12em; color:#ffd36b; }
 .rt-aliesp-corpo{ padding:24px 16px; text-align:center; color:#bfa77c; font-style:italic; }
+/* ===== v11.7: comitiva Von Winterscale ===== */
+.rt-aliesp-caixa{ width:min(1100px, 96vw) !important; max-height:92vh; display:flex; flex-direction:column; }
+.rt-aliesp-corpo{ padding:12px 14px !important; text-align:left !important; font-style:normal !important; color:#ecd9b4 !important; overflow:auto; }
+.rt-esp-topo{ display:flex; gap:14px; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:13px; color:#cdb48a; }
+.rt-esp-topo label{ white-space:nowrap; font:700 12px Cinzel, Georgia, serif; color:#ffd36b; }
+.rt-esp-topo input{ width:58px; margin-left:6px; background:#1a120c; color:#ffe7a8; border:1px solid #c9a24a; border-radius:5px; padding:3px 5px; }
+.rt-esp-grade{ display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:10px; }
+.rt-esp-card{ display:flex; gap:10px; padding:10px; border:1px solid rgba(201,162,74,.45); border-radius:10px; background:linear-gradient(#22180f,#140e09); box-shadow:0 3px 10px rgba(0,0,0,.5); }
+.rt-esp-card.na-mesa{ opacity:.6; }
+.rt-esp-foto{ flex:0 0 104px; }
+.rt-esp-foto img{ width:104px; height:104px; border-radius:50%; object-fit:cover; border:3px solid #c9a24a; box-shadow:0 0 12px rgba(255,211,107,.35); }
+.rt-esp-foto span{ font-size:60px; }
+.rt-esp-info{ flex:1; display:flex; flex-direction:column; gap:5px; min-width:0; }
+.rt-esp-info > b{ font:800 15px Cinzel, Georgia, serif; color:#ffd36b; letter-spacing:.04em; }
+.rt-esp-info p{ margin:0; font-size:12px; line-height:1.35; color:#d9c7a2; }
+.rt-esp-st{ display:flex; flex-wrap:wrap; gap:4px 10px; font:700 11px Roboto, Arial, sans-serif; color:#ffe7a8; }
+.rt-esp-armas{ font-size:11px; color:#cdb48a; }
+.rt-esp-armas i{ color:#ffd27a; font-style:normal; }
+.rt-esp-tags{ display:flex; flex-wrap:wrap; gap:4px; }
+.rt-esp-tags span{ font-size:10.5px; padding:2px 7px; border-radius:10px; background:rgba(201,162,74,.15); border:1px solid rgba(201,162,74,.4); color:#f2dfae; cursor:help; }
+.rt-esp-poe{ align-self:flex-start; margin-top:3px; background:linear-gradient(#8a6a1a,#4a360a) !important; border-color:#ffd36b !important; color:#fff4cc !important; font-weight:800 !important; letter-spacing:.06em; }
+.rt-esp-poe[disabled]{ filter:grayscale(.6); }
+.rt-wk-esp{ display:flex; gap:12px; align-items:flex-start; margin:8px 0 12px; }
+.rt-wk-esp img{ width:88px; height:88px; border-radius:50%; object-fit:cover; border:2px solid #c9a24a; flex:none; }
+.rt-wk-esp h5{ margin:0 0 4px; }
+.rt-fz-sub{ font:italic 600 12px Georgia, serif; color:#ffcf9a; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
