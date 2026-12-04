@@ -65718,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "11.1";
+const RT_VERSAO_APP = "11.3";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72573,7 +72573,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "0e790c881c", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "cca6f5066f"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "0e790c881c", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "cca6f5066f", "icones": "3348633793"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -78075,40 +78075,34 @@ function rtHopTranslate(tr) {
             P = []; for (let i = 0; i <= n; i++) P.push([pts[0][0] + (pts[1][0] - pts[0][0]) * i / n, pts[0][1] + (pts[1][1] - pts[0][1]) * i / n]);
           }
           const n = P.length - 1;
-          const h = Math.max(7, Math.min(24, cel * 0.38));          // altura do pulinho
-          const out = [];
+          const h = Math.max(6, Math.min(18, cel * 0.28));          // altura do pulinho
+          const passo = 280;
+          const D = Math.max(dur, n * passo);
+          // 1) deslocamento contínuo casa a casa (velocidade constante, sem trancos)
+          const path = P.map((p, i) => ({ offset: i / n, transform: `translate(${p[0]}px, ${p[1]}px)` }));
+          // 2) pulinho somado por cima: sobe desacelerando, desce acelerando (como uma bola)
+          const hop = [];
           for (let i = 0; i < n; i++) {
-            const a = P[i], b = P[i + 1];
-            const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-            out.push({ offset: i / n, transform: `translate(${a[0]}px, ${a[1]}px) scale(1.06, .92)`, easing: 'cubic-bezier(.2,.7,.4,1)' });
-            out.push({ offset: (i + 0.12) / n, transform: `translate(${a[0] + (b[0] - a[0]) * .1}px, ${a[1] + (b[1] - a[1]) * .1 - h * .35}px) scale(.95, 1.07)`, easing: 'cubic-bezier(.2,.6,.4,1)' });
-            out.push({ offset: (i + 0.5) / n, transform: `translate(${mx}px, ${my - h}px) scale(.97, 1.04)`, easing: 'cubic-bezier(.6,0,.8,.5)' });
-            out.push({ offset: (i + 0.9) / n, transform: `translate(${b[0]}px, ${b[1]}px) scale(1.1, .88)`, easing: 'ease-out' });
+            hop.push({ offset: i / n, transform: 'translateY(0px)', easing: 'cubic-bezier(.33,.66,.55,1)' });
+            hop.push({ offset: (i + 0.5) / n, transform: `translateY(${-h}px)`, easing: 'cubic-bezier(.45,0,.67,.34)' });
           }
-          out.push({ offset: 1, transform: `translate(${P[n][0]}px, ${P[n][1]}px) scale(1, 1)` });
-          const o2 = Object.assign({}, typeof opt === 'object' ? opt : { duration: dur }, { easing: 'linear', duration: Math.max(dur, n * 230) });
-          const velho = this.style.transformOrigin;
-          this.style.transformOrigin = '50% 90%';
-          const an = anim0.call(this, out, o2);
+          hop.push({ offset: 1, transform: 'translateY(0px)' });
+          // 3) balanço suave do avatar, um lado por passo
+          const rot = []; let lado = Math.random() < 0.5 ? 1 : -1;
+          rot.push({ offset: 0, rotate: '0deg', easing: 'ease-in-out' });
+          for (let i = 0; i < n; i++) { rot.push({ offset: (i + 0.5) / n, rotate: `${lado * 7}deg`, easing: 'ease-in-out' }); lado = -lado; }
+          rot.push({ offset: 1, rotate: '0deg' });
+          const o2 = Object.assign({}, typeof opt === 'object' ? opt : {}, { easing: 'linear', duration: D });
           const el = this;
-          // balanço do avatar: inclina para um lado e para o outro a cada passo
+          const an = anim0.call(el, path, o2);
+          try { anim0.call(el, hop, { duration: D, easing: 'linear', composite: 'add' }); } catch (e) {}
           try {
             const fig = el.querySelector(':scope > .rt-boneco-img') || el;
-            const rot = []; let lado = Math.random() < 0.5 ? 1 : -1;
-            for (let i = 0; i < n; i++) {
-              rot.push({ offset: i / n, rotate: `${-lado * 4}deg` });
-              rot.push({ offset: (i + 0.5) / n, rotate: `${lado * 11}deg` });
-              lado = -lado;
-            }
-            rot[0].rotate = '0deg';
-            rot.push({ offset: 1, rotate: '0deg' });
             if (fig !== el) fig.style.transformOrigin = '50% 100%';
-            anim0.call(fig, rot, { duration: o2.duration, easing: 'ease-in-out' });
-            if (el.dataset.tokenId) RT_HOP_REG[el.dataset.tokenId] = { out, rot, dur: o2.duration, t0: performance.now() };
+            anim0.call(fig, rot, { duration: D, easing: 'linear' });
           } catch (e) {}
-          const volta = () => { el.style.transformOrigin = velho; };
-          an.addEventListener('finish', volta); an.addEventListener('cancel', volta);
-          try { if (typeof RT_MOV_FIM !== 'undefined') RT_MOV_FIM = Math.max(RT_MOV_FIM, Date.now() + o2.duration + 150); } catch (e) {}
+          if (el.dataset.tokenId) RT_HOP_REG[el.dataset.tokenId] = { path, hop, rot, dur: D, t0: performance.now() };
+          try { if (typeof RT_MOV_FIM !== 'undefined') RT_MOV_FIM = Math.max(RT_MOV_FIM, Date.now() + D + 150); } catch (e) {}
           return an;
         }
       }
@@ -78127,15 +78121,13 @@ function rtHopTranslate(tr) {
       if (reg && RT_ANIM0 && !el.getAnimations().length) {
         const pass = performance.now() - reg.t0;
         if (pass < reg.dur - 30) {
-          el.style.transformOrigin = '50% 90%';
-          const a1 = RT_ANIM0.call(el, reg.out, { duration: reg.dur, easing: 'linear' });
-          a1.currentTime = pass;
+          const a1 = RT_ANIM0.call(el, reg.path, { duration: reg.dur, easing: 'linear' }); a1.currentTime = pass;
+          try { const a3 = RT_ANIM0.call(el, reg.hop, { duration: reg.dur, easing: 'linear', composite: 'add' }); a3.currentTime = pass; } catch (e) {}
           const fig = el.querySelector(':scope > .rt-boneco-img') || el;
           if (fig !== el) fig.style.transformOrigin = '50% 100%';
-          const a2 = RT_ANIM0.call(fig, reg.rot, { duration: reg.dur, easing: 'ease-in-out' });
-          a2.currentTime = pass;
+          const a2 = RT_ANIM0.call(fig, reg.rot, { duration: reg.dur, easing: 'linear' }); a2.currentTime = pass;
           el.style.zIndex = 15;
-          const volta = () => { el.style.zIndex = ''; el.style.transformOrigin = ''; };
+          const volta = () => { el.style.zIndex = ''; };
           a1.addEventListener('finish', volta); a1.addEventListener('cancel', volta);
         } else delete RT_HOP_REG[id];
       }
@@ -78179,7 +78171,7 @@ try {
   RT_NOVIDADES.unshift(
     ['👥 Visão compartilhada mútua', 'Os jogadores continuam vendo o que os outros jogadores veem. Aliados e reforços só compartilham a visão quando um jogador e eles estão no campo de visão um do outro; saiu da vista, para de compartilhar.'],
     ['🎯 Efeitos só no campo de visão', 'Habilidades que afetariam o mapa inteiro (aliados ou inimigos), ultimates, habilidades dos inimigos e talentos que dão bônus a todos os aliados só alcançam o que está no campo de visão de quem usa mais a visão compartilhada do grupo dele.'],
-    ['♟️ Peças pulando', 'Ao andar, as miniaturas dão pulinhos casa a casa (amassando de leve ao pousar), com o avatar balançando de um lado para o outro, como alguém movendo a peça no tabuleiro.'],
+    ['♟️ Peças pulando', 'Ao andar, as miniaturas dão pulinhos casa a casa (amassando de leve ao pousar), com o avatar balançando suavemente de um lado para o outro, como alguém movendo a peça no tabuleiro.'],
     ['👁️ Inimigo aparece no caminho', 'Um inimigo que entra na visão dos jogadores durante o movimento aparece na primeira casa visível do caminho e anda o resto até a posição final.']
   );
 } catch (e) {}
@@ -78415,8 +78407,8 @@ function rtTfxNoAlvo(R, cor, val, atraso, cura) {
       p += '<i style="--dx:' + (Math.cos(ang) * d).toFixed(0) + 'px;--dy:' + (Math.sin(ang) * d - s * .6).toFixed(0) + 'px;--d:' + (Math.random() * 250).toFixed(0) + 'ms;--z:' + (3 + Math.random() * 5).toFixed(1) + 'px"></i>';
     }
     rtTfxEl('faiscas', { left: R.x + 'px', top: R.y + 'px', '--c': cor }, 1600, p);
-    rtTfxEl('icone', { left: R.x + 'px', top: (R.y - s * .2) + 'px', '--s': s + 'px' }, 1600, rtEsc(val.icon || '✦'));
-    if (val.txt) rtTfxEl('texto', { left: R.x + 'px', top: (R.y - s * .75) + 'px', '--c': cor, '--s': s + 'px' }, 1900, rtEsc(String(val.txt)));
+    { const im = rtEfeitoIcone(val); rtTfxEl('icone' + (im ? ' img' : ''), { left: R.x + 'px', top: (R.y - s * .2) + 'px', '--s': s + 'px' }, 1600, im ? '<img src="' + im + '" alt="">' : rtEsc(val.icon || '✦')); }
+    if (val.txt) rtTfxEl('texto', { left: R.x + 'px', top: (R.y - s * (rtEfeitoIcone(val) ? 1.7 : .75)) + 'px', '--c': cor, '--s': s + 'px' }, 1900, rtEsc(String(val.txt)));
     if (cura) {
       const w = Math.max(56, s * 1.3);
       const b = rtTfxEl('vida', { left: R.x + 'px', top: (R.y + s * .62) + 'px', width: w + 'px' }, 2200,
@@ -78676,6 +78668,178 @@ try { RT_NOVIDADES.unshift(['👁️ Botão do campo de visão', 'O botão de ex
   };
 }
 try { RT_NOVIDADES.unshift(['🧑 Aparência minimizável (de verdade)', 'O título APARÊNCIA da ficha voltou a aparecer com o botão ▾: clique nele para minimizar ou abrir a guia de escolha do avatar. O botão do Hospital saiu do painel de Lesões e traumas (o Hospital fica em Campanha, no topo).']); } catch (e) {}
+
+/* ===== v11.2: a cena mostra a vida de antes em qualquer golpe (oportunidade incluída), faixa do turno espera cenas e dados agendados ===== */
+
+// vida do alvo no instante antes do golpe, guardada no próprio resultado
+{
+  const f = rtApplyStrike;
+  rtApplyStrike = function (a, t, res) {
+    try { if (t && res && typeof res === 'object' && !res.__hp0) { const h = rtHpInfo(t); res.__hp0 = { id: t.id, v: [Math.round((h.vida || 0) * 10) / 10, rtIsDown(t) ? 1 : 0] }; } } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtFxPayload;
+  rtFxPayload = function (att, tgt, res) {
+    const o = f.apply(this, arguments);
+    try {
+      const L = (res && res.lista) || [res];
+      L.forEach((r) => { if (r && r.__hp0) { o.hp0x = o.hp0x || {}; if (!o.hp0x[r.__hp0.id]) o.hp0x[r.__hp0.id] = r.__hp0.v; } });
+      if (res && res.__hp0 && !(o.hp0x || {})[res.__hp0.id]) { o.hp0x = o.hp0x || {}; o.hp0x[res.__hp0.id] = res.__hp0.v; }
+    } catch (e) {}
+    return o;
+  };
+}
+{
+  const f = rtPlayAndBroadcast;
+  rtPlayAndBroadcast = function (att, tgt, val) {
+    try {
+      if (val && val.hp0x) {
+        const base = (RT_CENA_AFET && RT_CENA_HP0_DE === RT_CENA_AFET && RT_CENA_HP0) ? RT_CENA_HP0 : {};
+        const o = Object.assign({}, base, val.hp0x);
+        const ks = Object.keys(o).slice(0, 10); const h = {}; ks.forEach((k) => { h[k] = o[k]; });
+        val.hp0 = h;
+        delete val.hp0x;
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+// cenas e rolagens agendadas (o que ainda vai aparecer na tela)
+let RT_SYNC_PEND = 0;
+{
+  const f = scheduleSyncedRoll;
+  scheduleSyncedRoll = function (playAt, playFn) {
+    RT_SYNC_PEND++;
+    let feito = false;
+    const fim = () => { if (!feito) { feito = true; RT_SYNC_PEND = Math.max(0, RT_SYNC_PEND - 1); } };
+    setTimeout(fim, Math.max(0, (playAt || 0) - serverNow()) + 20000);    // segurança
+    return f.call(this, playAt, () => { let r; try { r = playFn(); } catch (e) { fim(); throw e; } return Promise.resolve(r).finally(fim); });
+  };
+}
+let RT_CENA_PEND = 0;
+{
+  const f = rtCenaToca;
+  rtCenaToca = function () {
+    RT_CENA_PEND++;
+    let p;
+    try { p = f.apply(this, arguments); } catch (e) { RT_CENA_PEND = Math.max(0, RT_CENA_PEND - 1); throw e; }
+    return Promise.resolve(p).finally(() => { RT_CENA_PEND = Math.max(0, RT_CENA_PEND - 1); });
+  };
+}
+{
+  const f = rtEqFaixa;
+  rtEqFaixa = function () {
+    try { if (turnState.active && (RT_SYNC_PEND > 0 || RT_CENA_PEND > 0)) return; } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+try {
+  RT_NOVIDADES.unshift(
+    ['♟️ Andar suave', 'O movimento das peças ficou contínuo: a peça desliza em velocidade constante casa a casa, com um pulinho redondo por casa (sobe devagar, desce acelerando) e o avatar balançando suavemente.'],
+    ['🎬 Vida antes do golpe', 'A cena sempre começa com a vida de antes do golpe, inclusive nos ataques de oportunidade: quem cai entra de pé e só zera depois do impacto.'],
+    ['🎬 Faixa do turno', 'A faixa TURNO DOS ... espera também as cenas e os dados que ainda vão aparecer para os jogadores.']
+  );
+} catch (e) {}
+
+// a fumaça do "thumf" espera a peça terminar de pular e sai na casa final
+const RT_HOP_EL = new Set();
+{
+  const anim = Element.prototype.animate;
+  Element.prototype.animate = function (kf, opt) {
+    const a = anim.apply(this, arguments);
+    try { if (this.classList && this.classList.contains('board-token') && opt && opt.duration > 600) { const el = this; RT_HOP_EL.add(el); a.finished.catch(() => {}).finally(() => RT_HOP_EL.delete(el)); } } catch (e) {}
+    return a;
+  };
+}
+{
+  const f = spawnBoardSmokeBurst;
+  spawnBoardSmokeBurst = function (x, y) {
+    try {
+      for (const el of RT_HOP_EL) {
+        if (!el.isConnected) continue;
+        const r = el.getBoundingClientRect(), m = Math.max(r.width, r.height);
+        if (Math.abs(r.left + r.width / 2 - x) < m * 1.2 && Math.abs(r.top + r.height / 2 - y) < m * 1.2) {
+          const an = el.getAnimations();
+          Promise.all(an.map((a) => a.finished.catch(() => {}))).then(() => {
+            const q = el.getBoundingClientRect();
+            if (q.width) f(q.left + q.width / 2, q.top + q.height / 2);
+          });
+          return;
+        }
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ===== v11.3: ícones pintados dos efeitos no tabuleiro ===== */
+function rtEfeitoChave(val) {
+  if (!val) return null;
+  let k = val.ck || null;
+  try { if (!k && typeof rtSgChave === 'function') k = rtSgChave(val); } catch (e) {}
+  if (!k && val.label && /KIT DE PRIMEIROS/i.test(val.label)) k = 'gen:kit';
+  return k;
+}
+function rtEfeitoIcone(val) {
+  try {
+    const I = window.RT_IMG && window.RT_IMG.efeito_icones; if (!I) return null;
+    const k = rtEfeitoChave(val);
+    return (k && I[k]) || null;
+  } catch (e) { return null; }
+}
+// o kit sempre leva a chave dele
+{
+  const f = rtPlayAndBroadcast;
+  rtPlayAndBroadcast = function (att, tgt, val) {
+    try { if (val && val.rt && !val.ck && val.vfx === 'cura' && val.icon === '🩹') val.ck = 'gen:kit'; } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// o nome da habilidade em cima de quem usou também leva o ícone
+{
+  const f = rtTfxEl;
+  rtTfxEl = function (cls, css, ms, html) {
+    try {
+      if (cls === 'nome' && RT_TFX_VAL) { const im = rtEfeitoIcone(RT_TFX_VAL); if (im) html = '<img src="' + im + '" alt="">' + html; }
+    } catch (e) {}
+    return f.call(this, cls, css, ms, html);
+  };
+}
+let RT_TFX_VAL = null;
+{
+  const f = rtFxTabuleiro;
+  rtFxTabuleiro = function (aA, tA, val) { RT_TFX_VAL = val; try { return f.apply(this, arguments); } finally { RT_TFX_VAL = null; } };
+}
+
+// wiki: página com todos os ícones
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats, add) {
+    f.apply(this, arguments);
+    try {
+      const R = cats.find((c) => c.id === 'regras'); if (!R || R.itens.some((x) => x.id === 'efeitos-icones')) return;
+      const I = (window.RT_IMG && window.RT_IMG.efeito_icones) || {};
+      const T = typeof rtSgTabela === 'function' ? rtSgTabela() : {};
+      const nome = (k) => (T[k] && T[k].nm) || ({ 'gen:kit': 'Kit de primeiros socorros', 'gen:recarregar': 'Recarregar' })[k] || k;
+      const grupos = [['Itens e gerais', /^(gen|cons|tal):/], ['Habilidades de arquétipo', /^hab:(?!og\/)/], ['Habilidades de origem', /^hab:og\//], ['Poderes psíquicos', /^psy:/], ['Habilidades dos inimigos', /^eab:/]];
+      const ks = Object.keys(I);
+      let h = '<p>Só ataques (e ações que tiram vida) abrem a cena de combate. As habilidades sem dano direto aparecem <b>no tabuleiro</b>, em cima de cada peça afetada: coluna de luz, ondas, runas, faíscas, o <b>ícone da habilidade</b> crescendo, o texto da ação e um feixe saindo de quem usou, com o nome e o ícone em cima dela. Nas curas aparece a barra de vida enchendo.</p>'
+        + '<p>A cor do efeito acompanha o tipo: verde para cura, dourado para comando e sagrado, roxo para psíquico, vermelho para sangue, medo e Caos, ciano para tecnologia.</p>';
+      if (!ks.length) h += '<p class="rt-hint">Os ícones ainda estão carregando; abra esta página de novo em instantes.</p>';
+      grupos.forEach(([g, re]) => {
+        const L = ks.filter((k) => re.test(k)).sort((a, b) => nome(a).localeCompare(nome(b)));
+        if (!L.length) return;
+        h += '<h5>' + g + ' <small>(' + L.length + ')</small></h5><div class="rt-wk-icones">' + L.map((k) => '<div class="rt-wk-ic"><img src="' + I[k] + '" alt=""><span>' + rtEsc(nome(k)) + '</span></div>').join('') + '</div>';
+      });
+      add(R, 'efeitos-icones', '✨ Efeitos no tabuleiro e ícones', 'Habilidades sem dano: efeito grande no tabuleiro com o ícone de cada uma', h, 'efeito efeitos tabuleiro icone icones habilidade buff cura cena animacao');
+    } catch (e) { console.error('wiki ícones', e); }
+  };
+}
+try { RT_NOVIDADES.unshift(['🎨 Ícones dos efeitos', '95 habilidades sem dano (dos jogadores, poderes psíquicos, itens e inimigos) ganharam ícone pintado próprio no efeito do tabuleiro e na etiqueta com o nome da habilidade. A Wiki tem a página ✨ Efeitos no tabuleiro e ícones com todos eles.']); } catch (e) {}
 
 rtInit();
 recalc();
@@ -79904,6 +80068,13 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 .rt-olho-btn{ display:inline-flex !important; align-items:center; justify-content:center; color:#8a8070; }
 .rt-olho-btn.on{ color:#3dff72; border-color:#3dff72 !important; box-shadow:0 0 8px rgba(61,255,114,.45); }
 .rt-olho-btn svg{ display:block; }
+/* ===== v11.3: ícones pintados ===== */
+.rt-tfx.icone.img img{ width:calc(var(--s) * 1.25); height:calc(var(--s) * 1.25); display:block; filter:drop-shadow(0 0 10px var(--c, #ffd36b)) drop-shadow(0 4px 6px rgba(0,0,0,.8)); }
+.rt-tfx.icone.img{ filter:none; }
+.rt-tfx.nome img{ width:26px; height:26px; vertical-align:middle; margin:-6px 6px -6px -6px; }
+.rt-wk-icones{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; margin:6px 0 12px; }
+.rt-wk-ic{ display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; font:600 11px/1.2 Roboto, Arial, sans-serif; }
+.rt-wk-ic img{ width:64px; height:64px; filter:drop-shadow(0 2px 4px rgba(0,0,0,.7)); }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
