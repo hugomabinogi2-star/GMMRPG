@@ -65718,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "11.3";
+const RT_VERSAO_APP = "11.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -78840,6 +78840,169 @@ let RT_TFX_VAL = null;
   };
 }
 try { RT_NOVIDADES.unshift(['🎨 Ícones dos efeitos', '95 habilidades sem dano (dos jogadores, poderes psíquicos, itens e inimigos) ganharam ícone pintado próprio no efeito do tabuleiro e na etiqueta com o nome da habilidade. A Wiki tem a página ✨ Efeitos no tabuleiro e ícones com todos eles.']); } catch (e) {}
+
+/* ===== v11.4: linha de tiro de verdade — ninguém ataca através de barreira 100%; barreira 50% no caminho reduz o acerto ===== */
+
+// casas que o segmento reto entre os centros de duas casas atravessa (com as quinas tratadas à parte)
+function rtTracoCasas(r0, c0, r1, c1) {
+  const out = { casas: [], quinas: [] };
+  const dr = r1 - r0, dc = c1 - c0;
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(dr), Math.abs(dc)) * 16));
+  const vistos = new Set(), qv = new Set();
+  const eps = 0.035;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const y = r0 + 0.5 + dr * t, x = c0 + 0.5 + dc * t;
+    const fy = y - Math.floor(y), fx = x - Math.floor(x);
+    const ny = fy < eps || fy > 1 - eps, nx = fx < eps || fx > 1 - eps;
+    if (ny && nx && dr !== 0 && dc !== 0) {
+      // passando exatamente pela quina: só fecha se as duas casas do lado forem barreira
+      const Y = Math.round(y), X = Math.round(x), k = Y + '_' + X;
+      if (!qv.has(k)) { qv.add(k); out.quinas.push(Math.sign(dr) === Math.sign(dc) ? [[Y - 1, X], [Y, X - 1]] : [[Y - 1, X - 1], [Y, X]]); }
+      continue;
+    }
+    const r = Math.floor(y), c = Math.floor(x), k = r + '_' + c;
+    if (!vistos.has(k)) { vistos.add(k); out.casas.push([r, c]); }
+  }
+  return out;
+}
+function rtCasaObst(r, c) {
+  try { const o = rtTokenPool()[rtBoardKeyOf(r, c)]; return o && isBlockKind(o.kind) ? o : null; } catch (e) { return null; }
+}
+// linha entre duas áreas (pegadas das peças): bloqueada? cobertura parcial no caminho?
+function rtLinhaEntre(FA, FB, ids) {
+  const dentro = (F, r, c) => r >= F.r0 && r <= F.r1 && c >= F.c0 && c <= F.c1;
+  const perto = (F, r, c) => Math.max(0, F.r0 - r, r - F.r1) <= 1 && Math.max(0, F.c0 - c, c - F.c1) <= 1;
+  const testa = (a, b) => {
+    const T = rtTracoCasas(a.r, a.c, b.r, b.c);
+    let parcial = false;
+    for (const [r, c] of T.casas) {
+      if (dentro(FA, r, c) || dentro(FB, r, c)) continue;
+      const o = rtCasaObst(r, c); if (!o || (ids && ids.has(o.id))) continue;
+      if (RT_COB_PARCIAL.has(o.kind)) { if (!perto(FA, r, c)) parcial = true; }   // a mureta colada em quem atira não atrapalha
+      else return { bloqueada: true };
+    }
+    for (const [p, q] of T.quinas) {
+      const op = rtCasaObst(p[0], p[1]), oq = rtCasaObst(q[0], q[1]);
+      if (op && oq && !RT_COB_PARCIAL.has(op.kind) && !RT_COB_PARCIAL.has(oq.kind)) return { bloqueada: true };
+    }
+    return { bloqueada: false, parcial };
+  };
+  const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const ca = { r: (FB.r0 + FB.r1) / 2, c: (FB.c0 + FB.c1) / 2 }, cb = { r: (FA.r0 + FA.r1) / 2, c: (FA.c0 + FA.c1) / 2 };
+  const a0 = { r: Math.round(cl(ca.r, FA.r0, FA.r1)), c: Math.round(cl(ca.c, FA.c0, FA.c1)) };
+  const b0 = { r: Math.round(cl(cb.r, FB.r0, FB.r1)), c: Math.round(cl(cb.c, FB.c0, FB.c1)) };
+  let best = testa(a0, b0);
+  if (!best.bloqueada && !best.parcial) return best;
+  // peças grandes: vale qualquer casa delas que tenha linha livre
+  if ((FA.r1 - FA.r0) + (FA.c1 - FA.c0) + (FB.r1 - FB.r0) + (FB.c1 - FB.c0) > 0) {
+    for (let r = FA.r0; r <= FA.r1; r++) for (let c = FA.c0; c <= FA.c1; c++)
+      for (let R = FB.r0; R <= FB.r1; R++) for (let C = FB.c0; C <= FB.c1; C++) {
+        const x = testa({ r, c }, { r: R, c: C });
+        if (!x.bloqueada && (best.bloqueada || (!x.parcial && best.parcial))) best = x;
+        if (!best.bloqueada && !best.parcial) return best;
+      }
+  }
+  return best;
+}
+function rtLinhaTiro(att, tgt, r, c) {
+  const FA = r != null ? rtFp(att, r, c) : rtFp(att), FB = rtFp(tgt);
+  if (!FA || !FB) return { bloqueada: false, parcial: false };
+  return rtLinhaEntre(FA, FB, new Set([att.id, tgt.id]));
+}
+
+// cobertura de qualquer ataque (jogador, reforço, inimigo): 100% no caminho = sem ataque; 50% no caminho = cobertura
+rtCoverFor = function (att, tgt) {
+  const out = { pct: 0, bloqueada: false };
+  try {
+    if (!resolveCombatData(att) || !resolveCombatData(tgt) || att.id === tgt.id) return out;
+    const L = rtLinhaTiro(att, tgt);
+    if (L.bloqueada) { out.bloqueada = true; out.pct = 100; }
+    else if (L.parcial) out.pct = 50;
+  } catch (e) { console.error('linha de tiro', e); }
+  return out;
+};
+rtAiCobertura = function (r0, c0, alvo) {
+  try {
+    const t = rtTokenById(RT_AI_RODANDO) || null;
+    const FA = t ? rtFp(t, r0, c0) : { r0, c0, r1: r0, c1: c0 }, FB = rtFp(alvo);
+    if (!FB) return 100;
+    const L = rtLinhaEntre(FA, FB, new Set([alvo.id, t && t.id].filter(Boolean)));
+    return L.bloqueada ? 100 : L.parcial ? 50 : 0;
+  } catch (e) { return 0; }
+};
+// corpo a corpo também precisa de linha (não golpeia pela quina de duas paredes)
+{
+  const f = rtAttackBlockReason;
+  rtAttackBlockReason = function (att, tgt, w, opts) {
+    const r = f.apply(this, arguments);
+    if (r) return r;
+    try {
+      if (att && tgt && att.id !== tgt.id && w && !(opts && opts.skipCover) && rtLinhaTiro(att, tgt).bloqueada)
+        return 'Sem linha de ataque: uma barreira de cobertura total (100%) está entre você e o alvo.';
+    } catch (e) {}
+    return r;
+  };
+}
+// visão das peças automáticas: a mesma linha reta (sem atravessar barreira 100%)
+{
+  const f = rtAiVe;
+  rtAiVe = function (tok, alvo) {
+    if (!f.apply(this, arguments)) return false;
+    try { return !rtLinhaTiro(tok, alvo).bloqueada; } catch (e) { return true; }
+  };
+}
+// habilidades e supremas contra inimigos: também precisam de linha
+function rtSemLinha(att, tgt) {
+  try {
+    if (!att || !tgt || att.id === tgt.id) return '';
+    const la = rtSideOf(att), lt = rtSideOf(tgt);
+    if (!la || !lt || la === lt) return '';
+    return rtLinhaTiro(att, tgt).bloqueada ? 'Sem linha de visão: há uma barreira de cobertura total (100%) entre você e o alvo.' : '';
+  } catch (e) { return ''; }
+}
+{
+  const f = rtAbilityTargetReason;
+  rtAbilityTargetReason = function (key, att, tgt) { return f.apply(this, arguments) || rtSemLinha(att, tgt); };
+}
+{
+  const f = rtUltReason;
+  rtUltReason = function (att, modo, archId, tgt) { return f.apply(this, arguments) || rtSemLinha(att, tgt); };
+}
+// a IA não escolhe atacar de uma casa de onde não teria linha
+{
+  const f = rtAiPlanos;
+  rtAiPlanos = function (tok) {
+    const P = f.apply(this, arguments);
+    try {
+      if (!Array.isArray(P)) return P;
+      return P.filter((p) => !(p && p.alvo && p.no && rtLinhaTiro(tok, p.alvo, p.no.r, p.no.c).bloqueada));
+    } catch (e) { return P; }
+  };
+}
+
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (it.id !== 'cobertura' || typeof it.html !== 'string') return;
+        it.html = '<p><b>Linha de ataque:</b> para atacar (tiro, golpe corpo a corpo, habilidade ou poder contra um inimigo), quem ataca precisa de uma <b>linha reta</b> até o alvo, do centro da sua casa até o centro da casa do alvo. Vale para jogadores, reforços, pets e inimigos, e é uma conta à parte do campo de visão.</p>'
+          + '<ul><li><b>Barreira 100%</b> (e porta, rocha, pedra de gelo) em qualquer casa que a linha atravessa: <b>não há ataque</b>. A linha também não passa pela fresta entre duas barreiras 100% que se tocam na diagonal (quina).</li>'
+          + '<li><b>Barreira 50%</b> em qualquer casa que a linha atravessa: o ataque acontece, mas com <b>cobertura</b> (cada tiro que acerta tem 50% de chance de parar nela). A mureta colada em quem atira não atrapalha (ele atira por cima dela).</li>'
+          + '<li>Habilidades que mexem com cobertura continuam valendo: <b>Mirar!</b> ignora a cobertura parcial, <b>Ataque Preciso</b> e os talentos de cobertura reduzem ou aumentam a chance; corpo a corpo e jato de chamas ignoram a parcial.</li>'
+          + '<li>Peças grandes: vale qualquer casa delas que tenha linha livre.</li>'
+          + '<li>As barreiras ficam invisíveis para os jogadores (servem para as paredes e muretas desenhadas no mapa). Só bloqueia o que estiver pintado como barreira: parede só desenhada no fundo, sem barreira em cima, não bloqueia.</li></ul>';
+      }));
+    } catch (e) {}
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['🧱 Linha de ataque', 'Ninguém (jogador, reforço, pet ou inimigo) ataca através de barreira 100%: a linha reta entre quem ataca e o alvo não pode atravessar nenhuma casa com barreira 100%, nem a quina entre duas delas. Barreira 50% em qualquer ponto do caminho dá cobertura ao alvo (a mureta colada em quem atira não conta). Vale para tiros, golpes, habilidades e poderes contra inimigos, e a IA não escolhe mais atacar de onde não teria linha.']
+  );
+} catch (e) {}
 
 rtInit();
 recalc();
