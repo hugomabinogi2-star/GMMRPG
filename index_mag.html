@@ -5997,6 +5997,7 @@ html.rt-arrastando, html.rt-arrastando *{ cursor:grabbing !important; user-selec
           <button type="button" class="board-menu-tab" data-panel="boardPanelPvp">⚔️ PVP</button>
           <button type="button" class="board-menu-tab" id="rtBestBtn" data-panel="">📚 BESTIÁRIO</button>
           <button type="button" class="board-menu-tab" id="rtAliBtn" data-panel="">🦅 REFORÇOS</button>
+          <button type="button" class="board-menu-tab" id="rtAliEspBtn" data-panel="">⭐ REFORÇOS ESPECIAIS</button>
           <button type="button" class="board-menu-tab" id="rtEncBtn" data-panel="" title="Montar um encontro pela dificuldade e pelo nível do grupo">⚔️ ENCONTRO</button>
           <button type="button" class="board-menu-tab" data-panel="rtPanelGlob">🌐 EFEITOS GLOBAIS</button>
           <button type="button" class="board-menu-tab" id="rtExpZerar" data-panel="" title="Cobre de novo com névoa tudo o que os jogadores já exploraram">🌫️ REFAZER NÉVOA</button>
@@ -65718,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "11.4";
+const RT_VERSAO_APP = "11.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -79004,6 +79005,77 @@ try {
   );
 } catch (e) {}
 
+/* ===== v11.5: reforços do Adeptus Mechanicus e aba REFORÇOS ESPECIAIS (vazia por enquanto) ===== */
+
+RT_AFAC.mechanicus = {
+  pt: "Adeptus Mechanicus", icon: "⚙️", cor: "#8e1b12",
+  vert: { marte: { pt: "Adeptus Mechanicus", cor: "#a8261a", sim: "cog", ch: { INT: 10 }, tr: ["maquina"], desc: "Os servos do Omnissiah: Skitarii de Marte, tecnossacerdotes e máquinas de guerra abençoadas. Mais metal do que carne, imunes a sangramento, toxina e medo." } },
+  uni: {
+    ranger: { pt: "Ranger Skitarii", emoji: "🎯", papel: "tropa", ch: RT_CH0({ WS: 30, BS: 42, STR: 32, TGH: 36, AGI: 34, INT: 34, PER: 42, WP: 35, FEL: 15 }), fer: 14, arm: 40, defl: 1, esq: 8, apa: 12,
+      armas: [CW("Rifle Galvânico", "distancia", 9, 14, 20, { alc: 16, fam: "solido" }), "faca"] },
+    vanguarda: { pt: "Vanguarda Skitarii", emoji: "☢️", papel: "tropa", ch: RT_CH0({ WS: 32, BS: 38, STR: 32, TGH: 38, AGI: 34, INT: 32, PER: 36, WP: 35, FEL: 15 }), fer: 14, arm: 40, defl: 1, esq: 8, apa: 12,
+      armas: [CW("Carabina de Rádio", "distancia", 7, 11, 10, { alc: 10, cad: 3, modos: ["unico", "rajada"], fam: "solido" }), "faca"], tr: ["toxico"] },
+    ruststalker: { pt: "Sicariano Ruststalker", emoji: "🗡️", papel: "elite", ch: RT_CH0({ WS: 48, BS: 25, STR: 38, TGH: 38, AGI: 46, INT: 34, PER: 38, WP: 38, FEL: 12 }), fer: 18, arm: 45, defl: 2, esq: 20, apa: 30,
+      armas: [CW("Lâmina Transônica", "cac", 12, 18, 30, { arma: "espada" }), CW("Navalha Transônica", "cac", 8, 12, 25, { arma: "faca" })] },
+    eletrossacerdote: { pt: "Eletrossacerdote Corpuscarii", emoji: "⚡", papel: "elite", ch: RT_CH0({ WS: 40, BS: 30, STR: 35, TGH: 36, AGI: 32, INT: 40, PER: 34, WP: 50, FEL: 18 }), fer: 17, arm: 25, defl: 1, esq: 10, apa: 20,
+      armas: [CW("Bastão Eletroestático", "cac", 10, 16, 20, { arma: "martelo" })], eab: ["arco_tesla"], tr: ["sem_medo"] },
+    kataphron: { pt: "Destruidor Kataphron", emoji: "🔥", papel: "elite", ch: RT_CH0({ WS: 30, BS: 40, STR: 45, TGH: 48, AGI: 18, INT: 20, PER: 30, WP: 40, FEL: 0 }), fer: 26, arm: 55, defl: 3, esq: 0, apa: 8,
+      armas: [CW("Canhão de Plasma Pesado", "distancia", 16, 24, 45, { alc: 14, maos: 2, fam: "plasma", modos: ["unico", "sobrecarga"] }), CW("Lança-Chamas Cognis", "distancia", 8, 12, 15, { alc: 4, fam: "chama", modos: ["chama"] })], tr: ["sem_medo"] },
+    enginseer: { pt: "Tecnossacerdote Enginseer", emoji: "🔧", papel: "elite", ch: RT_CH0({ WS: 38, BS: 35, STR: 36, TGH: 40, AGI: 28, INT: 50, PER: 40, WP: 45, FEL: 20 }), fer: 18, arm: 45, defl: 2, esq: 6, apa: 22,
+      armas: [CW("Machado Omnissiano", "cac", 12, 18, 30, { arma: "machado", maos: 2 }), "laspistola"], eab: ["escudo_fase"] },
+    dominus: { pt: "Tecnossacerdote Dominus", emoji: "👑", papel: "chefe", ch: RT_CH0({ WS: 42, BS: 50, STR: 40, TGH: 45, AGI: 30, INT: 60, PER: 50, WP: 58, FEL: 30 }), fer: 28, arm: 55, defl: 3, esq: 8, apa: 30,
+      armas: [CW("Pistola de Erradicação", "distancia", 14, 22, 40, { alc: 10, fam: "plasma" }), CW("Machado Omnissiano", "cac", 12, 18, 30, { arma: "machado", maos: 2 })], eab: ["escudo_fase", "arco_tesla"], tr: ["sem_medo"] },
+    coorte: { pt: "Coorte Skitarii", emoji: "👥", papel: "horda", ch: RT_CH0({ WS: 28, BS: 36, STR: 30, TGH: 34, AGI: 30, INT: 30, PER: 34, WP: 32, FEL: 12 }), fer: 11, arm: 35, esq: 4, apa: 10,
+      armas: [CW("Rifle Galvânico", "distancia", 9, 14, 20, { alc: 16, fam: "solido" })] },
+    tanque: rtVei("Onager Dunecrawler", "🕷️", [CW("Canhão de Erradicação", "distancia", 24, 36, 50, { alc: 16, maos: 2, fam: "plasma" }), CW("Metralhadora Pesada Cognis", "distancia", 8, 12, 15, { alc: 12, cad: 3, modos: ["unico", "rajada"] })], { fer: 56, arm: 62 }),
+  },
+};
+try { Object.assign(RT_AI_PERFIL, { mechanicus: { cac: .9, cobertura: 1.2, fraco: 1.1 }, marte: { cac: .9, cobertura: 1.2, fraco: 1.1 } }); } catch (e) {}
+try { RT_PX_PAL["mechanicus:marte"] = { a: "#8e1b12", b: "#c9a24a", c: "#2a2420", luz: "#6ad0ff" }; } catch (e) {}
+Object.assign(RT_PROMPT_UNI, {
+  "mechanicus:ranger": "an Adeptus Mechanicus Skitarii Ranger: hooded red robe over bronze augmetic body, glowing green goggle lenses, breathing tubes, long galvanic rifle",
+  "mechanicus:vanguarda": "an Adeptus Mechanicus Skitarii Vanguard: hooded red robe, sickly green radioactive glow on the armour, rebreather mask, short radium carbine",
+  "mechanicus:ruststalker": "an Adeptus Mechanicus Sicarian Ruststalker: tall thin cyborg with long reverse-jointed metal legs, red and bronze armour, a transonic blade and a transonic razor claw",
+  "mechanicus:eletrossacerdote": "an Adeptus Mechanicus Corpuscarii Electro-Priest: fanatic in a hooded red robe with a cog symbol, bare chest covered in electoos, holding an electrostatic staff, crackling blue lightning all around",
+  "mechanicus:kataphron": "an Adeptus Mechanicus Kataphron Destroyer: half-man half-machine servitor on heavy tank tracks, red and bronze, a big heavy plasma culverin arm and a cognis flamer",
+  "mechanicus:enginseer": "an Adeptus Mechanicus Tech-Priest Enginseer: hooded red robe, mechanical servo-arm over the shoulder, glowing optics, omnissian axe and laspistol",
+  "mechanicus:dominus": "an Adeptus Mechanicus Tech-Priest Dominus: tall imposing priest in an ornate red robe with gold cogs, many mechadendrite tentacles, glowing visor, volkite-like eradication pistol and an omnissian axe",
+  "mechanicus:coorte": "a group of three small Adeptus Mechanicus Skitarii soldiers in hooded red robes with galvanic rifles",
+  "mechanicus:tanque": "an Adeptus Mechanicus Onager Dunecrawler: four-legged walking war machine in red and bronze with a huge eradication beamer cannon on top and a heavy stubber, side view",
+});
+try { RT_SIM_PATH.cog = RT_SIM_PATH.cog || '<circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="8"/><g fill="#fff">' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<rect x="45" y="18" width="10" height="14" transform="rotate(' + a + ' 50 50)"/>').join('') + '</g><circle cx="50" cy="50" r="6" fill="#fff"/>'; } catch (e) {}
+
+/* ---------- aba REFORÇOS ESPECIAIS (o conteúdo vem depois) ---------- */
+try {
+  const c = RT_MM_CATS.find((x) => x.k === 'inimigos');
+  if (c && !c.tabs.includes('#rtAliEspBtn')) c.tabs.splice(c.tabs.indexOf('#rtAliBtn') + 1, 0, '#rtAliEspBtn');
+  RT_MM_DESC.rtAliEspBtn = 'Reforços especiais (em preparação).';
+} catch (e) {}
+function rtAliEspAbrir() {
+  if (currentRole !== 'mestre') return;
+  let m = document.getElementById('rtAliEsp');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'rtAliEsp'; m.className = 'rt-best-modal rt-aliesp';
+    m.innerHTML = '<div class="rt-aliesp-caixa"><div class="rt-aliesp-cab"><b>⭐ REFORÇOS ESPECIAIS</b><button type="button" class="rt-btn" data-x>✕</button></div><div class="rt-aliesp-corpo"><p>Em preparação.</p></div></div>';
+    m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) m.hidden = true; });
+    document.body.appendChild(m);
+  }
+  m.hidden = false;
+}
+rtTique(() => {
+  try {
+    const b = document.getElementById('rtAliEspBtn');
+    if (b && !b.dataset.ok) { b.dataset.ok = '1'; b.addEventListener('click', rtAliEspAbrir); }
+  } catch (e) {}
+}, 700);
+
+try {
+  RT_NOVIDADES.unshift(
+    ['⚙️ Reforços do Adeptus Mechanicus', 'Nova facção de reforços: Ranger e Vanguarda Skitarii, Sicariano Ruststalker, Eletrossacerdote Corpuscarii (Arco Tesla), Destruidor Kataphron, Tecnossacerdote Enginseer (Escudo de Fase), Tecnossacerdote Dominus (chefe), Coorte Skitarii (horda) e o Onager Dunecrawler (veículo 4×4). Todos são Máquina: imunes a sangramento, toxina, intimidação e frenesi.'],
+    ['⭐ Reforços especiais', 'Nova aba no Arsenal do Mestre, ao lado de REFORÇOS (o conteúdo vem numa próxima versão).']
+  );
+} catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -80238,6 +80310,12 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 .rt-wk-icones{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; margin:6px 0 12px; }
 .rt-wk-ic{ display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; font:600 11px/1.2 Roboto, Arial, sans-serif; }
 .rt-wk-ic img{ width:64px; height:64px; filter:drop-shadow(0 2px 4px rgba(0,0,0,.7)); }
+/* ===== v11.5: reforços especiais ===== */
+.rt-aliesp{ display:flex; align-items:center; justify-content:center; }
+.rt-aliesp-caixa{ width:min(560px, 94vw); background:linear-gradient(#1c140e,#120c08); border:1px solid #c9a24a; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.8); color:#ecd9b4; overflow:hidden; }
+.rt-aliesp-cab{ display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:linear-gradient(90deg,#4a3a10,#1c140e); border-bottom:1px solid #c9a24a; }
+.rt-aliesp-cab b{ font:800 16px Cinzel, Georgia, serif; letter-spacing:.12em; color:#ffd36b; }
+.rt-aliesp-corpo{ padding:24px 16px; text-align:center; color:#bfa77c; font-style:italic; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
