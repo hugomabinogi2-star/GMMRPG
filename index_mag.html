@@ -65718,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "10.7";
+const RT_VERSAO_APP = "10.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -78072,21 +78072,36 @@ function rtHopTranslate(tr) {
             P = []; for (let i = 0; i <= n; i++) P.push([pts[0][0] + (pts[1][0] - pts[0][0]) * i / n, pts[0][1] + (pts[1][1] - pts[0][1]) * i / n]);
           }
           const n = P.length - 1;
-          const h = Math.max(4, Math.min(14, cel * 0.22));
+          const h = Math.max(7, Math.min(24, cel * 0.38));          // altura do pulinho
           const out = [];
-          let lado = Math.random() < 0.5 ? 1 : -1;
           for (let i = 0; i < n; i++) {
             const a = P[i], b = P[i + 1];
-            out.push({ offset: i / n, transform: `translate(${a[0]}px, ${a[1]}px) rotate(0deg)`, easing: 'cubic-bezier(.3,.6,.5,1)' });
-            out.push({ offset: (i + 0.5) / n, transform: `translate(${(a[0] + b[0]) / 2}px, ${(a[1] + b[1]) / 2 - h}px) rotate(${lado * 7}deg)`, easing: 'cubic-bezier(.5,0,.7,.4)' });
-            lado = -lado;
+            const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+            out.push({ offset: i / n, transform: `translate(${a[0]}px, ${a[1]}px) scale(1.06, .92)`, easing: 'cubic-bezier(.2,.7,.4,1)' });
+            out.push({ offset: (i + 0.12) / n, transform: `translate(${a[0] + (b[0] - a[0]) * .1}px, ${a[1] + (b[1] - a[1]) * .1 - h * .35}px) scale(.95, 1.07)`, easing: 'cubic-bezier(.2,.6,.4,1)' });
+            out.push({ offset: (i + 0.5) / n, transform: `translate(${mx}px, ${my - h}px) scale(.97, 1.04)`, easing: 'cubic-bezier(.6,0,.8,.5)' });
+            out.push({ offset: (i + 0.9) / n, transform: `translate(${b[0]}px, ${b[1]}px) scale(1.1, .88)`, easing: 'ease-out' });
           }
-          out.push({ offset: 1, transform: `translate(${P[n][0]}px, ${P[n][1]}px) rotate(0deg)` });
-          const o2 = Object.assign({}, typeof opt === 'object' ? opt : { duration: dur }, { easing: 'linear', duration: Math.max(dur, n * 170) });
+          out.push({ offset: 1, transform: `translate(${P[n][0]}px, ${P[n][1]}px) scale(1, 1)` });
+          const o2 = Object.assign({}, typeof opt === 'object' ? opt : { duration: dur }, { easing: 'linear', duration: Math.max(dur, n * 230) });
           const velho = this.style.transformOrigin;
-          this.style.transformOrigin = '50% 85%';
+          this.style.transformOrigin = '50% 90%';
           const an = anim0.call(this, out, o2);
           const el = this;
+          // balanço do avatar: inclina para um lado e para o outro a cada passo
+          try {
+            const fig = el.querySelector(':scope > .rt-boneco-img') || el;
+            const rot = []; let lado = Math.random() < 0.5 ? 1 : -1;
+            for (let i = 0; i < n; i++) {
+              rot.push({ offset: i / n, rotate: `${-lado * 4}deg` });
+              rot.push({ offset: (i + 0.5) / n, rotate: `${lado * 11}deg` });
+              lado = -lado;
+            }
+            rot[0].rotate = '0deg';
+            rot.push({ offset: 1, rotate: '0deg' });
+            if (fig !== el) fig.style.transformOrigin = '50% 100%';
+            anim0.call(fig, rot, { duration: o2.duration, easing: 'ease-in-out' });
+          } catch (e) {}
           const volta = () => { el.style.transformOrigin = velho; };
           an.addEventListener('finish', volta); an.addEventListener('cancel', volta);
           try { if (typeof RT_MOV_FIM !== 'undefined') RT_MOV_FIM = Math.max(RT_MOV_FIM, Date.now() + o2.duration + 150); } catch (e) {}
@@ -78133,7 +78148,7 @@ try {
   RT_NOVIDADES.unshift(
     ['👥 Visão compartilhada mútua', 'Os jogadores continuam vendo o que os outros jogadores veem. Aliados e reforços só compartilham a visão quando um jogador e eles estão no campo de visão um do outro; saiu da vista, para de compartilhar.'],
     ['🎯 Efeitos só no campo de visão', 'Habilidades que afetariam o mapa inteiro (aliados ou inimigos), ultimates, habilidades dos inimigos e talentos que dão bônus a todos os aliados só alcançam o que está no campo de visão de quem usa mais a visão compartilhada do grupo dele.'],
-    ['♟️ Peças pulando', 'Ao andar, as miniaturas dão pulinhos baixos casa a casa, balançando de um lado para o outro, como alguém movendo a peça no tabuleiro.'],
+    ['♟️ Peças pulando', 'Ao andar, as miniaturas dão pulinhos casa a casa (amassando de leve ao pousar), com o avatar balançando de um lado para o outro, como alguém movendo a peça no tabuleiro.'],
     ['👁️ Inimigo aparece no caminho', 'Um inimigo que entra na visão dos jogadores durante o movimento aparece na primeira casa visível do caminho e anda o resto até a posição final.']
   );
 } catch (e) {}
@@ -78253,6 +78268,213 @@ try {
   RT_NOVIDADES.unshift(
     ['❤️ Vida travada na ficha', 'Ninguém (nem o mestre) aumenta ou diminui a vida pela ficha: os botões − e + saíram e o valor não pode ser digitado. A vida só muda com o dano sofrido e com itens de cura.'],
     ['⚕️ Restaurar vida', 'O Hospital ganhou RESTAURAR VIDA: grátis, enche toda a vida do personagem (fora de combate).']
+  );
+} catch (e) {}
+
+/* ===== v10.8: kit de primeiros socorros pela Medicina, habilidades sem dano com efeito grande no tabuleiro (sem cena) ===== */
+
+/* ---------- kit: cura (20 + Medicina de quem usa)% da vida máxima do alvo ---------- */
+function rtKitPct(att) { return Math.max(0, Math.min(100, 20 + (parseInt(rtcOrDefault(att).med, 10) || 0))); }
+function rtKitCura(att, tgt) {
+  const hp = rtHpInfo(tgt);
+  let cura = Math.max(1, Math.round((hp.max || 0) * rtKitPct(att) / 100));
+  if (rtTal(tgt, 'field_medic')) cura += rtEffective(tgt).B.TGH;
+  if (rtTal(att, 'salvation') && rtFxOf(tgt).list.some((e) => e.nm && !RT_NEGATIVOS.includes(e.t))) cura += rtEffective(att).B.FEL + rtEffective(tgt).B.TGH;
+  return cura;
+}
+rtUseKit = function (att, tgt) {
+  RT_CENA_AFET = new Set();
+  const entry = currentTurnEntry();
+  const hp0 = rtHpInfo(tgt);
+  const cura = rtKitCura(att, tgt);
+  const real = Math.max(0, Math.min(cura, (hp0.max || 0) - (hp0.vida || 0)));
+  const inp = getLockedItemQtyInput(RT_KIT);
+  if (inp) inp.value = Math.max(0, (parseFloat(inp.value) || 0) - 1);
+  if (real > 0) applyCombatVitalDelta(tgt, 'vida', real);
+  rtStat(att, 'cu', real);
+  rtTalCurou(att, tgt, real);
+  {
+    const zz = rtZoneAt(tgt);
+    const gsr = zz && zz.k === 'rear' ? rtGSWith('respite_zone', rtSideOf(tgt))[0] : null;
+    if (gsr) {
+      const ex = 5 + rtB(gsr, 'INT') + rtB(gsr, 'FEL');
+      applyCombatVitalDelta(tgt, 'vida', ex);
+      rtGrantTemp(tgt, ex);
+      postToDiscord(`⛺ Zona de Descanso: ${tokenTooltipText(tgt)} +${ex} ferimentos e +${ex} temporários.`, null);
+    }
+  }
+  rtSpendAp(rtKitCost(att));
+  recalc();
+  const nomeA = tokenTooltipText(att), nomeT = tokenTooltipText(tgt);
+  return rtPlayAndBroadcast(att, tgt, {
+    rt: 1, kind: 'buff', icon: '🩹', vfx: 'cura', txt: '+' + real, label: 'KIT DE PRIMEIROS SOCORROS',
+    cura: real, hpAntes: Math.round(hp0.vida || 0), hpMax: Math.round(hp0.max || 0),
+    deidade: (resolveCombatData(att) || {}).deidade || ''
+  }).then(() => {
+    postToDiscord(`🩹 ${nomeA} usa um Kit de primeiros socorros em ${nomeT}: +${real} ferimentos (${rtKitPct(att)}% da vida).`, null);
+    rtAfterAction(entry, nomeA);
+  });
+};
+// textos do kit
+try { RT_INV_CONS.forEach((c) => { if (c.nome === RT_KIT) c.d = '1 PA (pela roda de ações): cura (20 + Medicina de quem usa)% da vida máxima, em você ou num aliado ao lado. Fora de combate, trata uma lesão antiga.'; }); } catch (e) {}
+try { if (typeof RT_FZ_KIT !== 'undefined') RT_FZ_KIT.d = '1 PA (pela roda de ações): cura (20 + Medicina de quem usa)% da vida máxima, em você ou num aliado ao lado. Fora de combate, trata uma lesão antiga.'; } catch (e) {}
+{
+  const f = rtMakeCircle;
+  rtMakeCircle = function (ic, nome, linhas) {
+    try { if (nome === 'Kit de primeiros socorros' && Array.isArray(linhas)) linhas = linhas.map((l) => l === 'Cura 1d10 + Medicina/10' ? 'Cura (20 + Medicina)% da vida' : l); arguments[2] = linhas; } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- quem usa a ação marca se ela tirou vida de alguém (aí ela tem cena) ---------- */
+{
+  const f = rtPlayAndBroadcast;
+  rtPlayAndBroadcast = function (att, tgt, val) {
+    try {
+      if (val && val.rt && val.kind === 'buff' && !val.cdn) {
+        let dano = (val.dano || 0) > 0;
+        if (!dano && RT_CENA_HP0 && RT_CENA_HP0_DE === RT_CENA_AFET) {
+          for (const id in RT_CENA_HP0) { const t = rtTokenById(id); if (t && rtHpInfo(t).vida < RT_CENA_HP0[id][0] - 0.01) { dano = true; break; } }
+        }
+        if (dano) val.cdn = 1;
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- efeito grande no tabuleiro ---------- */
+const RT_TFX_COR = { cura: '#5dff8a', sagrado: '#ffd36b', escudo: '#ffd36b', mira: '#ff5a4a', fogo: '#ff8a2a', tele: '#6ad0ff', tele_escuro: '#b06cff', psi: '#c08aff', bio: '#7dff5a', energia: '#6ad0ff', sangue: '#ff3a3a' };
+function rtTfxCor(val) {
+  const v = String(val.vfx || '');
+  for (const k in RT_TFX_COR) if (v.indexOf(k) === 0) return RT_TFX_COR[k];
+  if (val.psy) return '#c08aff';
+  if (/^\+/.test(String(val.txt || ''))) return '#5dff8a';
+  return '#ffd36b';
+}
+function rtTfxRect(tok) {
+  const g = document.getElementById('liveBoardGrid'); if (!g || !tok) return null;
+  const [sr, sc] = tokenFootprintSize(tok);
+  const c0 = g.querySelector('.board-cell[data-r="' + tok.anchorR + '"][data-c="' + tok.anchorC + '"]');
+  const c1 = g.querySelector('.board-cell[data-r="' + (tok.anchorR + sr - 1) + '"][data-c="' + (tok.anchorC + sc - 1) + '"]') || c0;
+  if (!c0) return null;
+  const a = c0.getBoundingClientRect(), b = c1.getBoundingClientRect();
+  if (!a.width) return null;
+  return { x: (a.left + b.right) / 2, y: (a.top + b.bottom) / 2, s: Math.max(b.right - a.left, b.bottom - a.top) };
+}
+function rtTfxEl(cls, css, ms, html) {
+  const e = document.createElement('div');
+  e.className = 'rt-tfx ' + cls;
+  Object.entries(css || {}).forEach(([k, v]) => { if (k.indexOf('--') === 0) e.style.setProperty(k, v); else e.style[k] = v; });
+  if (html) e.innerHTML = html;
+  document.body.appendChild(e);
+  setTimeout(() => e.remove(), ms);
+  return e;
+}
+function rtTfxNoAlvo(R, cor, val, atraso, cura) {
+  const s = Math.max(34, R.s);
+  setTimeout(() => {
+    rtTfxEl('pilar', { left: R.x + 'px', top: R.y + 'px', '--s': s + 'px', '--c': cor }, 1500);
+    rtTfxEl('onda', { left: R.x + 'px', top: R.y + 'px', '--s': s + 'px', '--c': cor }, 1300);
+    rtTfxEl('onda o2', { left: R.x + 'px', top: R.y + 'px', '--s': s + 'px', '--c': cor }, 1500);
+    rtTfxEl('runa', { left: R.x + 'px', top: R.y + 'px', '--s': (s * 2.2) + 'px', '--c': cor }, 1500);
+    let p = '';
+    for (let i = 0; i < 22; i++) {
+      const ang = Math.random() * Math.PI * 2, d = s * (0.9 + Math.random() * 1.4);
+      p += '<i style="--dx:' + (Math.cos(ang) * d).toFixed(0) + 'px;--dy:' + (Math.sin(ang) * d - s * .6).toFixed(0) + 'px;--d:' + (Math.random() * 250).toFixed(0) + 'ms;--z:' + (3 + Math.random() * 5).toFixed(1) + 'px"></i>';
+    }
+    rtTfxEl('faiscas', { left: R.x + 'px', top: R.y + 'px', '--c': cor }, 1600, p);
+    rtTfxEl('icone', { left: R.x + 'px', top: (R.y - s * .2) + 'px', '--s': s + 'px' }, 1600, rtEsc(val.icon || '✦'));
+    if (val.txt) rtTfxEl('texto', { left: R.x + 'px', top: (R.y - s * .75) + 'px', '--c': cor, '--s': s + 'px' }, 1900, rtEsc(String(val.txt)));
+    if (cura) {
+      const w = Math.max(56, s * 1.3);
+      const b = rtTfxEl('vida', { left: R.x + 'px', top: (R.y + s * .62) + 'px', width: w + 'px' }, 2200,
+        '<i style="width:' + cura.de + '%"></i><span>' + cura.v0 + ' → ' + cura.v1 + '</span>');
+      const i = b.querySelector('i');
+      setTimeout(() => { i.style.width = cura.para + '%'; }, 120);
+    }
+  }, atraso);
+}
+function rtTfxFeixe(A, B, cor) {
+  const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy); if (L < 8) return;
+  rtTfxEl('feixe', { left: A.x + 'px', top: A.y + 'px', width: L + 'px', transform: 'rotate(' + Math.atan2(dy, dx) + 'rad)', '--c': cor }, 900);
+}
+function rtFxTabuleiro(aA, tA, val) {
+  return new Promise((res) => {
+    try {
+      const att = aA ? rtCenaTokEm(aA) : null;
+      let alvos = [];
+      const t0 = tA ? rtCenaTokEm(tA) : null; if (t0) alvos.push(t0);
+      (val.alvos || []).forEach((id) => { const t = rtTokenById(id) || (typeof RT_TOKCACHE !== 'undefined' && RT_TOKCACHE.get(id)); if (t && !alvos.some((x) => x.id === t.id)) alvos.push(t); });
+      if (!alvos.length && att) alvos.push(att);
+      const ve = (t) => { try { return currentRole === 'mestre' || rtCenaVisivel(t); } catch (e) { return true; } };
+      alvos = alvos.filter(ve).slice(0, 8);
+      const attVis = att && ve(att);
+      if (!alvos.length && !attVis) return res();
+      const cor = rtTfxCor(val);
+      try { rtSom(val.vfx === 'cura' || /^\+/.test(String(val.txt || '')) ? 'cura' : val.psy ? 'psi' : String(val.vfx || '').indexOf('tele') === 0 ? 'tele' : 'sagrado', 0); } catch (e) {}
+      const RA = attVis ? rtTfxRect(att) : null;
+      if (RA) {
+        rtTfxEl('onda conj', { left: RA.x + 'px', top: RA.y + 'px', '--s': Math.max(34, RA.s) + 'px', '--c': cor }, 1000);
+        if (val.label) rtTfxEl('nome', { left: RA.x + 'px', top: (RA.y - Math.max(34, RA.s) * 1.05) + 'px', '--c': cor }, 1700, rtEsc(String(val.label).toUpperCase()));
+      }
+      alvos.forEach((t, i) => {
+        const R = rtTfxRect(t); if (!R) return;
+        if (RA && att && t.id !== att.id) setTimeout(() => rtTfxFeixe(RA, R, cor), 120 + i * 90);
+        let cura = null;
+        const m = /^\+(\d+)/.exec(String(val.txt || ''));
+        if (m && t0 && t.id === t0.id) {
+          const v = +m[1];
+          const hp = rtHpInfo(t);
+          const max = val.hpMax || hp.max || 1;
+          let antes = val.hpAntes != null ? val.hpAntes : (val.hp0 && val.hp0[t.id] ? val.hp0[t.id][0] : Math.max(0, hp.vida - v));
+          const depois = Math.min(max, antes + v);
+          cura = { de: Math.max(0, Math.min(100, 100 * antes / max)), para: Math.max(0, Math.min(100, 100 * depois / max)), v0: Math.round(antes), v1: Math.round(depois) };
+        }
+        rtTfxNoAlvo(R, cor, val, (RA && att && t.id !== att.id ? 280 : 60) + i * 120, cura);
+      });
+      setTimeout(res, (typeof rtCenaMs === 'function' ? rtCenaMs(1300) : 1300) + alvos.length * 60);
+    } catch (e) { console.error('efeito no tabuleiro', e); res(); }
+  });
+}
+// só ataques (e ações que tiram vida) têm cena; o resto vira efeito no tabuleiro, na mesma fila das cenas
+{
+  const f = rtCenaToca;
+  rtCenaToca = function (aA, tA, val) {
+    if (val && val.kind === 'buff' && !val.cdn && !(val.dano > 0)) {
+      const p = RT_CENA_FILA.then(() => rtFxTabuleiro(aA, tA, val)).catch((e) => console.error('efeito no tabuleiro', e));
+      RT_CENA_FILA = p;
+      return p;
+    }
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- wiki ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const KIT = '<p>1 PA, em você ou num aliado ao lado: cura <b>(20 + Medicina de quem usa)% da vida máxima</b> do alvo (ex.: Medicina 35 → 55% da vida). Fora de combate trata 1 lesão antiga. O tabuleiro mostra a barra de vida do alvo subindo.</p>';
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (typeof it.html !== 'string') return;
+        it.html = it.html.split('1d10 + Medicina/10').join('(20 + Medicina)% da vida máxima');
+        if (it.id === 'kit') it.html = KIT;
+        if (it.id === 'fim' && it.html.indexOf('Peças pulando') < 0) {
+          it.html = it.html.replace(/<p><b>🚶 Movimento:<\/b>[\s\S]*?<\/p>/, '<p><b>🚶 Movimento:</b> toda peça que muda de casa vai dando <b>pulinhos casa a casa</b> (amassa de leve ao pousar) com o avatar <b>balançando</b> de um lado para o outro, como uma miniatura movida à mão, com som de passos. A fumaça do "thumf" sai no fim, na casa final. Um inimigo que entra na visão dos jogadores no meio do caminho aparece na primeira casa visível e anda o resto.</p><!-- Peças pulando -->');
+        }
+        if (it.id === 'interface' && it.html.indexOf('Ficha travada') < 0) it.html += '<p><b>❤️ Ficha travada:</b> ninguém (nem o mestre) aumenta ou diminui a vida pela ficha; ela só muda com o dano sofrido e com itens de cura, ou no ⚕️ Hospital (RESTAURAR VIDA é grátis).</p><p><b>🎬 Cenas e efeitos:</b> só ataques (e ações que tiram vida) abrem a cena de combate. Habilidades sem dano direto (curas, bônus, marcas, ordens, alertas, portais) aparecem <b>no tabuleiro</b>: coluna de luz, ondas, runas, faíscas, o ícone e o texto da ação em cima de cada peça afetada, um feixe saindo de quem usou e, nas curas, a barra de vida enchendo.</p><p><b>👁️ Visão:</b> os jogadores sempre veem o que os outros jogadores veem; aliados e reforços só compartilham visão quando um jogador e eles estão no campo de visão um do outro. Habilidades com efeito "no mapa inteiro" só alcançam o campo de visão de quem usa mais a visão compartilhada do grupo. A linha de visão não passa pela fresta entre duas paredes que se tocam na diagonal.</p><!-- Ficha travada -->';
+        if (it.id === 'forja' && it.html.indexOf('10 × o nível do inimigo') < 0) it.html = it.html.replace(/Tropa 4, Patrulha 4[^<]*/, '<b>10 × o nível do inimigo</b>. ');
+      }));
+    } catch (e) { console.error('wiki v10.8', e); }
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['♟️ Andar mais vivo', 'As peças dão pulinhos mais altos casa a casa, amassando ao pousar, com o avatar balançando de um lado para o outro.'],
+    ['✨ Efeitos no tabuleiro', 'Só ataques (e ações que tiram vida) abrem cena. Habilidades sem dano direto viram efeitos grandes no tabuleiro: coluna de luz, ondas, runas, faíscas, ícone e texto em cima de cada peça afetada e um feixe saindo de quem usou.'],
+    ['🩹 Kit pela Medicina', 'O Kit de primeiros socorros cura (20 + Medicina de quem usa)% da vida máxima do alvo, e o tabuleiro mostra a barra de vida subindo.']
   );
 } catch (e) {}
 
@@ -79437,6 +79659,43 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
   .board-token.rt-vez:not(.rt-peca-boneco):not(.rt-brilho) { animation: none !important; box-shadow: 0 0 0 3px #3dff72, 0 0 16px 6px rgba(61,255,114,.85) !important; }
   .board-token.rt-peca-boneco.rt-vez:not(.rt-brilho)::before, .board-token.rt-peca-boneco.rt-vez:not(.rt-brilho) > .rt-boneco-img { animation: none; }
 }
+
+/* ===== v10.8: efeitos de habilidade no tabuleiro ===== */
+.rt-tfx{ position:fixed; z-index:9400; pointer-events:none; transform:translate(-50%,-50%); }
+.rt-tfx.pilar{ width:calc(var(--s) * 1.05); height:calc(var(--s) * 5); transform:translate(-50%,-88%); border-radius:50% 50% 40% 40%;
+  background:linear-gradient(0deg, color-mix(in srgb, var(--c) 85%, white) 0%, color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent 100%);
+  filter:blur(2px); mix-blend-mode:screen; animation:rtTfxPilar 1.5s ease-out forwards; }
+@keyframes rtTfxPilar{ 0%{ opacity:0; transform:translate(-50%,-88%) scaleX(.2) scaleY(.3); } 18%{ opacity:1; transform:translate(-50%,-88%) scaleX(1) scaleY(1); } 70%{ opacity:.85; } 100%{ opacity:0; transform:translate(-50%,-92%) scaleX(.35) scaleY(1.1); } }
+.rt-tfx.onda{ width:var(--s); height:var(--s); border-radius:50%; border:4px solid var(--c); box-shadow:0 0 18px var(--c), inset 0 0 14px var(--c); animation:rtTfxOnda 1.1s ease-out forwards; }
+.rt-tfx.onda.o2{ border-width:2px; animation-delay:.22s; opacity:0; }
+.rt-tfx.onda.conj{ border-style:dashed; animation-duration:.9s; }
+@keyframes rtTfxOnda{ 0%{ opacity:1; transform:translate(-50%,-50%) scale(.3); } 100%{ opacity:0; transform:translate(-50%,-50%) scale(3.4); } }
+.rt-tfx.runa{ width:var(--s); height:var(--s); border-radius:50%;
+  background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 70%, transparent) 0 6deg, transparent 6deg 20deg);
+  -webkit-mask:radial-gradient(circle, transparent 52%, #000 54%, #000 62%, transparent 64%, transparent 72%, #000 74%, #000 77%, transparent 79%);
+          mask:radial-gradient(circle, transparent 52%, #000 54%, #000 62%, transparent 64%, transparent 72%, #000 74%, #000 77%, transparent 79%);
+  filter:drop-shadow(0 0 6px var(--c)); animation:rtTfxRuna 1.5s ease-out forwards; }
+@keyframes rtTfxRuna{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(0deg); } 25%{ opacity:1; } 100%{ opacity:0; transform:translate(-50%,-50%) scale(1.05) rotate(160deg); } }
+.rt-tfx.faiscas{ width:0; height:0; }
+.rt-tfx.faiscas i{ position:absolute; left:0; top:0; width:var(--z); height:var(--z); border-radius:50%; background:#fff; box-shadow:0 0 6px 2px var(--c), 0 0 14px 4px var(--c);
+  animation:rtTfxFaisca 1.25s cubic-bezier(.15,.7,.3,1) var(--d) forwards; opacity:0; }
+@keyframes rtTfxFaisca{ 0%{ opacity:1; transform:translate(-50%,-50%) scale(1.2); } 100%{ opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); } }
+.rt-tfx.icone{ font-size:calc(var(--s) * .95); line-height:1; filter:drop-shadow(0 0 8px rgba(255,255,255,.9)) drop-shadow(0 4px 6px rgba(0,0,0,.8)); animation:rtTfxIcone 1.6s cubic-bezier(.2,1.4,.4,1) forwards; }
+@keyframes rtTfxIcone{ 0%{ opacity:0; transform:translate(-50%,-30%) scale(.2); } 22%{ opacity:1; transform:translate(-50%,-70%) scale(1.5); } 70%{ opacity:1; transform:translate(-50%,-110%) scale(1.15); } 100%{ opacity:0; transform:translate(-50%,-150%) scale(1); } }
+.rt-tfx.texto{ white-space:nowrap; font:900 calc(max(18px, var(--s) * .5)) Cinzel, Georgia, serif; letter-spacing:.06em; color:#fff;
+  -webkit-text-stroke:1px rgba(0,0,0,.6); text-shadow:0 0 10px var(--c), 0 0 22px var(--c), 0 3px 4px #000; animation:rtTfxTexto 1.9s ease-out forwards; }
+@keyframes rtTfxTexto{ 0%{ opacity:0; transform:translate(-50%,0) scale(.5); } 15%{ opacity:1; transform:translate(-50%,-40%) scale(1.25); } 30%{ transform:translate(-50%,-55%) scale(1); } 80%{ opacity:1; } 100%{ opacity:0; transform:translate(-50%,-160%) scale(1); } }
+.rt-tfx.nome{ white-space:nowrap; font:800 13px Cinzel, Georgia, serif; letter-spacing:.12em; color:#fff; padding:3px 10px; border-radius:12px;
+  background:rgba(0,0,0,.72); border:1px solid var(--c); box-shadow:0 0 12px var(--c); animation:rtTfxNome 1.7s ease-out forwards; }
+@keyframes rtTfxNome{ 0%{ opacity:0; transform:translate(-50%,-20%); } 15%{ opacity:1; transform:translate(-50%,-50%); } 80%{ opacity:1; } 100%{ opacity:0; transform:translate(-50%,-90%); } }
+.rt-tfx.feixe{ height:6px; transform-origin:0 50%; border-radius:4px; translate:0 -50%;
+  background:linear-gradient(90deg, transparent, var(--c) 20%, #fff 50%, var(--c) 80%, transparent); box-shadow:0 0 12px var(--c), 0 0 24px var(--c); animation:rtTfxFeixe .9s ease-out forwards; }
+@keyframes rtTfxFeixe{ 0%{ opacity:0; clip-path:inset(0 100% 0 0); } 35%{ opacity:1; clip-path:inset(0 0 0 0); } 100%{ opacity:0; clip-path:inset(0 0 0 100%); } }
+.rt-tfx.vida{ height:12px; transform:translate(-50%,0); background:#1a0d0d; border:1px solid #000; border-radius:7px; overflow:hidden; box-shadow:0 0 0 1px rgba(93,255,138,.5), 0 0 12px rgba(93,255,138,.6); animation:rtTfxVida 2.2s ease-out forwards; }
+.rt-tfx.vida i{ display:block; height:100%; background:linear-gradient(90deg,#1f9e4a,#7dffaa); transition:width 1.1s cubic-bezier(.2,.8,.3,1); box-shadow:0 0 8px #7dffaa; }
+.rt-tfx.vida span{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 9px Roboto, Arial, sans-serif; color:#fff; text-shadow:0 1px 2px #000; }
+@keyframes rtTfxVida{ 0%{ opacity:0; } 10%{ opacity:1; } 85%{ opacity:1; } 100%{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .rt-tfx.faiscas, .rt-tfx.runa{ display:none; } }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
