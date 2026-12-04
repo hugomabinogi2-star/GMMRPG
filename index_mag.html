@@ -65718,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "10.2";
+const RT_VERSAO_APP = "10.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -76909,7 +76909,7 @@ var RT_REF_SO_VISTOS = null;
   const f = rtFoesOf;
   rtFoesOf = function (tok) {
     const out = f.apply(this, arguments);
-    try { if (RT_REF_SO_VISTOS && tok && tok.id === RT_REF_SO_VISTOS) return out.filter((x) => rtAiVe(tok, x)); } catch (e) {}
+    try { if (RT_REF_SO_VISTOS && tok && tok.id === RT_REF_SO_VISTOS) return out.filter((x) => rtRefPode(tok, x)); } catch (e) {}
     return out;
   };
 }
@@ -76922,8 +76922,18 @@ const rtRefSoVistos = (t, fn) => { const ant = RT_REF_SO_VISTOS; RT_REF_SO_VISTO
     return rtRefSoVistos(tok, () => f.apply(self, a));
   };
 }
+// o reforço enxerga o que ele vê e o que os aliados que estão ao alcance da vista dele veem (visão compartilhada de perto)
+function rtRefParceiros(t) {
+  try { return rtFriendsOf(t).filter((a) => a && !rtIsDown(a) && !(typeof rtTrait === 'function' && rtTrait(a, 'civil')) && rtDistTok(t, a) <= rtAiVisao(t) && rtAiVe(t, a)); } catch (e) { return []; }
+}
+function rtRefPode(t, x) {
+  try {
+    if (rtAiVe(t, x)) return true;
+    return rtRefParceiros(t).some((a) => rtAiVe(a, x));
+  } catch (e) { return false; }
+}
 function rtRefVistos(t) {
-  try { return rtFoesOf(t).filter((x) => !rtHasEffect(x, 'voando') && !rtAiCaido(x) && rtAiVe(t, x)); } catch (e) { return []; }
+  try { return rtFoesOf(t).filter((x) => !rtIsDown(x) && !rtHasEffect(x, 'voando') && !rtAiCaido(x) && rtRefPode(t, x)); } catch (e) { return []; }
 }
 function rtRefLider(t) {
   const amigos = rtFriendsOf(t).filter((x) => !rtIsDown(x));
@@ -77119,10 +77129,9 @@ function rtVisaoCompartilhada(toks) {
   const vis = new Set(); const usados = new Set();
   const soma = (t) => { usados.add(t.id); rtVisaoDe(t).forEach((k) => vis.add(k)); rtVisaoCasas(t).forEach((k) => vis.add(k)); };
   herois.forEach(soma);
-  for (let mudou = true; mudou;) {
-    mudou = false;
-    vivos.forEach((t) => { if (!usados.has(t.id) && rtVisaoCasas(t).some((k) => vis.has(k))) { soma(t); mudou = true; } });
-  }
+  // aliados e reforços que os heróis enxergam somam a visão deles (só um passo: quem eles revelam não revela mais ninguém)
+  const base = new Set(vis);
+  vivos.forEach((t) => { if (!usados.has(t.id) && !(typeof rtTrait === 'function' && rtTrait(t, 'civil')) && rtVisaoCasas(t).some((k) => base.has(k))) soma(t); });
   return vis;
 }
 {
@@ -77272,7 +77281,7 @@ try {
     ['🦅 Reforços mais espertos', 'Os reforços atacam primeiro os inimigos que estão no campo de visão deles. Sem nenhum inimigo à vista, eles seguem o jogador mais perto (param a 2 casas dele) em vez de ficar parados.'],
     ['🎬 Cenas no mesmo tempo', 'As cenas de combate têm mais folga para chegar a todos ao mesmo tempo. Quem recebe atrasado vê a cena mais rápida até alcançar a mesa, e a cena aparece mesmo se a peça já caiu ou saiu do tabuleiro. O turno automático espera os jogadores terminarem de ver a cena antes da próxima ação (no máximo 12 s), e o combate só termina depois que todos viram o último golpe.'],
     ['👁️ O que os jogadores veem é animado', 'Sem névoa, todas as cenas e movimentos aparecem para os jogadores, e as peças automáticas andam casa a casa pelo caminho que fizeram (antes deslizavam em linha reta do começo ao fim). Com névoa, aparece tudo o que está na visão das peças do lado dos jogadores (a mesma área que a névoa mostra); só o que acontece fora dela fica sem cena e anda rápido.'],
-    ['👥 Visão compartilhada', 'Com névoa, cada jogador vê tudo o que os outros jogadores veem. Aliados, reforços e pets também somam a visão deles quando estão dentro da área que os jogadores enxergam (e quem eles revelarem pode revelar outros).']
+    ['👥 Visão compartilhada', 'Com névoa, cada jogador vê tudo o que os outros jogadores veem. Aliados, reforços e pets também somam a visão deles quando estão dentro da área que os próprios heróis enxergam.']
   );
 } catch (e) {}
 
@@ -77723,6 +77732,131 @@ try {
     ['⭐ XP', 'O XP por abate voltou a 15 × o nível do inimigo (chefe ×3, golpe final ×1,5).']
   );
 } catch (e) {}
+
+/* ===== v10.3: reforços ajudam o grupo, visão compartilhada só de perto, faixa da equipe espera a cena, resumo sem civis ===== */
+
+// reforço: prefere o inimigo que ele mesmo vê; depois os que os aliados ao lado dele veem
+{
+  const f = rtAiPlanos;
+  rtAiPlanos = function (tok) {
+    const P = f.apply(this, arguments);
+    try {
+      if (!rtEhReforco(tok) || !Array.isArray(P) || P.length < 2) return P;
+      P.forEach((p) => { if (p && p.alvo && rtAiVe(tok, p.alvo)) p.nota += 3; });
+      P.sort((a, b) => b.nota - a.nota);
+    } catch (e) {}
+    return P;
+  };
+}
+
+// a faixa TURNO DOS ... só aparece depois que a cena de combate em andamento termina
+{
+  const f = rtEqFaixa;
+  rtEqFaixa = function () {
+    try {
+      const cenaAberta = (typeof RT_CENA !== 'undefined' && RT_CENA && RT_CENA.el && RT_CENA.el.classList.contains('on')) || (typeof RT_CENA_ATIVA !== 'undefined' && RT_CENA_ATIVA > 0);
+      if (cenaAberta && turnState.active) return;
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+// resumo do fim do combate: civis não entram na lista do Grupo
+{
+  const f = rtCombatSummaryData;
+  rtCombatSummaryData = function () {
+    const D = f.apply(this, arguments);
+    try {
+      const civil = (s) => { const t = rtTokenById(s.id) || (typeof RT_TOKCACHE !== 'undefined' && RT_TOKCACHE.get(s.id)); return !!(t && rtTrait(t, 'civil')); };
+      if (D && Array.isArray(D.grupo)) D.grupo = D.grupo.filter((s) => !civil(s));
+    } catch (e) {}
+    return D;
+  };
+}
+
+try {
+  RT_NOVIDADES.unshift(
+    ['🦅 Reforços voltam a ajudar', 'O reforço ataca primeiro quem ele mesmo vê, mas também enxerga os inimigos que os aliados que estão à vista dele enxergam (por exemplo, quem está atacando o jogador ao lado dele). Só sem nenhum inimigo assim ele segue o jogador mais perto.'],
+    ['👥 Visão compartilhada de perto', 'Aliados e reforços só somam a visão deles à dos jogadores quando estão na área que os próprios heróis enxergam (sem corrente: quem eles revelam não revela mais ninguém). Civis não somam visão.'],
+    ['🎬 Faixa do turno depois da cena', 'A faixa TURNO DOS JOGADORES / ALIADOS / INIMIGOS espera a cena de combate terminar antes de aparecer.'],
+    ['🏁 Resumo sem civis', 'No resumo do fim do combate, os civis não aparecem mais na lista do Grupo.']
+  );
+} catch (e) {}
+
+/* ---------- v10.4: tronos mexidos pelo mestre na ficha do jogador chegam na hora ---------- */
+async function rtTrAjusteDireto(node, d, gid) {
+  try {
+    const ref = fbDb.ref(node);
+    const muda = (rec) => {
+      if (!rec || !rec.json) return rec;
+      let j; try { j = JSON.parse(rec.json); } catch (e) { return rec; }
+      const lista = Array.isArray(j.xpGrantsAplicados) ? j.xpGrantsAplicados : [];
+      if (lista.includes(gid)) return rec;
+      j.inventory = Array.isArray(j.inventory) ? j.inventory : [];
+      let it = j.inventory.find((x) => x && String(x.nome || '').trim().toUpperCase() === 'TRONOS');
+      if (!it) { it = { nome: 'TRONOS', qtd: '0', desc: '' }; j.inventory.unshift(it); }
+      it.qtd = String(Math.max(0, (parseFloat(it.qtd) || 0) + d));
+      try {
+        j.rt = j.rt || {};
+        const L = Array.isArray(j.rt.trLog) ? j.rt.trLog : [];
+        L.push({ ts: Date.now(), d, s: parseFloat(it.qtd) || 0, m: 'Ajuste do mestre' });
+        j.rt.trLog = L.slice(-120);
+      } catch (e) {}
+      j.xpGrantsAplicados = lista.concat([gid]).slice(-80);
+      return Object.assign({}, rec, { json: JSON.stringify(j, null, 2), sha: fbStoreNewSha(), porUid: currentUser.uid, ts: Date.now() });
+    };
+    if (typeof ref.transaction === 'function') await ref.transaction(muda);
+    else { const s = await ref.once('value'); await ref.set(muda(s.val())); }
+    return true;
+  } catch (e) { console.error('tronos do mestre na ficha', e); return false; }
+}
+let RT_TRADJ = { d: 0, t: 0 };
+function rtTrAjusteEnvia() {
+  const d = RT_TRADJ.d; RT_TRADJ.d = 0; RT_TRADJ.t = 0;
+  if (!d || currentRole !== 'mestre' || !fbReady || !fbDb) return;
+  const uid = loadedFichaOwnerUid; if (!uid) return;
+  try { if (typeof rtAutoFichaMestre === 'function' && rtAutoFichaMestre()) return; } catch (e) {}
+  const ref = fbDb.ref('mesa40k/xpGrants/' + uid).push(); const gid = ref.key;
+  ref.set({ delta: 0, trAdj: d, mot: 'Ajuste do mestre', nome: (els.nome && els.nome.value || '').trim(), from: currentUser && currentUser.uid || null,
+    ts: firebase.database.ServerValue.TIMESTAMP, gid, fichaId: currentFichaId || null });
+  try { RT_ASAVE.aplicados.add(gid); } catch (e) {}
+  const loc = loadedFichaPath ? fbStoreLocate(loadedFichaPath) : null;
+  if (loc && loc.kind === 'file') rtTrAjusteDireto(loc.node, d, gid).then((ok) => { if (ok) try { rtFzAviso('🪙 ' + (d > 0 ? '+' : '') + d + ' TRONOS ENVIADOS PARA A FICHA'); } catch (e) {} });
+}
+// os botões −10/−1/+1/+10 da linha de Tronos (só o mestre vê) mandam o ajuste para o dono da ficha
+document.addEventListener('click', (e) => {
+  try {
+    if (currentRole !== 'mestre') return;
+    const b = e.target.closest && e.target.closest('#rtSheet [data-rt-inv="TRONOS"]');
+    if (!b || b.disabled) return;
+    const d = +b.dataset.d; if (!d) return;
+    RT_TRADJ.d += d;
+    clearTimeout(RT_TRADJ.t);
+    RT_TRADJ.t = setTimeout(rtTrAjusteEnvia, 700);      // junta cliques seguidos num envio só
+  } catch (err) {}
+}, true);
+// no navegador do dono: aplica na hora e salva sozinho
+{
+  const f = handleXpGrant;
+  handleXpGrant = function (snap) {
+    const g = snap && snap.val ? snap.val() : null;
+    if (!g || !g.trAdj) return f.apply(this, arguments);
+    const key = snap.key;
+    const tira = () => { try { if (xpGrantListenerRef) xpGrantListenerRef.child(key).remove(); } catch (e) {} };
+    if (!rtReady || !currentFichaId) return;
+    if (g.fichaId && g.fichaId !== currentFichaId) return;
+    const gid = g.gid || key;
+    if (RT_ASAVE.aplicados.has(gid)) { tira(); return; }
+    RT_TR_MOTIVO = g.mot || 'Ajuste do mestre';
+    let ok = false;
+    try { ok = rtTronosMuda(g.trAdj); } finally { RT_TR_MOTIVO = ''; }
+    if (!ok) return;
+    RT_ASAVE.aplicados.add(gid); RT_ASAVE.pendentes.add(key);
+    try { rtFzAviso('🪙 ' + (g.trAdj > 0 ? '+' : '') + g.trAdj + ' TRONOS — AJUSTE DO MESTRE'); } catch (e) {}
+    if (rtAutoPode()) { clearTimeout(RT_ASAVE.t); RT_ASAVE.t = setTimeout(rtAutoSalvar, 1500); }
+  };
+}
+try { RT_NOVIDADES.unshift(['🪙 Tronos do mestre na hora', 'Quando o mestre mexe nos Tronos da ficha de um jogador (−10/−1/+1/+10), o valor vai na hora para a tela do jogador e para a ficha salva, sem precisar salvar.']); } catch (e) {}
 
 rtInit();
 recalc();
