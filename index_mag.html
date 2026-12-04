@@ -65718,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "10.4";
+const RT_VERSAO_APP = "10.6";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -77126,12 +77126,17 @@ function rtVisaoCompartilhada(toks) {
   const vivos = toks.filter((t) => t && !isBlockKind(t.kind) && !t.pvp && boardActionSide(t) === 'jogador' && !rtIsDown(t));
   const herois = vivos.filter((t) => rtEhHeroiJogador(t));
   if (!herois.length) return null;
-  const vis = new Set(); const usados = new Set();
-  const soma = (t) => { usados.add(t.id); rtVisaoDe(t).forEach((k) => vis.add(k)); rtVisaoCasas(t).forEach((k) => vis.add(k)); };
-  herois.forEach(soma);
-  // aliados e reforços que os heróis enxergam somam a visão deles (só um passo: quem eles revelam não revela mais ninguém)
-  const base = new Set(vis);
-  vivos.forEach((t) => { if (!usados.has(t.id) && !(typeof rtTrait === 'function' && rtTrait(t, 'civil')) && rtVisaoCasas(t).some((k) => base.has(k))) soma(t); });
+  const vis = new Set(); const ligados = new Set(); const V = new Map();
+  const visDe = (t) => { if (!V.has(t.id)) { const s = rtVisaoDe(t); rtVisaoCasas(t).forEach((k) => s.add(k)); V.set(t.id, s); } return V.get(t.id); };
+  const soma = (t) => { ligados.add(t.id); visDe(t).forEach((k) => vis.add(k)); };
+  herois.forEach(soma);                       // os jogadores sempre veem o que os outros jogadores veem
+  // aliados e reforços: só quando um jogador e ele estão no campo de visão um do outro
+  vivos.forEach((t) => {
+    if (ligados.has(t.id) || (typeof rtTrait === 'function' && rtTrait(t, 'civil'))) return;
+    const ct = rtVisaoCasas(t), vt = visDe(t);
+    if (herois.some((h) => ct.some((k) => visDe(h).has(k)) && rtVisaoCasas(h).some((k) => vt.has(k)))) soma(t);
+  });
+  vis.ligados = ligados;
   return vis;
 }
 {
@@ -77281,7 +77286,7 @@ try {
     ['🦅 Reforços mais espertos', 'Os reforços atacam primeiro os inimigos que estão no campo de visão deles. Sem nenhum inimigo à vista, eles seguem o jogador mais perto (param a 2 casas dele) em vez de ficar parados.'],
     ['🎬 Cenas no mesmo tempo', 'As cenas de combate têm mais folga para chegar a todos ao mesmo tempo. Quem recebe atrasado vê a cena mais rápida até alcançar a mesa, e a cena aparece mesmo se a peça já caiu ou saiu do tabuleiro. O turno automático espera os jogadores terminarem de ver a cena antes da próxima ação (no máximo 12 s), e o combate só termina depois que todos viram o último golpe.'],
     ['👁️ O que os jogadores veem é animado', 'Sem névoa, todas as cenas e movimentos aparecem para os jogadores, e as peças automáticas andam casa a casa pelo caminho que fizeram (antes deslizavam em linha reta do começo ao fim). Com névoa, aparece tudo o que está na visão das peças do lado dos jogadores (a mesma área que a névoa mostra); só o que acontece fora dela fica sem cena e anda rápido.'],
-    ['👥 Visão compartilhada', 'Com névoa, cada jogador vê tudo o que os outros jogadores veem. Aliados, reforços e pets também somam a visão deles quando estão dentro da área que os próprios heróis enxergam.']
+    ['👥 Visão compartilhada', 'Com névoa, cada jogador vê tudo o que os outros jogadores veem. Aliados, reforços e pets só somam a visão deles quando um jogador e eles estão no campo de visão um do outro.']
   );
 } catch (e) {}
 
@@ -77857,6 +77862,281 @@ document.addEventListener('click', (e) => {
   };
 }
 try { RT_NOVIDADES.unshift(['🪙 Tronos do mestre na hora', 'Quando o mestre mexe nos Tronos da ficha de um jogador (−10/−1/+1/+10), o valor vai na hora para a tela do jogador e para a ficha salva, sem precisar salvar.']); } catch (e) {}
+
+/* ===== v10.5: linha de visão sem vazar pelas quinas, reforços só atacam o que o grupo enxerga, ordens só para aliados à vista ===== */
+
+/* ---------- linha de visão: não passa entre duas paredes que se tocam na diagonal ---------- */
+function rtPoolBloqVis(r, c) {
+  try { const o = rtTokenPool()[rtBoardKeyOf(r, c)]; return !!(o && isSightBlockKind(o.kind)); } catch (e) { return false; }
+}
+function rtLinhaQuinaLivre(r0, c0, r1, c1, bloq) {
+  const cells = computeLineCells(r0, c0, r1, c1);
+  let pr = r0, pc = c0;
+  for (let i = 0; i < cells.length; i++) {
+    const [r, c] = cells[i];
+    if (r !== pr && c !== pc && bloq(pr, c) && bloq(r, pc)) return false;   // escapou pela quina
+    pr = r; pc = c;
+  }
+  return true;
+}
+{
+  const f = hasLineOfSight;
+  hasLineOfSight = function (r0, c0, r1, c1) {
+    if (!f.apply(this, arguments)) return false;
+    try {
+      const bl = (r, c) => { const o = liveBoardState.tokens[liveBoardKey(r, c)]; return !!(o && isSightBlockKind(o.kind)); };
+      return rtLinhaQuinaLivre(r0, c0, r1, c1, bl);
+    } catch (e) { return true; }
+  };
+}
+{
+  const f = rtAiVe;
+  rtAiVe = function (tok, alvo) {
+    if (!f.apply(this, arguments)) return false;
+    try {
+      const pp = rtCasasProximas(tok, alvo); if (!pp) return true;
+      return rtLinhaQuinaLivre(pp[0].r, pp[0].c, pp[1].r, pp[1].c, rtPoolBloqVis);
+    } catch (e) { return true; }
+  };
+}
+
+/* ---------- o que o grupo dos jogadores enxerga (com ou sem névoa, igual à área clara da névoa) ---------- */
+let RT_VISGRUPO = null;
+function rtVisGrupo() {
+  const agora = Date.now();
+  if (RT_VISGRUPO && agora - RT_VISGRUPO.t < 300) return RT_VISGRUPO.s;
+  let s = null;
+  try {
+    const salva = liveBoardState;
+    if (currentRole === 'mestre') liveBoardState = Object.assign({}, salva, { rows: BOARD_ROWS, cols: BOARD_COLS, tokens: boardTokens });
+    try { s = rtVisaoCompartilhada(rtAllTokens()); } finally { liveBoardState = salva; }
+  } catch (e) { s = null; }
+  RT_VISGRUPO = { t: agora, s };
+  return s;
+}
+// reforço: ataca quem ele mesmo vê; ou, se está junto do grupo, quem o grupo está vendo (a mesma área que aparece clara para os jogadores)
+rtRefPode = function (t, x) {
+  try {
+    if (rtAiVe(t, x)) return true;
+    const s = rtVisGrupo(); if (!s) return false;
+    if (!rtVisaoCasas(t).some((k) => s.has(k))) return false;           // o reforço não está junto do grupo
+    if (!rtRefParceiros(t).length) return false;
+    return rtVisaoCasas(x).some((k) => s.has(k));
+  } catch (e) { return false; }
+};
+
+/* ---------- habilidades que afetam "aliados": só os que quem usa consegue ver (ou estão colados nele) ---------- */
+let RT_COMANDO = null;
+function rtAlcanceOrdem(a, x) {
+  try {
+    if (!a || !x || a.id === x.id) return true;
+    if (rtDistTok(a, x) <= 1) return true;
+    if (rtDistTok(a, x) > Math.max(8, rtAiVisao(a))) return false;
+    const pp = rtCasasProximas(a, x); if (!pp) return true;
+    const cells = computeLineCells(pp[0].r, pp[0].c, pp[1].r, pp[1].c);
+    for (let i = 0; i < cells.length - 1; i++) if (rtPoolBloqVis(cells[i][0], cells[i][1])) return false;
+    return rtLinhaQuinaLivre(pp[0].r, pp[0].c, pp[1].r, pp[1].c, rtPoolBloqVis);
+  } catch (e) { return true; }
+}
+{
+  const f = rtFriendsOf;
+  rtFriendsOf = function (tok) {
+    const out = f.apply(this, arguments);
+    try { if (RT_COMANDO && tok && tok.id === RT_COMANDO) return out.filter((x) => rtAlcanceOrdem(tok, x)); } catch (e) {}
+    return out;
+  };
+}
+function rtComComando(att, fn) {
+  const ant = RT_COMANDO; RT_COMANDO = att && att.id || null;
+  let p;
+  try { p = fn(); } catch (e) { RT_COMANDO = ant; throw e; }
+  return Promise.resolve(p).finally(() => { RT_COMANDO = ant; });
+}
+{
+  const f = rtUseAbility2;
+  rtUseAbility2 = function (key, att) { const a = arguments, self = this; return rtComComando(att, () => f.apply(self, a)); };
+}
+{
+  const f = rtUseUlt2;
+  rtUseUlt2 = function (att) { const a = arguments, self = this; return rtComComando(att, () => f.apply(self, a)); };
+}
+
+try {
+  RT_NOVIDADES.unshift(
+    ['🎖️ Ordens só para quem está à vista', 'Habilidades que afetam os aliados (Táticas Regimentais, A Qualquer Custo!, Conhecimento Tático, Mestre Tático e as outras) só alcançam os aliados que quem usa consegue ver (até a distância de visão, sem parede no meio) ou que estão colados nele. Um reforço do outro lado do mapa não recebe mais o bônus.'],
+    ['🦅 Reforços sem visão de raio-X', 'O reforço só ataca quem ele mesmo vê, ou quem o grupo dos jogadores está vendo quando ele está junto do grupo (a mesma área que aparece clara na névoa).'],
+    ['🧱 Quinas fechadas', 'A linha de visão não passa mais entre duas paredes que se tocam na diagonal (antes dava para ver e atirar pela "fresta" da quina).']
+  );
+} catch (e) {}
+
+/* ===== v10.6: visão compartilhada só entre quem se vê, efeitos de área limitados à visão, peças pulando como num tabuleiro, inimigo aparece no meio do caminho ===== */
+
+/* ---------- reforço: usa a visão do grupo só se está ligado a um jogador (os dois se veem) ---------- */
+rtRefPode = function (t, x) {
+  try {
+    if (rtAiVe(t, x)) return true;
+    const s = rtVisGrupo(); if (!s || !s.ligados || !s.ligados.has(t.id)) return false;
+    return rtVisaoCasas(x).some((k) => s.has(k));
+  } catch (e) { return false; }
+};
+
+/* ---------- quem usa uma habilidade só alcança o que está no campo de visão dele + a visão compartilhada do grupo ---------- */
+const RT_VCACHE = new Map();
+function rtCampoDe(t) {
+  // campo de visão da peça (a mesma conta da névoa), no tabuleiro de quem está rodando a ação
+  const k = t.id + '@' + t.anchorR + ',' + t.anchorC + ',' + (t.facing || '');
+  const c = RT_VCACHE.get(k);
+  if (c && Date.now() - c.t < 400) return c.s;
+  let s = null;
+  const salva = liveBoardState;
+  try {
+    if (currentRole === 'mestre') liveBoardState = Object.assign({}, salva, { rows: BOARD_ROWS, cols: BOARD_COLS, tokens: boardTokens });
+    s = rtVisaoDe(t); rtVisaoCasas(t).forEach((x) => s.add(x));
+  } catch (e) { s = null; } finally { liveBoardState = salva; }
+  RT_VCACHE.set(k, { t: Date.now(), s });
+  if (RT_VCACHE.size > 300) RT_VCACHE.delete(RT_VCACHE.keys().next().value);
+  return s;
+}
+function rtNoCampoDaAcao(a, x) {
+  try {
+    if (!a || !x || a.id === x.id) return true;
+    if (rtDistTok(a, x) <= 1) return true;
+    const cx = rtVisaoCasas(x);
+    const meu = rtCampoDe(a);
+    if (meu && cx.some((k) => meu.has(k))) return true;
+    const g = rtVisGrupo();
+    if (g && g.ligados && g.ligados.has(a.id) && cx.some((k) => g.has(k))) return true;
+    return !meu;           // sem como calcular: não corta
+  } catch (e) { return true; }
+}
+rtAlcanceOrdem = rtNoCampoDaAcao;
+// durante habilidades, ultimates e habilidades de inimigos: aliados E inimigos fora do campo não são afetados
+{
+  const f = rtFoesOf;
+  rtFoesOf = function (tok) {
+    const out = f.apply(this, arguments);
+    try { if (RT_COMANDO && tok && tok.id === RT_COMANDO) return out.filter((x) => rtNoCampoDaAcao(tok, x)); } catch (e) {}
+    return out;
+  };
+}
+{
+  const f = rtUseEab;
+  rtUseEab = function (att) { const a = arguments, self = this; return rtComComando(att, () => f.apply(self, a)); };
+}
+// talentos que disparam no golpe (Orientação e outros que dão bônus a "todos os aliados"): também só no campo
+{
+  const f = rtDoWeaponAttack;
+  rtDoWeaponAttack = function (att) {
+    const a = arguments, self = this;
+    if (RT_COMANDO) return f.apply(self, a);
+    const ant = RT_COMANDO_ALI; RT_COMANDO_ALI = att && att.id || null;
+    let p;
+    try { p = f.apply(self, a); } catch (e) { RT_COMANDO_ALI = ant; throw e; }
+    return Promise.resolve(p).finally(() => { RT_COMANDO_ALI = ant; });
+  };
+}
+var RT_COMANDO_ALI = null;
+{
+  const f = rtFriendsOf;
+  rtFriendsOf = function (tok) {
+    const out = f.apply(this, arguments);
+    try { if (RT_COMANDO_ALI && tok && tok.id === RT_COMANDO_ALI) return out.filter((x) => rtNoCampoDaAcao(tok, x)); } catch (e) {}
+    return out;
+  };
+}
+
+/* ---------- peças andando: pulinhos e balanço, como alguém movendo a miniatura ---------- */
+let RT_HOP = 0;
+{
+  const f = rtMovVe;
+  rtMovVe = function (el) { RT_HOP++; try { return f.apply(this, arguments); } finally { RT_HOP--; } };
+}
+function rtHopTranslate(tr) {
+  const m = /translate\(\s*(-?[\d.]+)px\s*,\s*(-?[\d.]+)px\s*\)/.exec(tr || '');
+  return m ? [parseFloat(m[1]), parseFloat(m[2])] : null;
+}
+{
+  const anim0 = Element.prototype.animate;
+  Element.prototype.animate = function (kf, opt) {
+    try {
+      if (RT_HOP > 0 && this.classList && this.classList.contains('board-token') && Array.isArray(kf) && kf.length >= 2 && !(typeof RT_PREFS !== 'undefined' && RT_PREFS.semAnim)) {
+        const pts = kf.map((k) => rtHopTranslate(k && k.transform));
+        if (pts.every(Boolean)) {
+          const dur = (opt && typeof opt === 'object' ? opt.duration : opt) || 400;
+          const cel = this.parentElement ? this.parentElement.offsetWidth || 40 : 40;
+          // um pulinho por casa (no deslize direto, divide o trajeto em casas)
+          let P = pts;
+          if (pts.length === 2) {
+            const d = Math.max(Math.abs(pts[0][0] - pts[1][0]), Math.abs(pts[0][1] - pts[1][1]));
+            const n = Math.max(1, Math.min(Math.round(d / cel), Math.floor(dur / 110)));
+            P = []; for (let i = 0; i <= n; i++) P.push([pts[0][0] + (pts[1][0] - pts[0][0]) * i / n, pts[0][1] + (pts[1][1] - pts[0][1]) * i / n]);
+          }
+          const n = P.length - 1;
+          const h = Math.max(4, Math.min(14, cel * 0.22));
+          const out = [];
+          let lado = Math.random() < 0.5 ? 1 : -1;
+          for (let i = 0; i < n; i++) {
+            const a = P[i], b = P[i + 1];
+            out.push({ offset: i / n, transform: `translate(${a[0]}px, ${a[1]}px) rotate(0deg)`, easing: 'cubic-bezier(.3,.6,.5,1)' });
+            out.push({ offset: (i + 0.5) / n, transform: `translate(${(a[0] + b[0]) / 2}px, ${(a[1] + b[1]) / 2 - h}px) rotate(${lado * 7}deg)`, easing: 'cubic-bezier(.5,0,.7,.4)' });
+            lado = -lado;
+          }
+          out.push({ offset: 1, transform: `translate(${P[n][0]}px, ${P[n][1]}px) rotate(0deg)` });
+          const o2 = Object.assign({}, typeof opt === 'object' ? opt : { duration: dur }, { easing: 'linear', duration: Math.max(dur, n * 170) });
+          const velho = this.style.transformOrigin;
+          this.style.transformOrigin = '50% 85%';
+          const an = anim0.call(this, out, o2);
+          const el = this;
+          const volta = () => { el.style.transformOrigin = velho; };
+          an.addEventListener('finish', volta); an.addEventListener('cancel', volta);
+          try { if (typeof RT_MOV_FIM !== 'undefined') RT_MOV_FIM = Math.max(RT_MOV_FIM, Date.now() + o2.duration + 150); } catch (e) {}
+          return an;
+        }
+      }
+    } catch (e) {}
+    return anim0.apply(this, arguments);
+  };
+}
+
+/* ---------- inimigo que entra na visão no meio do caminho: aparece lá e anda o resto ---------- */
+{
+  const f = rtMovVe;
+  rtMovVe = function (el) {
+    try {
+      const id = el.dataset.tokenId, cell = el.parentElement;
+      if (currentRole !== 'mestre' && id && !RT_MOV_POS[id] && cell && cell.classList && cell.classList.contains('board-cell') && el.closest('#liveBoardGrid')) {
+        const r = +cell.dataset.r, c = +cell.dataset.c;
+        const rt = turnState.rt || {};
+        const cams = [];
+        const e = (rt.eqCams || {})[id]; if (e && Array.isArray(e.cam) && e.rd === (turnState.round || 1)) cams.push(e.cam);
+        if (rt.seta && rt.seta.id === id && Array.isArray(rt.seta.cam) && Date.now() - (rt.seta.ts || 0) < 15000) cams.push(rt.seta.cam);
+        const vis = liveBoardState && liveBoardState.fog ? computeFogReachableKeys() : null;
+        for (const cam of cams) {
+          const fim = cam.findIndex((p) => p.r === r && p.c === c); if (fim < 1) continue;
+          // primeira casa do caminho que os jogadores enxergam
+          let ini = fim;
+          for (let i = 0; i < fim; i++) { if (!vis || vis.has(liveBoardKey(cam[i].r, cam[i].c))) { ini = i; break; } }
+          if (ini >= fim) continue;
+          const ce = document.querySelector('#liveBoardGrid .board-cell[data-r="' + cam[ini].r + '"][data-c="' + cam[ini].c + '"]');
+          if (!ce) continue;
+          RT_MOV_POS[id] = { r: cam[ini].r, c: cam[ini].c, x: ce.offsetLeft, y: ce.offsetTop, t: Date.now() - 5000, mv: 0 };
+          if (!RT_MOV_CAM[id]) RT_MOV_CAM[id] = { cam: cam.slice(ini, fim + 1).map((p) => ({ r: p.r, c: p.c })), ts: Date.now() };
+          break;
+        }
+      }
+    } catch (err) {}
+    return f.apply(this, arguments);
+  };
+}
+
+try {
+  RT_NOVIDADES.unshift(
+    ['👥 Visão compartilhada mútua', 'Os jogadores continuam vendo o que os outros jogadores veem. Aliados e reforços só compartilham a visão quando um jogador e eles estão no campo de visão um do outro; saiu da vista, para de compartilhar.'],
+    ['🎯 Efeitos só no campo de visão', 'Habilidades que afetariam o mapa inteiro (aliados ou inimigos), ultimates, habilidades dos inimigos e talentos que dão bônus a todos os aliados só alcançam o que está no campo de visão de quem usa mais a visão compartilhada do grupo dele.'],
+    ['♟️ Peças pulando', 'Ao andar, as miniaturas dão pulinhos baixos casa a casa, balançando de um lado para o outro, como alguém movendo a peça no tabuleiro.'],
+    ['👁️ Inimigo aparece no caminho', 'Um inimigo que entra na visão dos jogadores durante o movimento aparece na primeira casa visível do caminho e anda o resto até a posição final.']
+  );
+} catch (e) {}
 
 rtInit();
 recalc();
