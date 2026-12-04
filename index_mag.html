@@ -65718,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "10.6";
+const RT_VERSAO_APP = "10.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -78138,6 +78138,124 @@ try {
   );
 } catch (e) {}
 
+/* ===== v10.7: vida da ficha só muda por dano e cura; restauração de vida grátis no Hospital ===== */
+
+// ficha: sem − / + e sem digitar a vida (nem a temporária) — para jogador e mestre
+function rtVidaTrava() {
+  ['rtWCur', 'rtWTemp'].forEach((id) => {
+    const el = document.getElementById(id); if (!el) return;
+    if (!el.readOnly) { el.readOnly = true; el.title = 'A vida só muda com o dano sofrido e com itens de cura (ou no ⚕️ Hospital).'; el.classList.add('rt-vida-trava'); }
+  });
+  ['rtWMinus', 'rtWPlus'].forEach((id) => { const b = document.getElementById(id); if (b && !b.hidden) { b.hidden = true; b.disabled = true; } });
+}
+rtTique(() => { try { rtVidaTrava(); } catch (e) {} }, 600);
+// mesmo que algum botão antigo apareça, o clique não faz nada
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest && e.target.closest('#rtWMinus, #rtWPlus');
+  if (b) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t && (t.id === 'rtWCur' || t.id === 'rtWTemp')) { e.stopImmediatePropagation(); try { rtRenderAll(); } catch (er) {} }
+}, true);
+
+// Hospital: restaurar toda a vida, de graça
+function rtHpVidaInfo() {
+  const max = (rtLastComputed && rtLastComputed.wounds) || 0;
+  return { cur: num(els.curVida), max };
+}
+function rtHpRestaura() {
+  const why = rtHpBloqueio(); if (why) { rtFzAviso(why); rtHpNovaFala(/COMBATE/.test(why) ? 'fecha' : 'toque'); return; }
+  const v = rtHpVidaInfo();
+  if (!(v.max > 0) || v.cur >= v.max) { rtHpNovaFala('nada'); return; }
+  els.curVida.value = v.max;
+  try { recalc(); } catch (e) {}
+  rtHpSalva();
+  rtHpDesenha();
+  RT_HP.fala = ''; rtHpNovaFala('vida');
+  try { rtSom('cura', 0); } catch (e) {}
+  try { postToDiscord(`⚕️ ${rtFzNome()} teve a vida restaurada no Hospital (${v.cur} → ${v.max}).`, null); } catch (e) {}
+}
+RT_HP_FALAS.vida = [
+  'O corpo está inteiro de novo. Agradeça ao Imperador, não a mim.',
+  'Sangue reposto, carne costurada. Isto não lhe custa nada; o próximo trauma vai custar.',
+  'A caridade do Ministorum cura a carne. A fé, você mesmo terá de trazer.',
+  'De pé, soldado. O Trono precisa de você inteiro.',
+  'Repouso, unguento e oração. Está pronto para sangrar outra vez.'
+];
+{
+  const f = rtHpDirHtml;
+  rtHpDirHtml = function () {
+    let h = f.apply(this, arguments);
+    try {
+      const v = rtHpVidaInfo();
+      const cheia = !(v.max > 0) || v.cur >= v.max;
+      const btn = '<button type="button" class="rt-btn rt-hp-vida" data-hp-vida' + (cheia ? ' disabled' : '') + '>❤️ RESTAURAR VIDA <b>' + Math.max(0, v.cur) + ' / ' + v.max + ' · GRÁTIS</b></button>';
+      const i = h.indexOf('<button type="button" class="rt-btn rt-hp-tudo"');
+      h = i >= 0 ? h.slice(0, i) + btn + h.slice(i) : h + btn;
+    } catch (e) {}
+    return h;
+  };
+}
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest && e.target.closest('#rtHospital [data-hp-vida]');
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  rtHpRestaura();
+}, true);
+// o Hospital redesenha quando a vida muda
+rtTique(() => {
+  try {
+    const box = document.getElementById('rtHospital'); if (!box) return;
+    const k = String(num(els.curVida));
+    if (box.__vk !== k) { box.__vk = k; rtHpDesenha(); }
+  } catch (e) {}
+}, 700);
+// a lista do Hospital também mostra a vida que falta
+{
+  const f = rtHpEsqHtml;
+  rtHpEsqHtml = function () {
+    let h = f.apply(this, arguments);
+    try {
+      const v = rtHpVidaInfo();
+      if (v.max > 0 && v.cur < v.max) {
+        const linha = '<div class="rt-fz-linha rt-hp-linha rt-hp-vidalinha"><span class="rt-fz-ico">❤️</span><span class="rt-fz-nm"><b>VIDA ' + Math.max(0, v.cur) + ' / ' + v.max + '</b><small>Repouso e cuidados da Irmã Hospitalária: restaura toda a vida, sem custo.</small></span>'
+          + '<button type="button" class="rt-btn rt-fz-buy rt-hp-buy" data-hp-vida>❤️ GRÁTIS</button></div>';
+        const i = h.indexOf('</div>', h.indexOf('rt-hint')) + 6;
+        h = h.slice(0, i) + linha + h.slice(i);
+      }
+    } catch (e) {}
+    return h;
+  };
+}
+// o Hospital não mostra "nada a tratar" se ainda falta vida
+{
+  const f = rtHospitalAbrir;
+  rtHospitalAbrir = function () {
+    const r = f.apply(this, arguments);
+    try { const v = rtHpVidaInfo(); if (!rtHpCondicoes().length && v.max > 0 && v.cur < v.max && !rtHpBloqueio()) { RT_HP.fala = ''; rtHpNovaFala('abre'); } } catch (e) {}
+    return r;
+  };
+}
+
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (it.id === 'lesoes' && it.html.indexOf('RESTAURAR VIDA') < 0) it.html += '<p><b>❤️ RESTAURAR VIDA</b> (no Hospital): grátis, enche toda a vida da ficha. Fora do Hospital, a vida da ficha só muda com o dano sofrido e com itens de cura: nem o jogador nem o mestre editam o valor na ficha.</p>';
+      }));
+    } catch (e) {}
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['❤️ Vida travada na ficha', 'Ninguém (nem o mestre) aumenta ou diminui a vida pela ficha: os botões − e + saíram e o valor não pode ser digitado. A vida só muda com o dano sofrido e com itens de cura.'],
+    ['⚕️ Restaurar vida', 'O Hospital ganhou RESTAURAR VIDA: grátis, enche toda a vida do personagem (fora de combate).']
+  );
+} catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -79363,6 +79481,11 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 .rt-av-tit{ cursor:pointer; display:flex; align-items:center; gap:8px; user-select:none; }
 .rt-av-dobrar{ margin-left:auto; background:none; border:1px solid rgba(201,162,74,.5); color:#e9b949; border-radius:4px; width:22px; height:20px; line-height:16px; padding:0; cursor:pointer; font-size:12px; }
 .rt-av-fechado > :not(h3){ display:none !important; }
+.rt-vida-trava{ cursor:not-allowed; background:rgba(0,0,0,.25) !important; }
+.rt-hp-vida{ display:flex !important; justify-content:space-between; align-items:center; gap:8px; background:linear-gradient(#8a1f2a,#3e0a10) !important; border-color:#ff6b7a !important; color:#ffeef0 !important; font-weight:800 !important; letter-spacing:.06em; padding:9px 12px !important; margin-bottom:6px; }
+.rt-hp-vida b{ color:#fff3b0; font-size:12px; }
+.rt-hp-vida[disabled]{ filter:grayscale(.8); opacity:.55; }
+.rt-hp-vidalinha .rt-fz-nm b{ color:#ffb3bd; }
 
 </style>
 </body>
