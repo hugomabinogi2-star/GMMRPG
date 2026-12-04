@@ -65718,7 +65718,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "10.8";
+const RT_VERSAO_APP = "10.9";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -78047,6 +78047,8 @@ var RT_COMANDO_ALI = null;
 
 /* ---------- peças andando: pulinhos e balanço, como alguém movendo a miniatura ---------- */
 let RT_HOP = 0;
+const RT_HOP_REG = {};
+let RT_ANIM0 = null;
 {
   const f = rtMovVe;
   rtMovVe = function (el) { RT_HOP++; try { return f.apply(this, arguments); } finally { RT_HOP--; } };
@@ -78057,6 +78059,7 @@ function rtHopTranslate(tr) {
 }
 {
   const anim0 = Element.prototype.animate;
+  RT_ANIM0 = anim0;
   Element.prototype.animate = function (kf, opt) {
     try {
       if (RT_HOP > 0 && this.classList && this.classList.contains('board-token') && Array.isArray(kf) && kf.length >= 2 && !(typeof RT_PREFS !== 'undefined' && RT_PREFS.semAnim)) {
@@ -78101,6 +78104,7 @@ function rtHopTranslate(tr) {
             rot.push({ offset: 1, rotate: '0deg' });
             if (fig !== el) fig.style.transformOrigin = '50% 100%';
             anim0.call(fig, rot, { duration: o2.duration, easing: 'ease-in-out' });
+            if (el.dataset.tokenId) RT_HOP_REG[el.dataset.tokenId] = { out, rot, dur: o2.duration, t0: performance.now() };
           } catch (e) {}
           const volta = () => { el.style.transformOrigin = velho; };
           an.addEventListener('finish', volta); an.addEventListener('cancel', volta);
@@ -78110,6 +78114,33 @@ function rtHopTranslate(tr) {
       }
     } catch (e) {}
     return anim0.apply(this, arguments);
+  };
+}
+
+/* ---------- a peça redesenhada no meio do pulo continua pulando (ex.: o eco do próprio movimento do jogador) ---------- */
+{
+  const f = rtMovVe;
+  rtMovVe = function (el) {
+    const r = f.apply(this, arguments);
+    try {
+      const id = el.dataset.tokenId, reg = id && RT_HOP_REG[id];
+      if (reg && RT_ANIM0 && !el.getAnimations().length) {
+        const pass = performance.now() - reg.t0;
+        if (pass < reg.dur - 30) {
+          el.style.transformOrigin = '50% 90%';
+          const a1 = RT_ANIM0.call(el, reg.out, { duration: reg.dur, easing: 'linear' });
+          a1.currentTime = pass;
+          const fig = el.querySelector(':scope > .rt-boneco-img') || el;
+          if (fig !== el) fig.style.transformOrigin = '50% 100%';
+          const a2 = RT_ANIM0.call(fig, reg.rot, { duration: reg.dur, easing: 'ease-in-out' });
+          a2.currentTime = pass;
+          el.style.zIndex = 15;
+          const volta = () => { el.style.zIndex = ''; el.style.transformOrigin = ''; };
+          a1.addEventListener('finish', volta); a1.addEventListener('cancel', volta);
+        } else delete RT_HOP_REG[id];
+      }
+    } catch (e) {}
+    return r;
   };
 }
 
@@ -78475,6 +78506,132 @@ try {
     ['♟️ Andar mais vivo', 'As peças dão pulinhos mais altos casa a casa, amassando ao pousar, com o avatar balançando de um lado para o outro.'],
     ['✨ Efeitos no tabuleiro', 'Só ataques (e ações que tiram vida) abrem cena. Habilidades sem dano direto viram efeitos grandes no tabuleiro: coluna de luz, ondas, runas, faíscas, ícone e texto em cima de cada peça afetada e um feixe saindo de quem usou.'],
     ['🩹 Kit pela Medicina', 'O Kit de primeiros socorros cura (20 + Medicina de quem usa)% da vida máxima do alvo, e o tabuleiro mostra a barra de vida subindo.']
+  );
+} catch (e) {}
+
+/* ===== v10.9: rede de visão compartilhada, contorno do campo de visão, paredes que realmente bloqueiam ===== */
+
+/* ---------- rede de visão: os campos se somam em corrente (A vê B e B vê A → mesma rede) ---------- */
+rtVisaoCompartilhada = function (toks) {
+  const vivos = toks.filter((t) => t && !isBlockKind(t.kind) && !t.pvp && boardActionSide(t) === 'jogador' && !rtIsDown(t) && !(typeof rtTrait === 'function' && rtTrait(t, 'civil')));
+  const herois = vivos.filter((t) => rtEhHeroiJogador(t));
+  if (!herois.length) return null;
+  const V = new Map();
+  const visDe = (t) => { if (!V.has(t.id)) { const s = rtVisaoDe(t); rtVisaoCasas(t).forEach((k) => s.add(k)); V.set(t.id, s); } return V.get(t.id); };
+  const seVeem = (a, b) => rtVisaoCasas(b).some((k) => visDe(a).has(k)) && rtVisaoCasas(a).some((k) => visDe(b).has(k));
+  const rede = herois.slice();                    // os jogadores sempre fazem parte da rede
+  const ligados = new Set(rede.map((t) => t.id));
+  const fila = rede.slice();
+  while (fila.length) {
+    const m = fila.shift();
+    vivos.forEach((t) => { if (!ligados.has(t.id) && seVeem(m, t)) { ligados.add(t.id); rede.push(t); fila.push(t); } });
+  }
+  const vis = new Set();
+  rede.forEach((t) => visDe(t).forEach((k) => vis.add(k)));
+  vis.ligados = ligados;
+  return vis;
+};
+
+/* ---------- linha de visão dos inimigos: a primeira casa do caminho também bloqueia (antes, quem estava colado na parede via através dela) ---------- */
+function rtLinhaBloqueada(r0, c0, r1, c1) {
+  const cells = computeLineCells(r0, c0, r1, c1);
+  for (let i = 0; i < cells.length - 1; i++) if (rtPoolBloqVis(cells[i][0], cells[i][1])) return true;
+  return !rtLinhaQuinaLivre(r0, c0, r1, c1, rtPoolBloqVis);
+}
+{
+  const f = rtAiVe;
+  rtAiVe = function (tok, alvo) {
+    if (!f.apply(this, arguments)) return false;
+    try { const pp = rtCasasProximas(tok, alvo); if (pp && rtLinhaBloqueada(pp[0].r, pp[0].c, pp[1].r, pp[1].c)) return false; } catch (e) {}
+    return true;
+  };
+}
+// tiro: a fresta da quina também não deixa passar
+{
+  const f = rtCoverFor;
+  rtCoverFor = function (att, tgt) {
+    const o = f.apply(this, arguments);
+    try {
+      if (!o.bloqueada) {
+        const pp = rtCasasProximas(att, tgt);
+        if (pp && !rtLinhaQuinaLivre(pp[0].r, pp[0].c, pp[1].r, pp[1].c, rtPoolBloqVis)) { o.bloqueada = true; o.pct = 100; }
+      }
+    } catch (e) {}
+    return o;
+  };
+}
+
+/* ---------- opção: exibir o campo de visão (contorno verde da área compartilhada) ---------- */
+function rtCampoVisOn() { try { return !!(typeof RT_PREFS !== 'undefined' && RT_PREFS.campoVis); } catch (e) { return false; } }
+function rtCampoVisCasas() {
+  try {
+    if (currentRole === 'mestre') { RT_VISGRUPO = null; return rtVisGrupo(); }
+    const s = computeFogReachableKeys();
+    return s && s.size ? s : null;
+  } catch (e) { return null; }
+}
+function rtCampoVisDesenha() {
+  const g = document.getElementById('liveBoardGrid');
+  let svg = document.getElementById('rtCampoVis');
+  if (!g || !rtCampoVisOn()) { if (svg) svg.remove(); return; }
+  const s = rtCampoVisCasas();
+  if (!s) { if (svg) svg.remove(); return; }
+  const c0 = g.querySelector('.board-cell'); if (!c0) return;
+  const cw = c0.offsetWidth, ch = c0.offsetHeight; if (!cw) return;
+  const sig = [...s].sort().join('|') + '@' + cw + 'x' + ch + '@' + c0.offsetLeft + ',' + c0.offsetTop;
+  if (svg && svg.__sig === sig && svg.parentElement === g) return;
+  if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'rtCampoVis'; svg.setAttribute('class', 'rt-campo-vis'); }
+  if (svg.parentElement !== g) g.appendChild(svg);
+  svg.__sig = sig;
+  const W = g.scrollWidth, H = g.scrollHeight;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  const pos = {};
+  g.querySelectorAll('.board-cell').forEach((ce) => { pos[liveBoardKey(+ce.dataset.r, +ce.dataset.c)] = [ce.offsetLeft, ce.offsetTop]; });
+  let d = '', f = '';
+  s.forEach((k) => {
+    const [r, c] = k.split('_').map(Number);
+    const p = pos[k]; if (!p) return;
+    const x = p[0], y = p[1];
+    f += 'M' + x + ' ' + y + 'h' + cw + 'v' + ch + 'h' + (-cw) + 'z';
+    if (!s.has(liveBoardKey(r - 1, c))) d += 'M' + x + ' ' + y + 'h' + cw;
+    if (!s.has(liveBoardKey(r + 1, c))) d += 'M' + x + ' ' + (y + ch) + 'h' + cw;
+    if (!s.has(liveBoardKey(r, c - 1))) d += 'M' + x + ' ' + y + 'v' + ch;
+    if (!s.has(liveBoardKey(r, c + 1))) d += 'M' + (x + cw) + ' ' + y + 'v' + ch;
+  });
+  svg.innerHTML = '<path class="area" d="' + f + '"/><path class="borda-sombra" d="' + d + '"/><path class="borda" d="' + d + '"/>';
+}
+rtTique(() => { try { rtCampoVisDesenha(); } catch (e) {} }, 400);
+// a opção fica no ⚙️ (cada um escolhe para si)
+rtTique(() => {
+  try {
+    const el = document.getElementById('rtPrefs'); if (!el || el.querySelector('[data-p-campovis]')) return;
+    const lab = document.createElement('label'); lab.className = 'rt-prefs-cena rt-prefs-campovis';
+    lab.innerHTML = '<input type="checkbox" data-p-campovis> 👁️ Exibir campo de visão (contorno verde da visão compartilhada)';
+    const cb = lab.querySelector('input'); cb.checked = rtCampoVisOn();
+    cb.addEventListener('change', () => { RT_PREFS.campoVis = cb.checked; try { rtPrefsSalva(); } catch (e) {} rtCampoVisDesenha(); });
+    const nv = el.querySelector('[data-p-novo]'); el.insertBefore(lab, nv || null);
+  } catch (e) {}
+}, 600);
+
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (it.id === 'interface' && typeof it.html === 'string') {
+          it.html = it.html.replace(/<p><b>👁️ Visão:<\/b>[\s\S]*?<\/p>/, '<p><b>👁️ Visão compartilhada (rede):</b> os jogadores sempre veem o que os outros jogadores veem. Aliados e reforços entram na rede quando eles e alguém da rede estão no campo de visão um do outro, e a rede vai se espalhando em corrente: o reforço que o jogador vê traz para a rede o outro reforço que ele vê, e assim por diante. Todos os campos de visão da rede se somam num só, para todos que estão nela. Habilidades com efeito "no mapa inteiro" alcançam esse campo somado (de quem usa e da rede dele). Barreiras 100% bloqueiam a visão e o tiro, inclusive na fresta entre duas paredes que se tocam na diagonal. No ⚙️, <b>Exibir campo de visão</b> desenha um contorno verde em volta de toda a área que a rede enxerga.</p>');
+        }
+      }));
+    } catch (e) {}
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['🕸️ Rede de visão', 'Os campos de visão se somam em corrente: quem está no campo de visão de alguém da rede (e o vê de volta) entra nela e traz o que ele enxerga. Todo mundo na rede vê a área somada, e as habilidades de efeito amplo alcançam essa área toda.'],
+    ['👁️ Exibir campo de visão', 'Nova opção no ⚙️: desenha um contorno verde em volta de toda a área que a visão compartilhada enxerga.'],
+    ['🧱 Paredes de verdade', 'Inimigos colados numa barreira 100% não enxergam nem atiram mais através dela, e nenhum tiro passa pela fresta entre duas paredes que se tocam na diagonal.'],
+    ['♟️ Seu pulo inteiro', 'O seu próprio movimento agora aparece com todos os pulinhos na sua tela (antes a peça era redesenhada no meio do pulo e pulava direto para o fim).']
   );
 } catch (e) {}
 
@@ -79696,6 +79853,12 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 .rt-tfx.vida span{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 9px Roboto, Arial, sans-serif; color:#fff; text-shadow:0 1px 2px #000; }
 @keyframes rtTfxVida{ 0%{ opacity:0; } 10%{ opacity:1; } 85%{ opacity:1; } 100%{ opacity:0; } }
 @media (prefers-reduced-motion: reduce){ .rt-tfx.faiscas, .rt-tfx.runa{ display:none; } }
+/* ===== v10.9: contorno do campo de visão ===== */
+#liveBoardGrid{ position:relative; }
+.rt-campo-vis{ position:absolute; left:0; top:0; pointer-events:none; z-index:12; overflow:visible; }
+.rt-campo-vis .area{ fill:rgba(61,255,114,.06); }
+.rt-campo-vis .borda-sombra{ fill:none; stroke:rgba(0,0,0,.6); stroke-width:5; stroke-linecap:round; }
+.rt-campo-vis .borda{ fill:none; stroke:#3dff72; stroke-width:2.5; stroke-linecap:round; filter:drop-shadow(0 0 4px rgba(61,255,114,.9)); }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
