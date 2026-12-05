@@ -65719,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "13.1";
+const RT_VERSAO_APP = "13.2";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -80849,6 +80849,479 @@ rtTique(() => {
 }, 900);
 try { RT_NOVIDADES.unshift(['✠ Liber Personae', 'A Criação e a Progressão não se escolhem mais direto na ficha: ao criar uma ficha nova (e a cada nível novo) as opções aparecem em janelas, uma de cada vez e na ordem certa (nome, mundo natal, origem, triunfo, hora mais sombria, arquétipo, distribuição das características e as escolhas de cada nível). No fim, OK salva a ficha com tudo escolhido e REPENSAR volta para a primeira escolha. O mestre continua podendo alterar direto na ficha.']); } catch (e) {}
 
+/* ===== falas das unidades nas cenas de combate =====
+   atk: ao atacar · contra[grupo]: ao atacar ou responder a esse grupo · resp: ao levar o golpe · morte: ao cair · abate: ao derrubar
+   grupos dos aliados: imperio, sororitas, astartes, mechanicus · grupos dos inimigos: caos, orks, necrons, tau, tiranideos, drukhari */
+const RT_FALAS = {
+  /* ---------------- ALIADOS ---------------- */
+  guarda: {
+    atk: ['Fogo, porra! Fogo!', 'Engole chumbo, desgraçado!', 'Pelo Imperador e pelo meu soldo de merda!', 'Recarrega e atira, caralho, não para!', 'Quem mandou sair da cobertura, imbecil?', 'Essa é pela minha folga cancelada!', 'Morre logo, filho da mãe!', 'Ninguém recua! O comissário tá olhando!', 'Mais um pra minha conta, porra!', 'Mira na cabeça! Se tiver uma!'],
+    contra: {
+      caos: ['Herege nojento, vai pro inferno da Disformidade!', 'Traidor de merda, o Imperador te vê!', 'Cheira a enxofre e covardia, porra!'],
+      orks: ['Volta pro teu chiqueiro, verde desgraçado!', 'Ork do caralho, vê se morre na primeira!', 'Quanto mais burro, mais bala gasta, porra!'],
+      necrons: ['Lata velha do caralho, cai de uma vez!', 'Essas porras não morrem nunca?!', 'Atira nas juntas! Robô de merda!'],
+      tau: ['Bem Maior é o caralho!', 'Peixe azul de merda, vem pro mano a mano!', 'Tua armadura bonitinha não te salva, xenos!'],
+      tiranideos: ['Inseto desgraçado, mais um pra pilha!', 'Puta que pariu, são milhares!', 'Fogo nessas baratas, porra!'],
+      drukhari: ['Elfo de merda, vai torturar a tua mãe!', 'Para de rir, desgraçado pontudo!', 'Vem cortar agora, filho da puta!'],
+    },
+    resp: ['Ai, porra! Pegou no colete!', 'Médico! Merda, MÉDICO!', 'Foi de raspão, foi de raspão, caralho!', 'Eu tô bem! Eu tô bem! Não tô não!', 'Só isso, seu merda?', 'Essa doeu, desgraçado!'],
+    morte: ['Diz pra minha mãe... que eu atirei bem...', 'Merda... era... meu último dia...', 'Pelo... Imperador... porra...', 'Eu nem... recebi o soldo...'],
+    abate: ['Toma, desgraçado!', 'Fica no chão, porra!', 'Um a menos, caralho!', 'Isso que dá encarar a Guarda!', 'Bem feito, filho da mãe!'],
+  },
+  krieg: {
+    atk: ['Minha vida é a expiação de Krieg.', 'Avancem. A morte é apenas o fim do serviço.', 'O Imperador não pede vitória. Pede sacrifício.', 'Pá, baioneta, fuzil. É o que basta.', 'Não há medo onde não há esperança.', 'Krieg esqueceu a misericórdia há muito tempo.', 'Cada passo à frente é um passo de penitência.', 'Que a minha morte compre a sua.'],
+    contra: {
+      caos: ['Krieg queimou o próprio mundo para negar vocês. Pensa que vamos parar agora?', 'Traidores. Como os nossos antepassados.', 'Nós lembramos da heresia. E pagamos por ela.'],
+      orks: ['Barulho não é estratégia, xenos.', 'Vocês querem guerra. Nós somos a guerra.', 'Cave a trincheira. Deixe que eles venham.'],
+      necrons: ['Vocês esperaram milênios. Nós esperamos nas trincheiras.', 'Máquinas sem alma contra homens sem medo.', 'Mesmo a eternidade termina sob artilharia.'],
+      tau: ['O Bem Maior? Não há bem maior que o dever.', 'Suas palavras não atravessam uma máscara de gás.', 'Rendição não está no nosso vocabulário.'],
+      tiranideos: ['Mais carne para a máquina? Nós também somos assim.', 'O enxame não sente medo. Nem nós.', 'Fixar baionetas. Não haverá recuo.'],
+      drukhari: ['Torturem. Não sentimos mais nada.', 'Sua crueldade é brincadeira perto de Krieg.', 'Riam. As trincheiras não ouvem.'],
+    },
+    resp: ['...Ferimento registrado.', 'Ainda de pé. Ainda serviço.', 'A dor é irrelevante.', 'Continue. Eu continuo.', 'Respirador intacto. Avançando.'],
+    morte: ['Expiação... cumprida.', 'O próximo... assume meu posto.', 'Pelo Imperador... finalmente.', 'Krieg... está vingado... um pouco.'],
+    abate: ['Alvo neutralizado. Próximo.', 'Uma trincheira a menos.', 'Silêncio. Como deve ser.', 'O Imperador recebe mais um julgado.'],
+  },
+  sororita: {
+    atk: ['Ave Imperator! Morituri te salutant!', 'Purgatio per ignem!', 'In nomine Imperatoris!', 'Fides et ignis!', 'Imperator vult!', 'Lux Imperatoris, illumina tenebras!', 'A fé é a minha armadura, o bólter a minha oração!', 'Sanctus Imperator, guia o meu disparo!', 'Domine, purga haereticos!', 'Benedictus sit Imperator!'],
+    contra: {
+      caos: ['Haeretica delenda est!', 'Mortem haereticis! A sua alma já pertence ao fogo!', 'Abjura, traidor! In igne veritas!'],
+      orks: ['Xenos immundus! A luz do Trono te consome!', 'Bestia sine anima, recede!', 'O Imperador não tolera a sua imundície.'],
+      necrons: ['Machina sine fide, in pulverem reverteris!', 'Nenhuma eternidade resiste à fé.', 'Mortui sine anima! A Luz os apaga!'],
+      tau: ['Bonum Maius? Unum est Imperator!', 'Suas palavras doces são veneno xenos.', 'Não há bem maior que o Trono Dourado.'],
+      tiranideos: ['Ignis purgat carnem!', 'Que a chama sagrada consuma o enxame!', 'Bestiae ex tenebris, ardete!'],
+      drukhari: ['Daemonis filii, a dor que causam volta a vocês!', 'Crudelitas vestra punietur!', 'Sua crueldade é nada diante do julgamento.'],
+    },
+    resp: ['A dor é uma oração!', 'Fides mea non frangitur!', 'O Imperador protege!', 'Ferida, mas não vencida!', 'Sanguis meus pro Imperatore!', 'Isto é tudo, impuro?'],
+    morte: ['Ave... Imperator...', 'Em Teus braços... Senhor...', 'Fides... usque ad mortem...', 'Que a minha morte... seja oferta...'],
+    abate: ['Requiescat in igne!', 'Purgatum est!', 'Iustitia Imperatoris!', 'Mais uma alma ao julgamento!', 'Gloria Imperatori!'],
+  },
+  repentia: {
+    atk: ['PERDÃO! PERDÃO PELO SANGUE!', 'Meu pecado paga-se com o teu!', 'Que o eviscerador cante a minha penitência!', 'Mea culpa! MEA MAXIMA CULPA!', 'Corta! Corta até a alma ficar limpa!', 'Imperator, aceita este sangue como prece!', 'Não há descanso para a penitente!', 'A redenção está na lâmina!'],
+    contra: {
+      caos: ['Você é o pecado que eu carrego! MORRE!', 'Heresia! Eu conheço o seu cheiro!', 'O teu deus não ouve! O MEU ouve!'],
+      orks: ['Fera! Serás a minha penitência de hoje!', 'Grita, besta! Grita mais alto que eu!', 'Teu sangue verde lava o meu pecado!'],
+      necrons: ['Lata sem alma! Não há penitência para ti!', 'Corto metal, corto carne, corto tudo!', 'Sangra, máquina! SANGRA!'],
+      tau: ['Corre, xenos! A penitência é mais rápida!', 'Teu escudo não para a minha fé!', 'Perto demais para os teus canhões!'],
+      tiranideos: ['Mais! Mais! Que venha o enxame inteiro!', 'Cada garra é uma bênção! Cada golpe, uma oração!', 'Carne contra carne! O Imperador julga!'],
+      drukhari: ['Você ama a dor? EU A SIRVO!', 'Ri de mim, demônio de orelha pontuda!', 'Sua tortura não chega aos pés da minha culpa!'],
+    },
+    resp: ['MAIS! Bate mais! Eu mereço!', 'Isso! A dor me purifica!', 'Hahaha! É só isso?!', 'Sangro e sigo!', 'Obrigada pela penitência!'],
+    morte: ['Enfim... perdoada...', 'Imperator... estou... limpa?', 'A penitência... termina...', 'Valeu... a pena...'],
+    abate: ['PURIFICADO!', 'Mais um pecado lavado!', 'O eviscerador tem sede ainda!', 'Ao chão, impuro!'],
+  },
+  astartes: {
+    atk: ['Pela honra de Ultramar!', 'Coragem e honra!', 'O Codex prevê a sua queda.', 'Pelo Primarca e pelo Imperador!', 'Mantenham a formação, irmãos!', 'Nós somos os Anjos da Morte. E a morte chegou.', 'Avançar. Disciplina e fogo.', 'Guilliman nos observa. Não falharemos.'],
+    contra: {
+      caos: ['Traidor. Você já foi um de nós. Isso torna a sentença mais justa.', 'Os Traidores pagarão pela Heresia de Horus.', 'Seus deuses mentem. O Imperador não.'],
+      orks: ['Força bruta sem doutrina. Previsível.', 'Mais um Waaagh que termina aqui.', 'O Codex tem um capítulo inteiro sobre vocês.'],
+      necrons: ['Despertaram no milênio errado.', 'Mire nos Cripteks. Eles controlam a reanimação.', 'Metal velho cede ao bólter abençoado.'],
+      tau: ['Táticas impressionantes. Insuficientes.', 'O Bem Maior não resiste a um assalto de Astartes.', 'Seus drones não detêm um Fuzileiro.'],
+      tiranideos: ['Matem as criaturas sinápticas primeiro!', 'O enxame não passará. Não por aqui.', 'Lembrem-se de Macragge. Nunca mais.'],
+      drukhari: ['Rápidos. Mas não o bastante.', 'Piratas da Cidade Sombria. Que covardia.', 'Venha, xenos. Experimente a armadura de Ultramar.'],
+    },
+    resp: ['A armadura aguenta.', 'Ferido. Não derrotado.', 'Minhas glândulas já fecharam a ferida.', 'Você vai precisar de mais que isso.', 'Isso é tudo?'],
+    morte: ['Pela... Ultramar...', 'Recuperem... minha semente genética...', 'Coragem... e honra...', 'Irmãos... continuem...'],
+    abate: ['Alvo abatido. Próximo.', 'Assim cai o inimigo do Imperador.', 'Pelo Codex.', 'Que sirva de exemplo.'],
+  },
+  mechanicus: {
+    atk: ['01001111 01101101 01101110 01101001 01110011 01110011 01101001 01100001 01101000!', 'Alvo adquirido. Executando rotina de extermínio.', 'O Omnissiah guia a minha mira.', 'Carne é fraca. Por isso eu a removi.', 'Descarregando munição abençoada.', 'Ruído binário de desprezo.', 'Probabilidade de sobrevivência do alvo: 3,2%.', 'Que o Deus-Máquina aprove este disparo.'],
+    contra: {
+      caos: ['Tecno-heresia detectada. Purgar.', 'Vocês profanaram máquinas sagradas. Imperdoável.', 'Código corrompido. Formatação necessária.'],
+      orks: ['Tecnologia ork: uma ofensa a cada parafuso.', 'Vocês montam lixo e chamam de arma. Patético.', 'Erro de engenharia biológica detectado: ork.'],
+      necrons: ['Tecnologia xenos antiga. Desejo dissecá-la.', 'Necrodermis. Fascinante. E hostil.', 'Vou estudar os seus restos, máquina falsa.'],
+      tau: ['Sua tecnologia é herética e eficiente. Detestável.', 'Inteligência artificial em drones? Abominação.', 'O Omnissiah não compartilha o Bem Maior.'],
+      tiranideos: ['Biomassa hostil. Incinerar.', 'Nada de máquina neles. Nojento.', 'Ameaça orgânica. Contagem: excessiva.'],
+      drukhari: ['Carne torturada não supera carne substituída.', 'Sua dor é um dado irrelevante.', 'Xenos de alta velocidade. Ajustando os cálculos.'],
+    },
+    resp: ['Dano estrutural: aceitável.', 'Reiniciando subsistemas.', 'Ruído binário de irritação.', 'Componente orgânico ferido. Irrelevante.', 'Recalibrando.'],
+    morte: ['Funções... encerrando...', 'Para o... Omnissiah...', '0100... 0001...', 'Recolham... meus implantes...'],
+    abate: ['Alvo terminado.', 'Exterminação confirmada.', 'Bênção do Omnissiah entregue.', 'Variável removida da equação.'],
+  },
+  civil: {
+    atk: ['Sai daqui! SAI DAQUI!', 'Imperador, me ajuda a mirar!', 'Eu nunca atirei antes!', 'Vai embora, monstro!', 'Pela minha família!', 'Fechei os olhos e apertei!'],
+    contra: {},
+    resp: ['AAAAH! Socorro!', 'Eu não quero morrer!', 'Mãe!', 'Por que eu?!', 'Alguém me ajuda!'],
+    morte: ['Eu só... queria ir pra casa...', 'Imperador... me perdoa...', 'Não... assim não...'],
+    abate: ['Eu... eu consegui?!', 'Ele caiu! Ele caiu!', 'Imperador seja louvado!'],
+  },
+  /* ---- comitiva Von Winterscale ---- */
+  ludwig: {
+    atk: ['A Dinastia Von Winterscale não recua!', 'Esse território é meu por direito e por Mandado!', 'Cobrarei cada palmo deste mundo de volta.', 'Atenção, comitiva! Mostrem para que serve o meu ouro!', 'O Mandado de Comércio vale mais que o seu sangue.', 'Avancem! Glória e lucro aguardam!', 'Cada inimigo morto é uma rota reaberta.', 'Ninguém rouba de um Rogue Trader.'],
+    contra: {
+      caos: ['A Cicatriz me tirou mundos. Vocês vão pagar a conta.', 'Hereges no meu território? Que ousadia.', 'O caos levou metade da minha herança. Quero tudo de volta.'],
+      orks: ['Orks. Sempre os orks. Péssimos clientes.', 'Vocês não sabem nem negociar a própria rendição.', 'Esse lixo que vocês chamam de nave estava no meu setor!'],
+      necrons: ['Tumbas antigas sob o MEU planeta? Pretendo cobrar aluguel.', 'Despertaram na propriedade errada.', 'Sua tecnologia renderia uma fortuna. Depois que eu os desligar.'],
+      tau: ['Ofertas comerciais do Bem Maior? Recuso.', 'Vocês querem as minhas rotas. Querem demais.', 'O Imperium não negocia. Eu às vezes. Hoje não.'],
+      tiranideos: ['Um mundo devorado é um mundo sem lucro.', 'Fogo neles! Não deixem nada para o enxame!', 'Nem a Frota-Colmeia come o que é meu.'],
+      drukhari: ['Piratas. Conheço bem o tipo. Já fui um pouco.', 'Roubaram tripulantes meus. Quero-os de volta.', 'Escória de Commorragh no meu espaço?'],
+    },
+    resp: ['Isso vai custar caro a você.', 'Arranhou a jaqueta da Dinastia!', 'Donovan! Anote isso para depois.', 'Ainda de pé. Sempre de pé.', 'Golpe barato. Típico.'],
+    morte: ['A Dinastia... continua...', 'Emanuela... leve a nave... para casa...', 'Não assim... não antes de Corona...'],
+    abate: ['Território recuperado.', 'Mais um nome riscado do livro de dívidas.', 'Lucro.', 'Excelente. Próximo.'],
+  },
+  emanuela: {
+    atk: ['Olhe nos meus olhos. Todos os três.', 'A Disformidade me mostrou a sua morte.', 'Você não está pronto para o que eu vejo.', 'Sinta o Mar das Almas.', 'O Terceiro Olho se abre. Que pena para você.', 'Nenhuma estrela guia quem eu condeno.'],
+    contra: {
+      caos: ['Eu vejo os seus deuses. São menores do que você pensa.', 'Você ouve sussurros? Eu ouço gritos. Os seus.', 'A Disformidade é a minha casa, herege. Não a sua.'],
+      orks: ['A sua mente é... surpreendentemente vazia.', 'Até o seu Waaagh treme diante do meu olhar.', 'Barulho. Só barulho.'],
+      necrons: ['Sem alma, sem reflexo na Disformidade. Que tédio.', 'Não posso ver vocês na Disformidade. Mas posso ferir.', 'Vocês são vazios. Mas ainda queimam.'],
+      tau: ['Vocês mal tocam a Disformidade. Que sorte a de vocês. Até agora.', 'Uma raça sem sombra psíquica. Curioso.', 'Não há Bem Maior no Mar das Almas.'],
+      tiranideos: ['A Sombra da Disformidade! Ela grita na minha cabeça!', 'A mente da colmeia é um oceano. Eu sou uma tempestade.', 'Afastem a Sombra! Eu cuido do resto!'],
+      drukhari: ['A Sedenta espera por você. Eu também.', 'Vocês fogem de Slaanesh. Fogem de mim?', 'Sua alma já está vendida, xenos.'],
+    },
+    resp: ['Como ousa tocar uma Navegadora?', 'A Casa Orsellio não esquece.', 'Isso... foi um erro seu.', 'Meu sangue é mais nobre que a sua raça inteira.'],
+    morte: ['A luz... do Astronomicon... se apaga...', 'Ludwig... a rota...', 'O olho... se fecha...'],
+    abate: ['Ele viu. Não suportou.', 'Silêncio na Disformidade.', 'Mais uma mente apagada.', 'Era previsível.'],
+  },
+  donovan: {
+    atk: ['Eu não ataco. Eu remendo.'],
+    contra: {},
+    resp: ['Ei! Eu sou o MÉDICO!', 'Quem atira no médico? QUEM?!', 'Vou ter que costurar a mim mesmo agora. Ótimo.', 'Isso vai deixar cicatriz. E vou cobrar.', 'Eu sou neutro! Mais ou menos!'],
+    morte: ['Quem... vai costurar... vocês agora...', 'Ludwig... a conta... da enfermaria...', 'Diagnóstico... fatal...'],
+    abate: [],
+  },
+  bhaskara: {
+    atk: ['Disparo arqueotec calibrado. Mil anos de bênçãos neste cano.', 'O Omnissiah aprova este ângulo.', 'Velocidade do projétil: suficiente. Sempre suficiente.', 'Cálculos concluídos. Você não.', 'Para a glória da Dinastia e do Deus-Máquina.', 'Respire fundo. É o seu último.'],
+    contra: {
+      caos: ['Profanadores de máquinas. Minha prioridade número um.', 'Seus motores demoníacos são abominações. Desligar.', 'Até o seu metal chora de nojo.'],
+      orks: ['Vocês chamam isso de engenharia? Eu chamo de crime.', 'Cada parafuso seu é uma ofensa pessoal.', 'Seu Mek merece morrer duas vezes.'],
+      necrons: ['Ah, que necrodermis linda. Pena que é hostil.', 'Quero estudar o seu reator. Fique quieto.', 'Tecnologia proibida... tão tentadora.'],
+      tau: ['Drones pensantes. Abominação de silício.', 'Sua tecnologia é boa demais para ser pura.', 'Meu arcabuz é mais velho que a sua espécie.'],
+      tiranideos: ['Nada de metal nesses bichos. Odeio.', 'Biomassa. Só biomassa. Que desperdício de munição.', 'Mirando nas criaturas sinápticas.'],
+      drukhari: ['Rápidos, mas a bala é mais.', 'A dor de vocês é um dado inútil.', 'Ajustando para alvos que saltitam.'],
+    },
+    resp: ['Ai! Isso era um implante de três séculos!', 'Dano em componente secundário.', 'Seu tiro foi mal calibrado. Sorte minha.', 'Reparos depois. Vingança agora.'],
+    morte: ['O Omnissiah... me recebe...', 'Salvem... o arcabuz...', 'Sistemas... desligando... Ludwig...'],
+    abate: ['Disparo perfeito.', 'Alvo encerrado.', 'Cálculo confirmado.', 'O Deus-Máquina sorri.'],
+  },
+  bertha: {
+    atk: ['BERTHA TÁ COM FOME DE PECADO!', 'Vem cá, vem cá, VEM CÁ!', 'O eviscerador quer conversar com você!', 'Eu sou a penitência de dois metros!', 'Corre não! Fica e sangra!', 'Hahaha! Mais um para a pilha!'],
+    contra: {
+      caos: ['Herege! Bertha conhece o seu cheiro de longe!', 'Seu deus vai receber você em pedaços!', 'Vou cortar a heresia direto do osso!'],
+      orks: ['Você é grande? Eu sou MAIOR!', 'Verdão, finalmente alguém do meu tamanho!', 'Ork bom é ork em duas metades!'],
+      necrons: ['Lata! Eu abro lata com isso aqui!', 'Sem sangue? Que sem graça!', 'Bertha vai te desmontar parafuso por parafuso!'],
+      tau: ['Peixinho azul, vem cá que Bertha não morde! Corta!', 'Corre pro teu traje, corre!', 'Perto demais pra tua arma, né?'],
+      tiranideos: ['Inseto grande, inseto pequeno, tudo vira picadinho!', 'Mais garras! Bertha gosta!', 'O enxame veio pro buffet errado!'],
+      drukhari: ['Gosta de dor, orelhudo? Bertha tem MUITA!', 'Sua faquinha é fofa!', 'Vem dançar com a Bertha!'],
+    },
+    resp: ['Hahaha! Cosquinha!', 'Bertha nem sentiu!', 'Faz de novo! Faz de novo!', 'Isso foi um beijo?', 'Agora Bertha ficou BRAVA!'],
+    morte: ['Bertha... cansou...', 'Finalmente... perdão...', 'Ainda... com fome...'],
+    abate: ['PICADINHO!', 'Próximo!', 'Bertha venceu!', 'Mais um pro Imperador!'],
+  },
+  barbara: {
+    atk: ['In nomine Imperatoris, cai!', 'Gladius fidei!', 'A minha lâmina é a vontade do Trono!', 'Ave Imperator! Veritas in igne!', 'Por Santa Celestine e pelo Imperador!', 'Fogo e aço. Fé e julgamento.'],
+    contra: {
+      caos: ['Haereticus maximus! Ajoelha-te diante da Luz!', 'Vi mundos queimados por gente como você. Não haverá mais.', 'Abjura antes do último golpe, traidor!'],
+      orks: ['Fera imunda, a chama sagrada te limpa!', 'Xenos stultus. Purgatio!', 'Sua força bruta não fere a fé.'],
+      necrons: ['Mortui ambulantes! A Luz não precisa de alma para queimar!', 'Metal amaldiçoado, sinta a fé!', 'Já destruí tumbas maiores que a sua.'],
+      tau: ['Suas palavras de paz escondem a corrupção!', 'Unum Imperium, unum Imperator!', 'O Bem Maior é uma heresia bem-vestida.'],
+      tiranideos: ['O fogo purifica até a fome do enxame!', 'Pela Santa! Nenhuma garra passa!', 'Bestiae! Ad ignem!'],
+      drukhari: ['Filhos da Sedenta, eu sou o julgamento!', 'Crudelitas! O Trono pune a crueldade!', 'Sua velocidade não supera a minha fé.'],
+    },
+    resp: ['Fides mea scutum meum!', 'A minha armadura é abençoada!', 'O Imperador protege!', 'Golpe fraco, herege.'],
+    morte: ['Ave... Imperator...', 'Que... minhas Irmãs... continuem...', 'Em Tua glória... Senhor...'],
+    abate: ['Iudicium!', 'Purgatum est!', 'Requiescat in igne!', 'Gloria Imperatori!'],
+  },
+  /* ---------------- INIMIGOS ---------------- */
+  caos: {
+    atk: ['Os deuses sombrios observam!', 'Seu Imperador é um cadáver num trono!', 'Ajoelhe-se diante dos Quatro!', 'Morte ao Falso Imperador!', 'A Disformidade canta o seu nome!', 'Liberdade! Liberdade no sangue!', 'Os deuses me prometeram a sua alma!', 'O Olho do Terror se abre para você!'],
+    contra: {
+      imperio: ['Seus oficiais mentem! O Trono está morto!', 'Largue a arma e junte-se a nós, soldado!', 'Mais um escravo do cadáver dourado!'],
+      sororitas: ['Freira tola! Suas preces não chegam a lugar nenhum!', 'Sua fé vai queimar mais bonito que você!', 'Ah, Irmãzinha... os deuses têm planos para você!'],
+      astartes: ['Irmão! Já fomos como você! Liberte-se!', 'O seu Primarca é um fantasma, cão leal!', 'Dez mil anos e vocês ainda servem a um cadáver!'],
+      mechanicus: ['Suas máquinas preferem os nossos deuses!', 'O Omnissiah? Um demônio de engrenagens!', 'Sua carne de metal será possuída!'],
+    },
+    resp: ['A dor é uma dádiva!', 'Hahaha! Os deuses riem de você!', 'Meu sangue alimenta a Disformidade!', 'Isso é tudo, cão do Imperador?', 'Os deuses me curam!'],
+    morte: ['Os deuses... me abandonaram...', 'Eu vejo... o Olho...', 'Mestre... por quê...', 'A Disformidade... me chama...'],
+    abate: ['Mais uma alma para os deuses!', 'Sua fé falhou!', 'O Trono não te salvou!', 'Hahaha! Caiu!'],
+  },
+  khorne: {
+    atk: ['SANGUE PARA O DEUS DO SANGUE!', 'CRÂNIOS PARA O TRONO DE CRÂNIOS!', 'MATA! MUTILA! QUEIMA!', 'Khorne não se importa de onde o sangue vem!', 'Seu crânio vai enfeitar o meu altar!', 'MAIS SANGUE! MAIS!'],
+    contra: {
+      imperio: ['Soldadinhos! Crânios fracos, mas crânios!', 'Corram, vermes! Khorne gosta da caçada!', 'Seu sangue é ralo como a sua coragem!'],
+      sororitas: ['Freira! Teu crânio vai valer o dobro!', 'Sua fé é sangue esperando para jorrar!', 'Khorne ama mártires!'],
+      astartes: ['Um crânio digno, enfim!', 'Lute, cão leal! LUTE!', 'Seu sangue gene-semeado será a minha oferenda!'],
+      mechanicus: ['Até o seu metal tem sangue por baixo!', 'Arranco o crânio de dentro da sua lata!', 'Khorne aceita crânios de metal também!'],
+    },
+    resp: ['MAIS! Me fere MAIS!', 'Isso só me deixa com RAIVA!', 'Meu sangue também é de Khorne!', 'HAHA! ISSO!'],
+    morte: ['Meu... crânio... para Khorne...', 'Sangue... para... o Deus...', 'Finalmente... o Trono...'],
+    abate: ['CRÂNIO PARA O TRONO!', 'KHORNE APROVA!', 'MAIS UM!', 'SANGUE!'],
+  },
+  nurgle: {
+    atk: ['Aceite o presente do Avô!', 'Uma tossezinha, só uma...', 'Por que lutar contra a decomposição?', 'O Avô Nurgle ama você também!', 'Vem, abraça a podridão!', 'Que lindas pústulas você vai ter!'],
+    contra: {
+      imperio: ['Soldadinho, sua trincheira já está cheia das minhas moscas!', 'A disenteria da Guarda é obra minha!', 'Respire fundo, amigo!'],
+      sororitas: ['Tão pura, tão limpinha... que desperdício!', 'Sua armadura brilhante vai enferrujar tão bem!', 'O Avô adora as santas!'],
+      astartes: ['Seus irmãos da Guarda da Morte mandam lembranças!', 'Nem a sua imunidade resiste ao Avô!', 'Essa armadura vai apodrecer por dentro!'],
+      mechanicus: ['Até engrenagem enferruja, sacerdote!', 'Ferrugem é decomposição também!', 'Que tal um vírus nos seus circuitos?'],
+    },
+    resp: ['Hmmm, mais um buraquinho para as moscas.', 'Não dói. Nada dói mais.', 'Obrigado pelo presentinho!', 'Hehehe... cócegas...'],
+    morte: ['Volto... para o jardim do Avô...', 'A podridão... é eterna...', 'Hehe... as moscas... ficam...'],
+    abate: ['O Avô te recebe!', 'Descanse e apodreça!', 'Mais adubo!', 'Que lindo cadáver!'],
+  },
+  tzeentch: {
+    atk: ['Tudo acontece como eu planejei.', 'Mudança! Tudo deve mudar!', 'O Arquiteto do Destino já escreveu o seu fim.', 'Você é uma peça. Eu sou a mão.', 'Fogo da Disformidade, dance!', 'Cada passo seu foi previsto.'],
+    contra: {
+      imperio: ['Seu comissário? Fazia parte do meu plano também.', 'Você luta pelo Império que eu manipulo.', 'Que previsível, soldado.'],
+      sororitas: ['Sua fé é apenas mais um fio da minha teia.', 'Oh, uma Irmã! O Destino ri de você.', 'Rezem. Eu reescrevo as preces.'],
+      astartes: ['Os Mil Filhos mandam saudações, cão leal.', 'Sua lealdade é uma prisão. Eu ofereço mudança.', 'Previ a sua chegada há três séculos.'],
+      mechanicus: ['Conhecimento! Vocês o desejam tanto quanto eu!', 'Seus segredos são meus agora.', 'Até o Omnissiah muda, sacerdote.'],
+    },
+    resp: ['Exatamente como previ.', 'Interessante. Mude de novo.', 'Isso também estava no plano.', 'Você acha que me feriu?'],
+    morte: ['Isso... também... era o plano...', 'Mudança... enfim...', 'O fio... se rompe...'],
+    abate: ['Como estava escrito.', 'Destino cumprido.', 'Previsível até no fim.', 'Mudança!'],
+  },
+  slaanesh: {
+    atk: ['Que dor deliciosa vamos compartilhar!', 'Mais! Grita mais alto, querido!', 'Excesso em tudo, até na morte!', 'O Príncipe Sombrio deseja você!', 'Que pele linda para cortar!', 'Dança comigo, mortal!'],
+    contra: {
+      imperio: ['Soldados tão tensos! Deixa eu ajudar!', 'Que farda sem graça! Vou rasgar!', 'Seu medo tem um perfume divino!'],
+      sororitas: ['Uma santa! Que pecado mais saboroso!', 'Irmãzinha, você nunca sentiu prazer?', 'Sua devoção é quase... excitante!'],
+      astartes: ['Os Filhos do Imperador já foram perfeitos como você!', 'Perfeição! Deixa eu provar!', 'Tanta disciplina... que tédio!'],
+      mechanicus: ['Você trocou a carne por metal? Que desperdício!', 'Sinta! Ah... você não sente nada?', 'Vou te devolver os sentidos, sacerdote!'],
+    },
+    resp: ['Ahh! De novo!', 'Que delícia!', 'Mais forte, querido!', 'Isso! Assim!'],
+    morte: ['Que... sensação... nova...', 'O Príncipe... me espera...', 'Que fim... maravilhoso...'],
+    abate: ['Que gritinho lindo!', 'Perfeito!', 'Mais! Quem é o próximo?', 'Delicioso!'],
+  },
+  orks: {
+    atk: ['WAAAGH!', 'Vô amassá tua cara, humie!', 'Mais dakka! MAIS DAKKA!', 'Hahá! Isso é briga das boa!', 'Vamo vê se tu é duro mesmo!', 'Os rapaz tão chegando, humie!', 'Pintado de vermelho vai mais rápido!', 'Eu sô o mais forte daki!'],
+    contra: {
+      imperio: ['Humie magrelo! Tu nem enche a minha mão!', 'Tua arminha de luz faz cosquinha, humie!', 'Chamaram os soldadinho? Que fofo!', 'Corre não, humie! Volta aqui pra apanhá!'],
+      sororitas: ['As mana de lata! Vamo vê quem grita mais!', 'Tua reza num para a minha talhadeira!', 'Mana bonita, vô levá tua armadura de troféu!'],
+      astartes: ['Ahá! Os grandão de lata! Finalmente briga boa!', 'Tu é grande pra um humie, mas eu sô ork!', 'Vô usá teu capacete de panela!'],
+      mechanicus: ['Humie de lata! Teu lixo vira peça pros meus Mek!', 'Tuas engrenagem fazem barulho de medo!', 'Vô desmontá tu e montá um Kannon!'],
+    },
+    resp: ['Hah! Isso nem doeu!', 'Tu bate igual grot!', 'Só isso? Que vergonha, humie!', 'Arrancou meu braço? Eu tenho otro!', 'Agora tu me deixou bravo!'],
+    morte: ['Foi... uma briga... das boa...', 'WAAAgh... ugh...', 'Os rapaz... vão vingá...', 'Eu... ainda sô... o mais forte...'],
+    abate: ['Amassei! Hahá!', 'Próximo humie!', 'Isso que dá brigá com ork!', 'Levei teu dente de lembrança!', 'Fácil demais!'],
+  },
+  necrons: {
+    atk: ['Carne. Sempre carne.', 'Vocês eram macacos quando nós dominávamos as estrelas.', 'Este mundo nos pertence há sessenta milhões de anos.', 'Exterminem os vivos.', 'Sua existência é um erro de cálculo.', 'A Dinastia desperta. Vocês adormecem.'],
+    contra: {
+      imperio: ['Primatas armados de tochas de luz.', 'Seu Imperador é um cadáver. Nós também. Mas nós andamos.', 'Seu império é jovem e frágil.'],
+      sororitas: ['Fé. Que conceito curioso para seres tão breves.', 'Seu deus não responde. Os nossos foram comidos.', 'Queime o quanto quiser. Nós reconstruímos.'],
+      astartes: ['Meros humanos com mais placas de metal.', 'Sua genética melhorada é primitiva.', 'Até os seus melhores guerreiros são carne.'],
+      mechanicus: ['Ladrões de tecnologia. Nós os reconhecemos.', 'Vocês adoram máquinas que nós inventamos.', 'Seu deus-máquina é uma imitação grosseira.'],
+    },
+    resp: ['Danos irrelevantes.', 'Protocolos de reparo ativados.', 'Você não pode matar o que já morreu.', 'Reconstituindo.'],
+    morte: ['Protocolos... de reanimação...', 'Retornarei...', 'Fase... dormente...'],
+    abate: ['Mais uma vida extinta.', 'Carne removida.', 'Silêncio. Enfim.', 'Como deve ser.'],
+  },
+  tau: {
+    atk: ['Pelo Bem Maior!', 'Fogo coordenado. Agora.', 'Rendam-se e serão bem tratados.', 'Mira estabilizada. Disparando.', 'Nada pessoal. Apenas o Bem Maior.', 'Mantenham a distância, Shas\'la!'],
+    contra: {
+      imperio: ['Gue\'la, vocês merecem um governo melhor.', 'Seu Império sacrifica vocês. Nós não.', 'Abaixe a arma, humano. Há um lugar para você no Bem Maior.'],
+      sororitas: ['Seu fanatismo só gera sofrimento.', 'Irmã, sua fé poderia servir ao Bem Maior.', 'Tão jovem e já tão disposta a morrer.'],
+      astartes: ['Aproximar-se de um Astartes é suicídio. Mantenham distância!', 'Supersoldados... com táticas do passado.', 'Nem toda força bruta vence um cálculo.'],
+      mechanicus: ['Compartilhamos o amor pela tecnologia. Não pelo fanatismo.', 'Seus servos são escravos. Nossos drones são parceiros.', 'Sua tecnologia tem dez mil anos de atraso.'],
+    },
+    resp: ['Escudo absorvendo!', 'Recuar e reposicionar!', 'Danos menores, continuo operacional.', 'Isso foi desnecessário.'],
+    morte: ['Pelo... Bem Maior...', 'Os Etéreos... perdoem...', 'Que minha morte... sirva...'],
+    abate: ['Alvo neutralizado com eficiência.', 'O Bem Maior avança.', 'Lamentável. Mas necessário.', 'Próximo alvo designado.'],
+  },
+  tiranideos: {
+    atk: ['*Skreeeeeee!*', '*O chiado de mil mandíbulas*', '*Sibilo faminto*', '*Clique-clique-clique das garras*', '*Um rugido que vibra até os ossos*', '*A Mente da Colmeia observa através dele*'],
+    contra: {},
+    resp: ['*Grito agudo de dor*', '*Sibila e recua um passo*', '*Ignora o ferimento e avança*', '*Rosnado gorgolejante*'],
+    morte: ['*Um último chiado*', '*Desaba se contorcendo*', '*A sinapse silencia*'],
+    abate: ['*Devora sem parar*', '*Rugido triunfante*', '*A biomassa é recolhida*'],
+  },
+  drukhari: {
+    atk: ['Grite para mim, macaco!', 'Sua dor é o meu vinho.', 'Ah, como é lindo o medo nos seus olhos.', 'Corte lento. Bem lento.', 'Commorragh tem uma cela esperando você.', 'Sua alma tem um gosto tão... simples.'],
+    contra: {
+      imperio: ['Mon-keigh! Vocês são tão fáceis de quebrar!', 'Seu soldado grita igualzinho ao anterior.', 'Que tédio. Mais um humano.'],
+      sororitas: ['Uma fanática! Elas duram mais na mesa de tortura.', 'Sua fé vai sobreviver ao primeiro corte?', 'Irmã, vamos testar essa devoção.'],
+      astartes: ['Ah, um gigante de lata! Mais para cortar!', 'Sua armadura só torna a abertura mais divertida.', 'Até os Anjos gritam, sabia?'],
+      mechanicus: ['Metade carne, metade lata. Dor pela metade? Vamos ver.', 'Gosto de arrancar implantes. Lentamente.', 'Seus nervos ainda funcionam? Ótimo.'],
+    },
+    resp: ['Ah! Que dor deliciosa!', 'Você vai pagar por cada gota!', 'Isso só me deixa mais criativo.', 'Que grosseiro, mon-keigh.'],
+    morte: ['A Sedenta... me encontra...', 'Não... a minha alma...', 'Commorragh... me esqueça...'],
+    abate: ['Que pena. Acabou rápido.', 'Recolham a alma dele.', 'Delicioso.', 'Próximo brinquedo!'],
+  },
+  /* ---- inimigos especiais ---- */
+  lyraeth: {
+    atk: ['Cada corte, uma nota. Você será a minha sinfonia.', 'Não pisque. Você vai perder a parte bonita.', 'O leque não é para o calor, querido.', 'Dance comigo. Você não tem escolha.', 'Seu sangue é tão... comum.', 'Sorria. Estou te tornando arte.'],
+    contra: {
+      imperio: ['Mon-keigh de farda. Tão sem graça.', 'Vocês sangram todos iguais.', 'Corra, soldadinho. Eu adoro a caçada.'],
+      sororitas: ['Uma santa! Vou guardar seu grito numa jóia.', 'Sua fé tem cheiro de medo.', 'Dança, Irmã. Até o fim.'],
+      astartes: ['Grande e lento. Meu tipo favorito de presa.', 'Até um Anjo cai para uma dançarina.', 'Sua armadura tem tantas frestas lindas.'],
+      mechanicus: ['Implantes! Tantas peças para arrancar.', 'Vamos descobrir onde ainda dói.', 'Sua carne de metal canta diferente.'],
+    },
+    resp: ['Você ousou me tocar?', 'Que deselegante.', 'Seu sangue no meu vestido. Imperdoável.', 'Delicioso... mas inaceitável.'],
+    morte: ['A Sedenta... finalmente...', 'Minha última... dança...', 'Não... a minha alma não...'],
+    abate: ['Encantador.', 'Bis? Não, acabou.', 'Mais uma obra-prima.', 'Agradeço a dança.'],
+  },
+  aun_fio: {
+    atk: ['Disparo trilho. Um tiro, um alvo.', 'Do outro lado do campo, eu vejo tudo.', 'Distância é a minha aliada.', 'Pelo Bem Maior. Sem hesitar.', 'Respire. Mire. Fim.', 'Você nem vai ouvir o disparo.'],
+    contra: {
+      imperio: ['Gue\'la, abaixem as armas. Eu não erro.', 'Seus fuzis de luz não alcançam aqui.', 'Lamento. Vocês mereciam um destino melhor.'],
+      sororitas: ['Seu fanatismo termina na minha mira.', 'Fé não desvia projéteis.', 'Que desperdício de coragem.'],
+      astartes: ['Gigantes. Alvos fáceis.', 'Mantenham-no longe! Eu cuido do resto.', 'Sua armadura não para um trilho.'],
+      mechanicus: ['Tecnologia contra tecnologia. A minha é melhor.', 'Seus servos se movem como pedras.', 'Calculei sua rota. Você perdeu.'],
+    },
+    resp: ['Drone, cobertura!', 'Fui exposta. Reposicionando.', 'Traje danificado, ainda operacional.', 'Erro de cálculo meu. Não se repetirá.'],
+    morte: ['Pelo... Bem Maior...', 'Os Etéreos... perdão...', 'A mira... escurece...'],
+    abate: ['Um tiro.', 'Alvo eliminado.', 'O Bem Maior agradece.', 'Próximo.'],
+  },
+  uruk_dakka: {
+    atk: ['EU SÔ URUK\'DAKKA! O MAIOR E MAIS VERDE!', 'WAAAAAAAGH! ESSE É O MEU!', 'Minha garra quer apertá a tua mão, humie!', 'Mais dakka! Sempre mais dakka!', 'Eu num corro! Os otros é que correm de mim!', 'Vô arrancá tua cabeça e usá de chapéu!'],
+    contra: {
+      imperio: ['Humie pequeninho! Tu cabe na minha mão!', 'Chamaram o exército inteiro? Ainda é pouco!', 'Teu general manda tu morrê e tu vem! Hahá!'],
+      sororitas: ['As mana do fogo! Vô apagá vocês!', 'Reza mais alto, que eu num ouvi!', 'Tua igreja vai virá meu barracão!'],
+      astartes: ['FINALMENTE UM HUMIE GRANDE!', 'Tu é o melhor que os humie tem? Hahá!', 'Vô colecioná tua armadura azul!'],
+      mechanicus: ['Teu lixo vai virá peça do meu Kannon!', 'Os Mek vão adorá tuas engrenagem!', 'Humie de lata, vem cá!'],
+    },
+    resp: ['HAHÁ! Bate mais!', 'Isso foi um mosquito?', 'Meu Pai-Dok conserta depois!', 'Agora tu me irritô!'],
+    morte: ['Nenhum humie... me derrubô... antes...', 'O WAAAGH... continua...', 'Os rapaz... vingança...'],
+    abate: ['CHÃO! Hahá!', 'Próximo, próximo!', 'Isso que dá encará o Uruk!', 'Mais um troféu!'],
+  },
+  aurelia: {
+    atk: ['A carne é fraca. Eu provei isso.', 'Os Necrons me ensinaram a verdade do metal eterno.', 'O Omnissiah mentiu. Eu achei um deus melhor.', 'Portal aberto. Seus pesadelos chegaram.', 'Meus novos senhores precisam de cobaias.', 'Eu fui uma de vocês. Que vergonha.'],
+    contra: {
+      imperio: ['Carne frágil, morte rápida.', 'Soldadinhos de carne. Tão... perecíveis.', 'Vocês nem são dignos de ser convertidos.'],
+      sororitas: ['Sua fé é um software ruim, Irmã.', 'Reze. Ninguém está ouvindo.', 'Já fui devota. Agora sou eterna.'],
+      astartes: ['Gene-semente. Fascinante. Vou dissecá-la.', 'Até vocês apodrecem. Os Necrons não.', 'Seu metal é primitivo, Anjo.'],
+      mechanicus: ['Irmãos do Mechanicus! Vocês ainda adoram o deus errado!', 'Excomungada? Libertada.', 'Venham ver o que a Tumba me deu.'],
+    },
+    resp: ['Ferimento orgânico. Irrelevante.', 'Ainda há carne demais em mim.', 'Isso acelera a minha conversão.', 'Os portais me protegem.'],
+    morte: ['Meus senhores... não me reanimam...', 'Omnissiah... me perdoa...?', 'Carne... fraca... afinal...'],
+    abate: ['Mais um espécime.', 'Carne recolhida.', 'Para os laboratórios da Tumba.', 'Eterno não. Você não.'],
+  },
+  tirano_colmeia: {
+    atk: ['*NÓS SOMOS A FOME*', '*TODA VIDA SERÁ CONSUMIDA*', '*Um rugido psíquico ecoa em todas as mentes*', '*A FROTA-COLMEIA CHEGOU*', '*VOCÊ JÁ PERTENCE AO ENXAME*', '*O Tirano ergue as espadas ósseas*'],
+    contra: {
+      imperio: ['*CARNE FRÁGIL*', '*SUAS ARMAS NÃO FEREM A COLMEIA*', '*SEU MUNDO SERÁ DEVORADO*'],
+      sororitas: ['*SUA FÉ NÃO TEM SABOR*', '*O FOGO NÃO IMPEDE A FOME*', '*CARNE QUE REZA AINDA É CARNE*'],
+      astartes: ['*GENES SUPERIORES. ABSORVER.*', '*BIOMASSA DE QUALIDADE*', '*MACRAGGE FOI SÓ O COMEÇO*'],
+      mechanicus: ['*METAL INÚTIL. A CARNE POR BAIXO SERVE*', '*REMOVER O METAL. CONSUMIR*', '*O ENXAME ADAPTA-SE*'],
+    },
+    resp: ['*O enxame ignora a dor*', '*A carapaça racha e se fecha*', '*FERIMENTO IRRELEVANTE*', '*Rugido furioso*'],
+    morte: ['*A sinapse colapsa em um grito psíquico*', '*A COLMEIA... LEMBRARÁ...*', '*O enxame enlouquece sem o seu líder*'],
+    abate: ['*BIOMASSA RECOLHIDA*', '*CONSUMIDO*', '*A FOME CONTINUA*'],
+  },
+  thaloren: {
+    atk: ['A Palavra me foi dada pelo próprio Lorgar!', 'Ajoelhe-se, e eu pouparei a sua alma. Mentira.', 'Cada oração minha é um demônio a mais!', 'O Imperador nunca foi um deus. Os Quatro são.', 'Ouça a Palavra, e queime!', 'Minha congregação cresce com cada morto.'],
+    contra: {
+      imperio: ['Soldados de um falso deus. Eu vou converter os sobreviventes.', 'Vocês rezam para um cadáver. Eu rezo para deuses vivos.', 'Seus capelães mentiram para vocês.'],
+      sororitas: ['Ah, as Irmãs! Vocês e eu temos tanto em comum: fé.', 'Sua chama queima pelo deus errado.', 'Converta-se, Irmã. Os deuses aceitam fanáticas.'],
+      astartes: ['Irmão leal! Lorgar viu a verdade antes de todos vocês.', 'Monarchia queimou. E com ela a minha lealdade.', 'Seu Primarca ainda serve o cadáver? Que triste.'],
+      mechanicus: ['Até o Omnissiah tem um nome verdadeiro. E não é o que você pensa.', 'Suas máquinas já ouvem a Palavra.', 'Seu deus-máquina é um demônio esperando nome.'],
+    },
+    resp: ['A dor é uma oração para os deuses!', 'Meu corpo é um templo. Profanado e eterno.', 'Isso só alimenta a Palavra.', 'Hahaha! Bata de novo, herege!'],
+    morte: ['A Palavra... sobrevive...', 'Lorgar... eu falhei...', 'Os deuses... me cobram...'],
+    abate: ['Convertido. Pela morte.', 'Mais um mártir para os Quatro.', 'Ouviu a Palavra, afinal.', 'Lorgar sorri.'],
+  },
+};
+
+/* ===== v13.2: as unidades falam nas cenas de combate (balões acima do quadro da cena) ===== */
+function rtVoz(t) {
+  const b = t && t.bst; if (!b) return null;
+  if (b.u === 'spawnwarp') return null;
+  if (b.f === 'especiais' && RT_FALAS[b.u]) return b.u;
+  if (RT_FALAS[b.u] && ['lyraeth', 'aun_fio', 'uruk_dakka', 'aurelia', 'tirano_colmeia', 'thaloren'].includes(b.u)) return b.u;
+  if (b.f === 'caos') return ['khorne', 'nurgle', 'tzeentch', 'slaanesh'].includes(b.v) ? b.v : 'caos';
+  if (b.f === 'sororitas') return b.u === 'repentia' ? 'repentia' : 'sororita';
+  const m = { imperio: 'guarda', krieg: 'krieg', astartes: 'astartes', mechanicus: 'mechanicus', civis: 'civil', orks: 'orks', necrons: 'necrons', tau: 'tau', tiranideos: 'tiranideos', drukhari: 'drukhari' };
+  return m[b.f] || null;
+}
+const RT_VOZ_GRUPO = {
+  guarda: 'imperio', krieg: 'imperio', civil: 'imperio', ludwig: 'imperio', emanuela: 'imperio', donovan: 'imperio',
+  sororita: 'sororitas', repentia: 'sororitas', barbara: 'sororitas', bertha: 'sororitas', astartes: 'astartes', mechanicus: 'mechanicus', bhaskara: 'mechanicus',
+  caos: 'caos', khorne: 'caos', nurgle: 'caos', tzeentch: 'caos', slaanesh: 'caos', thaloren: 'caos', orks: 'orks', uruk_dakka: 'orks',
+  necrons: 'necrons', aurelia: 'necrons', tau: 'tau', aun_fio: 'tau', tiranideos: 'tiranideos', tirano_colmeia: 'tiranideos', drukhari: 'drukhari', lyraeth: 'drukhari',
+};
+// jogadores falam por si mesmos (não recebem falas), mas contam como gente do Imperium para quem fala com eles
+const rtGrupoFala = (t) => { const v = rtVoz(t); if (v) return RT_VOZ_GRUPO[v] || ''; return t && !t.bst ? 'imperio' : ''; };
+const RT_FALA_USADAS = {};
+function rtFalaSorteia(voz, lista) {
+  if (!lista || !lista.length) return null;
+  const usadas = RT_FALA_USADAS[voz] || (RT_FALA_USADAS[voz] = []);
+  let pool = lista.filter((x) => !usadas.includes(x));
+  if (!pool.length) pool = lista;
+  const t = pool[Math.floor(Math.random() * pool.length)];
+  usadas.push(t); if (usadas.length > 14) usadas.shift();
+  return t;
+}
+function rtFalaLinha(voz, tipo, grupoOutro) {
+  const V = RT_FALAS[voz]; if (!V) return null;
+  if (tipo === 'atk' || tipo === 'resp') {
+    const c = grupoOutro && V.contra && V.contra[grupoOutro];
+    const usadas = RT_FALA_USADAS[voz] || [];
+    if (c && c.some((x) => !usadas.includes(x)) && Math.random() < .6) return rtFalaSorteia(voz, c);
+  }
+  return rtFalaSorteia(voz, V[tipo]);
+}
+const rtFalaCor = (t) => { try { return rtSideOf(t) === 'inimigo' ? '#ff8a7a' : '#ffd36b'; } catch (e) { return '#ffd36b'; } };
+let RT_FALA_T = 0;
+function rtFalaMonta(att, tgt) {
+  if (!att) return null;
+  const vA = rtVoz(att), vT = tgt && tgt.id !== att.id ? rtVoz(tgt) : null;
+  if (!vA && !vT) return null;
+  const caiu = !!(tgt && tgt.id !== att.id && rtIsDown(tgt));
+  if (Date.now() - RT_FALA_T < 3500 && !caiu) return null;
+  if (Math.random() > (caiu ? .7 : .4)) return null;
+  let a = null, r = null;
+  if (vA) a = caiu && Math.random() < .6 ? rtFalaLinha(vA, 'abate') : rtFalaLinha(vA, 'atk', tgt ? rtGrupoFala(tgt) : '');
+  if (vT) {
+    if (caiu) { if (Math.random() < .85) r = rtFalaLinha(vT, 'morte'); }
+    else if (!a || Math.random() < .7) r = rtFalaLinha(vT, 'resp', rtGrupoFala(att));
+  }
+  if (!a && !r) return null;
+  RT_FALA_T = Date.now();
+  return { a: a ? { n: rtNm(att), t: a, c: rtFalaCor(att) } : null, r: r ? { n: rtNm(tgt), t: r, c: rtFalaCor(tgt) } : null };
+}
+// quem ataca escolhe as falas e elas vão junto da animação (todo mundo vê as mesmas)
+{
+  const f = rtPlayAndBroadcast;
+  rtPlayAndBroadcast = function (att, tgt, val) {
+    try {
+      if (val && val.rt && !val.fala && !val.spawn && val.kind !== 'buff' && (val.kind === 'multi' || val.kind === 'ataque' || val.outcome) && att && att.id) {
+        const F = rtFalaMonta(att, tgt && tgt.id ? tgt : null);
+        if (F) val.fala = F;
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// balões acima do quadro da cena: primeiro quem ataca (lado direito), depois a resposta (lado esquerdo)
+function rtFalaBalao(C, box, F, lado) {
+  const b = document.createElement('div');
+  b.className = 'rt-fala ' + lado;
+  b.style.setProperty('--fc', F.c || '#ffd36b');
+  b.innerHTML = '<small>' + rtEsc(F.n || '') + '</small><span>' + rtEsc(F.t) + '</span>';
+  box.appendChild(b);
+  requestAnimationFrame(() => b.classList.add('on'));
+}
+async function rtFalaMostra(fala) {
+  let C = null;
+  for (let i = 0; i < 40; i++) { C = RT_CENA; if (C && C.el && C.el.isConnected && C.el.classList.contains('on')) break; await new Promise((ok) => setTimeout(ok, 60)); }
+  if (!C || !C.el || !C.caixa) return;
+  const velha = C.el.querySelector('.rt-falas'); if (velha) velha.remove();
+  const box = document.createElement('div'); box.className = 'rt-falas';
+  C.el.appendChild(box);
+  const poe = () => { try { const r = C.caixa.getBoundingClientRect(); box.style.left = r.left + 'px'; box.style.width = r.width + 'px'; box.style.top = Math.max(4, r.top - 10) + 'px'; } catch (e) {} };
+  poe(); setTimeout(poe, 400);
+  // cada balão fica do lado da figura de quem fala (a cena espelha conforme o lado)
+  let ladoA = 'dir';
+  try { const ra = C.ator.getBoundingClientRect(), rc = C.caixa.getBoundingClientRect(); if (ra.left + ra.width / 2 < rc.left + rc.width / 2) ladoA = 'esq'; } catch (e) {}
+  const ladoR = ladoA === 'dir' ? 'esq' : 'dir';
+  if (fala.a) rtFalaBalao(C, box, fala.a, ladoA);
+  if (fala.r) {
+    await new Promise((ok) => setTimeout(ok, fala.a ? rtCenaMs(1500) : rtCenaMs(250)));
+    if (C.el.isConnected && box.isConnected) rtFalaBalao(C, box, fala.r, ladoR);
+  }
+}
+{
+  const f = rtCenaToca1;
+  rtCenaToca1 = function (aA, tA, val) {
+    const p = f.apply(this, arguments);
+    try { if (val && val.fala) rtFalaMostra(val.fala); } catch (e) {}
+    return p;
+  };
+}
+try { RT_NOVIDADES.unshift(['💬 As unidades falam', 'Nas cenas de combate, as unidades às vezes falam (em balões acima do quadro da cena) e quem é atacado responde. Cada tipo tem o seu jeito: a Guarda xinga, as Sororitas rezam em alto gótico, os hereges pregam os seus deuses, os orks zombam, os Necrons desprezam a carne, os T\'au oferecem o Bem Maior e os Tiranídeos só chiam. Há falas próprias para cada confronto (Guarda contra Orks, Sororitas contra o Caos...) e para quem derruba ou cai.']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -82250,6 +82723,18 @@ body.rt-wiz-on #rtPendCaixa{ display:none !important; }
 .rt-wiz-selos i.agora{ background-image:var(--lp-selo-atual) !important; width:18px !important; opacity:1; filter:drop-shadow(0 0 7px rgba(255,210,110,.95)); animation:rtWizSelo 1.6s ease-in-out infinite !important; transform-origin:50% 10%; }
 @keyframes rtWizSelo{ 0%,100%{ transform:rotate(-4deg) scale(1.05); } 50%{ transform:rotate(4deg) scale(1.15); } }
 @media (max-width: 640px){ .rt-wiz-frame{ border-width:70px 28px 26px 28px; top:-20px; left:-18px; right:-18px; bottom:-18px; } .rt-wiz-topo{ padding:16px 40px 8px 40px !important; } .rt-wiz-corpo{ padding:8px 18px !important; } }
+/* v13.2 — falas nas cenas */
+.rt-falas{ position:fixed; z-index:10060; transform:translateY(-100%); display:flex; flex-direction:column; gap:6px; pointer-events:none; }
+.rt-fala{ max-width:72%; padding:7px 14px 9px; border-radius:6px; background:linear-gradient(180deg, rgba(28,18,12,.96), rgba(12,8,6,.96)); border:1px solid var(--fc);
+  box-shadow:0 0 14px color-mix(in srgb, var(--fc) 45%, transparent), 0 6px 14px rgba(0,0,0,.8); position:relative; opacity:0; transform:translateY(8px) scale(.96); transition:opacity .25s ease, transform .3s cubic-bezier(.3,1.4,.5,1); }
+.rt-fala.on{ opacity:1; transform:none; }
+.rt-fala.dir{ align-self:flex-end; text-align:right; }
+.rt-fala.esq{ align-self:flex-start; }
+.rt-fala::after{ content:''; position:absolute; bottom:-7px; width:12px; height:12px; background:#0e0907; border-right:1px solid var(--fc); border-bottom:1px solid var(--fc); transform:rotate(45deg); }
+.rt-fala.dir::after{ right:26px; } .rt-fala.esq::after{ left:26px; }
+.rt-fala small{ display:block; font:800 10px Cinzel, Georgia, serif; letter-spacing:.18em; color:var(--fc); text-transform:uppercase; opacity:.9; }
+.rt-fala span{ display:block; font:italic 700 17px Georgia, serif; color:#fff3dc; text-shadow:0 0 8px color-mix(in srgb, var(--fc) 50%, transparent), 0 2px 2px #000; line-height:1.25; text-transform:none; }
+@media (max-width: 640px){ .rt-fala{ max-width:92%; } .rt-fala span{ font-size:14px; } }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
