@@ -65672,7 +65672,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "14.1";
+const RT_VERSAO = "14.2";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65719,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "14.1";
+const RT_VERSAO_APP = "14.2";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -82407,6 +82407,709 @@ function rtWikiRevisa(cats) {
 try { RT_NOVIDADES.unshift(['📖 Wiki revisada', 'A wiki foi conferida com tudo o que mudou: criação e níveis pelo Liber Personae (com o passo de Aparência e retrato), as cores novas do avatar, os efeitos em pixel art e os selos, as falas nas cenas, a comitiva dentro de REFORÇOS e o Reflexo Penitente da Bertha. Condições ganhou Regeneração, Alma em Chamas, Maldição, Apatia e Vigília, e as cenas da wiki mostram os estados com a mesma arte do tabuleiro. A janela de novidades volta a abrir sozinha quando sai uma versão nova.']); } catch (e) {}
 try { rtWiki = rtWikiBuild(); } catch (e) {}
 
+/* ===== v14.2: falas por tipo de adversário (quem fala × contra quem) — Império ===== */
+// formato: RT_FALAS3[voz][tipo do adversário] = [falas de ataque, falas de resposta], cada lista separada por "|"
+const RT_FALAS3 = {};
+const rtF3 = (voz, o) => { RT_FALAS3[voz] = Object.assign(RT_FALAS3[voz] || {}, o); };
+
+rtF3('astartes', {
+  traidor: ['Você usava a aquila um dia. Hoje eu a arranco de você.|Dez mil anos de vergonha terminam aqui, traidor.|Os Ultramarines nunca esqueceram Calth. Nem perdoaram.|Sua ceramite é igual à minha. A sua alma, não.|Por cada irmão que você traiu, um disparo.|Legionário. O Codex tem uma página só para a sua execução.|Renegado, você não é digno da armadura que veste.|Guilliman lembra o seu Legião. Eu também.',
+    'Golpe de quem treinou conosco. Pena que esqueceu o resto.|Você ainda luta como um Astartes. Morrerá como um traidor.|A armadura de Ultramar não cede a renegados.|Força de legionário. Alma de nada.'],
+  feiticeiro: ['Bruxo renegado, a sua mente será purgada junto com a carne.|Tzeentch lhe deu truques. O Codex me deu a resposta.|Bibliotecário caído... que desperdício de um dom do Imperador.|Feiticeiro, nenhum véu de ilusão desvia um bólter.',
+    'Seus feitiços não atravessam a fé de um filho de Guilliman.|Ilusões. Mantenham a formação, irmãos.|A Disformidade queima. O dever, mais.'],
+  herege: ['Mortal desviado. Sua heresia termina com um único disparo.|Ajoelhe-se e morra limpo, herege. É a última misericórdia.|Cultistas. Esquadrão, fogo de supressão.|Você trocou o Imperador por promessas. Péssimo negócio.|Não há glória em matá-lo. Apenas dever.|Um rebanho perdido. O pastor chegou com um bólter.',
+    'Um tiro de herege. Nem arranhou a pintura.|Você mal alcança a minha ombreira, cultista.|Coragem tola. Ainda assim, uma escolha errada.'],
+  demonio: ['Criatura da Disformidade, volte ao vazio de onde rastejou.|Não há carne de verdade em você. Só ódio e mentira.|Bólteres abençoados! Banam a abominação!|Seu nome verdadeiro não importa. Seu banimento, sim.|O Imperador queima coisas como você só de olhar.|Abominação. Nenhum juramento meu se quebra diante de você.',
+    'Suas garras não tocam a alma de um Astartes.|Abominação. Isso foi o melhor que a Disformidade mandou?|Meu juramento é mais forte que a sua fome.|Sem medo. Nem de você.'],
+  ork: ['Peles-verdes. Fogo concentrado, sem desperdício.|Força bruta contra doutrina. A doutrina vence.|Waaagh? Não. Disciplina.|Mire na cabeça. Ela é grande o bastante.|Orks só entendem violência. Falemos a língua deles.',
+    'Golpe pesado, ork. Ainda de pé.|Sua chapa enferrujada não perfura ceramite.|Riam, peles-verdes. Eu ainda estou aqui.'],
+  grot: ['Um grot. Não vale o projétil, mas vai levar um.|Pequeno xenos, saia do caminho ou do mundo.', 'Um grot me acertou. Isso não vai para o relatório.'],
+  necron: ['Máquinas sem alma. O bólter não precisa de uma para funcionar.|Vocês dormiram por milênios. Voltem a dormir.|Mirem nos núcleos. Não deixem que se reergam.|Metal antigo, ódio antigo. Nada que não quebre.|A galáxia seguiu sem vocês. Continuará.',
+    'Raio gauss. Desmonta a armadura camada por camada. Avançar mesmo assim.|Frio. Preciso. Insuficiente.|Eles se levantam. Nós também.'],
+  tau: ['O Bem Maior não tem espaço para a humanidade. Nem nós para ele.|Suas palavras são doces, xenos. Os nossos bólteres, não.|Fique atrás dos seus drones. Eu chegarei até você.|Ultramar já leu o seu Bem Maior. Rejeitado.|Vocês atiram de longe porque temem o que acontece de perto.',
+    'Pontaria excelente. Coração covarde.|Seus drones são insetos de metal. Não me detêm.|O pulso queima. A honra não.'],
+  kroot: ['Comedor de carniça, você não terá o gene-semente de um Astartes.|Mercenário dos xenos, escolheu o lado errado da batalha.', 'Morda a ceramite, criatura. Vai quebrar o bico.'],
+  tiranideo: ['O enxame não pensa. Nós pensamos. Esta é a diferença.|Mantenham a linha! Não deixem a maré romper!|Bio-horrores. Queimem tudo, sem hesitação.|Vocês não devorarão este mundo enquanto houver um Ultramarine de pé.|A Grande Devoradora encontrará um muro azul.',
+    'Garras rasgaram a armadura. A carne aguenta.|Ácido. Glândulas compensando. Continuar.|Mais deles. Sempre mais deles.'],
+  drukhari: ['Piratas da Cidade Sombria. Vocês se alimentam de dor; eu não lhes darei nenhuma.|Rápidos, cruéis e frágeis. O bólter cuida do resto.|Xenos sádicos, a sua caçada acabou.|Nenhum escravo será levado hoje.|Vocês brincam com a dor. Eu não brinco.',
+    'Veneno de estilhaço. Os meus órgãos já o filtram.|Corte rápido. Inútil contra ceramite.|Rir não os salvará, eldar.'],
+  tecnoherege: ['Mechanicum Negro. A máquina também pode trair, e também pode morrer.|Tecno-herege, seus implantes serão sucata.', 'Golpe de herege da forja. Anotado e respondido.'],
+});
+
+rtF3('guarda', {
+  traidor: ['Puta merda, um traidor de lata! Mira no capacete, caralho!|Gigante do Caos! Cadê o lança-mísseis?! CADÊ?!|Fuzil laser contra ISSO? É piada, porra!|Esse filho da mãe já foi Astartes? Que vergonha do caralho!|Concentra fogo no grandalhão, porra, todo mundo junto!|Granada perfurante no monstro! Agora, caralho!',
+    'Fui atropelado por uma armadura ambulante, caralho!|Esse monstro bate como um tanque, porra!|Ainda tô vivo! Não acredito, mas tô!'],
+  feiticeiro: ['Bruxo! Atira antes que ele faça mágica, porra!|Para de brilhar e morre, feiticeiro de merda!|Mira no que tá flutuando, caralho!',
+    'Minha cabeça! Esse bruxo tá dentro da minha cabeça, caralho!|Tá bom, tá bom, mágica dói, porra!'],
+  herege: ['Cultista de merda, vai rezar pro capeta no inferno!|Toma, traidor do Imperium! Toma!|Esse aí era padeiro semana passada, agora é herege! Fogo!|Teu deus não para laser, desgraçado!|Volta pra tua seita, filho da puta!|Herege de chinelo, porra! Nem colete tem!',
+    'Fui baleado por um cultista?! Que vergonha, porra!|Esse desgraçado tem pontaria, quem diria!|Herege com autogun! Que dia de merda!'],
+  demonio: ['Que porra é essa?! Atira! ATIRA!|Demônio! Reza e atira, reza e atira!|Isso não existe, isso não existe! Mas atira assim mesmo!|Comissário, o que a gente faz contra demônio?! Ah, atira? Tá!|Volta pro buraco de onde saiu, capeta!',
+    'Ele me tocou! Ele me TOCOU, caralho!|Tô ouvindo vozes! Alguém mais tá ouvindo vozes?!|Pelo Trono, isso queimou a minha alma, porra!'],
+  ork: ['Pele-verde do caralho, toma laser na fuça!|Os orks tão vindo! Fixa a baioneta, porra!|Atira no grandão! Não, no MAIOR!|Volta pra tua lata de lixo, verdão!|Mira na cabeça, ela é do tamanho de um barril!',
+    'Esse orelhudo me deu uma porrada, caralho!|Machado de ork, porra! Quase arrancou a cabeça!|Esses bichos riem enquanto batem, que merda!'],
+  grot: ['Grot! Até o grot tá atirando na gente, porra!|Pisa nesse grot, caralho!', 'Fui ferido por um GROT. Ninguém conta isso pro sargento.'],
+  necron: ['Esqueleto de metal, cai logo, porra!|Ele levantou de novo! LEVANTOU DE NOVO, CARALHO!|Laser nisso aí é igual cuspir em parede!|Mira nas juntas! Sei lá onde tem junta!|Volta pro teu túmulo, lataria!',
+    'Arma verde desmanchou meu colete! O colete SUMIU!|Tá arrancando a pele, porra! Camada por camada!|Essa coisa nem pisca, caralho!'],
+  tau: ['Peixe azul, sai de trás do drone, covarde!|Bem Maior é o caralho!|Esses xenos atiram de longe pra caramba! Avança, porra!|Teu Etéreo que se foda!|Derruba o drone primeiro, porra!',
+    'Tiro de pulso! Queimou até a alma, caralho!|Eles miram melhor que o sargento, porra!|Drone filho da puta, me achou!'],
+  kroot: ['Galinha gigante comedora de gente! Fogo!|Kroot de merda, tu não vai me comer não!', 'Ele me bicou! Kroot BICA, caralho!'],
+  tiranideo: ['Bichos! Milhares de bichos, porra!|Mantém a linha! Se quebrar a linha, a gente vira comida!|Fogo automático na maré! Não economiza!|Inseto do caralho, morre!|Quantos são?! TODOS, porra, são todos!',
+    'Garra! Ele me pegou com a garra, caralho!|Ácido no capacete! Tá derretendo, porra!|Tá subindo pela trincheira!'],
+  drukhari: ['Orelhudo de faca, para de rir e morre!|Pirata xenos do caralho! Não vão levar ninguém!|Eles são rápidos! Atira onde ele VAI estar, porra!|Toma, elfo sádico!|Nenhum de nós vira escravo hoje, desgraçado!',
+    'Veneno! Tô sentindo o veneno, porra!|Esse elfo me cortou rindo, caralho!|Lâmina envenenada! Médico, MÉDICO!'],
+  tecnoherege: ['Padre de lata virou herege! Atira nos tentáculos, porra!|Máquina do capeta! Fogo nela!', 'A lata herege me queimou, caralho!'],
+});
+
+rtF3('krieg', {
+  traidor: ['O Imperador cobra a sua traição. Eu sou o cobrador.|Granada perfurante no gigante. Sem hesitação.|Morrer contra um traidor é morte bem gasta.|Seu poder não compra o seu perdão.|Avançar. Mesmo que custe o pelotão inteiro.',
+    'Ferido. Irrelevante. Continuo.|Minha vida já foi dada. Ele só a cobra.|O pelotão segue sem mim, se preciso.'],
+  feiticeiro: ['A mente dele é a arma. Destrua a mente.|Krieg não teme bruxaria. Krieg teme o fracasso.', 'Visões. Ignoradas. A missão continua.'],
+  herege: ['Krieg conhece a heresia. Pagamos por ela com um mundo.|A expiação dos seus é a nossa missão.|Não há rendição para hereges. Nem para nós.|Mais um da seita. Mais um a menos.|Seu sangue lava um pouco da vergonha de Krieg.',
+    'Um herege me feriu. Hoje ele morre por isso.|Dor é só informação.|A máscara segura. Eu também.'],
+  demonio: ['O inimigo final de Krieg tem esta forma. Avançar.|Baioneta abençoada na criatura.|Não olhem nos olhos dele. Atirem.|Sou apenas um homem. Basta.|O Imperador pede. Krieg obedece.',
+    'Ele fala na minha cabeça. Eu não escuto.|Isto não é dor. É teste.|A morte por isto ainda é morte pelo Imperador.'],
+  ork: ['Peles-verdes em massa. Baionetas.|Trincheira contra maré verde. Já fizemos isso.|O ork é forte. Nós somos muitos.|Cada ork morto é um metro de terra.|Gás. Granadas. Avançar.',
+    'Golpe de machado. Ainda respiro.|A lama de Krieg doeu mais.|Ele ri. Deixe que ria.'],
+  necron: ['Máquinas que não morrem. Testemos isso.|Mirar nas juntas. Repetir até cair.|O túmulo deles é aqui. O nosso também, se preciso.|Metal frio. Mão firme.|Artilharia no ponto de despertar.',
+    'A arma deles desfaz a carne. Ainda há carne.|Eles voltam. Nós também.|Sem medo. Sem pausa.'],
+  tau: ['O Bem Maior é uma mentira bonita.|Drones primeiro. Depois o atirador.|Eles temem o corpo a corpo. Fixar baionetas.|Nenhuma rendição. Nem oferta.|Distância não os salva.',
+    'Tiro preciso. Pouco importa.|O pulso queima. A máscara aguenta.|Eles ofereceram paz. Recusado.'],
+  tiranideo: ['A maré vem. A trincheira segura.|Gás não os mata. Baioneta mata.|Krieg alimentou guerras. Não alimentará o enxame.|Fogo contínuo. Ninguém recua.|Cada um que cair aqui é um a menos no próximo mundo.',
+    'Garras na trincheira. Segurar.|Ácido na máscara. Filtro trocado.|Mais um ferimento. Mais um motivo.'],
+  drukhari: ['Os piratas querem gritos. Krieg não grita.|Rápidos. Mas morrem igual.|Nenhum prisioneiro. Para nenhum lado.|A dor não nos assusta. Já vivemos nela.|Mirar no líder. Depois no resto.',
+    'Veneno. Irrelevante.|Eles riem. Krieg não.|A lâmina passou. Eu fiquei.'],
+});
+
+rtF3('sororita', {
+  traidor: ['Proditor! Ego te condemno in nomine Imperatoris!|Anjo caído, a Chama Sagrada lembra o que você foi!|Tua armadura blasfema derreterá sob a minha fé!|Legionário perjuro, a Eclesiarquia já pronunciou a tua sentença!|Mesmo os gigantes ardem, traidor!',
+    'Tua força é grande, perjuro. A minha fé é maior.|Fides non cadit ante proditorem!|O Imperador sustenta a minha armadura.'],
+  feiticeiro: ['Maleficus! Pela Chama, cala a tua língua!|Bruxo da Disformidade, o fogo sagrado purifica a mente!|Ego te abiuro, feiticeiro!',
+    'Tua bruxaria não alcança a alma dos fiéis!|Scutum fidei! Teus feitiços se partem!'],
+  herege: ['Haeretice, paenitentiam age! Ou queima!|Apóstata! A tua alma ainda pode ser salva pelo fogo!|Cultista, o teu altar profano cairá contigo!|Reza o teu último Ave Imperator, herege!|Abjura os falsos deuses ou arde com eles!',
+    'Arma profana, golpe profano. Insignificante.|Teus deuses não guiam a tua mão, herege.|Até um herege cego acerta às vezes.'],
+  demonio: ['Exorcizo te, immunde spiritus!|Daemon! Regressa à escuridão de onde rastejaste!|Nenhum demônio resiste à Litania do Fogo!|In nomine Imperatoris, ego te expello!|A Santa caminhou entre coisas como tu. E elas arderam.',
+    'Tua garra queima, mas a fé apaga a queimadura!|Retro, daemon! Não tens poder sobre mim!|A dor que causas é prova de que o Imperador me testa.'],
+  ork: ['Xenos imundo, o Imperador não te reserva lugar algum!|Brutos verdes, a Chama Sagrada também queima fungos!|Pela Santa! Purgai a maré verde!|Xenos delenda est!|Tua força bruta nada vale contra a fé!',
+    'Golpe de besta. A fé segura.|Xenos, a tua risada morrerá contigo.|Fides et armatura, inabaláveis.'],
+  necron: ['Abominação sem alma! O fogo sagrado consome até o metal!|Os mortos devem permanecer mortos!|Máquinas profanas, o Imperador vos rejeita!|Purgatio! Até os túmulos serão purificados!|Ajoelha-te diante do Trono, coisa sem alma!',
+    'Teu raio desfaz a carne, não a fé.|Metal frio não fere a alma.|Requiescat... em pedaços.'],
+  tau: ['Teu Bem Maior é heresia com boas maneiras!|Xenos, não há diplomacia com o Trono Dourado!|Tuas máquinas não te salvarão do julgamento!|Ofereces paz. Eu ofereço purificação!|Fé contra tecnologia xenos! A fé vence!',
+    'Pontaria xenos. Fé humana. Veremos qual dura mais.|Tuas palavras mansas não me desviam!|Queimadura de pulso. Ofereço-a ao Imperador.'],
+  tiranideo: ['A Devoradora encontrará fogo, não alimento!|Purgatio! Queimai a maré viva!|Criaturas sem alma, o fogo sagrado vos devora!|Nenhum mundo santo será consumido!|Litania contra o enxame, versículo primeiro: QUEIMAR!',
+    'Garras e ácido. A fé é mais dura.|O enxame fere a carne, não a vocação.|Sustenta-me, Santa Celestine!'],
+  drukhari: ['Filhos de Commorragh, a vossa crueldade termina no fogo!|Corsários da dor, o Imperador vos julga!|Xenos sádico, aqui não há escravas para levar!|Fogo sagrado contra lâmina profana!|Ri enquanto ardes, drukhari!',
+    'Teu veneno queima. A fé queima mais.|Teu sorriso cruel é a tua confissão.|Dor oferecida ao Trono. Não a ti.'],
+});
+
+rtF3('repentia', {
+  traidor: ['Gigante traidor! Minha serra busca expiação no teu pescoço!|Eu pequei. Tu traíste. Hoje pagamos juntos!|O eviscerador não distingue ceramite de carne!|Morrer contra ti seria absolvição!|Perjuro! Vem receber a penitência!',
+    'Mais! Bate mais! Minha culpa ainda não está paga!|A dor me purifica, traidor! Obrigada!|Ainda de pé! A penitência continua!'],
+  herege: ['Herege! Ajoelha e corta junto comigo!|Tua heresia, meu pecado! Que sangrem os dois!|Penitência para ti! Penitência para mim!|A serra canta a tua confissão!|Cultista, eu também caí. Mas me levanto pela serra!',
+    'Fere-me! Cada golpe lava um pecado!|Tão fraco! Tua heresia nem dói!|Golpe merecido. Agora o meu!'],
+  demonio: ['Demônio! Leva meu sangue e devolve a minha honra!|Se eu cair diante de ti, caio redimida!|Tua presença é tentação! Minha serra é a resposta!|Volta ao abismo! Vou contigo se preciso!|Imperador, guia a serra pela coisa impura!',
+    'Teu toque arde! Arde como o meu pecado!|Não me tentarás! Já perdi tudo!|A dor é bem-vinda! Tu não!'],
+  ork: ['Fera verde! Minha penitência quer o teu tamanho!|Serra contra machado! Que o mais fiel vença!|Grandão! Corta e reza, corta e reza!|O Imperador perdoa quem limpa a maré verde!|Vem, xenos! Minha expiação tem pressa!',
+    'Bate forte, xenos! Ainda não basta!|Isso! Mais dor! Mais perdão!|Tua risada é penitência que eu aceito.'],
+  necron: ['Metal sem alma! A serra corta até o que não tem pecado!|Túmulo ambulante! Volta para a terra!|Penitência para os que não morrem!|A serra desmonta a tua eternidade!|Nem os mortos escapam da Repentia!',
+    'Teu raio frio não alcança a minha culpa ardente!|Desfaz minha carne! A alma continua!|Morte sem dor? Que castigo pobre.'],
+  tau: ['Xenos covarde, vem perto! A penitência é de perto!|Teu Bem Maior não te salva da serra!|Corre pro teu drone! Eu corro mais!|Perto! Perto! Onde a fé vive!|Peixe azul, confessa e sangra!',
+    'Tiro de longe! Covarde! Vem sentir a minha resposta!|O pulso queima! Agradeço a punição!|Drone maldito! A Repentia não para!'],
+  tiranideo: ['Bichos famintos! Comei a minha serra!|A maré viva encontra a muralha penitente!|Corto, corto, CORTO! Nenhum entra!|Se o enxame me devorar, que se engasgue!|Uma serra para mil bocas!',
+    'Garras! Mais garras! Mais expiação!|Ácido na pele! Que lave a culpa!|Ainda corto! Ainda corto!'],
+  drukhari: ['Mestres da dor! Eu sou a dor que vocês não controlam!|Querem tormento? A Repentia vive nele!|Ri agora, eldar! Minha serra não ri!|Tua lâmina é rápida. Minha fé é mais!|Vem provar a dor de quem a abraça!',
+    'Teu tormento é meu sacramento!|Mais! Teu veneno é penitência!|Achaste que me farias gritar? Eu já grito pela fé!'],
+});
+
+rtF3('mechanicus', {
+  traidor: ['Unidade traidora identificada. Ceramite corrompida. Protocolo de demolição.|Armadura de padrão antigo, alma de padrão herético. Exterminar.|O Omnissiah registra a sua traição em código permanente.|Disparos calibrados para as juntas de armadura antiga.|Alvo de alta prioridade. Recalculando letalidade.',
+    'Dano estrutural significativo. Rotinas de reparo iniciadas.|Força de impacto acima do esperado. Recalibrando.|Integridade em 61%. Missão inalterada.'],
+  feiticeiro: ['Fonte de anomalia disforme. Isolar e neutralizar.|Leituras psíquicas instáveis. Prioridade máxima.', 'Interferência disforme nos cogitadores. Filtrando.|Erro... erro... restaurado. Retomar disparo.'],
+  herege: ['Carne corrompida não é digna de dados. Eliminar.|Cultista desprovido de lógica. Executar.|Herege orgânico. Classificação: descartável.|Variável irrelevante. Removendo.|Corrupção detectada. Protocolo de purga.',
+    'Impacto mínimo. Ameaça baixa.|Projétil de baixa qualidade. Armadura intacta.|Herege com pontaria aceitável. Anomalia registrada.'],
+  demonio: ['Entidade disforme. Matéria inexistente. Disparar mesmo assim.|Os dados não explicam você. A arcabuz explica.|Abominação sem forma. Iniciando litania de banimento.|Leituras impossíveis. Fogo contínuo.|Corrupção máxima. Purga máxima.',
+    'O toque dele corrompe o código! Isolar setores!|Dano a tecidos orgânicos e espirituais. Reparando o possível.|Integridade espiritual... recalculando...'],
+  ork: ['Tecnologia ork. Funciona por razões que me ofendem.|Xenos verde. Massa elevada. Precisão compensatória.|Sucata animada. Reciclar.|Os mekaniks profanam toda máquina que tocam.|Alvo grande. Margem de erro mínima.',
+    'Golpe de força bruta. Engrenagens desalinhadas.|Sucata xenos atingiu minha carapaça. Humilhante.|Recalibrando após impacto de lixo voador.'],
+  necron: ['Tecnologia superior. Tecnologia proibida. Destruir e estudar os restos.|Metal vivo. O Omnissiah exige respostas. Desmontar.|Assinatura gauss detectada. Contramedidas ativas.|Máquinas sem fé quebram.|Análise: autorreparo. Solução: dano contínuo.',
+    'Raio gauss desmontando camadas. Fascinante. Doloroso.|Perda de componentes. Substituíveis.|A ciência deles é antiga. A minha teimosia também.'],
+  tau: ['Tecnologia xenos não sancionada. Confiscar após destruição.|Drones de baixa sofisticação. Desabilitar.|O Bem Maior não tem lugar na Busca pelo Conhecimento.|Trajes de batalha xenos. Engenharia herética interessante.|Alvo protegido por escudo. Sobrecarregar.',
+    'Impacto de pulso. Dissipação térmica ativada.|A precisão deles é... respeitável.|Drone de mira travado em mim. Contramedida.'],
+  tiranideo: ['Biomassa hostil. Volume incalculável. Começar.|Organismos sem lógica. Fogo sem pausa.|A carne é fraca. A carne deles também.|Contagem de alvos excede capacidade. Priorizar os grandes.|Bioformas. Queimar o excedente.',
+    'Ácido orgânico corroendo placas. Reparar.|Carapaça rompida. Membros de reserva disponíveis.|Dados insuficientes. Bichos suficientes.'],
+  drukhari: ['Xenos de alta velocidade. Predição balística ativada.|Tecnologia de escravidão xenos. Destruir.|Arma de estilhaço registrada. Contramedidas.|Alvo ágil. Saturar a área.|Corsários. Nenhum dado útil. Apenas extermínio.',
+    'Toxina detectada. Filtrando o sangue... o que resta dele.|Lâmina cortou cabos. Rotas alternativas.|Velocidade xenos acima do previsto. Recalcular.'],
+  tecnoherege: ['Mechanicum Negro. A pior das corrupções: a da máquina.|Vocês profanam o Omnissiah. Desligamento permanente.|Código corrompido. Iniciando expurgo.', 'O seu toque corrompe os meus sistemas! Quarentena!|Herege da engrenagem. Seu golpe não altera a verdade.'],
+});
+
+rtF3('civil', {
+  traidor: ['Pelo Trono, ele é enorme! Atira, atira!|Eu só tenho uma pistola! Contra ISSO?!|Imperador, me perdoa pelo que vou fazer: fugir depois deste tiro!', 'AAAH! Ele me pegou!|Eu não sou soldado! Eu não sou soldado!'],
+  herege: ['Vizinho? É você?! Por que você virou isso?!|Herege! Eu sabia que você era estranho!|Fica longe! Eu tenho uma arma e muito medo!', 'Ele atirou em mim! Ele atirou em mim!|Socorro! O herege acertou!'],
+  demonio: ['É um demônio! Imperador, salva a gente!|Não olhe! Não olhe nos olhos dele!|Reza, reza, reza!', 'A coisa tocou em mim! Eu vou ficar louco!|Tá gritando dentro da minha cabeça!'],
+  ork: ['Um ork! Um ork de verdade!|Vai embora, monstro verde!|Eu vi nos sermões! Eles comem gente!', 'Ele me jogou longe! Socorro!|O monstro verde tá rindo!'],
+  necron: ['Esqueletos de metal! Igual nas histórias de terror!|Por que eles não caem?!', 'A luz verde! A luz verde me queimou!'],
+  tau: ['Eles dizem que não querem machucar a gente! Mentira!|Xenos! Não vou me converter!', 'Eles atiram de muito longe!'],
+  tiranideo: ['Bichos! Bichos por todo lado!|Não deixa eles chegarem perto!', 'Ele me mordeu! Vou virar comida!'],
+  drukhari: ['Os demônios de orelha! Eles levam gente!|Não quero ser levado! Não quero!', 'Ele riu enquanto me cortava!'],
+});
+
+/* ===== v14.2: falas por tipo de adversário — comitiva Von Winterscale ===== */
+rtF3('ludwig', {
+  traidor: ['Minha família paga dízimo ao Trono há dez mil anos. Você, nem um dia.|Traidor de armadura. Minha Carta de Comércio cobre o seu funeral.|Os Von Winterscale não negociam com renegados.', 'Que golpe. Vou mandar a conta do alfaiate para o seu deus.|Ainda de pé, traidor. A dinastia sempre fica de pé.'],
+  herege: ['Cultista, seu preço é baixo e sua alma, nenhuma.|Hereges arruínam o comércio. E a minha paciência.|Voltem para os porões de onde saíram.', 'Um herege me acertou? Que constrangedor.|Péssima escolha de alvo, cultista.'],
+  demonio: ['Nenhum pacto vale a minha assinatura, demônio.|A Disformidade me cobra passagem em toda viagem. Hoje eu cobro de volta.', 'Já negociei com coisa pior. Não lembro quando.|Seu toque é frio. A minha resposta será quente.'],
+  ork: ['Os orks entendem uma coisa: quem bate mais. Eu bato com plasma.|Verdão, sua sucata não vale nem o frete.', 'Força bruta. Admirável, para um animal.|Isso amassou o meu brasão.'],
+  necron: ['Uma dinastia antiga contra uma nova. A minha ainda respira.|Seus túmulos já foram saqueados por gente como eu.', 'Seu senhor deve ser muito velho para atirar tão bem.'],
+  tau: ['O seu Bem Maior não tem margem de lucro.|Nenhum acordo, xenos. Nem com desconto.', 'Boa mira. Péssima proposta.'],
+  tiranideo: ['Nada a negociar com quem só quer comer.|Este mundo é meu por carta. Não do enxame.', 'O enxame não respeita títulos. Nem eu o enxame.'],
+  drukhari: ['Corsários. Já fiz negócios com vocês. Nunca mais.|Ninguém da minha tripulação vira escravo.', 'Lâmina envenenada. Muito educado da sua parte.'],
+  tecnoherege: ['Uma tecnossacerdotisa vendida. A dinastia não compra mercadoria estragada.', 'Herege mecânica com boa mira. Lamentável.'],
+});
+rtF3('emanuela', {
+  traidor: ['Vi a sua alma pelo meu terceiro olho, traidor. Está podre.|Você navegou no Olho do Terror. Eu navego pela Luz do Astronomicon.', 'Brutal. Previsível. A Disformidade me contou o seu golpe.'],
+  feiticeiro: ['Bruxo, o vazio que você toca eu atravesso todos os dias.|Você manipula a Disformidade. Eu a encaro.', 'Sua bruxaria tem gosto de cinzas.'],
+  herege: ['Pobre alma, a Disformidade já lambe os seus calcanhares.|Olhe nos meus olhos, herege. Nos três.', 'Um tiro de mortal. Mal senti.'],
+  demonio: ['Eu conheço o seu nome, criatura. Já o vi do outro lado do véu.|Volte para a maré, demônio. Eu sei o caminho.', 'Seu toque é um velho conhecido. Ainda me dá náusea.'],
+  ork: ['A mente ork é barulho puro. Deixe-me silenciá-la.|Tanto ruído na Disformidade só pode vir de vocês.', 'Bruto. Fedido. E acertou.'],
+  necron: ['Vocês não têm alma para o olho ver. Só metal para eu quebrar.|Nenhum reflexo na Disformidade. Assustador.', 'Um frio sem alma. Detesto isso.'],
+  tau: ['Vocês mal têm sombra na Disformidade. Que desperdício.|Almas tão discretas. Tão fáceis de apagar.', 'Precisos. Mas sem graça.'],
+  tiranideo: ['A Sombra na Disformidade... ela grita na minha mente!|Sua mente coletiva é uma tempestade. Eu sou o raio.', 'A Sombra... sufoca o meu olho...'],
+  drukhari: ['Almas fugindo da Sedenta. Eu sinto o medo de vocês.|Commorragh fede a medo. Você também.', 'Que crueldade elegante. Ainda assim, crueldade.'],
+});
+rtF3('donovan', {
+  traidor: ['Eu não ataco! Mas se atacasse, seria em você.', 'Isso é uma fratura exposta! Sabe quanto tempo leva pra sarar?!|Um Astartes caído batendo num médico. Que baixeza.'],
+  herege: ['Seu ferimento infeccionou. Não vou tratar.', 'Hereges não respeitam a cruz vermelha! Nenhuma!|Eu tratei um herege uma vez. Ele me mordeu.'],
+  demonio: ['Não tenho remédio pra você. Ainda bem.', 'Isso não é ferida, é maldição! Não tenho remédio pra isso!|Saia de perto! Você nem tem anatomia!'],
+  ork: ['Ork, eu sou médico! Vai bater em outro!', 'Fratura no braço. Vou imobilizar depois. SE sobrar braço!|Esse ork bateu com uma chave inglesa?!'],
+  necron: ['Não dá nem pra costurar vocês.', 'Queimadura de gauss. A pele simplesmente... sumiu.'],
+  tau: ['Atirar no médico vai contra qualquer convenção!', 'Queimadura de pulso, terceiro grau. Ótimo. Ótimo!'],
+  tiranideo: ['Para trás! Eu só tenho dois braços pra costurar!', 'Ácido na pele! Água! Alguém tem água?!|Mordida de termagante. Vou precisar de muito antisséptico.'],
+  drukhari: ['Vocês torturam por diversão. Eu curo por profissão.', 'Toxina de estilhaço! Eu sabia que devia ter trazido mais antídoto!'],
+});
+rtF3('bhaskara', {
+  traidor: ['Ceramite profanada. O Omnissiah chora por esta armadura.|Unidade traidora. Executando purga balística.', 'Impacto severo. Implantes compensando.'],
+  feiticeiro: ['Anomalia psíquica em forma humana. Purgar.', 'Interferência disforme. Firewall de fé ativo.'],
+  herege: ['Herege orgânico. Prioridade baixa. Eliminando assim mesmo.|Sua carne já está corrompida. Só falta parar.', 'Projétil herege. Desprezível.'],
+  demonio: ['Anomalia disforme. Meus cogitadores recusam a sua existência.|Fogo santificado contra corrupção sem forma.', 'Corrupção nos meus sistemas! Isolando!'],
+  ork: ['Sucata animada por fungos. Uma ofensa à máquina.|Os mekaniks fazem chorar o espírito de cada motor.', 'Lixo xenos arranhou minha carapaça. Inaceitável.'],
+  necron: ['Tecnologia proibida. Quero os restos. Inteiros, de preferência.|Metal vivo. O Omnissiah exige uma amostra.', 'Raio gauss. Estou tomando notas. E dano.'],
+  tau: ['Engenharia xenos. Herética e... elegante. Destruir.|Drones xenos sem espírito-máquina. Desligar.', 'Dissipando calor de pulso.'],
+  tiranideo: ['Biomassa. Nenhuma máquina para salvar. Só queimar.|Organismos irracionais. Fogo contínuo.', 'Ácido orgânico nas minhas placas!'],
+  drukhari: ['Xenos que escravizam até as máquinas. Purga.|Velocidade alta. Predição ativada.', 'Toxina. Filtrando.'],
+  tecnoherege: ['Aurelia... ou o que restou dela. Vou desligá-la com honra.|Dark Mechanicus. A corrupção que mais me ofende.', 'O seu código tenta entrar no meu! Firewall sagrado!'],
+});
+rtF3('bertha', {
+  traidor: ['Gigante de lata traidor! A Bertha também é gigante!|Bertha abre armadura traidora igual lata de ração!|Traidor grande, serra grande!', 'Hum! Bateu forte! Bertha gostou! Bate de novo!|Bertha ainda de pé, traidor!'],
+  herege: ['Herege pequeno! A Bertha corta em dois tamanhos!|Cultista quer rezar pro deus feio? A Bertha manda ele direto!', 'Isso foi um tiro? A Bertha achou que era mosquito!'],
+  demonio: ['Demônio! A Bertha não tem medo! A Bertha nem sabe o que é medo!|Bicho da Disformidade, vem pro abraço da Bertha!', 'Ui, queimou! A Bertha não liga!|Coisa feia arranhou a Bertha! Agora a Bertha fica BRAVA!'],
+  ork: ['Verdão! Vem que a Bertha é maior que você!|A Bertha corta orelha de ork e guarda de lembrança!', 'Ork bate igual a Bertha! A Bertha respeita! E corta!'],
+  necron: ['Lata morta! A Bertha abre!|Esqueleto de lata, a Bertha desmonta!', 'Raio verde fez cócegas na Bertha!'],
+  tau: ['Peixinho azul, vem cá!|A Bertha corre mais que drone!', 'Tiro de longe é coisa de covarde! Vem perto da Bertha!'],
+  tiranideo: ['Mais bicho! Mais picadinho!|A Bertha corta enxame inteiro!', 'Mordeu a Bertha! Mordeu errado!'],
+  drukhari: ['Orelhudo rápido! A serra da Bertha é mais!|Gosta de dor? A Bertha dá de graça!', 'Faquinha! A Bertha ri da faquinha!'],
+});
+rtF3('barbara', {
+  traidor: ['Vi irmãs morrerem diante de gente como você. Hoje é a sua vez.|Traidor, a Ordem tem memória longa e lâmina afiada.', 'Golpe digno de um traidor. Nada mais.'],
+  feiticeiro: ['Bruxo, a minha espada foi abençoada para cortar feitiços.', 'Tua bruxaria escorrega na minha fé.'],
+  herege: ['Abjura, herege, ou a minha chama o fará por você.|Já purguei cidades inteiras de gente como você.', 'Heresia mal mirada.'],
+  demonio: ['Daemon, conheço a tua espécie. Já te bani antes.|A minha espada foi abençoada para isto.', 'Tua sedução não encontra porta aberta.'],
+  ork: ['Xenos imundo. A chama purga o fungo.|Mais uma maré verde. Mais uma limpeza.', 'Força bruta. A minha armadura já viu pior.'],
+  necron: ['Os mortos não voltam no meu turno.|Metal profano. O fogo também derrete.', 'Gauss. Desagradável. Insuficiente.'],
+  tau: ['Tua diplomacia é heresia disfarçada.|Xenos, o Trono não negocia.', 'Bem mirado, xenos. Mal escolhido o alvo.'],
+  tiranideo: ['A Devoradora não comerá este mundo santo.|Queimai a maré! Em nome da Santa!', 'Garras. Já vi garras maiores.'],
+  drukhari: ['Corsários sádicos. A minha lâmina não tem paciência.|Commorragh perde mais um filho hoje.', 'Veneno. A fé purga.'],
+});
+
+/* ===== v14.2: falas por tipo de adversário — inimigos (cultistas, traidores, demônios e xenos) ===== */
+rtF3('caos_culto', {
+  guarda: ['Soldadinho do cadáver! Joga fora esse fuzil e junta-te a nós!|Teu comissário vai te matar de qualquer jeito, guarda!|Eu era como você! Depois eu acordei!|Teu soldo é miséria! Os deuses pagam em poder!|Morre de fome pelo Trono, guarda, ou vive pelos Quatro!', 'Laser! Os deuses cobrem a ferida!|Atira mal, soldadinho!|Você nem sabe por que luta!'],
+  sororita: ['Irmã! Tua fé é uma corrente! Deixa eu quebrar!|Queima-me, bruxa santa! Os deuses me trazem de volta!|Tua santa morreu! Os nossos respondem!|Por baixo da armadura tu também duvidas, irmã!|Reza, reza! Ninguém escuta!', 'O fogo dela! O fogo dela dói!|A irmã me queimou! Que êxtase!|Tua oração não salva ninguém!'],
+  astartes: ['Um anjo do falso deus! Eu vou te derrubar, gigante!|Os deuses me deram coragem para enfrentar até você!|Gigante azul! Tua armadura não te salva da verdade!|Hoje um cultista mata um anjo! Cantem!|Teus irmãos já se ajoelharam, Astartes!', 'Ele me ergueu com uma mão! Uma mão!|O bólter dele... gloriosos deuses!|Morro feliz! Morro diante de um anjo!'],
+  mechanicus: ['Sacerdote de engrenagem! Nossos mecânicos conversam com os demônios das máquinas!|Teu deus-máquina é surdo! O nosso ouve!|Arranca essas peças e sente de novo, máquina!', 'Ele atira sem emoção! Que horror!|As engrenagens dele nem sangram!'],
+  civil: ['Irmão, vem! Os deuses dão comida!|Teu governador te esqueceu! Nós lembramos!|Larga tudo e grita conosco!', 'Até o operário me acertou!|Você vai se arrepender, verme!'],
+  comitiva: ['Nobres do Trono! Vocês comem enquanto nós passamos fome!|Rogue Trader, tua dinastia afunda hoje!|Ricos e cegos! Os deuses vão abrir os seus olhos!|Teu ouro não compra a salvação!|Pela revolta! Morte aos senhores!', 'Mercenário rico! Paga para matar!|Teus brasões não param a nossa fúria!|A tripulação dele atira bem demais!'],
+});
+rtF3('caos_traidor', {
+  guarda: ['Mortal. Tu és poeira na sola da minha bota.|Guarda Imperial. Dez mil anos e ainda mandam crianças.|Corre, soldado. Eu gosto quando correm.|Teu fuzil laser é uma lanterna contra a minha armadura.|Vocês são o que restou do sonho do Imperador. Patético.', 'Cócegas, mortal.|Um tiro de sorte. O último.|Teu laser apenas aquece a minha ceramite.'],
+  sororita: ['Bruxas do cadáver. A vossa chama é fraca diante da Disformidade.|Fé cega, irmã. Eu também já tive.|As tuas orações não sobem. Ninguém as ouve.|Queima, irmã. Os meus deuses veem o teu fervor e riem.|Celestine não virá por ti.', 'Teu fogo... deixa marca. Admirável.|A tua fé tem pontaria.|Abençoaste o bólter, irmã? Os meus deuses abençoaram a minha carne.'],
+  astartes: ['Irmão! Já fomos como você! Liberte-se!|O seu Primarca é um fantasma, cão leal!|Dez mil anos e você ainda serve a um cadáver!|Lembro de Ultramar em chamas. Quero ver de novo.|Leais. Sempre tão certos. Sempre tão mortos.|Guilliman acordou? Ele também vai cair.', 'Um golpe de leal. Disciplinado. Previsível.|Ainda lutas como na Grande Cruzada. Eu evoluí.|Teu bólter é igual ao meu. A tua alma não.'],
+  mechanicus: ['Escravos da máquina. O Mechanicum Negro já vos superou.|Teu Omnissiah é o cadáver com outra máscara.|Arranco os teus implantes e vendo aos meus forjadores.', 'Engrenagem leal. Fria. Eficaz. Odiosa.|Teu raio queimou. Registra isso no teu dado.'],
+  civil: ['Rebanho do cadáver. Ajoelhem-se.|Nem vale a munição.|Gado. Os deuses aceitam gado.', 'O gado morde?|Insolente. Vou lembrar do teu rosto.'],
+  comitiva: ['Rogue Trader. Tua Carta de Comércio é papel diante da Disformidade.|Mercenários do cadáver. Quanto ele paga para vocês morrerem?|Aristocratas do Imperium. Tão frágeis sem os vossos servos.|Navegam pelas estrelas que nós corrompemos.|Tua dinastia termina neste campo.', 'Bom tiro, para um nobre.|A tua tripulação luta melhor do que o teu Imperador merece.|Mortal ousado. Os deuses notaram você.'],
+});
+rtF3('caos_demonio', {
+  guarda: ['Carne fresca de soldado! Que delícia de medo!|Teu comissário fugiu, pequeno. Agora és meu.|Sinto o teu terror, guarda! Mais! Mais!|Tuas balas me atravessam como sonhos!|Grita pelo teu Imperador! Ele não vem!', 'Laser? Que gracinha.|A tua coragem tem gosto amargo. Eu gosto.|Doeu? Não. Mas a tua tentativa foi adorável.'],
+  sororita: ['Uma santa! Que pecado mais saboroso!|Grita em alto gótico para mim!|Tua fé brilha, irmã. Vou apagá-la com cuidado.|Mártires têm o melhor sabor.|Ah, a chama sagrada! Faz cócegas, faz cócegas!', 'O teu fogo santo... ARDE! Maldita!|Tua prece fere! Para de rezar!|Litania nojenta! Cala a boca, irmã!'],
+  astartes: ['Anjo do cadáver! Tua alma de aço vai partir!|Que músculo, que armadura, que tédio de alma!|Já devorei capítulos inteiros, filhote.|O teu juramento é delicioso de quebrar.|Teu Primarca acordou? Que sorte. Mais um para provar.', 'O teu bólter abençoado... ARDE!|Tanta disciplina... que tédio!|Sem medo? Vou ensinar.'],
+  mechanicus: ['Máquina de carne! Vou soprar nos teus circuitos!|Teus espíritos-máquina gritam bonito!|Que corpo confuso! Metade comida, metade lata!', 'Tua lógica dói! Cala os números!|Fogo frio de máquina. Odioso!'],
+  civil: ['Pequeninos assustados! Os melhores!|Vem, criança do Trono, vem ver uma coisa linda!|Teu medo é um banquete!', 'Até o gado bate? Que petulância!|Insetinho. Vou lembrar de ti.'],
+  comitiva: ['Navegadores, nobres, mercenários... um banquete de almas brilhantes!|Rogue Trader! A tua sorte acabou na última viagem!|Tua alma é tão orgulhosa. Quero provar esse orgulho.|Quantos pactos o teu sangue já assinou sem saber?|Vocês viajam pela Disformidade. Hoje ela vem buscar.', 'Mortal insolente! Isso doeu!|Tua arma tem bênçãos demais!|Ousadia! Adoro ousadia antes do fim!'],
+});
+rtF3('orks', {
+  guarda: ['Humie pequeno! Tu é tão fraco que dá dó! Dó não, dá RISADA!|Teu fuzil de luzinha num faz nem cosquinha!|Corre, humie, corre! Mais divertido assim!|Tem mais humie atrás de ti? Chama! Chama todo mundo!|Os humie de capacete tão tremendo! Hahá!', 'Hahá! Tiro de lanterna!|Humie mordeu! Que bonitinho!|Tu acertô! Agora eu quebro tua cara!'],
+  sororita: ['Humie de saia de metal! Vem brigá!|Tua lança-fogo é boa! Vô roubá!|Ela reza enquanto atira! Hahá! Os rapaz fazem WAAAGH!|Irmã brava! Gosto de humie bravo!|Teu deus de ouro num tá te ajudando não!', 'Queimou a pintura! Agora eu tô vermeio! Mais rápido!|Humie de fogo! Briga boa!|Ela me queimou rezando! Que maluca!'],
+  astartes: ['Ahá! Os grandão de lata! Finalmente briga boa!|Tu é grande pra um humie, mas eu sô ork!|Vô usá teu capacete de panela!|Humie azul! Briga boa, briga boa!|Teu bólter é bom! Vô levá pra casa!', 'Pancada boa, grandão! Mas eu bato mais!|Aiaiai, esse doeu! De novo!|Humie grandão bate igual ork!'],
+  mechanicus: ['Humie de lata com tentáculo! Que esquisito!|Tuas máquina são boa pra peça!|Vô arrancá teu braço de metal e botá no meu!', 'Raio esquisito! Fez meu dente brilhá!|Lata humie atira direitinho!'],
+  civil: ['Humie sem arma! Que sem graça!|Corre, humie, corre!|Tu num serve nem pra grot!', 'Humie fraquinho me bateu! Que vergonha!|Hahá! Tentou!'],
+  comitiva: ['Humie chique! Tuas roupa vão ficá bonita em mim!|Ô patrão humie, tu tem dente? Quero teus dente!|Humie de chapéu! Vô amassá o chapéu!|Tem butim no teu bolso, humie rico?|Humie das estrela! Tua nave vai virá sucata de ork!', 'Humie rico bate fraco mas atira bem!|Tua arma é bonita! Vô roubá!|Hahá! Humie chique ficou bravo!'],
+});
+rtF3('necrons', {
+  guarda: ['Carne efêmera. A sua vida é um piscar para nós.|Soldados de carne. Tão abundantes. Tão inúteis.|Seu Império é um ruído recente na galáxia.|Registrar: mais um primitivo eliminado.|A sua morte é uma correção de inventário.', 'Danos superficiais. Reparo em curso.|Seu laser é uma vela contra o sol.|Primitivo persistente.'],
+  sororita: ['Fé. Um conceito curioso para seres tão breves.|Seu fogo não queima metal eterno.|Ossos frágeis em armadura de fé.|Seu deus-cadáver não lhe dá eternidade. Nós a temos.|Rezem. Nós ainda estaremos aqui depois.', 'Chama sagrada. Temperatura insuficiente.|Sua devoção é... insistente.|Reconstituindo.'],
+  astartes: ['Os melhores guerreiros de uma raça jovem. Ainda assim, jovens.|Sua armadura é admirável. Para carne.|Anjos da Morte? Nós somos a morte há sessenta milhões de anos.|Seu gene-semente não sobrevive ao gauss.|Um bom espécime. Registrar antes de destruir.', 'Disparo bólter. Impacto registrado. Irrelevante.|Persistente, filho de Guilliman.|Reparo iniciado. Retaliação iniciada.'],
+  mechanicus: ['Ladrões de tecnologia. Isso que vocês veneram, nós inventamos.|Imitação primitiva de nós.|Seu Omnissiah é um eco do que fomos.', 'A imitação ousa atacar o original.|Interessante. Ainda irrelevante.'],
+  civil: ['Vermes. Removendo.|Não há valor algum aqui.', 'Contato insignificante.'],
+  comitiva: ['Vocês reivindicam estrelas que eram nossas.|Sua dinastia mede o tempo em séculos. A nossa, em eras.|Comerciantes. Nada aqui está à venda.|Saqueadores de túmulos. A punição é antiga.|Sua Carta de Comércio não tem validade nesta tumba.', 'Ousados para seres tão breves.|Arma interessante. Será confiscada.|Dano registrado. Responsável marcado.'],
+});
+rtF3('tau', {
+  guarda: ['Guarda, seus oficiais o enviam para morrer. O Bem Maior o pouparia.|Abaixe a arma. Ainda há tempo para a razão.|Seu fuzil é obsoleto. Como sua causa.|Gue\'vesa, você poderia lutar ao nosso lado.|Fogo coordenado no humano da frente.', 'Um tiro de sorte, gue\'la.|Sua coragem é desperdiçada pelo seu Império.|Drone, devolva o fogo.'],
+  sororita: ['Sua fé é fanatismo. O Bem Maior é lógica.|Irmã, queimar não é argumento.|Suas orações não desviam um tiro de pulso.|Nós lhe oferecemos um lugar. Você oferece fogo.|Mantenham distância da chama.', 'Fanática! Recuar e recalcular!|O fogo dela atravessou o escudo!|Ela não para de rezar...'],
+  astartes: ['Guerreiros geneticamente escravizados. Nós os libertaremos ou os derrubaremos.|Mont\'ka: um único golpe preciso no gigante.|Mantenha distância. Eles são fatais de perto.|Seu Codex é antigo. Nossa doutrina evolui.|Concentrem os disparos na junta da ombreira.', 'Ele resiste ao pulso! Aumentar a potência!|O gigante está avançando! Recuar em ordem!|Kauyon falhou. Ajustar.'],
+  mechanicus: ['Sua tecnologia é sagrada para você. Para nós, é ferramenta.|Seus sacerdotes temem o conhecimento. Nós o compartilhamos.|Engenharia ultrapassada. Neutralizar.', 'Arma de raio humana. Primitiva, mas eficaz.|Sobrecarga no escudo!'],
+  civil: ['Civis. Rendam-se e serão protegidos.|O Bem Maior acolhe até os fracos.', 'O civil revidou. Anotado.'],
+  comitiva: ['Rogue Trader, negociemos. Ah, não negocia? Lamentável.|Seu comércio alimenta um Império que o despreza.|O Bem Maior oferece um contrato melhor.|Navegadora mutante. Interessante. Perigosa. Alvo.|Sua tripulação é talentosa. E desperdiçada.', 'Mercenários bem equipados. Ajustar.|O nobre atira bem para um gue\'la.|Recalculando a ameaça da comitiva.'],
+});
+rtF3('drukhari', {
+  guarda: ['Mon-keigh de uniforme. Que gritos lindos vocês dão.|Corre, soldado. A caçada é mais doce assim.|Vou levá-lo para Commorragh. Vivo, claro.|Tão lento, tão frágil. Como um brinquedo novo.|Seu medo tem cheiro de lama e laser.', 'Um arranhão de mon-keigh. Vou cobrar caro.|Atrevido! Vou lembrar de você na arena.|Quase me acertou. Quase.'],
+  sororita: ['Uma irmã! Sua fé quebra tão bonita.|Sua dor vai me alimentar por séculos.|Queime, santinha. Eu danço em volta.|Vou guardar sua oração num frasco.|Mártires gritam diferente. Quero ouvir.', 'Fogo! Animal fanático!|Sua chama queimou a minha pele! Que insolência!|Selvagem devota!'],
+  astartes: ['Um gigante mon-keigh. Vai demorar para quebrar. Ótimo.|Sua armadura é uma jaula. Vou abrir.|Tanta força, tão pouca velocidade.|Seu corpo modificado vale muito em Commorragh.|Anjo da Morte? Eu sou o que os anjos temem.', 'Bruto pesado! Minha lâmina não perdoa isso.|Quase me pegou. Quase.|Força sem graça. Típico.'],
+  mechanicus: ['Metade carne, metade lixo. Vou separar.|Seus implantes sentem dor? Vamos descobrir.|Sacerdote de engrenagem. Os haemônculos adorariam você.', 'Raio frio! Que coisa desagradável.|A máquina mordeu.'],
+  civil: ['Escravos. Muitos escravos.|Corram. Não adianta.', 'O escravo morde!'],
+  comitiva: ['Nobres mon-keigh valem resgates enormes.|Rogue Trader, sua nave vai para Commorragh. Você vai junto.|Navegadora! Um terceiro olho seria um belo enfeite.|Tripulação talentosa. Escravos talentosos.|Vocês acham que viajam rápido? Que gracinha.', 'Atiraram em mim! Vou arrancar a pele devagar.|Os mon-keigh ricos mordem.|Ousadia rara. Vou saborear.'],
+});
+// inimigos especiais: além das falas próprias, usam as da facção (Lyraeth → drukhari, Aun'Fio → T'au, Uruk'Dakka → orks, Thaloren → traidores)
+rtF3('aurelia', {
+  guarda: ['Carne obsoleta. Substituível por servidor.|Soldados. Matéria-prima para os meus novos senhores.', 'Impacto de laser. Irrelevante para um corpo melhorado.'],
+  sororita: ['Fé é código ruim. Eu me reescrevi.|Irmã, a sua carne ainda reza. Que desperdício.', 'Fogo sagrado. Superaquecimento parcial. Tolerável.'],
+  astartes: ['Gene-semente. Que dados fascinantes eu extrairei.|Sua armadura será desmontada e estudada.', 'Golpe forte. Protocolos de reparo necron ativos.'],
+  mechanicus: ['Irmãos de forja. Vocês ainda veneram uma ferramenta. Eu encontrei os criadores.|Seu Omnissiah é pequeno. Os Necrons são eternos.', 'Raio de um sacerdote leal. Nostálgico.'],
+  comitiva: ['Rogue Trader, sua nave tem uma forja? Eu a quero.|Vocês carregam tecnologia que não entendem.', 'Dano registrado. Responsável marcado para dissecação.'],
+});
+rtF3('thaloren', {
+  comitiva: ['A Palavra chega a todos os nobres, mais cedo ou mais tarde.|Rogue Trader, eu pregarei no seu funeral.', 'Vocês são ousados. A Palavra gosta de ousados.'],
+  civil: ['Ouça a Palavra, rebanho. Ela promete o que o Trono nunca deu.', 'Até o gado resiste. Que fé triste.'],
+});
+// fallback de quem fala: quando não há falas próprias para aquele adversário, usa as do grupo
+const RT_FALA_FALLBACK = { lyraeth: ['drukhari'], aun_fio: ['tau'], uruk_dakka: ['orks'], thaloren: ['caos_traidor'], aurelia: ['necrons'], bertha: ['repentia'], barbara: ['sororita'], bhaskara: ['mechanicus'], repentia: ['sororita'] };
+
+/* ===== v14.2: falas por tipo de adversário, tamanho das figuras na cena, miniatura própria, Devastador com lança-chamas e correções ===== */
+
+/* ---------- Devastador dos Ultramarines: lança-chamas pesado ---------- */
+try {
+  const U = RT_AFAC.astartes.uni.devastador;
+  U.armas = ['lanca_chamas_pesado', 'bolt_pistola'];
+  RT_PROMPT_UNI['astartes:devastador'] = 'an Ultramarines Devastator space marine in blue power armor carrying a big two-handed heavy flamer that drips burning promethium';
+} catch (e) { console.error('devastador', e); }
+
+/* =====================================================================================
+   FALAS: quem fala × contra que tipo de adversário
+   ===================================================================================== */
+Object.keys(RT_FALAS3).forEach((v) => Object.keys(RT_FALAS3[v]).forEach((t) => {
+  RT_FALAS3[v][t] = RT_FALAS3[v][t].map((s) => (Array.isArray(s) ? s : String(s || '').split('|').map((x) => x.trim()).filter(Boolean)));
+}));
+const RT_ESP_VOZES = ['ludwig', 'emanuela', 'donovan', 'bhaskara', 'bertha', 'barbara'];
+const RT_NEM_TIPO = { lyraeth: ['drukhari'], aun_fio: ['tau'], uruk_dakka: ['ork'], aurelia: ['tecnoherege', 'necron'], tirano_colmeia: ['tiranideo'], thaloren: ['traidor'] };
+// o que o adversário é, do mais específico ao mais geral
+function rtAlvoTipos(t) {
+  if (!t) return [];
+  const b = t.bst;
+  if (!b) { try { return rtSideOf(t) === 'inimigo' ? ['herege'] : ['comitiva']; } catch (e) { return ['comitiva']; } }
+  const u = b.u || '', f = b.f || '';
+  if (RT_NEM_TIPO[u]) return RT_NEM_TIPO[u];
+  if (f === 'especiais') return u === 'bhaskara' ? ['mechanicus', 'comitiva'] : (u === 'bertha' || u === 'barbara') ? ['sororita', 'comitiva'] : ['comitiva'];
+  if (f === 'caos') {
+    if (/^demonio/.test(u)) return ['demonio'];
+    if (u === 'feiticeiro') return ['feiticeiro', 'traidor'];
+    if (u === 'traidor' || u === 'tanque') return ['traidor'];
+    return ['herege'];
+  }
+  if (f === 'orks') return u === 'grot' ? ['grot', 'ork'] : ['ork'];
+  if (f === 'necrons') return ['necron'];
+  if (f === 'tau') return u === 'kroot' ? ['kroot', 'tau'] : ['tau'];
+  if (f === 'tiranideos') return ['tiranideo'];
+  if (f === 'drukhari') return ['drukhari'];
+  if (f === 'imperio' || f === 'krieg') return ['guarda'];
+  if (f === 'sororitas') return ['sororita'];
+  if (f === 'astartes') return ['astartes'];
+  if (f === 'mechanicus') return ['mechanicus'];
+  if (f === 'civis') return ['civil'];
+  return [];
+}
+// de onde vêm as falas de quem fala (a unidade do Caos fala conforme o que ela é: cultista, traidor ou demônio)
+function rtFalaChaves(t) {
+  const v = rtVoz(t); if (!v) return [];
+  const b = t.bst || {};
+  let k = [v];
+  if (b.f === 'caos' && !RT_NEM_TIPO[b.u]) k = [/^demonio/.test(b.u) ? 'caos_demonio' : /^(traidor|feiticeiro|tanque)$/.test(b.u) ? 'caos_traidor' : 'caos_culto'];
+  (RT_FALA_FALLBACK[k[0]] || []).forEach((x) => k.push(x));
+  return k;
+}
+function rtFalaFinaPool(chaves, tipo, alvos) {
+  const i = tipo === 'atk' ? 0 : 1;
+  for (const k of chaves) for (const a of alvos) { const P = RT_FALAS3[k] && RT_FALAS3[k][a]; if (P && P[i] && P[i].length) return P[i]; }
+  return null;
+}
+function rtFalaDe(fala, tipo, outro) {
+  const voz = rtVoz(fala); const V = RT_FALAS[voz]; if (!V) return null;
+  const vozO0 = outro && outro.id !== fala.id ? rtVoz(outro) : null;
+  const vozO = vozO0 && (RT_NEM_TIPO[vozO0] || RT_ESP_VOZES.includes(vozO0)) ? vozO0 : null;   // duelo só entre personagens únicos
+  const usadas = RT_FALA_USADAS[voz] || [];
+  const livre = (l) => l && l.length && l.some((x) => !usadas.includes(x));
+  // 1) duelo próprio (ex.: Barbara x Thaloren)
+  const cv = vozO && V.contra && V.contra[vozO];
+  if (livre(cv) && Math.random() < .7) return rtFalaSorteia(voz, cv);
+  // 2) contra aquele tipo de adversário
+  const fina = outro ? rtFalaFinaPool(rtFalaChaves(fala), tipo, rtAlvoTipos(outro)) : null;
+  if (fina && Math.random() < (livre(fina) ? .8 : .45)) return rtFalaSorteia(voz, fina);
+  // 3) as falas por grupo só valem quando não há falas por tipo (eram genéricas demais: traidor x demônio, por exemplo)
+  if (!fina) { const cg = outro && V.contra && V.contra[rtGrupoFala(outro)]; if (livre(cg) && Math.random() < .6) return rtFalaSorteia(voz, cg); }
+  return rtFalaSorteia(voz, V[tipo]);
+}
+rtFalaMonta = function (att, tgt) {
+  if (!att) return null;
+  const alvo = tgt && tgt.id !== att.id ? tgt : null;
+  const vA = rtVoz(att), vT = alvo ? rtVoz(alvo) : null;
+  if (!vA && !vT) return null;
+  const caiu = !!(alvo && rtIsDown(alvo));
+  if (Date.now() - RT_FALA_T < 3500 && !caiu) return null;
+  if (Math.random() > (caiu ? .8 : .55)) return null;
+  let a = null, r = null;
+  if (vA) a = caiu && Math.random() < .6 ? rtFalaLinha(vA, 'abate') : rtFalaDe(att, 'atk', alvo);
+  if (vT) {
+    if (caiu) { if (Math.random() < .85) r = rtFalaLinha(vT, 'morte'); }
+    else if (!a || Math.random() < .7) r = rtFalaDe(alvo, 'resp', att);
+  }
+  if (!a && !r) return null;
+  RT_FALA_T = Date.now();
+  return { a: a ? { n: rtNm(att), t: a, c: rtFalaCor(att) } : null, r: r ? { n: rtNm(alvo), t: r, c: rtFalaCor(alvo) } : null };
+};
+
+/* =====================================================================================
+   CENA: figuras maiores e com o porte de cada uma; câmera da cintura para cima
+   ===================================================================================== */
+// altura relativa (humano = 1)
+const RT_PORTE_U = {
+  tanque: 1.55, grot: .72, garoto: 1.1, nobre: 1.18, mekaniko: 1.08, chefe_guerra: 1.35, uruk_dakka: 1.5,
+  termagante: .75, hormagante: .8, ladrao: 1, zoantropo: 1.2, lictor: 1.38, carnifex: 1.5, tirano: 1.55, tirano_colmeia: 1.6,
+  drone: .7, kroot: 1.12, furtivo: 1.05, crise: 1.35, riptide: 1.6, escaravelho: .6, imortal: 1.1, destruidor: 1.2, cripteco: 1.08, senhor: 1.15,
+  grotesco: 1.35, demonio_maior: 1.55, demonio_menor: 1.05, traidor: 1.22, feiticeiro: 1.22, thaloren: 1.28, kataphron: 1.3, dominus: 1.12,
+  cavaleiro: 1.22, bertha: 1.2, barbara: 1.06, aurelia: 1.06, cidadao: .96, operario: .96, escriba: .94, peregrino: .96, nobre_civ: .98,
+};
+function rtPorte(tok) {
+  try {
+    if (!tok) return 1;
+    const b = tok.bst;
+    if (!b) { const rc = rtcOf(tok); return rc && /energizad/i.test(rc.armNome || '') ? 1.15 : 1; }
+    const u = b.u || '';
+    if (u === 'tanque') return 1.55;
+    if (b.f === 'astartes') return 1.22;
+    if (b.f === 'sororitas' && u !== 'fieis' && u !== 'repentia') return 1.05;
+    if (b.f === 'tiranideos' && u === 'guerreiro') return 1.35;
+    if (b.f === 'civis' && u === 'nobre') return .98;
+    if (b.f === 'orks' && u === 'nobre') return 1.18;
+    return RT_PORTE_U[u] || 1;
+  } catch (e) { return 1; }
+}
+// o tamanho inicial (antes de medir a imagem) também segue o porte
+{
+  const f = rtCenaFigura;
+  rtCenaFigura = function (tok) { const el = f.apply(this, arguments); try { if (el.classList.contains('rt-fig-spr')) el.style.setProperty('--spr-k', Math.min(1.4, rtPorte(tok))); } catch (e) {} return el; };
+}
+// medida do corpo na imagem, sem contar o que é fino e passa da cabeça (cajado, lança, antena, pluma)
+const RT_FIG_CORPO = new Map();
+function rtFigCorpo(img) {
+  const src = img.getAttribute('src') || ''; const k = src.length + '|' + src.slice(-60);
+  if (RT_FIG_CORPO.has(k)) return RT_FIG_CORPO.get(k);
+  const W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return null;
+  let r = null;
+  try {
+    const s = Math.min(1, 220 / Math.max(W, H)), w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h).data;
+    const larg = new Array(h).fill(0); let l = w, rr = -1;
+    for (let y = 0; y < h; y++) { let n = 0; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { n++; if (x < l) l = x; if (x > rr) rr = x; } larg[y] = n; }
+    const max = Math.max(...larg);
+    if (max > 0) {
+      let t = 0; while (t < h && larg[t] < max * .2) t++;
+      let b = h - 1; while (b > 0 && larg[b] === 0) b--;
+      r = { t: t / h, b: (b + 1) / h, l: l / w, r: (rr + 1) / w };
+    }
+  } catch (e) { r = null; }
+  RT_FIG_CORPO.set(k, r);
+  return r;
+}
+rtCenaFigTamanho = function (caixa) {
+  const palco = caixa && caixa.querySelector('.rt-cena-palco'); if (!palco) return;
+  const H = palco.offsetHeight || 250, Wp = palco.offsetWidth || 600;
+  const varios = caixa.classList.contains('varios') || !!caixa.closest('.varios');
+  const escolha = !!caixa.closest('.rt-cena-escolha');
+  palco.querySelectorAll('.rt-fig.rt-fig-spr').forEach((fig) => {
+    if (fig.__tamOk) return;
+    const corpo = fig.querySelector('.rt-fig-corpo'); if (!corpo) return;
+    const box = corpo.querySelector(':scope > .rt-spr-box') || corpo.querySelector(':scope > img.rt-spr'); if (!box) return;
+    const img = box.tagName === 'IMG' ? box : box.querySelector('img.rt-spr'); if (!img) return;
+    const aplica = () => {
+      const bb = rtFigCorpo(img); if (!bb) return;
+      const k = rtPorte(fig.__tok);
+      const base = escolha ? .42 : varios ? .47 : .57;
+      const alvo = Math.min(H * .9, H * base * k);                          // altura visível do corpo
+      let lado = Math.max(60, alvo / Math.max(.15, bb.b - bb.t));
+      const largMax = Wp * (varios ? .22 : .36);                             // os grandes não invadem o outro lado
+      if ((bb.r - bb.l) * lado > largMax) lado = largMax / Math.max(.15, bb.r - bb.l);
+      box.style.width = lado + 'px'; box.style.height = lado + 'px';
+      box.style.marginBottom = (-6 - (1 - bb.b) * lado) + 'px';
+      if (box !== img) { img.style.width = '100%'; img.style.height = '100%'; }
+      fig.__tamOk = true; fig.__corpo = { bb, lado };
+    };
+    if (img.complete && img.naturalWidth) aplica(); else img.addEventListener('load', aplica, { once: true });
+  });
+};
+// zoom: o ponto fixo fica na cintura das figuras (mostra da cintura para cima) sem cortar nenhuma cabeça
+rtCamOrigem = function (C, z) {
+  const caixa = C && C.caixa, palco = caixa && caixa.querySelector('.rt-cena-palco'); if (!palco) return;
+  try { rtCenaFigTamanho(caixa); } catch (e) {}
+  const H = palco.offsetHeight || 0; if (!H) return;
+  let topo = Infinity; const cint = [];
+  palco.querySelectorAll('.rt-fig').forEach((f) => {
+    if (f.offsetParent === null) return;
+    const corpo = f.querySelector('.rt-fig-corpo'); if (!corpo) return;
+    const box = corpo.querySelector(':scope > .rt-spr-box') || corpo.querySelector(':scope > img') || corpo;
+    const img = box.tagName === 'IMG' ? box : (box.querySelector && box.querySelector('img')) || null;
+    let y = rtOffTopo(box, palco); if (y == null) { const pr = palco.getBoundingClientRect(), r = box.getBoundingClientRect(); y = r.top - pr.top; }
+    const bb = img && img.naturalWidth ? rtFigCorpo(img) : null;
+    const t = y + (bb ? bb.t : 0) * box.offsetHeight, b = y + (bb ? bb.b : 1) * box.offsetHeight;
+    topo = Math.min(topo, t); cint.push(t + (b - t) * .48);
+  });
+  if (!isFinite(topo)) return;
+  const pTopo = rtOffTopo(palco, caixa); const vis = 34 - (pTopo == null ? 0 : pTopo) + 10;
+  const zz = (z || 1.3) + .17;
+  const maxY = (topo * zz - vis) / (zz - 1);
+  const cintura = cint.reduce((s, v) => s + v, 0) / cint.length;
+  let y = Math.min(maxY, cintura);
+  y = Math.max(-H * 1.5, y);
+  palco.style.transformOrigin = '50% ' + y.toFixed(1) + 'px';
+};
+
+/* ---------- efeitos na cena: menores que no tabuleiro (as figuras da cena são grandes e o efeito cobria a figura) ---------- */
+const rtvNaCena = (P) => (P && P.s || 40) > 90;
+['rtvSprTira', 'rtvSprPop'].forEach((nm) => {
+  try {
+    const f = nm === 'rtvSprTira' ? rtvSprTira : rtvSprPop;
+    const g = function (k, P, o) {
+      if (rtvNaCena(P)) { o = Object.assign({}, o || {}); o.tam = (o.tam || (nm === 'rtvSprTira' ? 1.4 : 1.2)) * .62; o.add = (o.add || 0) * .65; o.glow = (o.glow || 0) * .7; }
+      return f.call(this, k, P, o);
+    };
+    if (nm === 'rtvSprTira') rtvSprTira = g; else rtvSprPop = g;
+  } catch (e) {}
+});
+{
+  const f = rtvExplosion;
+  rtvExplosion = function (P, o) {
+    if (rtvNaCena(P)) { o = Object.assign({}, o || {}); o.raio = (o.raio || 1.2) * .55; }
+    return f.call(this, P, o);
+  };
+}
+
+/* ---------- textos do tabuleiro: não se sobrepõem e não se repetem em cada alvo ---------- */
+const RT_TFX_ROT = [];
+{
+  const f = rtTfxEl;
+  rtTfxEl = function (cls, css, ms, html) {
+    try {
+      if ((cls === 'nome' || cls === 'texto') && css && css.left != null && css.top != null) {
+        const x = parseFloat(css.left), agora = Date.now();
+        let y = parseFloat(css.top);
+        for (let i = RT_TFX_ROT.length - 1; i >= 0; i--) if (RT_TFX_ROT[i].fim < agora) RT_TFX_ROT.splice(i, 1);
+        for (let n = 0; n < 8 && RT_TFX_ROT.some((r) => Math.abs(r.x - x) < 150 && Math.abs(r.y - y) < 24); n++) y -= 26;
+        css = Object.assign({}, css, { top: y + 'px' });
+        RT_TFX_ROT.push({ x, y, fim: agora + (ms || 1500) });
+      }
+    } catch (e) {}
+    return f.call(this, cls, css, ms, html);
+  };
+}
+const RT_TFX_TXT = new WeakMap();
+{
+  const f = rtTfxNoAlvo;
+  rtTfxNoAlvo = function (R, cor, val, atraso, cura) {
+    try {
+      if (val && val.txt) {
+        const n = (RT_TFX_TXT.get(val) || 0) + 1; RT_TFX_TXT.set(val, n);
+        const igualNome = val.label && String(val.label).trim().toUpperCase() === String(val.txt).trim().toUpperCase();
+        if (n > 1 || igualNome) val = Object.assign({}, val, { txt: '' });   // o nome já aparece em cima de quem usou
+      }
+    } catch (e) {}
+    return f.call(this, R, cor, val, atraso, cura);
+  };
+}
+
+/* =====================================================================================
+   MINIATURA PRÓPRIA: o jogador envia a imagem da figura do personagem (vale no tabuleiro e nas cenas)
+   ===================================================================================== */
+RT_AVW_ABAS.push({ id: 'mini', t: 'Miniatura própria', ic: '🧩', k: null, cor: null });
+{
+  const f = rtAvwMini;
+  rtAvwMini = function (A, av, i) {
+    if (A && A.id === 'mini') return rtState.mini ? '<img alt="" src="' + rtState.mini + '">' : '<i class="rt-avw-nada">＋</i>';
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtAvEditorHtml;
+  rtAvEditorHtml = function () {
+    let h = f.apply(this, arguments);
+    try { if (rtState.mini) h = h.replace('</b></span></button></div>', '</b><small>Em uso no tabuleiro e nas cenas</small></span></button></div>'); } catch (e) {}
+    return h;
+  };
+}
+function rtMiniKey(cv, ctx) {
+  // fundo liso: parte das bordas e apaga a cor parecida com a dos cantos (preenchimento a partir da borda)
+  const W = cv.width, H = cv.height, D = ctx.getImageData(0, 0, W, H), d = D.data;
+  const px = (x, y) => (y * W + x) * 4;
+  const cantos = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].map(([x, y]) => [d[px(x, y)], d[px(x, y) + 1], d[px(x, y) + 2], d[px(x, y) + 3]]);
+  if (cantos.some((c) => c[3] < 200)) return;   // já tem transparência
+  const ref = cantos[0]; if (cantos.some((c) => Math.abs(c[0] - ref[0]) + Math.abs(c[1] - ref[1]) + Math.abs(c[2] - ref[2]) > 60)) return;
+  const tol = 70, vis = new Uint8Array(W * H), fila = [];
+  const perto = (i) => Math.abs(d[i] - ref[0]) + Math.abs(d[i + 1] - ref[1]) + Math.abs(d[i + 2] - ref[2]) < tol;
+  for (let x = 0; x < W; x++) { fila.push(x, 0, x, H - 1); }
+  for (let y = 0; y < H; y++) { fila.push(0, y, W - 1, y); }
+  while (fila.length) {
+    const y = fila.pop(), x = fila.pop(), p = y * W + x;
+    if (x < 0 || y < 0 || x >= W || y >= H || vis[p]) continue;
+    vis[p] = 1; if (!perto(p * 4)) continue;
+    d[p * 4 + 3] = 0;
+    fila.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+  }
+  ctx.putImageData(D, 0, 0);
+}
+function rtMiniProcessa(img, tirarFundo) {
+  const s = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+  const W = Math.max(1, Math.round(img.naturalWidth * s)), H = Math.max(1, Math.round(img.naturalHeight * s));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, W, H);
+  if (tirarFundo) rtMiniKey(cv, cx);
+  const d = cx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 30) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, L = Math.round(Math.max(w, h) * 1.06), N = 256;
+  const o = document.createElement('canvas'); o.width = o.height = N; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high';
+  const k = N / L;
+  ox.drawImage(cv, x0, y0, w, h, (N - w * k) / 2, N - h * k - N * .02, w * k, h * k);   // em pé, no fundo do quadro
+  let u = o.toDataURL('image/webp', .86);
+  if (!/^data:image\/webp/.test(u)) u = o.toDataURL('image/png');
+  return u;
+}
+function rtMiniVira(u) {
+  return new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(im, 0, 0); let r = c.toDataURL('image/webp', .86); if (!/^data:image\/webp/.test(r)) r = c.toDataURL('image/png'); ok(r); };
+    im.onerror = () => ok(u); im.src = u;
+  });
+}
+function rtMiniPoe(u) {
+  if (!rtCanEdit()) return;
+  if (u) rtState.mini = u; else delete rtState.mini;
+  rtCommit();
+  try { RT_SPR_CACHE.clear(); RT_AVW_MINI.clear(); } catch (e) {}
+  rtAvwDesenha(); rtAvwAtualizaFora();
+  try { if (typeof rtDecorateBoardTokens === 'function') rtDecorateBoardTokens(); } catch (e) {}
+}
+{
+  const f = rtAvwDesenha;
+  rtAvwDesenha = function () {
+    const r = f.apply(this, arguments);
+    try {
+      const m = document.getElementById('rtAvw'); if (!m || m.hidden) return r;
+      const dir = m.querySelector('.rt-avw-dir'); let sec = dir.querySelector('[data-avw-mini]');
+      const eh = RT_AVW_ABA === 'mini';
+      if (!sec) { sec = document.createElement('div'); sec.className = 'rt-avw-sec rt-avw-mini'; sec.dataset.avwMini = '1'; dir.appendChild(sec); }
+      sec.hidden = !eh;
+      if (!eh) return r;
+      m.querySelector('[data-avw-sec-op]').hidden = true; m.querySelector('[data-avw-sec-cor]').hidden = true;
+      const pode = rtCanEdit(), u = rtState.mini;
+      sec.innerHTML = '<h4>Miniatura própria</h4>'
+        + '<div class="rt-avw-mini-l"><div class="rt-avw-mini-img">' + (u ? '<img alt="" src="' + u + '">' : '<span>Nenhuma miniatura enviada.<br>O avatar montado nas outras guias é usado.</span>') + '</div>'
+        + '<div class="rt-avw-mini-bts"><button type="button" class="rt-avw-ok" data-mini-env' + (pode ? '' : ' disabled') + '>📤 ' + (u ? 'TROCAR IMAGEM' : 'ENVIAR IMAGEM') + '</button>'
+        + (u ? '<button type="button" class="rt-avw-x2" data-mini-vira' + (pode ? '' : ' disabled') + '>↔ VIRAR</button><button type="button" class="rt-avw-x2" data-mini-tira' + (pode ? '' : ' disabled') + '>✕ REMOVER</button>' : '')
+        + '<label class="rt-avw-mini-chk"><input type="checkbox" data-mini-fundo checked> Tirar o fundo liso automaticamente</label></div></div>'
+        + '<p class="rt-avw-mini-dica">Envie a figura do seu personagem de corpo inteiro, <b>virada para a direita</b>, de preferência em PNG com fundo transparente (ou com um fundo de uma cor só, que é removido). Ela substitui o avatar no tabuleiro e nas cenas de combate, e todos na mesa veem. Para voltar ao avatar montado, remova a miniatura.</p>'
+        + '<input type="file" accept="image/*" data-mini-arq hidden>';
+      m.querySelector('[data-avw-dica]').textContent = '';
+    } catch (e) { console.error('miniatura', e); }
+    return r;
+  };
+}
+document.addEventListener('click', (e) => {
+  const t = e.target; if (!t.closest || !t.closest('#rtAvw')) return;
+  const sec = t.closest('[data-avw-mini]'); if (!sec) return;
+  if (t.closest('[data-mini-env]')) { sec.querySelector('[data-mini-arq]').click(); return; }
+  if (t.closest('[data-mini-tira]')) { rtMiniPoe(null); return; }
+  if (t.closest('[data-mini-vira]') && rtState.mini) { rtMiniVira(rtState.mini).then(rtMiniPoe); }
+});
+document.addEventListener('change', (e) => {
+  const inp = e.target; if (!inp.matches || !inp.matches('[data-mini-arq]')) return;
+  const file = inp.files && inp.files[0]; if (!file) return;
+  const fundo = !!(inp.closest('[data-avw-mini]').querySelector('[data-mini-fundo]') || {}).checked;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => { try { const u = rtMiniProcessa(im, fundo); if (u) rtMiniPoe(u); else alert('Não encontrei a figura nesta imagem. Tente outra.'); } catch (er) { console.error(er); alert('Não foi possível usar esta imagem.'); } };
+    im.onerror = () => alert('Não foi possível abrir esta imagem.');
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+  inp.value = '';
+});
+// a miniatura vai junto do resumo da ficha (os outros na mesa a veem) e entra no lugar do avatar
+{
+  const f = rtLiveSnapshot;
+  rtLiveSnapshot = function () { const s = f.apply(this, arguments); try { if (s && rtState.mini) s.mini = rtState.mini; } catch (e) {} return s; };
+}
+{
+  const f = rtSprPersonagem;
+  rtSprPersonagem = function (rc, pose) { if (rc && rc.mini) return rc.mini; return f.apply(this, arguments); };
+}
+{
+  const f = rtPecaFiguraUrl;
+  rtPecaFiguraUrl = function (tok) { try { if (tok && !tok.bst) { const rc = rtcOf(tok); if (rc && rc.mini) return rc.mini; } } catch (e) {} return f.apply(this, arguments); };
+}
+{
+  const f = rtCenaMaosDe;
+  rtCenaMaosDe = function (tok) { try { const rc = tok && !tok.bst && rtcOf(tok); if (rc && rc.mini) return null; } catch (e) {} return f.apply(this, arguments); };
+}
+
+/* ---------- wiki e novidades ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    const r = f.apply(this, arguments);
+    try {
+      const it = (id) => { for (const c of cats) { const x = (c.itens || []).find((i) => i.id === id); if (x) return x; } return null; };
+      const fig = it('figuras');
+      if (fig && fig.html.indexOf('Miniatura própria') < 0) fig.html += '<p><b>🧩 Miniatura própria:</b> no guarda-roupa (APARÊNCIA), a guia Miniatura própria envia a imagem da figura do personagem (corpo inteiro, virada para a direita, de preferência PNG transparente; um fundo de uma cor só é removido). Ela substitui o avatar no tabuleiro e nas cenas, todos na mesa veem, e dá para virar ou remover.</p>';
+      const cena = it('cena-combate');
+      if (cena) {
+        cena.html = cena.html.replace(/<p><b>💬 Falas:<\/b>[\s\S]*?<\/p>/, '<p><b>💬 Falas:</b> às vezes quem ataca diz alguma coisa e quem é atacado responde, em balões acima do quadro da cena. As falas mudam conforme <b>quem fala e contra quem</b>: um Ultramarine não fala com um Fuzileiro Traidor do mesmo jeito que fala com um cultista, um demônio, um ork ou um T\'au; os traidores, cultistas e demônios do Caos também falam diferente entre si e com cada tipo de adversário (Guarda, Irmãs, Astartes, Mechanicus, civis e a comitiva). Há duelos próprios entre os especiais. Os jogadores não recebem falas.</p>');
+        if (cena.html.indexOf('Tamanho das figuras') < 0) cena.html += '<p><b>Tamanho das figuras:</b> cada figura tem o seu porte: Astartes, Fuzileiros Traidores, orks grandes e trajes de batalha são mais altos que um humano; grots, drones e termagantes, menores; demônios maiores, tiranídeos grandes e veículos, os maiores. Cajados e lanças acima da cabeça não diminuem a figura. Quando a câmera aproxima, o foco fica da cintura para cima.</p>';
+      }
+    } catch (e) { console.error('wiki v14.2', e); }
+    return r;
+  };
+}
+try { rtWiki = rtWikiBuild(); } catch (e) {}
+try {
+  RT_NOVIDADES.unshift(['💬 Falas para cada adversário', 'Mais de 700 falas novas, escolhidas por quem fala e contra quem: um Ultramarine fala uma coisa para um Fuzileiro Traidor, outra para um cultista, um demônio, um ork, um Necron, um T\'au, um tiranídeo ou um drukhari. Cultistas, traidores e demônios do Caos agora falam diferente entre si e conforme o alvo (Guarda, Irmãs, Astartes, Mechanicus, civis ou a comitiva).']);
+  RT_NOVIDADES.unshift(['🧍 Figuras da cena', 'As figuras da cena ficaram maiores e com o porte de cada uma: Astartes, traidores, orks grandes e trajes de batalha mais altos que humanos; grots e drones menores; demônios maiores e monstros, os maiores. Cajados e lanças acima da cabeça não encolhem mais a figura. O zoom foca da cintura para cima. Os efeitos de impacto na cena ficaram menores para não cobrir as figuras, e os nomes das habilidades no tabuleiro não se empilham mais.']);
+  RT_NOVIDADES.unshift(['🧩 Miniatura própria', 'No guarda-roupa do avatar, a guia Miniatura própria deixa cada jogador enviar a imagem da figura do personagem; ela vai para o tabuleiro e para as cenas. O Devastador dos Ultramarines agora usa lança-chamas pesado.']);
+} catch (e) {}
+
+/* ---------- descrições de talentos que ainda tinham termos em inglês ---------- */
+try {
+  const tr = { litany_of_purification: [/Hino de Guerra\/Furious Recital/g, 'Hino de Guerra'], litany_of_hatred: [/Hino de Guerra\/Furious Recital/g, 'Hino de Guerra'],
+    safety_training: [/Plasma Explosion/g, 'explosão do plasma (superaquecimento)'], blurred_locus: [/Combat Locus/g, 'Estratagema do Foco de Combate'],
+    inspiring_trophy: [/Matar Presa tier IV\+ da \+2 PA\./, 'Matar uma Presa de nível 25 ou mais dá +2 PA.'] };
+  Object.keys(tr).forEach((k) => { const t = RT.tal[k]; if (t && t.d) t.d = t.d.replace(tr[k][0], tr[k][1]); });
+} catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -83941,6 +84644,16 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .rt-avw-pe{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 14px; border-top:1px solid rgba(201,162,74,.35); font-size:11.5px; color:#b9a67a; font-style:italic; }
 .rt-avw-ok{ padding:8px 16px; border-radius:4px; border:1px solid #e0b656; background:linear-gradient(#8e1b12,#5a0e0a); color:#fff3cf; font:700 12px/1 Cinzel, Georgia, serif; letter-spacing:.1em; cursor:pointer; font-style:normal; }
 .rt-wiz-av .rt-avw-cards{ grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); }
+/* v14.2 — miniatura própria, emblema da cena menor */
+.rt-avw-mini-l{ display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
+.rt-avw-mini-img{ width:180px; height:180px; border-radius:5px; border:1px solid rgba(201,162,74,.45); background:radial-gradient(circle at 50% 70%, #2a2018, #0c0805 80%); display:flex; align-items:center; justify-content:center; text-align:center; font-size:11px; color:#b9a67a; padding:6px; }
+.rt-avw-mini-img img{ max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 2px 3px #000); }
+.rt-avw-mini-bts{ display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+.rt-avw-x2{ padding:7px 12px; border-radius:4px; border:1px solid rgba(201,162,74,.5); background:#1a120a; color:#e0b656; font:700 11px/1 Cinzel, Georgia, serif; letter-spacing:.08em; cursor:pointer; }
+.rt-avw-mini-chk{ font-size:11.5px; color:#cdb98a; display:flex; gap:6px; align-items:center; }
+.rt-avw-mini-dica{ font-size:11.5px; color:#b9a67a; margin:8px 0 0; line-height:1.4; }
+.rt-fx-emblema:has(.rt-fx-bi-grande){ left:82% !important; top:6% !important; }
+.rt-fx-emblema .rt-fx-bi-grande{ width:.62em !important; height:.62em !important; opacity:.92; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
