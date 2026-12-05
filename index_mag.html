@@ -65719,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "12.9";
+const RT_VERSAO_APP = "13.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -80528,6 +80528,309 @@ function rtVfxSprTiro(k, A, T, out, d, p) {
 }
 try { RT_NOVIDADES.unshift(['⚔️ Golpes e impactos novos', 'Os ataques corpo a corpo ganharam pixel art com brilho: a arma passa girando pelo alvo deixando o rastro do corte (espada, machado, espada-serra, arma energizada, talhadeira, facas, lâmina Aeldari), e garras, lâmina infernal, foice Necron, punho energizado, martelo, maça elétrica, escudo, chicote, varredura e mordida têm efeitos próprios. Todo acerto mostra a explosão de impacto animada (faíscas e sangue quando cabe), e aparar, esquivar, errar, ricochetear na cobertura e bloquear têm animação própria. Os tiros ganharam o clarão do cano e o impacto no alvo.']); } catch (e) {}
 
+/* ===== v13.0: escolhas da Criação e da Progressão em janelas, uma de cada vez (Liber Personae) ===== */
+const RT_WIZ = { aberto: false, modo: '', snap: null, nomeSnap: '', feitos: [], pulados: new Set(), marcado: '', fechados: new Set(), autorizado: false };
+const rtWizJogador = () => currentRole !== 'mestre';
+const RT_WIZ_ICONE = { '#rtHw': '🪐', '#rtHwOpt': '⚙️', '#rtHwChar': '💪', '#rtOg': '📜', '#rtSub': '🎖️', '#rtPsy': '👁️', '#rtNavPath': '🧭', '#rtTri': '🏆', '#rtDark': '🌑', '#rtA1': '⚔️', '#rtA2': '⚜️', '#rtDistBadge': '📈' };
+const RT_WIZ_LORE = {
+  '#rtHw': 'Todo servo do Imperium nasce sob um céu. De que mundo você veio?',
+  '#rtHwOpt': 'O Mundo Forja deixou sua marca na carne. Qual implante o Mechanicus lhe concedeu?',
+  '#rtHwChar': 'O Mundo Imperial forja um talento natural. Qual característica se destacou?',
+  '#rtOg': 'Antes da dinastia, havia outra vida. Qual foi o seu caminho?',
+  '#rtSub': 'Dentro da sua origem, qual foi o seu ofício?',
+  '#rtPsy': 'A Disformidade sussurra em você. Qual disciplina você domina?',
+  '#rtNavPath': 'O Terceiro Olho vê caminhos que outros não veem. Qual você segue?',
+  '#rtTri': 'Houve um dia em que você brilhou. Em que perícia você triunfou?',
+  '#rtDark': 'E houve a hora mais sombria, que ainda o assombra. Em que você falhou?',
+  '#rtA1': 'O papel que você cumpre na comitiva do Rogue Trader.',
+  '#rtA2': 'Sua lenda cresce. Qual caminho avançado você vai trilhar?',
+  '#rtDistBadge': 'Distribua 6 avanços de +5 entre as características (no máximo +10 em cada).',
+};
+// pendências na ordem certa (as da criação primeiro, com implante e característica do mundo natal)
+function rtWizPend() {
+  const st = rtState, comp = rtLastComputed || rtCompute(st, rtCurrentLevel);
+  let L = comp.L || rtCurrentLevel || 1;
+  let lista = rtPendLista(st, L);
+  const hw = st.hw ? RT_HW_BY[st.hw] : null, extra = [];
+  if (hw && hw.feat && hw.feat.opts && !st.hwOpt) extra.push({ txt: 'Implante do Mundo Forja', aba: 'criacao', sel: '#rtHwOpt' });
+  if (hw && hw.id === 'imperial_world' && !st.hwChar) extra.push({ txt: 'Característica +10 do Mundo Imperial', aba: 'criacao', sel: '#rtHwChar' });
+  if (extra.length) { const i = lista.findIndex((x) => x.sel === '#rtHw'); lista.splice(i >= 0 ? i + 1 : 0, 0, ...extra); }
+  if (RT_WIZ.modo === 'nivel') lista = lista.filter((x) => x.aba !== 'criacao');
+  return lista.filter((x) => !RT_WIZ.pulados.has(x.txt));
+}
+function rtWizSelDe(it) {
+  if (!it || !it.sel) return null;
+  // a ficha só desenha a guia aberta: desenha a guia da escolha antes de procurar o campo
+  try { const comp = rtCompute(rtState, rtCurrentLevel); rtLastComputed = comp; if (it.aba === 'criacao') rtRenderCreation(comp); else rtRenderProgression(comp); try { rtApplySaveLocks(); } catch (e) {} } catch (e) { console.error('liber', e); }
+  return document.querySelector('#rtSheet ' + it.sel) || document.querySelector(it.sel);
+}
+function rtWizOpcoes(sel) {
+  const out = [];
+  [...sel.children].forEach((ch) => {
+    const add = (o, g) => { if (!o.value) return; out.push({ v: o.value, t: rtPickTxt(o), g: g || '', dis: o.disabled }); };
+    if (ch.tagName === 'OPTGROUP') [...ch.children].forEach((o) => add(o, ch.label)); else if (ch.tagName === 'OPTION') add(ch, '');
+  });
+  return out;
+}
+function rtWizCaixa() {
+  let m = document.getElementById('rtWiz');
+  if (m) return m;
+  m = document.createElement('div'); m.id = 'rtWiz'; m.className = 'rt-wiz';
+  m.innerHTML = '<div class="rt-wiz-moldura" role="dialog" aria-modal="true">'
+    + '<div class="rt-wiz-topo"><span class="rt-wiz-aquila">✠</span><div class="rt-wiz-tit"><small data-wz-sub></small><b data-wz-tit></b></div><button type="button" class="rt-wiz-x" data-wz-x title="Fechar (continua depois pelo aviso de escolhas pendentes)">✕</button></div>'
+    + '<div class="rt-wiz-selos" data-wz-selos></div>'
+    + '<div class="rt-wiz-corpo" data-wz-corpo></div>'
+    + '<div class="rt-wiz-pe" data-wz-pe></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', rtWizClique);
+  m.addEventListener('input', (e) => { if (e.target.matches('[data-wz-busca]')) rtWizFiltra(e.target.value); if (e.target.matches('[data-wz-nome]')) rtWizPeNome(); });
+  m.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-wz-nome]')) { e.preventDefault(); const b = m.querySelector('[data-wz-ok]'); if (b && !b.disabled) b.click(); } });
+  return m;
+}
+function rtWizSelos(atual, total) {
+  const m = rtWizCaixa();
+  let h = '';
+  for (let i = 0; i < total; i++) h += '<i class="' + (i < atual ? 'feito' : i === atual ? 'agora' : '') + '"></i>';
+  m.querySelector('[data-wz-selos]').innerHTML = h;
+}
+function rtWizAbrir(modo) {
+  if (RT_WIZ.aberto) return;
+  RT_WIZ.aberto = true; RT_WIZ.modo = modo || 'nivel';
+  RT_WIZ.snap = JSON.stringify(rtState); RT_WIZ.nomeSnap = (els.nome && els.nome.value) || '';
+  RT_WIZ.feitos = []; RT_WIZ.pulados = new Set(); RT_WIZ.nomeFeito = false;
+  try { const p = document.getElementById('rtPick'); if (p) p.remove(); } catch (e) {}
+  rtWizCaixa().hidden = false;
+  document.body.classList.add('rt-wiz-on');
+  rtWizPasso();
+}
+function rtWizFecha() {
+  RT_WIZ.aberto = false;
+  const m = document.getElementById('rtWiz'); if (m) m.hidden = true;
+  document.body.classList.remove('rt-wiz-on');
+  try { RT_WIZ.fechados.add(rtWizSig()); } catch (e) {}
+}
+function rtWizPasso() {
+  const m = rtWizCaixa();
+  const corpo = m.querySelector('[data-wz-corpo]'), pe = m.querySelector('[data-wz-pe]');
+  const tit = m.querySelector('[data-wz-tit]'), sub = m.querySelector('[data-wz-sub]');
+  const criacao = RT_WIZ.modo === 'criacao';
+  sub.textContent = criacao ? 'LIBER PERSONAE · CRIAÇÃO DO PERSONAGEM' : 'LIBER PERSONAE · NOVO NÍVEL';
+  // nome do personagem (só na criação, se ainda não tem)
+  const precisaNome = criacao && !RT_WIZ.nomeFeito && !((els.nome && els.nome.value) || '').trim();
+  const pend = rtWizPend();
+  const total = RT_WIZ.feitos.length + pend.length + (precisaNome ? 1 : 0) + 1;
+  rtWizSelos(RT_WIZ.feitos.length, total);
+  m.querySelector('.rt-wiz-moldura').classList.toggle('rt-wiz-final', !precisaNome && !pend.length);
+  if (precisaNome) {
+    tit.textContent = 'Nome do personagem';
+    corpo.innerHTML = '<div class="rt-wiz-lore">Todo registro do Administratum começa por um nome. Como você será lembrado?</div>'
+      + '<input type="text" class="rt-wiz-nome" data-wz-nome maxlength="40" placeholder="Nome do personagem" autocomplete="off">';
+    pe.innerHTML = '<span class="rt-wiz-passo">Passo ' + (RT_WIZ.feitos.length + 1) + ' de ' + total + '</span><button type="button" class="rt-wiz-btn rt-wiz-ok" data-wz-ok="nome" disabled>CONFIRMAR ▶</button>';
+    setTimeout(() => { const i = corpo.querySelector('[data-wz-nome]'); if (i) i.focus(); }, 60);
+    return;
+  }
+  if (!pend.length) return rtWizResumo();
+  const it = pend[0];
+  RT_WIZ.atual = it; RT_WIZ.marcado = '';
+  const icone = RT_WIZ_ICONE[it.sel] || (it.lv ? '⚔️' : '✠');
+  tit.textContent = icone + ' ' + it.txt;
+  const lore = RT_WIZ_LORE[it.sel] || (it.lv ? 'Nível ' + it.lv + ': a experiência de combate cobra a sua escolha.' : '');
+  const passoTxt = '<span class="rt-wiz-passo">Passo ' + (RT_WIZ.feitos.length + 1) + ' de ' + total + '</span>';
+  if (it.sel === '#rtDistBadge') {
+    corpo.innerHTML = '<div class="rt-wiz-lore">' + rtEsc(lore) + '</div><div class="rt-wiz-dist" data-wz-dist></div>';
+    rtWizDist();
+    pe.innerHTML = passoTxt + '<button type="button" class="rt-wiz-btn rt-wiz-ok" data-wz-ok="dist">CONFIRMAR ▶</button>';
+    rtWizDistPe();
+    return;
+  }
+  const sel = rtWizSelDe(it);
+  const ops = sel ? rtWizOpcoes(sel) : [];
+  if (!sel || !ops.some((o) => !o.dis)) {
+    // nada para escolher aqui (opção indisponível): segue em frente
+    RT_WIZ.pulados.add(it.txt);
+    return rtWizPasso();
+  }
+  RT_WIZ.sel = sel; RT_WIZ.ops = ops;
+  corpo.innerHTML = '<div class="rt-wiz-lore">' + rtEsc(lore) + '</div>'
+    + (ops.length > 8 ? '<input type="search" class="rt-wiz-busca" data-wz-busca placeholder="Procurar…">' : '')
+    + '<div class="rt-wiz-col"><div class="rt-wiz-lista" data-wz-lista></div><div class="rt-wiz-det" data-wz-det><p class="rt-wiz-vazio">Escolha uma opção para ver os detalhes.</p></div></div>';
+  rtWizFiltra('');
+  pe.innerHTML = passoTxt + '<button type="button" class="rt-wiz-btn rt-wiz-ok" data-wz-ok="sel" disabled>CONFIRMAR ▶</button>';
+}
+function rtWizFiltra(q) {
+  const m = rtWizCaixa(), lista = m.querySelector('[data-wz-lista]'); if (!lista) return;
+  q = (q || '').trim().toLowerCase();
+  let g = null, h = '';
+  (RT_WIZ.ops || []).filter((o) => !q || o.t.toLowerCase().includes(q)).forEach((o) => {
+    if (o.g !== g) { g = o.g; if (g) h += '<div class="rt-wiz-grupo">' + rtEsc(g) + '</div>'; }
+    h += '<button type="button" class="rt-wiz-op' + (o.v === RT_WIZ.marcado ? ' on' : '') + '" data-wz-v="' + rtEsc(o.v) + '"' + (o.dis ? ' disabled' : '') + '>' + rtEsc(o.t) + '</button>';
+  });
+  lista.innerHTML = h || '<p class="rt-wiz-vazio">Nada encontrado.</p>';
+}
+function rtWizDist() {
+  const box = rtWizCaixa().querySelector('[data-wz-dist]'); if (!box) return;
+  const st = rtState, comp = rtLastComputed || rtCompute(st, rtCurrentLevel);
+  const used = RT_CH.reduce((s, k) => s + (parseInt(st.dist[k], 10) || 0), 0);
+  box.innerHTML = '<div class="rt-wiz-dist-topo">Avanços restantes: <b>' + (6 - used) + '</b> de 6</div>' + RT_CH.map((c) => {
+    const d = parseInt(st.dist[c], 10) || 0;
+    return '<div class="rt-wiz-dist-l"><span class="rt-wiz-dist-n">' + rtEsc(RT_CH_BY[c].pt) + ' <small>(' + RT_CH_BY[c].sig + ')</small></span>'
+      + '<button type="button" class="rt-wiz-mini" data-wz-d="' + c + '" data-v="-1"' + (d <= rtDistMin(c) ? ' disabled' : '') + '>−</button>'
+      + '<span class="rt-wiz-pips"><i class="' + (d >= 1 ? 'on' : '') + '"></i><i class="' + (d >= 2 ? 'on' : '') + '"></i></span>'
+      + '<button type="button" class="rt-wiz-mini" data-wz-d="' + c + '" data-v="1"' + (d >= 2 || used >= 6 ? ' disabled' : '') + '>+</button>'
+      + '<span class="rt-wiz-dist-v">' + comp.ch[c] + '</span></div>';
+  }).join('');
+}
+function rtWizDistPe() {
+  const used = RT_CH.reduce((s, k) => s + (parseInt(rtState.dist[k], 10) || 0), 0);
+  const b = rtWizCaixa().querySelector('[data-wz-ok="dist"]'); if (b) b.disabled = used < 6;
+}
+function rtWizPeNome() {
+  const i = rtWizCaixa().querySelector('[data-wz-nome]'), b = rtWizCaixa().querySelector('[data-wz-ok="nome"]');
+  if (i && b) b.disabled = !i.value.trim();
+}
+function rtWizValorTxt(it) {
+  if (it.sel === '#rtDistBadge') return RT_CH.filter((c) => (parseInt(rtState.dist[c], 10) || 0) > 0).map((c) => RT_CH_BY[c].pt + ' +' + 5 * (parseInt(rtState.dist[c], 10) || 0)).join(', ');
+  const sel = rtWizSelDe(it);
+  const o = sel && sel.selectedOptions && sel.selectedOptions[0];
+  return o && o.value ? rtPickTxt(o).replace(/\s+—\s+.*$/, '') : '';
+}
+function rtWizClique(e) {
+  const m = rtWizCaixa();
+  if (e.target.closest('[data-wz-x]')) { rtWizFecha(); return; }
+  const op = e.target.closest('[data-wz-v]');
+  if (op && !op.disabled) {
+    RT_WIZ.marcado = op.dataset.wzV;
+    m.querySelectorAll('.rt-wiz-op').forEach((b) => b.classList.toggle('on', b === op));
+    const det = m.querySelector('[data-wz-det]');
+    if (det) det.innerHTML = rtPickDetail(RT_WIZ.sel, RT_WIZ.marcado) || '<p class="rt-wiz-vazio">Sem detalhes.</p>';
+    const ok = m.querySelector('[data-wz-ok="sel"]'); if (ok) ok.disabled = false;
+    return;
+  }
+  const dd = e.target.closest('[data-wz-d]');
+  if (dd && !dd.disabled) {
+    const c = dd.dataset.wzD, d = +dd.dataset.v;
+    const used = RT_CH.reduce((s, k) => s + (parseInt(rtState.dist[k], 10) || 0), 0), cur = parseInt(rtState.dist[c], 10) || 0, nv = cur + d;
+    if (nv < rtDistMin(c) || nv > 2 || (d > 0 && used >= 6)) return;
+    rtState.dist[c] = nv; rtCommit();
+    rtWizDist(); rtWizDistPe();
+    return;
+  }
+  const ok = e.target.closest('[data-wz-ok]');
+  if (ok && !ok.disabled) {
+    const k = ok.dataset.wzOk;
+    if (k === 'nome') {
+      const v = (m.querySelector('[data-wz-nome]').value || '').trim(); if (!v) return;
+      els.nome.value = v; els.nome.dispatchEvent(new Event('input', { bubbles: true })); els.nome.dispatchEvent(new Event('change', { bubbles: true }));
+      try { recalc(); } catch (er) {}
+      RT_WIZ.nomeFeito = true;
+      RT_WIZ.feitos.push({ rot: 'Nome', val: v });
+      return rtWizPasso();
+    }
+    const it = RT_WIZ.atual;
+    if (k === 'sel') {
+      const sel = RT_WIZ.sel; if (!sel || !RT_WIZ.marcado) return;
+      RT_WIZ.autorizado = true;
+      try { sel.value = RT_WIZ.marcado; sel.dispatchEvent(new Event('change', { bubbles: true })); } finally { RT_WIZ.autorizado = false; }
+      try { rtPickSync(); } catch (er) {}
+      if ((sel.value || '') !== RT_WIZ.marcado) { alert('Não foi possível registrar esta escolha. Tente outra opção.'); return rtWizPasso(); }
+    }
+    RT_WIZ.feitos.push({ rot: it.txt.replace(/\s*\(\d+ restantes?\)$/, ''), val: rtWizValorTxt(it), ic: RT_WIZ_ICONE[it.sel] || (it.lv ? '⚔️' : '✠') });
+    return rtWizPasso();
+  }
+  if (e.target.closest('[data-wz-repensar]')) { rtWizRepensar(); return; }
+  if (e.target.closest('[data-wz-salvar]')) { rtWizSalvar(); return; }
+}
+function rtWizResumo() {
+  const m = rtWizCaixa();
+  m.querySelector('[data-wz-tit]').textContent = '✠ Registro concluído';
+  rtWizSelos(RT_WIZ.feitos.length + 1, RT_WIZ.feitos.length + 1);
+  const nome = ((els.nome && els.nome.value) || '').trim();
+  m.querySelector('[data-wz-corpo]').innerHTML = '<div class="rt-wiz-lore">' + (RT_WIZ.modo === 'criacao' ? 'Confira o registro de ' + rtEsc(nome || 'seu personagem') + '. Depois de salvo, estas escolhas ficam gravadas na ficha.' : 'Confira as escolhas deste nível. Depois de salvas, ficam gravadas na ficha.') + '</div>'
+    + '<div class="rt-wiz-resumo">' + (RT_WIZ.feitos.length ? RT_WIZ.feitos.map((f) => '<div class="rt-wiz-res-l"><span>' + (f.ic || '✠') + ' ' + rtEsc(f.rot) + '</span><b>' + rtEsc(f.val || '—') + '</b></div>').join('') : '<p class="rt-wiz-vazio">Nada para escolher agora.</p>') + '</div>';
+  m.querySelector('[data-wz-pe]').innerHTML = '<button type="button" class="rt-wiz-btn rt-wiz-repensar" data-wz-repensar>↺ REPENSAR</button><button type="button" class="rt-wiz-btn rt-wiz-ok rt-wiz-salvar" data-wz-salvar>✔ OK — SALVAR FICHA</button>';
+}
+function rtWizRepensar() {
+  try {
+    const s = JSON.parse(RT_WIZ.snap);
+    Object.keys(rtState).forEach((k) => { delete rtState[k]; });
+    Object.assign(rtState, s);
+    if (RT_WIZ.modo === 'criacao' && els.nome) { els.nome.value = RT_WIZ.nomeSnap; els.nome.dispatchEvent(new Event('input', { bubbles: true })); }
+    rtCommit();
+  } catch (e) { console.error('repensar', e); }
+  RT_WIZ.feitos = []; RT_WIZ.pulados = new Set(); RT_WIZ.nomeFeito = false;
+  rtWizPasso();
+}
+function rtWizSalvar() {
+  const b = document.getElementById('cloudSaveBtn');
+  rtWizFecha();
+  try { RT_WIZ.fechados.clear(); } catch (e) {}
+  if (b && !b.disabled) b.click();
+}
+// assinatura das pendências (para não reabrir sozinho o que o jogador fechou)
+function rtWizSig() {
+  const comp = rtLastComputed || rtCompute(rtState, rtCurrentLevel);
+  return (currentFichaId || 'nova') + '|' + (comp.L || 1) + '|' + rtPendLista(rtState, comp.L || 1).length;
+}
+// a ficha não escolhe mais direto: para o jogador, os botões das guias Criação e Progressão abrem as janelas
+{
+  const f = rtPickOpen;
+  rtPickOpen = function (sel) {
+    try {
+      if (rtWizJogador() && !RT_WIZ.autorizado && sel && sel.closest('[data-rt-pane="criacao"], [data-rt-pane="progressao"]')) {
+        if (rtPendLista(rtState, (rtLastComputed || {}).L || rtCurrentLevel || 1).length) rtWizAbrir(rtWizTemCriacao() ? 'criacao' : 'nivel');
+        return;
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtPendIr;
+  rtPendIr = function (it) {
+    if (rtWizJogador()) { rtWizAbrir(rtWizTemCriacao() ? 'criacao' : 'nivel'); return; }
+    return f.apply(this, arguments);
+  };
+}
+function rtWizTemCriacao() { try { return rtPendLista(rtState, (rtLastComputed || {}).L || 1).some((x) => x.aba === 'criacao'); } catch (e) { return false; } }
+// nova ficha: abre a criação na hora
+try {
+  const nb = document.getElementById('newBtn');
+  if (nb) nb.addEventListener('click', () => { setTimeout(() => { try { if (RT_NOVA_CRIADA && rtWizJogador() && !RT_WIZ.aberto) { RT_WIZ.fechados.clear(); rtWizAbrir('criacao'); } } catch (e) {} }, 350); });
+} catch (e) {}
+// novo nível (ou ficha carregada com escolhas pendentes): abre sozinho, fora do combate
+rtTique(() => {
+  try {
+    document.body.classList.toggle('rt-wiz-jog', !!(rtReady && rtWizJogador()));
+    if (RT_WIZ.aberto || !rtReady || !rtWizJogador() || !currentUser) return;
+    if (turnState && turnState.active) return;
+    const card = document.getElementById('card');
+    if (!card || !card.offsetParent || card.classList.contains('flipped') || card.classList.contains('ficha-gate-hidden') || !rtCanEdit()) return;
+    if (typeof isFichaEditable === 'function' && !isFichaEditable()) return;
+    if (document.querySelector('.rt-best-modal:not([hidden]), #rtPick, #rtForja:not([hidden]), #rtHospital:not([hidden])')) return;
+    const comp = rtLastComputed || rtCompute(rtState, rtCurrentLevel);
+    const lista = rtPendLista(rtState, comp.L || 1);
+    if (!lista.length) return;
+    const sig = rtWizSig();
+    if (RT_WIZ.fechados.has(sig)) return;
+    rtWizAbrir(lista.some((x) => x.aba === 'criacao') ? 'criacao' : 'nivel');
+  } catch (e) {}
+}, 1200);
+// botão nas guias para reabrir
+rtTique(() => {
+  try {
+    ['criacao', 'progressao'].forEach((p) => {
+      const pane = document.querySelector('#rtSheet [data-rt-pane="' + p + '"]'); if (!pane) return;
+      let b = pane.querySelector(':scope > .rt-wiz-abre');
+      const pend = rtWizJogador() && rtPendLista(rtState, (rtLastComputed || {}).L || 1).length;
+      if (!pend) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'rt-wiz-abre'; b.addEventListener('click', () => rtWizAbrir(rtWizTemCriacao() ? 'criacao' : 'nivel')); pane.prepend(b); }
+      const t = '✠ FAZER AS ESCOLHAS PENDENTES (' + pend + ')';
+      if (b.textContent !== t) b.textContent = t;
+    });
+  } catch (e) {}
+}, 900);
+try { RT_NOVIDADES.unshift(['✠ Liber Personae', 'A Criação e a Progressão não se escolhem mais direto na ficha: ao criar uma ficha nova (e a cada nível novo) as opções aparecem em janelas, uma de cada vez e na ordem certa (nome, mundo natal, origem, triunfo, hora mais sombria, arquétipo, distribuição das características e as escolhas de cada nível). No fim, OK salva a ficha com tudo escolhido e REPENSAR volta para a primeira escolha. O mestre continua podendo alterar direto na ficha.']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -81834,6 +82137,79 @@ html.rt-pincel-on #liveBoardGrid, html.rt-pincel-on #liveBoardGrid *{ cursor:cro
 .rc-regen .rcs{ inset:0 18% 8% 18%; background-image:var(--rtsp-regen); animation: rtSpSobe 1.8s ease-out infinite; filter: drop-shadow(0 0 3px #6dff6d) drop-shadow(0 0 9px rgba(90,255,90,.75)) brightness(1.15); }
 .rc-shield .rcs{ inset:-16% -8% 22% -8%; background-image:var(--rtsp-shield); opacity:.55; animation: rtSpPulsa 2.4s ease-in-out infinite; filter: drop-shadow(0 0 5px #7ad8ff) drop-shadow(0 0 12px rgba(120,200,255,.65)); }
 @media (prefers-reduced-motion: reduce){ .rt-cond-fx .rcs{ animation:none !important; } }
+/* v13.0 — Liber Personae (janelas de criação e progressão) */
+.rt-wiz{ position:fixed; inset:0; z-index:9800; display:flex; align-items:center; justify-content:center; padding:14px; background:radial-gradient(ellipse at center, rgba(40,6,6,.72), rgba(0,0,0,.9)); backdrop-filter:blur(2px); }
+.rt-wiz[hidden]{ display:none; }
+.rt-wiz-moldura{ position:relative; width:min(860px, 96vw); max-height:92vh; display:flex; flex-direction:column; color:#ecd9b4;
+  background: radial-gradient(ellipse at 50% 0%, rgba(140,20,20,.25), transparent 60%), linear-gradient(180deg,#1b1310 0%, #100a08 60%, #0b0706 100%);
+  border:2px solid #8a6a2e; border-radius:6px; box-shadow:0 0 0 1px #2a1a0c, 0 0 0 5px #120b06, 0 0 0 6px #6b4f22, 0 20px 60px rgba(0,0,0,.9), inset 0 0 40px rgba(0,0,0,.8); }
+.rt-wiz-moldura::before, .rt-wiz-moldura::after{ content:'☠'; position:absolute; top:-15px; font-size:22px; color:#d4ac5a; text-shadow:0 0 8px rgba(255,200,90,.6), 0 2px 0 #000; }
+.rt-wiz-moldura::before{ left:14px; } .rt-wiz-moldura::after{ right:14px; }
+.rt-wiz-topo{ display:flex; align-items:center; gap:12px; padding:12px 16px 10px; border-bottom:1px solid #6b4f22; background:linear-gradient(90deg, rgba(110,12,12,.55), rgba(40,8,8,.3) 60%, rgba(110,12,12,.55)); }
+.rt-wiz-aquila{ font-size:28px; color:#ffd36b; text-shadow:0 0 10px rgba(255,190,60,.7); line-height:1; }
+.rt-wiz-tit{ flex:1; display:flex; flex-direction:column; min-width:0; }
+.rt-wiz-tit small{ font:700 10px Cinzel, Georgia, serif; letter-spacing:.28em; color:#c9a24a; opacity:.85; }
+.rt-wiz-tit b{ font:800 20px Cinzel, Georgia, serif; letter-spacing:.06em; color:#ffe6a8; text-shadow:0 2px 0 #000, 0 0 12px rgba(255,180,60,.25); }
+.rt-wiz-x{ background:none; border:1px solid #6b4f22; color:#c9a24a; width:30px; height:30px; border-radius:4px; cursor:pointer; }
+.rt-wiz-x:hover{ color:#fff; border-color:#d4ac5a; }
+.rt-wiz-selos{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px 12px 4px; }
+.rt-wiz-selos i{ width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #4a3a2a, #1e1510); border:1px solid #5a4424; box-shadow:inset 0 0 3px #000; }
+.rt-wiz-selos i.feito{ background:radial-gradient(circle at 35% 30%, #e0473a, #7a0f0a 70%); border-color:#d4ac5a; box-shadow:0 0 6px rgba(220,60,40,.6); }
+.rt-wiz-selos i.agora{ background:radial-gradient(circle at 35% 30%, #ffe6a8, #c9a24a 70%); border-color:#fff3cc; box-shadow:0 0 10px rgba(255,210,110,.9); animation:rtWizPulsa 1.4s ease-in-out infinite; }
+@keyframes rtWizPulsa{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.2); } }
+.rt-wiz-corpo{ flex:1; min-height:0; overflow:auto; padding:10px 16px; display:flex; flex-direction:column; gap:10px; }
+.rt-wiz, .rt-wiz *{ text-transform:none; }
+.rt-wiz-lore{ font:italic 14px Georgia, serif; color:#d9c39a; text-align:center; padding:4px 10px 8px; border-bottom:1px dashed rgba(201,162,74,.35); }
+.rt-wiz-busca, .rt-wiz-nome{ width:100%; box-sizing:border-box; background:#0d0907; color:#ffe6a8; border:1px solid #6b4f22; border-radius:4px; padding:8px 10px; font:14px Georgia, serif; }
+.rt-wiz-nome{ font:700 22px Cinzel, Georgia, serif; text-align:center; letter-spacing:.06em; padding:12px; }
+.rt-wiz-col{ display:grid; grid-template-columns:minmax(200px, 38%) 1fr; gap:12px; min-height:280px; }
+@media (max-width: 640px){ .rt-wiz-col{ grid-template-columns:1fr; } }
+.rt-wiz-lista{ overflow:auto; max-height:52vh; display:flex; flex-direction:column; gap:4px; padding-right:4px; }
+.rt-wiz-grupo{ font:700 10px Cinzel, Georgia, serif; letter-spacing:.2em; color:#c9a24a; margin:6px 0 2px; border-bottom:1px solid rgba(201,162,74,.3); }
+.rt-wiz-op{ text-align:left; padding:8px 10px; border-radius:4px; cursor:pointer; font:13px Georgia, serif; color:#ecd9b4;
+  background:linear-gradient(180deg,#22170f,#170f0a); border:1px solid #4a3418; transition:border-color .15s, box-shadow .15s, transform .1s; }
+.rt-wiz-op:hover:not(:disabled){ border-color:#d4ac5a; box-shadow:0 0 8px rgba(212,172,90,.35); }
+.rt-wiz-op.on{ border-color:#ffd36b; color:#fff3cc; background:linear-gradient(180deg,#5a1410,#2a0806); box-shadow:0 0 12px rgba(255,190,80,.45), inset 0 0 10px rgba(0,0,0,.5); }
+.rt-wiz-op:disabled{ opacity:.4; cursor:not-allowed; }
+.rt-wiz-det{ overflow:auto; max-height:52vh; padding:12px 14px; border-radius:4px; color:#2a1a0e; font:13px Georgia, serif; line-height:1.45;
+  background:linear-gradient(180deg,#e9d8b0,#d9c290); border:1px solid #8a6a2e; box-shadow:inset 0 0 22px rgba(120,80,30,.45), 0 2px 8px rgba(0,0,0,.6); }
+.rt-wiz-det, .rt-wiz-det *{ text-transform:none; }
+.rt-wiz-det > b:first-child{ font:800 16px Cinzel, Georgia, serif; color:#5a0e0a; display:block; margin-bottom:4px; letter-spacing:.04em; }
+.rt-wiz-det b{ color:#5a0e0a; }
+.rt-wiz-det p{ margin:4px 0; } .rt-wiz-det i{ color:#5a3a1a; }
+.rt-wiz-det .rt-hint{ color:#5a3a1a; }
+.rt-wiz-vazio{ color:#8a7a5a; font-style:italic; text-align:center; margin:20px 0; }
+.rt-wiz-det .rt-wiz-vazio{ color:#7a5a3a; }
+.rt-wiz-pe{ display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:10px 16px 14px; border-top:1px solid #6b4f22; background:linear-gradient(0deg, rgba(60,10,8,.45), transparent); }
+.rt-wiz-passo{ margin-right:auto; font:700 11px Cinzel, Georgia, serif; letter-spacing:.18em; color:#c9a24a; }
+.rt-wiz-btn{ font:800 13px Cinzel, Georgia, serif; letter-spacing:.12em; padding:9px 18px; border-radius:4px; cursor:pointer; color:#ffe6a8;
+  background:linear-gradient(180deg,#3a2a14,#1c140a); border:1px solid #8a6a2e; box-shadow:inset 0 1px 0 rgba(255,220,140,.2), 0 2px 6px rgba(0,0,0,.6); }
+.rt-wiz-btn:hover:not(:disabled){ border-color:#ffd36b; box-shadow:0 0 10px rgba(255,200,90,.5); }
+.rt-wiz-btn:disabled{ opacity:.45; cursor:not-allowed; }
+.rt-wiz-ok{ background:linear-gradient(180deg,#8a1a12,#4a0a06); border-color:#d4ac5a; color:#fff3cc; }
+.rt-wiz-salvar{ padding:11px 22px; font-size:14px; }
+.rt-wiz-dist{ display:flex; flex-direction:column; gap:5px; max-width:520px; width:100%; margin:0 auto; }
+.rt-wiz-dist-topo{ text-align:center; font:700 13px Cinzel, Georgia, serif; color:#c9a24a; margin-bottom:6px; } .rt-wiz-dist-topo b{ color:#ffd36b; font-size:16px; }
+.rt-wiz-dist-l{ display:grid; grid-template-columns:1fr 32px 44px 32px 44px; align-items:center; gap:6px; padding:5px 10px; border-radius:4px; background:linear-gradient(90deg, rgba(60,30,14,.6), rgba(20,12,8,.6)); border:1px solid #3a2a14; }
+.rt-wiz-dist-n{ font:700 13px Georgia, serif; } .rt-wiz-dist-n small{ color:#a08a60; }
+.rt-wiz-mini{ height:28px; border-radius:4px; border:1px solid #8a6a2e; background:#1c140a; color:#ffd36b; font:800 16px Georgia, serif; cursor:pointer; }
+.rt-wiz-mini:disabled{ opacity:.3; cursor:not-allowed; }
+.rt-wiz-pips{ display:flex; gap:4px; justify-content:center; } .rt-wiz-pips i{ width:12px; height:12px; border-radius:50%; background:#2a1e14; border:1px solid #5a4424; } .rt-wiz-pips i.on{ background:radial-gradient(circle at 35% 30%, #e0473a, #7a0f0a 70%); border-color:#d4ac5a; box-shadow:0 0 5px rgba(220,60,40,.6); }
+.rt-wiz-dist-v{ text-align:right; font:800 16px Cinzel, Georgia, serif; color:#ffe6a8; }
+.rt-wiz-resumo{ display:flex; flex-direction:column; gap:4px; max-width:620px; width:100%; margin:0 auto; padding:10px 14px; border-radius:4px; color:#2a1a0e;
+  background:linear-gradient(180deg,#e9d8b0,#d9c290); border:1px solid #8a6a2e; box-shadow:inset 0 0 22px rgba(120,80,30,.45); }
+.rt-wiz-res-l{ display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-bottom:1px dotted rgba(90,58,26,.4); font:13px Georgia, serif; }
+.rt-wiz-res-l b{ font:700 13px Cinzel, Georgia, serif; color:#5a0e0a; text-align:right; }
+.rt-wiz-abre{ display:block; width:100%; margin:0 0 10px; padding:10px; font:800 13px Cinzel, Georgia, serif; letter-spacing:.12em; color:#fff3cc; cursor:pointer;
+  background:linear-gradient(180deg,#8a1a12,#4a0a06); border:1px solid #d4ac5a; border-radius:4px; box-shadow:0 0 10px rgba(220,60,40,.4); animation:rtWizPulsa2 2s ease-in-out infinite; }
+@keyframes rtWizPulsa2{ 0%,100%{ box-shadow:0 0 6px rgba(220,60,40,.3); } 50%{ box-shadow:0 0 16px rgba(255,120,60,.7); } }
+/* para o jogador, as guias Criação e Progressão só mostram o que foi escolhido */
+body.rt-wiz-jog #rtSheet [data-rt-pane="criacao"] .rt-pick-btn, body.rt-wiz-jog #rtSheet [data-rt-pane="progressao"] .rt-pick-btn{ cursor:default; pointer-events:none; }
+body.rt-wiz-jog #rtSheet [data-rt-pane="criacao"] .rt-pick-btn i, body.rt-wiz-jog #rtSheet [data-rt-pane="progressao"] .rt-pick-btn i{ display:none; }
+body.rt-wiz-jog #rtSheet [data-rt-pane="progressao"] .rt-prog-slot{ cursor:default; pointer-events:none; }
+body.rt-wiz-jog #rtSheet [data-rt-pane="criacao"] .rt-dist .rt-btn{ visibility:hidden; }
+body.rt-wiz-on #rtPendCaixa{ display:none !important; }
+.rt-wiz-busca::placeholder{ text-transform:none; color:#8a7a5a; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
