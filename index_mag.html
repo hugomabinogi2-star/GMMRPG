@@ -65672,7 +65672,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "15.9";
+const RT_VERSAO = "16.4";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65719,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "15.9";
+const RT_VERSAO_APP = "16.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72574,7 +72574,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "ad3101193b", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "06020d584e", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -84082,10 +84082,11 @@ rtEncGera = function () {
   const itens = {};
   const poe = (u, p) => { const k = u + '|' + p; itens[k] = itens[k] || { u, p, q: 0 }; itens[k].q++; orc -= RT_ENC_PESO[p] || 1; };
   const papel = (u) => F.uni[u].papel || 'tropa';
+  const SO = F.vert[RT_ENC.v] && F.vert[RT_ENC.v].so; const okU = (u) => !SO || SO.includes(u);
   if (RT_ENC.spawn && F.uni.spawnwarp) poe('spawnwarp', 'elite');
-  if (RT_ENC.veic) { const vs = Object.keys(F.uni).filter((u) => papel(u) === 'veiculo'); if (vs.length) poe(vs[Math.floor(Math.random() * vs.length)], 'veiculo'); }
-  if (RT_ENC.chefe) { const ch = Object.keys(F.uni).filter((u) => papel(u) === 'chefe'); if (ch.length) poe(ch[Math.floor(Math.random() * ch.length)], 'chefe'); }
-  const pool = Object.keys(F.uni).filter((u) => u !== 'spawnwarp' && !['chefe', 'veiculo'].includes(papel(u)));
+  if (RT_ENC.veic) { const vs = Object.keys(F.uni).filter((u) => papel(u) === 'veiculo' && okU(u)); if (vs.length) poe(vs[Math.floor(Math.random() * vs.length)], 'veiculo'); }
+  if (RT_ENC.chefe) { const ch = Object.keys(F.uni).filter((u) => papel(u) === 'chefe' && okU(u)); if (ch.length) poe(ch[Math.floor(Math.random() * ch.length)], 'chefe'); }
+  const pool = Object.keys(F.uni).filter((u) => u !== 'spawnwarp' && okU(u) && !['chefe', 'veiculo'].includes(papel(u)));
   let guarda = 80;
   while (orc > .4 && guarda-- > 0) {
     const cabe = pool.filter((u) => (RT_ENC_PESO[papel(u)] || 1) <= orc + .3);
@@ -84212,6 +84213,383 @@ try { RT_NOVIDADES.unshift(['🌟 Brilho do time', 'Cada peça tem um brilho fra
   };
 }
 try { RT_NOVIDADES.unshift(['💬 Falas para os encontros novos', 'Com qualquer unidade em qualquer time, apareceram confrontos novos e eles ganharam falas próprias: Imperium contra Imperium (Guarda contra Krieg, Irmãs contra Astartes, Marte contra Marte, a turba de civis...), Caos contra Caos (o Grande Jogo entre os deuses), xenos contra xenos (orks contra T\'au, Necrons contra o enxame, cabalas rivais de Commorragh) e o Caos contra os xenos.']); } catch (e) {}
+
+/* ===== v16.0: nova facção — Aeldari (Mundos-Navio: Biel-Tan, Ulthwé, Saim-Hann) e Arlequins ===== */
+const rtAeW = {
+  catapulta: () => CW('Catapulta Shuriken', 'distancia', 4, 7, 15, { alc: 9, cad: 4, modos: ['unico', 'rajada'], fam: 'aeldari', extra: { vfx: 'shuriken', redEsq: 15 } }),
+  pistola: () => CW('Pistola Shuriken', 'distancia', 4, 6, 15, { alc: 6, cad: 3, modos: ['unico', 'rajada'], fam: 'aeldari', extra: { vfx: 'shuriken', redEsq: 15 } }),
+  lamina: (nome, a, b, pen, o) => CW(nome, 'cac', a, b, pen, Object.assign({ fam: 'aeldari', arma: 'espada', extra: { vfx: 'energia_aeldari' } }, o || {})),
+  feixe: (nome, a, b, pen, alc, o) => CW(nome, 'distancia', a, b, pen, Object.assign({ alc, fam: 'aeldari', extra: { vfx: 'feixe_aeldari' } }, o || {})),
+};
+const RT_AE_CH = (o) => Object.assign({ WS: 35, BS: 40, STR: 28, TGH: 28, AGI: 45, INT: 40, PER: 42, WP: 40, FEL: 30 }, o);
+RT_BFAC.aeldari = {
+  pt: 'Aeldari', icon: '💠', cor: '#1f8a8a',
+  vert: {
+    bieltan: { pt: 'Biel-Tan', cor: '#2f9e4f', sim: 'aeldari', ch: { WS: 5, BS: 5 }, tr: ['sem_medo'],
+      desc: 'O Mundo-Navio guerreiro: Guerreiros de Aspecto que dedicam a vida a um só caminho da guerra. +5 em HA e HB e Sem Medo.' },
+    ulthwe: { pt: 'Ulthwé', cor: '#3a3a4a', sim: 'aeldari', ch: { WP: 10, PER: 10 }, tr: ['camuflagem'],
+      desc: 'O Mundo-Navio dos videntes, à beira do Olho do Terror: Guardiões Negros que lutam ocultos, guiados pelo futuro. +10 em Vontade e Percepção e Camuflagem.' },
+    saimhann: { pt: 'Saim-Hann', cor: '#b3261e', sim: 'aeldari', ch: { AGI: 10 }, esq: 10, tr: ['moto_jato'],
+      desc: 'Os clãs de cavaleiros: atacam em motos a jato e somem antes da resposta. +10 de Agilidade, +10% de esquiva e Motos a Jato.' },
+    arlequins: { pt: 'Arlequins', cor: '#c23a8a', sim: 'aeldari', ch: { WS: 5, AGI: 10 }, esq: 10, tr: ['traje_holografico', 'acrobacias'],
+      so: ['guardiao', 'ranger', 'vidente', 'autarca', 'spawnwarp', 'tanque'],
+      ren: {
+        guardiao: { pt: 'Arlequim', emoji: '🃏', ch: RT_AE_CH({ WS: 45, BS: 35, STR: 32, AGI: 52, WP: 40, FEL: 35 }), fer: 14, arm: 20, esq: 40, apa: 35,
+          armas: [rtAeW.lamina('Beijo do Arlequim', 8, 13, 35), rtAeW.pistola()] },
+        ranger: { pt: 'Bobo da Morte', emoji: '💀', ch: RT_AE_CH({ WS: 38, BS: 50, STR: 30, AGI: 50, PER: 48, WP: 45 }), fer: 14, arm: 20, esq: 35, apa: 25,
+          armas: [CW('Canhão Shrieker', 'distancia', 11, 17, 35, { alc: 12, cad: 3, modos: ['unico', 'rajada'], fam: 'aeldari', extra: { vfx: 'shuriken', redEsq: 20 } }), rtAeW.lamina('Lâmina de Osso', 5, 9, 20)], tr: [] },
+        vidente: { pt: 'Vidente da Sombra', emoji: '🎭', ch: RT_AE_CH({ WS: 45, BS: 38, AGI: 52, INT: 55, PER: 50, WP: 60, FEL: 45 }), eab: ['veu_lagrimas', 'tempestade_eldritch'] },
+        autarca: { pt: 'Mestre da Trupe', emoji: '🎪', ch: RT_AE_CH({ WS: 62, BS: 50, STR: 38, TGH: 40, AGI: 65, INT: 50, PER: 55, WP: 55, FEL: 60 }), esq: 45, apa: 45,
+          armas: [rtAeW.lamina('Lâmina Estelar', 13, 19, 40), CW('Pistola de Fusão', 'distancia', 12, 18, 50, { alc: 5, fam: 'melta' })], eab: ['danca_trupe'] },
+        tanque: { pt: 'Tecelã Estelar' },
+        spawnwarp: { pt: 'Portal da Teia dos Arlequins' },
+      },
+      desc: 'A trupe de Cegorach, o Deus Risonho: dançarinos da guerra com trajes holográficos (20% de chance de anular um golpe) e acrobacias (+2 PM e sem ataques de oportunidade). Unidades: Arlequim, Bobo da Morte, Vidente da Sombra e Mestre da Trupe.' },
+  },
+  uni: {
+    guardiao: { pt: 'Guardião', emoji: '🛡️', papel: 'tropa', ch: RT_AE_CH({ WS: 32 }), fer: 11, arm: 25, esq: 25, apa: 20, armas: [rtAeW.catapulta(), 'faca'] },
+    ranger: { pt: 'Ranger', emoji: '🎯', papel: 'tropa', ch: RT_AE_CH({ WS: 30, BS: 48, PER: 50 }), fer: 11, arm: 15, esq: 35, apa: 15,
+      armas: [rtAeW.feixe('Fuzil Longo', 9, 14, 25, 16, { modos: ['unico', 'certeiro'], extra: { vfx: 'feixe_aeldari', redEsq: 30 } }), 'faca'], tr: ['camuflagem'] },
+    vingador: { pt: 'Vingador Implacável', emoji: '🌀', papel: 'elite', ch: RT_AE_CH({ WS: 42, BS: 50, STR: 32, TGH: 32, AGI: 50, PER: 45, WP: 42 }), fer: 16, arm: 40, esq: 30, apa: 30,
+      armas: [CW('Catapulta Vingadora', 'distancia', 6, 10, 20, { alc: 11, cad: 5, modos: ['unico', 'rajada'], fam: 'aeldari', extra: { vfx: 'shuriken', redEsq: 20 } }), rtAeW.lamina('Lâmina de Aspecto', 7, 11, 25)] },
+    banshee: { pt: 'Banshee Uivante', emoji: '😱', papel: 'elite', ch: RT_AE_CH({ WS: 52, BS: 32, STR: 32, AGI: 55, WP: 42, FEL: 35 }), fer: 15, arm: 35, esq: 40, apa: 40,
+      armas: [rtAeW.lamina('Espada de Energia', 9, 14, 35), rtAeW.pistola()], eab: ['grito_banshee'] },
+    dragao: { pt: 'Dragão de Fogo', emoji: '🔥', papel: 'elite', ch: RT_AE_CH({ WS: 38, BS: 52, STR: 32, TGH: 32, AGI: 45, WP: 45 }), fer: 17, arm: 45, esq: 20, apa: 25,
+      armas: [CW('Fuzil de Fusão', 'distancia', 16, 24, 60, { alc: 5, maos: 2, fam: 'melta' }), rtAeW.pistola()] },
+    vidente: { pt: 'Vidente', emoji: '🔮', papel: 'elite', ch: RT_AE_CH({ WS: 42, BS: 40, TGH: 32, INT: 55, PER: 50, WP: 60, FEL: 45 }), fer: 20, arm: 40, defl: 3, esq: 30, apa: 30,
+      armas: [rtAeW.lamina('Lâmina Bruxa', 10, 15, 35), rtAeW.pistola()], eab: ['ruina', 'tempestade_eldritch'], tr: ['runas_protecao'] },
+    guarda_espectral: { pt: 'Guarda Espectral', emoji: '👻', papel: 'elite', ch: RT_AE_CH({ WS: 38, BS: 42, STR: 55, TGH: 55, AGI: 25, INT: 20, PER: 35, WP: 60, FEL: 5 }), fer: 30, arm: 55, defl: 4, esq: 0, apa: 20,
+      armas: [rtAeW.feixe('Canhão Espectral', 16, 24, 60, 6, { maos: 2 }), CW('Punhos de Ossoespectral', 'cac', 8, 12, 20, { arma: 'martelo' })], tr: ['maquina', 'sem_medo'] },
+    senhor_espectral: { pt: 'Senhor Espectral', emoji: '🗿', papel: 'elite', size: 2, ch: RT_AE_CH({ WS: 50, BS: 45, STR: 65, TGH: 65, AGI: 25, INT: 25, PER: 40, WP: 65, FEL: 5 }), fer: 50, arm: 60, defl: 5, esq: 0, apa: 30,
+      armas: [rtAeW.lamina('Espada Fantasma', 16, 24, 40, { maos: 2 }), rtAeW.feixe('Lança Brilhante', 18, 26, 50, 14)], tr: ['maquina', 'sem_medo', 'enorme'] },
+    autarca: { pt: 'Autarca', emoji: '👑', papel: 'chefe', ch: RT_AE_CH({ WS: 58, BS: 58, STR: 38, TGH: 42, AGI: 60, INT: 55, PER: 55, WP: 55, FEL: 55 }), fer: 32, arm: 50, defl: 4, esq: 40, apa: 40,
+      armas: [rtAeW.lamina('Lâmina Estelar', 12, 18, 35), CW('Pistola de Fusão', 'distancia', 12, 18, 50, { alc: 5, fam: 'melta' })], eab: ['estrategia_autarca'] },
+    spawnwarp: { pt: 'Portal da Teia', emoji: '🌀', papel: 'elite', ch: { WS: 0, BS: 0, STR: 30, TGH: 40, AGI: 0, INT: 30, PER: 40, WP: 50, FEL: 0 }, fer: 100, arm: 0, esq: 0, apa: 0, armas: [], tr: ['portal'] },
+    tanque: rtVei('Falcão', '🛸', [rtAeW.feixe('Lança Pulsar', 24, 34, 55, 16, { maos: 2 }), CW('Catapulta Shuriken Gêmea', 'distancia', 8, 12, 15, { alc: 10, cad: 3, modos: ['unico', 'rajada'], fam: 'aeldari', extra: { vfx: 'shuriken' } })],
+      { fer: 48, arm: 55, esq: 15, ch: { AGI: 35 }, tr: ['veiculo', 'maquina', 'voador'] }),
+  },
+};
+RT_SPAWN_ORDEM.aeldari = ['guardiao', 'ranger', 'vingador', 'banshee'];
+
+/* ---------- nomes e armas próprias da vertente (Arlequins) e unidades permitidas por vertente ---------- */
+const rtVertSo = (f, v) => { try { const V = RT_BFAC[f] && RT_BFAC[f].vert[v]; return (V && V.so) || null; } catch (e) { return null; } };
+{
+  const f = rtBestSpec;
+  rtBestSpec = function (fac, v, u) {
+    const F = RT_BFAC[fac], R = F && F.vert && F.vert[v] && F.vert[v].ren && F.vert[v].ren[u];
+    const nomePortal = (sp) => { if (sp && fac === 'aeldari' && u === 'spawnwarp') sp.nome = (R && R.pt) || F.uni.spawnwarp.pt; return sp; };
+    if (!R || !F.uni[u]) return nomePortal(f.apply(this, arguments));
+    const U0 = F.uni[u];
+    F.uni[u] = Object.assign({}, U0, R);
+    try { return nomePortal(f.apply(this, arguments)); } finally { F.uni[u] = U0; }
+  };
+}
+// TROPAS: só as unidades da vertente
+{
+  const f = rtBestRender;
+  rtBestRender = function () {
+    try { const S = rtVertSo(RT_BUI.f, RT_BUI.v); if (S && (RT_BUI.aba || 'fac') === 'fac' && !S.includes(RT_BUI.u)) { RT_BUI.u = S[0]; RT_BUI.edit = null; RT_BUI.varId = null; } } catch (e) {}
+    const r = f.apply(this, arguments);
+    try {
+      const S = rtVertSo(RT_BUI.f, RT_BUI.v);
+      if (S) document.querySelectorAll('#rtBestiario [data-bu]').forEach((b) => { if (!S.includes(b.dataset.bu)) b.remove(); });
+    } catch (e) {}
+    return r;
+  };
+}
+// portal: só convoca unidades da vertente
+{
+  const f = rtSpawnEscolhe;
+  rtSpawnEscolhe = function (tok) {
+    const u = f.apply(this, arguments);
+    try {
+      const b = tok && tok.bst || {}; const S = rtVertSo(b.f, b.v);
+      if (S && u && !S.includes(u)) { const ok = S.filter((x) => x !== 'spawnwarp' && x !== 'tanque' && RT_BFAC[b.f].uni[x].papel !== 'chefe'); return ok[Math.floor(Math.random() * ok.length)] || u; }
+    } catch (e) {}
+    return u;
+  };
+}
+
+/* ---------- traços novos (usam as regras dos que já existem) ---------- */
+Object.assign(RT_TRACOS, {
+  moto_jato: ['🏍️', 'Motos a Jato', '+2 PM no começo do turno e não provoca ataques de oportunidade.'],
+  traje_holografico: ['🎭', 'Traje Holográfico', '20% de chance de anular um golpe: a imagem se desfaz em cores e o golpe atravessa o vazio.'],
+  acrobacias: ['🤸', 'Acrobacias', '+2 PM no começo de cada turno e não provoca ataques de oportunidade.'],
+  runas_protecao: ['🔮', 'Runas de Proteção', '+2 de deflexão.'],
+});
+const RT_TRACO_ALIAS = { moto_jato: ['propulsores'], traje_holografico: ['escudo_mutavel'], acrobacias: ['correria', 'voador'], runas_protecao: ['campo_fase'] };
+{
+  const f = rtTrait;
+  rtTrait = function (tok, id) {
+    if (f.apply(this, arguments)) return true;
+    try {
+      const c = rtcOf(tok); const tr = (c && c.tr) || [];
+      return tr.some((x) => RT_TRACO_ALIAS[x] && RT_TRACO_ALIAS[x].includes(id));
+    } catch (e) { return false; }
+  };
+}
+
+/* ---------- habilidades novas ---------- */
+Object.assign(RT_EAB, {
+  ruina: { pt: 'Ruína', icon: '🔮', alvo: 'inimigo', alc: 12, pa: 1, d: 'O Vidente lê o fio do destino do alvo e o corta: por 2 rodadas ele tem −15% de esquiva, −15% de aparar e −10% de armadura.' },
+  tempestade_eldritch: { pt: 'Tempestade Eldritch', icon: '⚡', alvo: 'inimigo', alc: 12, pa: 2, d: 'Raios psíquicos sobre o alvo e os inimigos a até 1 casa dele: (5 + bônus de VON + nível/2) a (10 + 2×bônus de VON + nível) de dano; quem falhar em Resistência fica Atordoado.' },
+  grito_banshee: { pt: 'Grito da Banshee', icon: '😱', alvo: 'si', pa: 1, d: 'Um grito que paralisa a alma: inimigos a até 2 casas testam Vontade −10; quem falhar tem −15 em HA e HB e −15% de esquiva e aparar até o próximo turno dela.' },
+  estrategia_autarca: { pt: 'Estratégia do Autarca', icon: '👑', alvo: 'si', pa: 1, d: 'Aliados a até 5 casas (inclusive ele) ganham +10% de acerto, +10% de dano e +10% de esquiva por 2 rodadas.' },
+  veu_lagrimas: { pt: 'Véu de Lágrimas', icon: '🎭', alvo: 'si', pa: 1, d: 'Uma ilusão cobre a trupe: aliados a até 4 casas (inclusive ela) ganham +20% de esquiva até o próximo turno dela.' },
+  danca_trupe: { pt: 'Dança da Trupe', icon: '🎪', alvo: 'si', pa: 1, d: 'O Mestre da Trupe rege a dança: aliados a até 5 casas (inclusive ele) ganham +15% de esquiva e +15% de dano até o próximo turno dele.' },
+});
+const RT_EAB_AE = new Set(['ruina', 'tempestade_eldritch', 'grito_banshee', 'estrategia_autarca', 'veu_lagrimas', 'danca_trupe']);
+{
+  const f = rtUseEab;
+  rtUseEab = function (att, id, tgt) {
+    if (!RT_EAB_AE.has(id)) return f.apply(this, arguments);
+    const why = rtEabReason(att, id, tgt);
+    if (why) { postToDiscord('⛔ ' + why, null); return Promise.resolve(); }
+    const d = RT_EAB[id], entry = currentTurnEntry(), N = rtLvl(att), W = rtB(att, 'WP');
+    let txt = '', multi = null, vfx = 'sanct_area';
+    if (id === 'ruina') {
+      vfx = 'tele_escuro';
+      rtAddEffect(tgt, { t: 'ruina', st: { esq: -15, apa: -15, arm: -10 }, exp: rtExpTurn(2), ic: '🔮', nm: 'Ruína', ds: '−15% de esquiva e aparar, −10% de armadura' });
+      txt = `o destino de ${rtNm(tgt)} se parte: −15% de esquiva e aparar e −10% de armadura por 2 rodadas.`;
+    } else if (id === 'tempestade_eldritch') {
+      vfx = 'tele_escuro';
+      const alvos = [tgt].concat(rtInRadius(tgt, 1, rtFoesOf(att)).filter((t) => t.id !== tgt.id)).slice(0, 6);
+      txt = alvos.map((t) => {
+        const res = rtPsyHit(att, t, 5 + W + N / 2, 10 + 2 * W + N, { nome: d.pt, pen: 30 }); (multi = multi || []).push({ alvo: t, res });
+        let ex = '';
+        if (!res.abate && !rtIsDown(t)) { const te = rtTestCh(t, 'TGH'); if (!te.ok) { rtAddEffect(t, { t: 'stun', exp: rtExpTurn(1), ic: '😵', nm: 'Atordoado', ds: 'perde a próxima ação' }); ex = ' (atordoado)'; } }
+        return `${rtNm(t)} −${res.dano}` + (res.abate ? ' (FORA DE COMBATE!)' : ex);
+      }).join('; ');
+    } else if (id === 'grito_banshee') {
+      vfx = 'tele_escuro';
+      const alvos = rtInRadius(att, 2, rtFoesOf(att)).filter((t) => !rtIsDown(t));
+      const caiu = alvos.filter((t) => { const te = rtTestCh(t, 'WP', -10); if (te.ok) return false; rtAddEffect(t, { t: 'gritoBanshee', st: { ch: { WS: -15, BS: -15 }, esq: -15, apa: -15 }, exp: rtExpTurn(1), ic: '😱', nm: 'Grito da Banshee', ds: '−15 em HA e HB, −15% de esquiva e aparar' }); return true; });
+      txt = alvos.length ? (caiu.length ? caiu.map(rtNm).join(', ') + ' paralisado(s) pelo grito.' : 'ninguém se abalou.') : 'nenhum inimigo a até 2 casas.';
+    } else {
+      const R = id === 'veu_lagrimas' ? 4 : 5;
+      const al = rtInRadius(att, R, rtFriendsOf(att, true)).filter((t) => !rtIsDown(t));
+      if (id === 'estrategia_autarca') al.forEach((t) => rtAddEffect(t, { t: 'estrAutarca', atk: { pct: 10 }, st: { ac: 10, esq: 10 }, exp: rtExpTurn(2), ic: '👑', nm: 'Estratégia do Autarca', ds: '+10% de acerto, dano e esquiva' }));
+      if (id === 'veu_lagrimas') al.forEach((t) => rtAddEffect(t, { t: 'veuLagrimas', st: { esq: 20 }, exp: rtExpTurn(1), ic: '🎭', nm: 'Véu de Lágrimas', ds: '+20% de esquiva' }));
+      if (id === 'danca_trupe') al.forEach((t) => rtAddEffect(t, { t: 'dancaTrupe', atk: { pct: 15 }, st: { esq: 15 }, exp: rtExpTurn(1), ic: '🎪', nm: 'Dança da Trupe', ds: '+15% de esquiva e de dano' }));
+      txt = `${al.length} aliado(s): ${d.d.split(':').slice(1).join(':').trim()}`;
+    }
+    rtSpendAp(d.pa);
+    rtSetCooldown(entry.id, 'eab_' + id);
+    if (currentRole === 'mestre') rtAllTokens().forEach((t) => { if (t.anchorR != null) renderBoardCell(t.anchorR, t.anchorC); }); else renderLiveBoardMini();
+    const fxVal = multi ? { rt: 1, kind: 'multi', icon: d.icon, vfx, psy: 1, label: d.pt, dd: rtDanoDados(multi.map((g) => g.res)), multi: multi.map((g) => ({ r: g.alvo.anchorR, c: g.alvo.anchorC, out: 'acerto', txt: '-' + g.res.dano })), deidade: '' }
+      : { rt: 1, kind: 'buff', icon: d.icon, vfx, txt: d.pt, label: d.pt, deidade: '' };
+    return rtPlayAndBroadcast(att, multi ? att : tgt || att, fxVal).then(() => {
+      postToDiscord(`${d.icon} ${rtNm(att)} usa ${d.pt}${tgt && tgt.id !== att.id ? ' em ' + rtNm(tgt) : ''} (${d.pa} PA): ${txt}`, null);
+      rtAfterAction(entry, rtNm(att));
+    });
+  };
+}
+// IA: quando usar as habilidades de si mesmo
+{
+  const f = rtAiBuffs;
+  rtAiBuffs = function (tok) {
+    const out = f.apply(this, arguments);
+    try {
+      const eab = rtcOrDefault(tok).eab || [];
+      const perto = (r) => rtFoesOf(tok).some((x) => !rtIsDown(x) && rtDistTok(tok, x) <= r);
+      const amigos = (r) => rtInRadius(tok, r, rtFriendsOf(tok)).length;
+      const usa = (id, ok) => { if (eab.includes(id) && ok && !rtEabReason(tok, id, tok) && !out.includes(id)) out.push(id); };
+      usa('grito_banshee', perto(2));
+      usa('estrategia_autarca', amigos(5) >= 1 && perto(8));
+      usa('veu_lagrimas', amigos(4) >= 1 && perto(10));
+      usa('danca_trupe', amigos(5) >= 1 && perto(6));
+    } catch (e) {}
+    return out;
+  };
+}
+// Falcão: Canhão Prisma
+RT_VEI_AREA.vei_prisma = { pt: 'Canhão Prisma', icon: '💠', alc: 16, pa: 2, tipo: 'explosao', raio: 1, lo: 16, hi: 26, pen: 45, vfx: 'granada_expl', d: 'Um feixe de luz concentrado por cristais: o alvo e todos os inimigos a até 1 casa dele sofrem o dano (os de volta, 70%).' };
+RT_EAB.vei_prisma = Object.assign({ alvo: 'inimigo' }, RT_VEI_AREA.vei_prisma);
+RT_VEI_DE['B:aeldari'] = ['vei_prisma'];
+RT_BFAC.aeldari.uni.tanque.eab = ['vei_prisma'];
+
+/* ---------- aparência, IA, música e prompts ---------- */
+Object.assign(RT_AI_PERFIL, {
+  aeldari: { cac: .9, cobertura: 1.3, fraco: 1.3 }, bieltan: { cac: 1.1, cobertura: 1.1, fraco: 1.3 }, ulthwe: { cac: .6, cobertura: 1.6, fraco: 1.2 },
+  saimhann: { cac: 1, cobertura: .6, fraco: 1.5 }, arlequins: { cac: 1.6, cobertura: .4, fraco: 1.4 },
+});
+Object.assign(RT_PX_PAL, {
+  'aeldari:bieltan': { a: '#2f8a4a', b: '#e8e0c8', c: '#1a3a2a', luz: '#7affd0' },
+  'aeldari:ulthwe': { a: '#26262e', b: '#c8b060', c: '#16161c', luz: '#ff4a3a' },
+  'aeldari:saimhann': { a: '#b3261e', b: '#f0eadc', c: '#3a1410', luz: '#ffd36b' },
+  'aeldari:arlequins': { a: '#c23a8a', b: '#e8c83a', c: '#2a1a3a', luz: '#7ad8ff' },
+});
+{
+  const f = rtPxInimigo;
+  rtPxInimigo = function (c, fa, v, u, pose) {
+    if (fa !== 'aeldari') return f.apply(this, arguments);
+    const P = rtPxPal(fa, v);
+    if (u === 'spawnwarp') { rtPxPortal(c, P); return; }
+    const grande = u === 'guarda_espectral' || u === 'senhor_espectral';
+    const arma = ['banshee', 'autarca'].includes(u) ? { pega: 'cac', maos: 1, forma: 'espada', L: 12, lamina: '#cfe8ff', brilho: P.luz }
+      : u === 'vidente' ? { pega: 'cajado', maos: 2, forma: 'cajadoPsi', luz: P.luz }
+      : { pega: 'dist', maos: 2, L: u === 'ranger' ? 16 : 11, h: 3, cano: 3, coronha: true, cor: '#3a3a42', luz: P.luz };
+    rtPxHumano(c, { geo: grande ? 'grande' : undefined, roupa: P.a, manga: P.a, calca: P.c, peitoral: P.b, ombreira: P.a, ombreiraG: grande, chapeu: u === 'ranger' || u === 'vidente' ? 'capuz' : 'elmo', chapeuCor: P.a, visor: P.luz, capa: u === 'vidente' || u === 'autarca' ? P.c : undefined, aura: u === 'vidente' ? P.luz : undefined, arma }, pose);
+  };
+}
+RT_SIM_PATH.aeldari = '<path d="M50 16 L62 50 L50 84 L38 50 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M24 40 Q50 58 76 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="#fff"/>';
+try { RT_SIM_COR.aeldari = '#5be3d6'; } catch (e) {}
+try { RT_MUS_ARQ.aeldari = RT_MUS_ARQ.drukhari; } catch (e) {}
+try { if (typeof RTM_ESTILO !== 'undefined' && RTM_ESTILO.drukhari) RTM_ESTILO.aeldari = RTM_ESTILO.drukhari; } catch (e) {}
+Object.assign(RT_PORTE_U, { guarda_espectral: 1.32, senhor_espectral: 1.6, vidente: 1.04, autarca: 1.06, banshee: 1, dragao: 1.02, vingador: 1.02, guardiao: 1, ranger: 1 });
+Object.assign(RT_PROMPT_UNI, {
+  'aeldari:guardiao': 'an Aeldari Craftworld Guardian: slender elf in a smooth form-fitting green and bone-white mesh armour suit, a tall smooth helmet with a long crest and dark eye lenses, a spirit stone gem on the chest, holding a sleek shuriken catapult rifle',
+  'aeldari:ranger': 'an Aeldari Ranger: slender elf wrapped in a long hooded chameleoline cloak that shimmers green, a face mask and goggles, holding a very long elegant sniper rifle (long rifle)',
+  'aeldari:vingador': 'an Aeldari Dire Avenger aspect warrior: slender elf in elegant deep blue aspect armour with white and gold trim, a tall blue helmet with a white crest and green eye lenses, holding an avenger shuriken catapult',
+  'aeldari:banshee': 'an Aeldari Howling Banshee aspect warrior: slender female elf in bone-white aspect armour with red trim, a white helmet with a mask that screams and a long flowing red hair plume, a glowing power sword and a shuriken pistol',
+  'aeldari:dragao': 'an Aeldari Fire Dragon aspect warrior: slender elf in bright red and orange scaled aspect armour, a dragon-shaped orange helmet with a crest, holding a fusion gun (melta rifle) with a glowing orange muzzle',
+  'aeldari:vidente': 'an Aeldari Farseer: tall slender psyker in flowing bone and green robes over armour, a tall ornate helmet with a high crest and glowing runes floating around, a witchblade sword in one hand and a glowing rune in the other',
+  'aeldari:guarda_espectral': 'an Aeldari Wraithguard: tall gaunt wraithbone construct, smooth bone-white and green body, an elongated faceless head with a glowing spirit stone, holding a big wraithcannon with both hands',
+  'aeldari:senhor_espectral': 'an Aeldari Wraithlord: huge towering wraithbone construct twice as tall as a man, smooth bone-white and green armour plates, a tall faceless crested head with a spirit stone, a giant ghostglaive sword and a bright lance on the shoulder',
+  'aeldari:autarca': 'an Aeldari Autarch: commanding elf warlord in ornate green and gold aspect armour, a winged jump pack, a tall crested helmet with a plume, a long cape, a star glaive and a fusion pistol',
+  'aeldari:spawnwarp': 'a glowing Aeldari webway gate: an elegant wraithbone arch with swirling rainbow light inside, runes and spirit stones',
+  'aeldari:tanque': 'an Aeldari Falcon grav-tank: sleek curved anti-grav tank in green and bone colours, floating, a long pulse laser turret, side view',
+});
+
+/* ---------- falas ---------- */
+{
+  const f = rtVoz;
+  rtVoz = function (t) {
+    const b = t && t.bst;
+    if (b && b.f === 'aeldari') return b.u === 'spawnwarp' ? null : (b.v === 'arlequins' ? 'arlequim' : 'aeldari');
+    return f.apply(this, arguments);
+  };
+}
+Object.assign(RT_VOZ_GRUPO, { aeldari: 'aeldari', arlequim: 'aeldari' });
+{
+  const f = rtAlvoTipos;
+  rtAlvoTipos = function (t) {
+    const b = t && t.bst;
+    if (b && b.f === 'aeldari') return b.v === 'arlequins' ? ['arlequim', 'aeldari'] : ['aeldari'];
+    return f.apply(this, arguments);
+  };
+}
+RT_FALA_FALLBACK.arlequim = ['aeldari'];
+RT_FALAS.aeldari = {
+  atk: ['Pelo Caminho!', 'Khaine, guia minha mão.', 'Breve como a sua vida, mon-keigh.', 'O fio do seu destino termina aqui.', 'A Teia nos trouxe até você.', 'Asuryan, olha por nós.', 'Já vimos este momento. Você perde.', 'Sem pressa. Sem erro.', 'Um disparo. Uma alma a menos.', 'Lembre-se de nós no seu último suspiro.'],
+  contra: {
+    imperio: ['Mon-keigh. Barulhentos e breves.', 'Seu Império é uma criança brincando com fogo.', 'Sua galáxia emprestada, devolvemos com juros.'],
+    sororitas: ['Sua fé arde. A nossa é mais antiga.', 'Fanáticas de um cadáver dourado.'],
+    astartes: ['Gigantes de armadura. Lentos para nós.', 'Até os Astartes sangram, mon-keigh.'],
+    mechanicus: ['Máquinas cruas. Ossoespectral canta, o seu metal range.', 'Sua tecnologia é um eco grosseiro da nossa.'],
+    caos: ['Ela que Tem Sede não terá a minha alma!', 'Servos da Disformidade. Vocês nos custaram tudo.'],
+    orks: ['Feras barulhentas. Uma praga que nunca acaba.', 'Fiquem longe da Teia, animais.'],
+    necrons: ['Os carcereiros de metal acordaram.', 'Já vencemos vocês antes da sua pele virar metal.'],
+    tau: ['Uma raça tão jovem. Tão confiante.', 'Seu Bem Maior não verá o próximo milênio.'],
+    tiranideos: ['A Grande Devoradora. Ninguém escapa dela, só nós.', 'Queimem o enxame antes que ele cresça.'],
+    drukhari: ['Primos perdidos. Vocês escolheram a Sede.', 'Commorragh fede a medo e covardia.'],
+  },
+  resp: ['Mon-keigh insolente!', 'Isso não estava no futuro que eu vi.', 'Minha pedra-espírito ainda brilha.', 'Um arranhão. Nada mais.', 'Golpe tosco, mas certeiro.'],
+  morte: ['Minha pedra-espírito... levem-na...', 'O Caminho termina... aqui...', 'Não deixem Ela me levar...', 'Ao Circuito Infinito...'],
+  abate: ['Mais um fio cortado.', 'Como foi previsto.', 'Khaine está satisfeito.', 'Descanse, criatura breve.'],
+};
+RT_FALAS.arlequim = {
+  atk: ['A peça começa! Você é o vilão!', 'Dancemos, criatura!', 'Cegorach ri de você!', 'Aplausos, por favor! Hahaha!', 'O próximo ato é a sua morte!', 'Uma reverência... e um corte!'],
+  contra: {
+    caos: ['Ela que Tem Sede? Já a fizemos de tola mil vezes!', 'O Deus Risonho zomba dos seus deuses!'],
+    drukhari: ['Primos sombrios! Vieram ao espetáculo?', 'A trupe também se apresenta em Commorragh!'],
+  },
+  resp: ['Ai! Que plateia exigente!', 'Errou a dança, acertou o dançarino.', 'Um tropeço no palco! Só um!', 'Hahaha! De novo!'],
+  morte: ['A cortina... se fecha...', 'Cegorach... ri por mim...', 'Fim do ato...'],
+  abate: ['E o vilão cai! Bravo!', 'Fim da cena para você!', 'Que tragédia deliciosa!'],
+};
+try {
+  Object.assign(RT_FALA_ERROU, {
+    aeldari: 'Previsível. Eu vi esse golpe antes de você.|Lento demais, mon-keigh.|O futuro desviou o seu tiro.|Errou. Como eu sabia.',
+    arlequim: 'Olé! Errou!|Hahaha! Sou só uma ilusão!|Errou o palhaço! Tente de novo!|A dança continua!',
+  });
+} catch (e) {}
+
+/* ---------- wiki ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    const r = f.apply(this, arguments);
+    try {
+      const BZ = cats.find((c) => c.id === 'bestiario'); if (!BZ) return r;
+      const it = BZ.itens.find((x) => x.id === 'best-aeldari-arlequins');
+      if (it) {
+        const S = RT_BFAC.aeldari.vert.arlequins.so;
+        const nomes = new Set(S.map((u) => { try { return rtBestSpec('aeldari', 'arlequins', u, 1, null).nome; } catch (e) { return ''; } }));
+        const partes = it.html.split('<div class="rt-wk-bcard');
+        it.html = partes[0] + partes.slice(1).filter((p) => { const m = p.match(/<b>([^<]*)<\/b>/); return m && nomes.has(m[1].replace(/&#39;/g, "'").replace(/&amp;/g, '&')); }).map((p) => '<div class="rt-wk-bcard' + p).join('');
+        it.sub = S.length + ' unidades';
+      }
+      BZ.itens.filter((x) => /^best-aeldari/.test(x.id)).forEach((x) => { x.busca = (x.busca || '') + ' aeldari eldar mundo-navio craftworld arlequins harlequins'; });
+    } catch (e) { console.error('wiki aeldari', e); }
+    return r;
+  };
+}
+try { rtWiki = rtWikiBuild(); } catch (e) {}
+try { RT_NOVIDADES.unshift(['💠 Nova facção: Aeldari', 'Os eldar dos Mundos-Navio chegaram, em quatro vertentes: Biel-Tan (Guerreiros de Aspecto), Ulthwé (videntes e Guardiões Negros ocultos), Saim-Hann (cavaleiros em motos a jato) e os Arlequins de Cegorach (Arlequim, Bobo da Morte, Vidente da Sombra e Mestre da Trupe). Unidades: Guardião, Ranger, Vingador Implacável, Banshee Uivante, Dragão de Fogo, Vidente, Guarda Espectral, Senhor Espectral (2×2), Autarca, Portal da Teia e o tanque Falcão. Habilidades novas: Ruína, Tempestade Eldritch, Grito da Banshee, Estratégia do Autarca, Véu de Lágrimas, Dança da Trupe e o Canhão Prisma. Eles têm falas próprias e todas as outras unidades sabem o que dizer contra eles.']); } catch (e) {}
+
+/* ===== v16.0: falas dos Aeldari e dos Arlequins, e de todos contra eles ===== */
+rtF3b('aeldari', {
+  guarda: ['Mon-keigh com armas de luz. Que fofo.|Seu regimento vive menos que uma flor de Iyanden.|Corram, pequenos. Corram e morram.|Vocês colonizam mundos que foram nossos.', 'Um laser me tocou. Constrangedor.|Sorte breve, mon-keigh.'],
+  sororita: ['Sua fé arde, irmã. Arde e se apaga.|Fanáticas de um deus que não fala.|Seu fogo não alcança quem já viu o futuro.', 'Fogo sagrado. Mal sagrado.|A chama dela quase chegou.'],
+  astartes: ['Gigante de armadura. Lento demais para a nossa dança.|Os Astartes caçam monstros. Hoje caçam sombras.|Seu Primarca foi grande. Você não é.', 'Força bruta de Astartes. Previsível.|Ele acertou. Não acertará de novo.'],
+  mechanicus: ['Seu metal range. Nosso ossoespectral canta.|Máquinas toscas, sacerdote.|Você venera o que nós usávamos como brinquedo.', 'Raio cru. Eficiente, admito.|Sua máquina me feriu. Que vergonha.'],
+  civil: ['Saia do caminho, criatura breve.|Não tenho interesse em você.|Corra para casa, mon-keigh.', 'Uma pedra? Sério?|Até o povo daqui morde.'],
+  comitiva: ['Rogue Trader. Ladrões de estrelas com papel carimbado.|Sua Carta não vale nos mundos que eram nossos.|Comerciantes de um império moribundo.', 'Bom tiro, para um mercador.|Sua tripulação tem dentes.'],
+  herege: ['Adoradores da Disformidade. Vocês alimentam o que nos destruiu.|Pobre alma vendida.|Seus deuses vão devorá-lo depois de mim.', 'O gado do Caos me arranhou.|Golpe sujo, alma suja.'],
+  traidor: ['Gigante caído. A Disformidade come você por dentro.|Sua Legião caiu por orgulho. A nossa raça também.|Eu sei o preço do que você fez.', 'Força corrompida. Ainda força.|Golpe de quem já perdeu a alma.'],
+  feiticeiro: ['Você brinca com fogo que eu vejo inteiro.|Bruxo tolo. Ela também quer a sua alma.|Suas runas são rabiscos para um Vidente.', 'Disformidade crua. Ardeu.|Ele tem poder. E nenhum controle.'],
+  demonio: ['Filho da Sede! Não terá a minha alma!|Volte ao Imaterium, aberração!|Minha pedra-espírito me guarda de você.', 'O toque dela! Afaste-se!|Gelo na alma. Não cederei.'],
+  ork: ['Fera verde barulhenta.|A Teia não é lugar para animais.|Seus deuses são dois tambores.', 'O animal acertou. Que vergonha.|Força sem nenhuma arte.'],
+  grot: ['Um inseto verde.', 'A criaturinha me picou.'],
+  necron: ['Carcereiros de metal. Já os vencemos antes.|Vocês venderam a alma aos C\'tan. Nós lembramos.|A Guerra no Céu ainda não acabou para nós.', 'Gauss. Pele, carne, alma.|Metal frio e preciso.'],
+  tau: ['Crianças com armas grandes.|Seu Bem Maior é um sonho curto.|Nós já fomos jovens e confiantes. Vejam como terminou.', 'Precisos. Para uma raça tão jovem.|Os drones viram. Eu não.'],
+  kroot: ['Comedores de carne. Não provarão a minha.', 'A fera morde.'],
+  tiranideo: ['A Grande Devoradora. Queimem tudo!|Nenhuma alma para salvar aqui.|A Sombra na Disformidade apaga até o futuro.', 'Garras! Rápidas demais!|O enxame não tem fim.'],
+  drukhari: ['Primos perdidos. Vocês escolheram a Sede.|Commorragh é uma ferida aberta na Teia.|Tanta crueldade para fugir de uma só morte.', 'O veneno deles. Conheço bem.|Golpe elegante. Alma podre.'],
+  tecnoherege: ['Máquinas possuídas. Uma abominação dupla.', 'Faíscas da Disformidade.'],
+  aeldari: ['Outro Mundo-Navio traiu os fios?|Irmão, o seu Vidente viu errado.|Que triste: Aeldari contra Aeldari.', 'Golpe de irmão. Dói duas vezes.|Você conhece a nossa dança.'],
+  arlequim: ['Arlequins! A peça mudou de lado?|Os Risonhos dançam para quem hoje?', 'A dança deles é mortal.|Que lâmina rápida, trupe.'],
+});
+rtF3b('arlequim', {
+  guarda: ['Uma plateia de mon-keigh! Que honra!|Você é figurante nesta peça, soldado!|Corra! Faz parte do roteiro!', 'O figurante acertou! Improviso!|Ai! Que crítica dura!'],
+  sororita: ['Irmã! Que figurino lindo! Pena que vai rasgar!|Sua fé é um ótimo drama!', 'Fogo no palco! Fogo no palco!|A plateia está pegando fogo!'],
+  astartes: ['O gigante entra em cena! E sai!|Dança comigo, armadura!|Lento, lento, lento!', 'O gigante pisou no meu pé!|Que entrada dramática!'],
+  herege: ['Você trouxe a Sedenta? Ela é minha piada favorita!|Uma alma vendida! Que roteiro barato!', 'O herege tem ritmo!'],
+  traidor: ['Você é o vilão desta peça! Já sabe o final?|Os deuses riem de você. O meu também!', 'Que golpe pesado!'],
+  demonio: ['Filha da Sede! Cegorach te enganou antes e vai de novo!|Volte ao camarim da Disformidade!', 'Ela me tocou! Que nojo! Que drama!'],
+  ork: ['Verde! Você é o palhaço desta cena!|Dança, animal! Dança!', 'O animal tem força!'],
+  necron: ['Lata velha! Ainda sabe dançar?|Os mortos também entram na peça!', 'Raio verde! Que efeito especial!'],
+  tau: ['Peixinhos! A peça é sobre a sua juventude!', 'Tiro certeiro! Bravo!'],
+  tiranideo: ['Bichos famintos! Que coro horrível!', 'Garras na coxia!'],
+  drukhari: ['Primos! Vieram ao espetáculo ou ao funeral?|Commorragh merece uma tragédia!', 'Veneno no palco! Quanta falta de educação!'],
+  aeldari: ['Irmãos de Mundo-Navio! Quem escreveu este ato?', 'Golpe de família!'],
+});
+// todos contra os Aeldari
+rtF3b('astartes', { aeldari: ['Xenos traiçoeiros! Suas profecias não salvam vocês!|Eldar! Vocês mentem até quando ajudam!|Pelo Codex, sem piedade para o xenos!|Seus videntes não previram o meu bólter.', 'Rápidos. Traiçoeiros. Ainda mortais.|A lâmina deles achou uma brecha.'], arlequim: ['Palhaços xenos! O Imperador não ri!', 'Ilusões! Mirem no que é real!'] });
+rtF3b('guarda', { aeldari: ['Orelhudos de merda! Atira, atira!|Eles somem! Atira onde vão estar!|Elfos espaciais! Vai pra casa, porra!|Shuriken do caralho! Abaixa!', 'Essa porra de disco cortou meu braço!|Não vi! Não vi de onde veio!'], arlequim: ['Que porra de palhaço é esse?!|Eles tão dançando! Mira, caralho!', 'O palhaço me cortou!'] });
+rtF3b('krieg', { aeldari: ['Xenos velozes. Avançar mesmo assim.|Sua profecia não prevê a obstinação de Krieg.', 'Corte preciso. Continuamos.'], arlequim: ['Ilusões. Fogo em tudo que se move.', 'Lâmina invisível. Irrelevante.'] });
+rtF3b('sororita', { aeldari: ['Xenos impuro! Suas pedras de alma não te salvam!|A Santa queima até os elfos!|Bruxaria de xenos! Purgai!', 'Lâmina xenos. Rasgou a fé, não a armadura.'], arlequim: ['Bufões da heresia! A chama não ri!', 'Que dança profana!'] });
+rtF3b('repentia', { aeldari: ['Elfos pecadores! A serra corta igual!', 'Rápidos! A dor é minha penitência!'] });
+rtF3b('mechanicus', { aeldari: ['Tecnologia xenos de ossoespectral. Arquivar. Depois destruir.|Velocidade aeldari: recalibrando mira.', 'Corte de mono-filamento. Fascinante.'], arlequim: ['Campo holográfico detectado. Filtrando ilusões.', 'Sensores confusos!'] });
+rtF3b('civil', { aeldari: ['Elfos! Os elfos estão aqui!|Não me leve! Não me leve!', 'Nem vi o que me cortou!'], arlequim: ['Palhaços assassinos! Corre!', 'Ele ria enquanto cortava!'] });
+rtF3b('ludwig', { aeldari: ['Aeldari. Sempre aparecem quando o negócio é bom.|Seus Videntes deviam ter previsto a minha conta.', 'Elegantes e caros de matar.'] });
+rtF3b('emanuela', { aeldari: ['Eu também vejo os fios, xenos. E os seus terminam aqui.|Vocês não são os únicos que navegam a Disformidade.', 'O olho deles é velho. O meu é melhor.'] });
+rtF3b('donovan', { aeldari: ['Eu não sei nem onde fica o coração de um elfo!', 'Corte cirúrgico! Melhor que os meus!'] });
+rtF3b('bhaskara', { aeldari: ['Ossoespectral. Amostra requisitada.|Xenos de alta tecnologia. Prioridade máxima.', 'Lâmina molecular. Impressionante.'] });
+rtF3b('bertha', { aeldari: ['Orelhudo bonitinho! A Bertha corta!', 'Rápido! A Bertha é mais!'], arlequim: ['Palhaço colorido! A Bertha não acha graça!', 'Palhacinho cortou a Bertha!'] });
+rtF3b('barbara', { aeldari: ['Xenos arrogante. A espada da Santa não negocia.', 'Graciosos. E pecadores.'] });
+rtF3b('caos_culto', { aeldari: ['Elfo! Ela que Tem Sede quer tua alma!|Tua raça pariu um deus! O nosso!', 'O elfo me cortou! Bonito!'], arlequim: ['Palhaços do Deus Risonho! Os nossos riem mais!', 'Ilusão! Onde ele está?!'] });
+rtF3b('caos_traidor', { aeldari: ['Aeldari. Sua queda criou Slaanesh. Que ironia.|Sua alma tem gosto de prêmio.', 'Rápidos. Inúteis contra a eternidade.'] });
+rtF3b('caos_demonio', { aeldari: ['Uma alma aeldari! Minha Senhora tem fome!|Sua pedra-espírito não vai te esconder!', 'Ele me feriu! Que alma deliciosa!'], arlequim: ['O Risonho! Cegorach não vai te salvar desta vez!', 'Enganação! Sempre enganação!'] });
+rtF3b('orks', { aeldari: ['Orelhudo! Fica parado que eu bato!|Os pontudo são rápido demais!', 'O pontudo bateu! Que nem mosquito!'], arlequim: ['Palhaço colorido! Boa briga!', 'Hah! Ele pula muito!'] });
+rtF3b('necrons', { aeldari: ['Aeldari. Nós lembramos da Guerra no Céu.|A raça que nos traiu. Ainda viva.', 'Lâmina de cristal. Reparando.'] });
+rtF3b('tau', { aeldari: ['Aeldari. Antigos, orgulhosos e poucos.|Seus Videntes não veem o Bem Maior.', 'Velozes demais para os drones!'] });
+rtF3b('drukhari', { aeldari: ['Primos certinhos do Mundo-Navio. Que tédio.|Vocês ainda fogem da Sedenta com pedrinhas?|Sua alma vai durar séculos na minha mesa.', 'O primo tem lâmina. Que surpresa.'], arlequim: ['Os bobos de Cegorach. Sempre no caminho.', 'A dança deles corta.'] });
+try { RT_NOVIDADES.unshift(['💠 Arte dos Aeldari', 'O Biel-Tan ganhou miniaturas e retratos (o retrato é a própria miniatura com zoom no rosto): Guardião, Ranger, Vingador Implacável, Banshee Uivante, Dragão de Fogo, Vidente, Guarda Espectral, Senhor Espectral, Autarca, Portal da Teia e o Falcão. Ulthwé, Saim-Hann e Arlequins usam essas figuras até ganharem as suas.']); } catch (e) {}
+try { RT_NOVIDADES.unshift(['💠 Aeldari de Ulthwé', 'Ulthwé ganhou miniaturas e retratos próprios: os Guardiões Negros de armadura preta, osso e gemas vermelhas.']); } catch (e) {}
+try { RT_NOVIDADES.unshift(['💠 Aeldari de Saim-Hann', 'Saim-Hann ganhou miniaturas e retratos próprios: vermelho-sangue com branco, gemas douradas e runas de serpente.']); } catch (e) {}
+try { RT_NOVIDADES.unshift(['🃏 Arlequins completos', 'Os Arlequins ganharam miniaturas e retratos próprios: Arlequim, Bobo da Morte, Vidente da Sombra, Mestre da Trupe e a Tecelã Estelar. Agora as quatro vertentes Aeldari têm arte própria.']); } catch (e) {}
 
 rtInit();
 recalc();
