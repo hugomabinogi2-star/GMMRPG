@@ -65672,7 +65672,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "14.6";
+const RT_VERSAO = "14.8";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65719,7 +65719,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "14.6";
+const RT_VERSAO_APP = "14.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -83693,6 +83693,515 @@ rtTique(() => { try { rtInvArruma(); } catch (e) {} }, 2000);
 
 try { RT_NOVIDADES.unshift(['🌀 Convocados no time certo', 'Quem nasce de um portal (Spawnwarp), de um inimigo especial que convoca servos, de uma habilidade (como Invocar Cultistas) ou de um civil possuído entra no mesmo time de quem o convocou: um portal no TIME A traz aliados, um no TIME B traz inimigos. O pet sempre joga no time do dono.']); } catch (e) {}
 
+/* ===== v14.7: efeitos da peça da vez ao lado dos pontos de ação (negativos à esquerda, positivos à direita) ===== */
+const RT_EF_NEG_EXTRA = ['apathy', 'apprehended', 'despair', 'desnorteado', 'distracted', 'dmgTaken', 'dism3', 'aooOnAttack', 'fled', 'huntDM', 'mmmDM', 'tactDM', 'tactDM2',
+  'immob', 'luckBad', 'marcado', 'obstructed', 'overwhelmed', 'perplex', 'planDis', 'planoDeb', 'pmMinus', 'prey', 'slow', 'soulBurn', 'soulburn', 'curse', 'warpCurse', 'suppressed',
+  'taunt', 'teia', 'tender', 'terrorPa', 'tracked', 'watched', 'witness', 'cullEsq', 'opening', 'openingX', 'dismantleT', 'hitAlly', 'doom', 'talho', 'exposed', 'dismantled', 'rupture', 'semFolego'];
+function rtEfSoma(o, d) {
+  if (d > 3 || o == null) return 0;
+  if (typeof o === 'number') return o;
+  if (typeof o !== 'object') return 0;
+  return Object.values(o).reduce((s, v) => s + rtEfSoma(v, d + 1), 0);
+}
+function rtEfNegativo(e) {
+  if (!e) return false;
+  if ((typeof RT_NEGATIVOS !== 'undefined' && RT_NEGATIVOS.includes(e.t)) || RT_EF_NEG_EXTRA.includes(e.t)) return true;
+  if (/penalidade/i.test(e.nm || '') || /DM\d*$/.test(e.t || '')) return true;
+  return e.st ? rtEfSoma(e.st, 0) < 0 : false;
+}
+// os efeitos da peça, já com ícone, nome, descrição e duração
+function rtEfDaPeca(tok) {
+  const out = [];
+  let fx; try { fx = rtFxOf(tok); } catch (e) { return out; }
+  (fx.list || []).forEach((e) => {
+    const inf = RT_FX_INFO[e.t] || (e.ic ? [e.ic, e.nm || 'Efeito', () => e.ds || ''] : null);
+    if (!inf) return;
+    let ds = ''; try { ds = inf[2](e) || ''; } catch (er) { ds = e.ds || ''; }
+    let dur = ''; try { dur = rtFxDuracao(e) || ''; } catch (er) {}
+    out.push({ k: e.t, ic: inf[0], nm: inf[1], ds, dur, n: e.n > 1 ? e.n : 0, neg: rtEfNegativo(e) });
+  });
+  if (fx.vuln > 0) out.push({ k: 'vuln', ic: '🎯', nm: 'Vulnerabilidade', ds: 'Cada vulnerabilidade pode ser explorada pelos ataques dos inimigos (mais dano e acerto).', dur: '', n: fx.vuln, neg: true });
+  return out;
+}
+function rtEfIcHtml(ic) {
+  try { const k = typeof rtBadgeKey === 'function' ? rtBadgeKey(ic) : null; if (k) return rtBadgeIc(k); } catch (e) {}
+  return '<span class="rt-apfx-emo">' + rtEsc(ic || '✦') + '</span>';
+}
+function rtApFxHtml(lista, neg) {
+  return lista.map((x, i) => '<button type="button" class="rt-apfx-ic ' + (neg ? 'neg' : 'pos') + '" data-apfx="' + i + '" aria-label="' + rtEsc(x.nm) + '">' + rtEfIcHtml(x.ic) + (x.n ? '<b>' + x.n + '</b>' : '') + '</button>').join('');
+}
+let RT_APFX_SIG = '', RT_APFX_LISTA = { pos: [], neg: [] };
+function rtApFxAtualiza(forca) {
+  const bar = document.getElementById('apDotsBar'); if (!bar) return;
+  let tok = null;
+  try { if (!bar.hidden && turnState.active) { const e = currentTurnEntry(); tok = e && findTurnEntryToken(e); } } catch (e) {}
+  const lista = tok ? rtEfDaPeca(tok) : [];
+  const pos = lista.filter((x) => !x.neg), neg = lista.filter((x) => x.neg);
+  const sig = (tok ? tok.id : '') + '|' + lista.map((x) => x.k + ':' + x.n + ':' + x.dur + ':' + x.ds).join('|');
+  let L = bar.querySelector(':scope > .rt-apfx.neg'), R = bar.querySelector(':scope > .rt-apfx.pos');
+  if (!forca && sig === RT_APFX_SIG && L && R) return;
+  RT_APFX_SIG = sig; RT_APFX_LISTA = { pos, neg };
+  if (!L) { L = document.createElement('div'); L.className = 'rt-apfx neg'; bar.insertBefore(L, bar.firstChild); }
+  if (!R) { R = document.createElement('div'); R.className = 'rt-apfx pos'; bar.appendChild(R); }
+  if (bar.firstChild !== L) bar.insertBefore(L, bar.firstChild);
+  if (bar.lastChild !== R) bar.appendChild(R);
+  L.innerHTML = rtApFxHtml(neg, true);
+  R.innerHTML = rtApFxHtml(pos, false);
+  bar.classList.toggle('rt-apfx-on', !!lista.length);
+}
+{
+  const f = renderApDots;
+  renderApDots = function () {
+    const r = f.apply(this, arguments);
+    try { RT_APFX_SIG = ''; rtApFxAtualiza(true); } catch (e) { console.error('efeitos da vez', e); }
+    return r;
+  };
+}
+rtTique(() => { try { rtApFxAtualiza(false); } catch (e) {} }, 500);
+
+// resumo do efeito ao passar o mouse
+function rtApFxTip(btn) {
+  let tip = document.getElementById('rtApFxTip');
+  if (!btn) { if (tip) tip.classList.remove('on'); return; }
+  const neg = btn.classList.contains('neg');
+  const x = (neg ? RT_APFX_LISTA.neg : RT_APFX_LISTA.pos)[+btn.dataset.apfx]; if (!x) return;
+  if (!tip) { tip = document.createElement('div'); tip.id = 'rtApFxTip'; tip.className = 'rt-apfx-tip'; document.body.appendChild(tip); }
+  tip.classList.toggle('neg', neg);
+  tip.innerHTML = '<div class="rt-apfx-tip-cab"><span class="rt-apfx-tip-ic">' + rtEfIcHtml(x.ic) + '</span><div><b>' + rtEsc(x.nm) + (x.n ? ' ×' + x.n : '') + '</b><small>' + (neg ? 'Efeito negativo' : 'Efeito positivo') + '</small></div></div>'
+    + (x.ds ? '<p>' + rtEsc(x.ds) + '</p>' : '') + (x.dur ? '<div class="rt-apfx-tip-dur">⏳ ' + rtEsc(x.dur) + '</div>' : '');
+  tip.classList.add('on');
+  const r = btn.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = r.left + r.width / 2 - tw / 2; left = Math.max(8, Math.min(innerWidth - tw - 8, left));
+  let top = r.top - th - 10; if (top < 8) top = r.bottom + 10;
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+document.addEventListener('mouseover', (e) => {
+  const b = e.target.closest && e.target.closest('#apDotsBar .rt-apfx-ic');
+  rtApFxTip(b || null);
+});
+document.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('#apDotsBar .rt-apfx-ic'); if (b) rtApFxTip(b); });
+document.addEventListener('focusout', (e) => { if (e.target.closest && e.target.closest('#apDotsBar .rt-apfx-ic')) rtApFxTip(null); });
+// no toque (celular), mostra e esconde com um toque
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('#apDotsBar .rt-apfx-ic');
+  if (b) { e.preventDefault(); rtApFxTip(b); }
+});
+
+try { RT_NOVIDADES.unshift(['✨ Efeitos da vez', 'Embaixo do tabuleiro, dos lados dos pontos de ação, aparecem os efeitos da peça que está jogando: os negativos à esquerda (vermelhos) e os positivos à direita (dourados). Passe o mouse sobre um ícone para ver o resumo do efeito e quanto tempo ele ainda dura.']); } catch (e) {}
+
+/* ===== v14.8: falas para os encontros novos — Imperium contra Imperium (quando um lado está no outro time) ===== */
+// junta falas novas às que já existem (atk | resp)
+const rtF3b = (voz, o) => {
+  const V = RT_FALAS3[voz] || (RT_FALAS3[voz] = {});
+  Object.keys(o).forEach((alvo) => {
+    const n = o[alvo].map((s) => String(s || '').split('|').map((x) => x.trim()).filter(Boolean));
+    const a = V[alvo] || [[], []];
+    V[alvo] = [(a[0] || []).concat(n[0] || []), (a[1] || []).concat(n[1] || [])];
+  });
+};
+rtF3b('astartes', {
+  guarda: ['Guarda, abaixe a arma. Não me obrigue a repetir.|Vocês juraram ao Trono. Hoje respondem a ele.|Um regimento inteiro traiu? Então um fuzileiro basta.|O Codex ensina o que fazer com tropas desleais.', 'Laser de guarda. Mal arranha a tinta.|Que o Imperador perdoe a sua mira. Eu não perdoo.'],
+  sororita: ['Irmã, a sua fé foi desviada. Eu a corrijo.|A Eclesiarquia responderá por isso. Começando por você.|Ultramar não se curva a fanatismo.', 'Fogo sagrado contra um filho de Guilliman? Heresia.|A sua chama não me consome, irmã.'],
+  astartes: ['Irmão contra irmão. O Primarca chora.|Que Capítulo esqueceu seus votos? Diga, antes de cair.|Eu reconheço o seu brasão. Ele não vai sobreviver ao dia.|Ceramite contra ceramite. Que vença o mais leal.', 'Golpe de Astartes. Respeito, mesmo vindo de um renegado.|Você luta como um de nós. Isso torna tudo pior.'],
+  mechanicus: ['Marte também pode errar. Hoje eu corrijo um erro.|Seus servidores não me impedem, tecnossacerdote.|A aliança com Marte não cobre traição.', 'Raio de arco. Os meus servos de armadura vão reclamar.|Suas máquinas são boas. Sua lealdade, não.'],
+  civil: ['Civil, para trás! Não quero sangue inocente na minha lâmina!|Larguem as armas improvisadas. Agora.|Um cidadão armado contra um Astartes. Não seja tolo.', 'Uma pedrada. Na minha armadura.|Coragem mal empregada, cidadão.'],
+  comitiva: ['Rogue Trader, sua Carta não vale contra o Codex.|Uma dinastia que se volta contra o Império. Lamentável.|Vocês pagaram mercenários? Eu não estou à venda.', 'Bem armados para comerciantes.|Plasma de nobre. Caro e eficiente.'],
+});
+rtF3b('guarda', {
+  guarda: ['Que porra de regimento é esse? Atirando na gente?!|Traidores de uniforme! Fogo neles!|Eu conheço esse emblema! Desertores filhos da mãe!|Mesmo fuzil, mesma ração, lado errado, porra!', 'Fogo amigo! FOGO AMIGO, CARALHO!|Eles têm o mesmo laser que a gente! Que merda!'],
+  sororita: ['As irmãs viraram contra nós?! Fogo, mesmo assim!|Comissário, eu não vou morrer queimado por freira!|Abaixa esse lança-chamas, irmã! Pelo amor do Trono!', 'Ela tá me queimando em nome do Imperador! Do MEU Imperador!|Fogo sagrado arde igual, porra!'],
+  astartes: ['Um anjo da morte do lado errado! Mira no visor!|Todo mundo no gigante azul! Tudo junto!|A gente não ganha dele! Atira mesmo assim!', 'Ele me levantou com uma mão!|Bólter de Astartes! Cadê meu braço?!'],
+  mechanicus: ['Os tecnopadres ficaram doidos! Quebra as engrenagens!|Mira no servidor! Mira no padre! Mira em tudo!|Marte mandou isso contra a gente?!', 'Raio! Tô sentindo gosto de cobre!|As máquinas deles não erram, caralho!'],
+  civil: ['Civis armados! Para trás ou eu atiro, porra!|Larga essa barra de ferro, cidadão!|Turba! Formação! Não deixa chegar!', 'Fui acertado por um padeiro! Um padeiro!|Ai! Isso foi uma frigideira?!'],
+  comitiva: ['O nobre traiu! Eu sabia! Rico nunca presta!|Mercenários do Rogue Trader! Fogo neles!|Dinheiro não para laser, almofadinha!', 'Até o mordomo atira bem, porra!|Bala de rico dói igual!'],
+});
+rtF3b('krieg', {
+  guarda: ['Regimento desleal. Será corrigido.|Sua deserção termina aqui.|Krieg não negocia com covardes de uniforme.', 'Um disparo leal teria doído mais.|Ainda de pé. Continuamos.'],
+  sororita: ['A fé de vocês não justifica a traição.|Irmãs ou não, avançamos.|O Trono decidirá quem estava certo. Depois.', 'O fogo purifica. Não hoje.|Queimado. Operacional.'],
+  astartes: ['Até os anjos caem. Avançar.|Um gigante. Mais baionetas.|Morreremos tentando. É o que fazemos.', 'Força imensa. Insuficiente para nos parar.|Ferido. Avançando.'],
+  mechanicus: ['Engrenagens desleais. Destruir.|Marte será informado. Se sobrar alguém.', 'Choque elétrico. A máscara aguentou.|Raio registrado. Continuamos.'],
+  civil: ['Civis hostis. Dispersem ou serão dispersados.|A turba não muda a guerra.', 'Pedra. Irrelevante.|Golpe civil. Ignorar.'],
+  comitiva: ['Nobres desleais. O expurgo não escolhe títulos.|Sua riqueza não compra um minuto a mais.', 'Arma cara. Ferida igual.|Mercenários competentes. Continuamos.'],
+});
+rtF3b('sororita', {
+  guarda: ['Soldados do Trono que se desviaram. A chama os devolve ao caminho.|Abjurem, guardas, ou ardam!|Vossa covardia é heresia de uniforme.', 'Laser contra a armadura santa. Inútil.|Pecado mal mirado, soldado.'],
+  sororita: ['Uma Ordem caída! Que a Santa tenha piedade, eu não terei!|Irmã contra irmã. Isto é obra da Disformidade.|Teu véu esconde heresia, irmã.', 'Fogo contra fogo. Que vença a fé mais pura.|Ela reza como eu. E erra como herege.'],
+  astartes: ['Anjo ou não, a heresia é igual.|O Imperador julga até os Astartes.|Tua ceramite não te protege da verdade.', 'A força de um anjo. Mal empregada.|Bólter santo contra bólter santo.'],
+  mechanicus: ['Teus deuses-máquina não são o Imperador, tecnopadre!|Marte se desviou. A chama corrige.', 'Raio herético. Suportável.|Tua máquina não fere a fé.'],
+  civil: ['Arrependei-vos, cidadãos, e larguem as armas!|A turba ergueu-se contra o Trono? Que a chama a acalme.', 'Pedras contra a Ordem.|Pobres almas desviadas.'],
+  comitiva: ['Dinastia caída! O ouro de vocês não compra o perdão!|Rogue Trader herege! A Eclesiarquia te condena!', 'Arma cara, alma barata.|Mercenários. Que o Imperador tenha piedade de vocês.'],
+});
+rtF3b('repentia', {
+  guarda: ['Mais pecadores! A serra os absolve!|Desertores! Que o sangue lave a vergonha!', 'Fere! Fere mais! Eu mereço!|A dor é a minha oração!'],
+  sororita: ['Irmãs desviadas! Eu fui como vocês!|A penitência começa agora, irmã!', 'A irmã me fere! Bendita dor!|Mais! Ainda não estou limpa!'],
+  astartes: ['Gigante desleal! A serra não teme o tamanho!|Mesmo anjos sangram!', 'Que golpe santo! Que dor!|Me esmaga! Não paro!'],
+  mechanicus: ['Máquinas pecadoras!|Engrenagens ou carne, a serra corta!', 'Choque! Mais penitência!|O raio me purifica!'],
+  civil: ['Turba pecadora! Arrependei-vos!', 'Pedradas! Mereço!'],
+  comitiva: ['Ricos pecadores! O ouro não absolve!', 'Bala de nobre! Bendita dor!'],
+});
+rtF3b('mechanicus', {
+  guarda: ['Tropas imperiais hostis. Lealdade: corrompida. Eliminar.|Seus lasers são de Marte. Nós os desligamos.|Regimento desviado. Registrando para o expurgo.', 'Impacto laser. Insignificante.|Fogo de soldado. Previsível.'],
+  sororita: ['Fanatismo sem lógica. Corrigir.|Irmãs hostis. A Eclesiarquia não governa Marte.', 'Calor de promethium. Resfriando.|Fogo de fé. Ineficiente, mas quente.'],
+  astartes: ['Unidade Astartes hostil. Calculando pontos fracos na ceramite.|Armadura de Marte usada contra Marte. Inaceitável.', 'Impacto massivo. Redirecionando energia.|Força Astartes. Dados registrados.'],
+  mechanicus: ['Forja rival. Seu código é inferior.|Tecnossacerdote desviado. Seu espírito-máquina chora.|Dogma corrompido detectado. Purgar.', 'Arco elétrico de Marte. Reconheço a assinatura.|Sistemas idênticos. Uso indevido.'],
+  civil: ['Civis hostis. Ameaça mínima. Dispersar.|Turba irracional. Aplicar força mínima.', 'Golpe orgânico. Irrelevante.|Objeto arremessado. Dano nulo.'],
+  comitiva: ['Contrato do Rogue Trader anulado.|Dinastia hostil. Seus servidores agora são meus.', 'Arma de colecionador. Eficiente.|Plasma de qualidade. Registrando o modelo.'],
+});
+rtF3b('civil', {
+  guarda: ['Até a Guarda contra a gente?!|Soldado, eu pago imposto!|Por que estão atirando em nós?!', 'Ai! Eu sou leal! Eu sou leal!|Socorro! A Guarda tá atirando!'],
+  sororita: ['Irmã, eu rezo todo dia! Por favor!|Não me queime! Não me queime!', 'Tá quente! TÁ QUENTE!|Imperador, me perdoa, sei lá do quê!'],
+  astartes: ['Um anjo! Contra nós?! Corre!|Pelo Trono, ele é enorme!', 'Ele mal encostou em mim!|Eu vi a minha vida passar!'],
+  mechanicus: ['Os padres de metal enlouqueceram!|Não me transforma em servidor!', 'Choque! Meus dentes tremem!|O cheiro de óleo!'],
+  civil: ['Sai da frente! Essa ração é minha!|Vizinho traidor!|Eu sempre soube que você era herege!', 'Você me bateu! Eu te conheço!|Ai! Pela colmeia!'],
+  comitiva: ['Nobres malditos! Comem enquanto a gente passa fome!|Vai, ricaço! Atira num pobre!', 'Até o mordomo atira em mim!|Nobre covarde!'],
+});
+rtF3b('ludwig', {
+  guarda: ['Um regimento à venda? Eu pagaria mais.|Soldados sem lealdade valem menos que a munição.', 'Bom fogo. Ofereço o dobro do soldo.|Leal a quem paga mais, imagino.'],
+  sororita: ['A Eclesiarquia sempre cobrou caro. Hoje cobra em sangue.|Irmãs, eu financio os seus templos!', 'Fanáticas com bom gosto em armas.|O dízimo vai subir depois disso.'],
+  astartes: ['Um Capítulo contra a minha Carta? Interessante.|Nem os anjos estão acima de um bom contrato.', 'Força de Astartes. Valia a pena contratar.|Meu alfaiate vai chorar.'],
+  mechanicus: ['O contrato com Marte foi rasgado, pelo visto.|Meus tecnossacerdotes são mais caros. E melhores.', 'Raio de arco. Lembro de pagar por esse modelo.|Tecnologia boa, lealdade ruim.'],
+  civil: ['Volte ao trabalho, cidadão.|Revolta na colmeia. Péssimo para os negócios.', 'Um operário me acertou. Constrangedor.|A greve está mais armada do que eu pensava.'],
+  comitiva: ['Uma dinastia rival. Que deselegante.|Seu brasão é falso e sua pontaria, pior.', 'Comerciante contra comerciante. Que vença a melhor oferta.|Bom tiro. Vou comprar essa arma.'],
+});
+rtF3b('emanuela', {
+  guarda: ['Vejo a covardia nas suas almas, soldados.|O olho não mente: vocês desertaram.', 'Um tiro sem fé. Mal senti.|Soldados assustados atiram em qualquer coisa.'],
+  sororita: ['Sua fé está rachada, irmã. Eu vejo pelo olho.|Uma Ordem que teme o que não entende.', 'Ela me chama de bruxa. Quanta originalidade.|O fogo dela arde mais que a fé.'],
+  astartes: ['A alma de um Astartes, tão firme... e tão desviada.|Até os gigantes têm medo da Disformidade.', 'Força enorme. Alma pequena.|Ele não ousa olhar nos meus olhos.'],
+  mechanicus: ['Máquinas sem alma não me assustam.|Seu espírito-máquina sussurra mentiras.', 'Interferência. Incômodo.|O metal dele zumbe na Disformidade.'],
+  civil: ['Almas pequenas, medo grande.|Voltem para casa antes que eu olhe para vocês.', 'Uma pedra. Que coragem.|Eles têm medo de mim. Com razão.'],
+  comitiva: ['Uma Navegadora rival? Seu olho está fechado.|Conheço a sua Casa. Nenhuma honra.', 'Bom golpe. Para um comerciante.|Vocês não sabem onde estão se metendo.'],
+});
+rtF3b('donovan', {
+  guarda: ['Eu já costurei soldados como vocês! Ingratos!|Parem! Eu sou do Departamento Munitorum de Saúde!', 'Tiro de laser! Cauterizou sozinho, pelo menos!|Eu tratei metade do seu regimento!'],
+  sororita: ['Irmã, eu trabalhei nos hospitais da Ordem!', 'Queimadura de segundo grau! Pomada! Cadê a pomada?!'],
+  astartes: ['Eu não tenho instrumento para costurar um Astartes!', 'Costela quebrada! Várias! Todas!'],
+  mechanicus: ['Eu não sei consertar máquina! Para!', 'Choque! Meu coração tá descompassado!'],
+  civil: ['Calma, gente! Eu sou médico! Médico!', 'Uma garrafada! Isso vai precisar de pontos!'],
+  comitiva: ['Eu conheço o seu médico! Ele é péssimo!', 'Que pontaria cara! E que ferida feia!'],
+});
+rtF3b('bertha', {
+  guarda: ['Soldadinho traidor! A Bertha corta!|Uniforme bonito! A Bertha rasga!', 'Laser de soldadinho! A Bertha ri!'],
+  astartes: ['Gigante azul! A Bertha também é gigante!', 'Bateu forte! A Bertha gostou!'],
+  civil: ['Civil bobo! Sai da frente da Bertha!', 'Pedrinha! Hahaha!'],
+});
+
+
+/* ===== v14.8: falas para os encontros novos — Caos e xenos entre si ===== */
+rtF3b('caos_culto', {
+  herege: ['Teu deus é fraco! O meu é maior!|Culto rival! Teus altares vão queimar!|Herege errado! Morre pelo deus certo!', 'Golpe de herege! Os Quatro riem de nós dois!|Ainda não! Meu deus não deixou!'],
+  traidor: ['Gigante caído! Até tu serves aos deuses errados!|Teu deus te abandonou, campeão!', 'A força de um traidor! Que inveja!|Ele mal me olhou e eu caí!'],
+  feiticeiro: ['Bruxo de outro deus! Tuas runas não me assustam!|Tua magia é emprestada, feiticeiro!', 'O fogo dele tem cor estranha!|Bruxaria de deus rival! Arde!'],
+  demonio: ['Fera da Disformidade! Eu não te invoquei!|Demônio de outro altar! Volta para o teu senhor!', 'A coisa me tocou! Que glória! Que dor!|O demônio errado me escolheu!'],
+  ork: ['Xenos verde! Os deuses vão te devorar!|Fera fedida! O Caos não se curva a animais!', 'O verde me acertou! Que força!|Ele ri enquanto bate!'],
+  grot: ['Bicho pequeno! Até tu serves de sacrifício!', 'O nanico me furou!'],
+  necron: ['Morto de metal! Os deuses querem tua alma! Tu tens uma?', 'O raio verde me descasca!|Ele nem sente dor! Que heresia!'],
+  tau: ['Peixe azul! Teu Bem Maior não tem deuses!|Xenos sem alma! Vai conhecer a Disformidade!', 'Tiro de longe! Covardes!|Os drones! Os drones viram tudo!'],
+  kroot: ['Bicho de penas! Vou te oferecer no altar!', 'Ele quer me comer! Ele QUER me comer!'],
+  tiranideo: ['Fome sem fim! Os deuses odeiam vocês!|Insetos! Nem os demônios vos querem!', 'Ácido! Ácido na carne!|A Sombra apaga as rezas!'],
+  drukhari: ['Elfo sombrio! A Sedenta está te esperando!|Teu medo cheira bem, pontudo!', 'Faca envenenada! Até isso é bênção!|Eles riem da minha dor!'],
+  tecnoherege: ['Máquina amaldiçoada! Os deuses querem tuas engrenagens!', 'O metal me queimou!'],
+});
+rtF3b('caos_traidor', {
+  herege: ['Cultista de outro deus. Nem servirás de escudo.|Teu culto é fraco. O meu esmaga.|Ajoelha-te diante de um campeão verdadeiro.', 'Uma picada de mosquito herege.|Coragem tola. Os deuses gostam disso.'],
+  traidor: ['Irmão da Longa Guerra. Teu deus é o errado.|Dez mil anos e ainda brigamos entre nós.|Tua Legião caiu antes da minha.', 'Golpe de Astartes caído. Respeito.|Lutas como um de nós. Morrerás como um de nós.'],
+  feiticeiro: ['Feiticeiro de deus rival. Tua alma é frágil.|Tuas runas não me tocam, bruxo.', 'Fogo disforme. Minha armadura já viu pior.|Bruxaria barata.'],
+  demonio: ['Fera de outro senhor. Volta ao teu altar.|Já domei coisa pior que você, demônio.', 'O toque da Disformidade. Familiar.|Demônio errado no lugar errado.'],
+  ork: ['Ork! Lutamos contra a tua espécie desde Ullanor.|Força bruta sem propósito.', 'Força bruta. Admirável, para um animal.|O verde bate forte.'],
+  grot: ['Um grot. Nem mereces o bólter.', 'Uma alfinetada de grot.'],
+  necron: ['Mortos de metal. Não há almas para colher.|Sua dinastia acorda para morrer de novo.', 'Gauss. Arranca camada por camada.|Lata antiga com boa mira.'],
+  tau: ['T\'au. A galáxia é velha demais para o seu otimismo.|Seu Bem Maior queimará como o Imperium.', 'Pulsos precisos. Inúteis.|Covardes atrás de drones.'],
+  kroot: ['Mercenários comedores de carne. Tenho carne de sobra para vocês.', 'Mordida de kroot. Selvagem.'],
+  tiranideo: ['O enxame não serve a deus nenhum. Será purgado.|Fome contra fúria. Vejamos quem vence.', 'Garras. Muitas garras.|A Sombra sufoca os sussurros.'],
+  drukhari: ['Primos da Sedenta. Ela vai cobrar a dívida.|Elfos covardes. Sintam um golpe de verdade.', 'Veneno de Commorragh. Já provei antes.|Rápidos. Não o bastante.'],
+  tecnoherege: ['Dark Mechanicus. Ainda úteis, por enquanto.', 'Tecnologia proibida. Interessante.'],
+});
+rtF3b('caos_demonio', {
+  herege: ['Mortal de outro senhor! Tua alma tem gosto de rival!|Teu deus não te protege de mim!|Oferenda errada, cultista!', 'Mortal insolente! Teu deus vai pagar por isso!|Hah! Cócegas de rival!'],
+  traidor: ['Campeão de outro deus! Tua armadura não segura tua alma!|O teu senhor te emprestou a mim!', 'Um golpe digno! Quase.|Ceramite caída. Deliciosa.'],
+  feiticeiro: ['Feiticeiro tolo! Eu sou a Disformidade!|Tua magia é minha carne!', 'Ele tenta me banir! Que gracinha!|Runas fracas!'],
+  demonio: ['O Grande Jogo continua! Teu senhor perde hoje!|Fera rival! Eu como a tua essência!|Khorne, Nurgle, Tzeentch, Slaanesh... só um vence o Jogo!', 'Golpe de irmão demônio! Que nostalgia!|Essência rival! Queima!'],
+  ork: ['Alma verde! Barulhenta e saborosa!|Os orks ainda não aprenderam a temer!', 'Bate forte, o verde!|Hah! Ele gosta da briga!'],
+  grot: ['Petisco!', 'Uma mordidinha de nada!'],
+  necron: ['Mortos sem alma! Nada para devorar!|Lata vazia! Vocês me dão fome!', 'Esse raio corta a própria Disformidade!|Metal frio! Odioso!'],
+  tau: ['Almas tão pequenas, tão discretas! Petiscos!|O Bem Maior não te salva da Disformidade!', 'Tiros de luz! Irritantes!|Drones barulhentos!'],
+  kroot: ['Bicho de penas! Tua alma tem gosto de caça!', 'Bicada de ave!'],
+  tiranideo: ['A Sombra! Ela apaga a Disformidade!|Enxame sem alma! Nada a provar!', 'A Sombra me sufoca!|Garras demais! Fome demais!'],
+  drukhari: ['Aeldari! Minha Senhora tem fome de vocês!|Almas que fogem da Sedenta! Venham!', 'Veneno! Não me afeta!|Rápidos! Rápidos e deliciosos!'],
+  tecnoherege: ['Máquina possuída! Sinto meu irmão dentro dela!', 'Metal amaldiçoado!'],
+});
+rtF3b('orks', {
+  herege: ['Humie maluco do Kaos! Bom de briga?|Rezando pra deus esquisito? A gente reza pro Gork!|Cultista! Tu grita bonito!', 'Humie do Kaos bate fraco!|Ha! Esse doeu menos que cerveja de grot!'],
+  traidor: ['Lataria espinhuda! Boa briga!|Marine do Kaos! Mais grande que os outros!|Hora de abrir essa lata de espinho!', 'Esse bate forte! Gostei dele!|Lata espinhuda com punho bom!'],
+  feiticeiro: ['Mago humie! O Mek tem uma máquina que faz isso também!|Bruxaria! Bate na cabeça que passa!', 'Raio colorido! Tá coçando!|O mago fez um truque!'],
+  demonio: ['Bicho do Kaos! Vamo ver quem é mais grande!|Coisa da Disformidade! A gente também tem Waaagh!', 'O bicho bate igual Nob!|Hah! Ele queima! Mais!'],
+  ork: ['Ork de outro klã! Vô mostrar quem é o chefe!|Teu boss é nanico! O meu é maior!|Briga de ork! A melhor briga!', 'Bateu igual ork de verdade!|Tu é forte! Depois vira do meu klã!'],
+  grot: ['Grot traidor! Vai pro buraco!', 'O grot me furou! Grot atrevido!'],
+  necron: ['Lata velha! Tu é feito de sucata boa!|Os ossos de metal! Bom pra Mek!', 'Raio verde! Que nem o meu sangue!|Ele levantô de novo! Que trapaça!'],
+  tau: ['Peixe azul! Vem pro mano a mano!|Tiro de longe é coisa de covarde!|Esse traje robô dá um bom Deff Dread!', 'Tiro azul! Ardeu!|Eles fogem! Covardes azuis!'],
+  kroot: ['Bicho de pena! Tu briga bem!|Penudo! Vem que o Ork tem mais músculo!', 'O penudo me bicou!|Tu morde igual squig!'],
+  tiranideo: ['Bicho de casca! A gente gosta de esmagar!|Enxame! É briga pra semana inteira!|Mais bicho! MAIS!', 'Ácido! Isso é cerveja ruim!|Os bichos não acabam! Que alegria!'],
+  drukhari: ['Orelhudo rápido! Fica parado!|Pontudo maldoso! Vem levar porrada!', 'Faquinha envenenada! Ha!|Rápido o pontudo!'],
+  tecnoherege: ['Mek do Kaos! A minha sucata é melhor!', 'Engenhoca esquisita!'],
+});
+rtF3b('necrons', {
+  herege: ['Carne corrompida. Duplamente imperfeita.|Adoradores de deuses que não existiam quando reinávamos.', 'Carne arranhou o metal. Irrelevante.|Fervor não é força.'],
+  traidor: ['Guerreiros de carne em casca de metal. Uma imitação.|Sua lealdade mudou. Sua fragilidade, não.', 'Golpe forte. Para um ser vivo.|Dano superficial.'],
+  feiticeiro: ['Manipular a Disformidade. Infantil.|Os Antigos aprisionaram coisas piores que o seu deus.', 'Energia disforme. Odiosa.|Interferência no meu espírito de metal.'],
+  demonio: ['Criatura da Disformidade. Nós matamos os seus avós.|Os C\'tan devoraram coisas como você.', 'O toque disforme não encontra alma aqui.|Nada para você devorar.'],
+  ork: ['Pragas verdes. Criadas para lutar, como nós.|Os Antigos fizeram vocês para nos derrotar. Falharam.', 'Força bruta. Registrada.|Barulho e violência.'],
+  grot: ['Inseto verde. Ignorar.', 'Arranhão.'],
+  necron: ['Dinastia rival. Seu Faraó é um usurpador.|Despertaram cedo demais, primos.|Esta tumba pertence à minha dinastia.', 'Gauss contra gauss. Reparando.|Tecnologia idêntica. Lealdade inferior.'],
+  tau: ['Raça jovem. Arrogante. Breve.|Seu império mal começou e já termina.', 'Pulso de plasma. Primitivo.|Precisão admirável. Para crianças.'],
+  kroot: ['Comedores de carne. Não há carne em mim.', 'Mordida inútil.'],
+  tiranideo: ['O enxame quer biomassa. Não há biomassa aqui.|A Grande Devoradora encontra um muro de metal.', 'Ácido. Reparando.|Garras arranham. Não perfuram.'],
+  drukhari: ['Aeldari. Nós lembramos de vocês.|Seus ancestrais fugiram. Vocês também vão.', 'Lâmina rápida. Inútil contra metal vivo.|Veneno. Nenhum efeito.'],
+  tecnoherege: ['Tecnologia roubada. Devolva.|Suas máquinas são cópias baratas.', 'Interferência. Purgando código.'],
+});
+rtF3b('tau', {
+  herege: ['Adoradores da Disformidade. O Bem Maior oferece cura.|Fanatismo irracional. Neutralizar.', 'Fanáticos imprevisíveis!|Golpe desesperado.'],
+  traidor: ['Guerreiro corrompido. Prioridade máxima de fogo.|Armadura antiga, mente doente.', 'Impacto pesado! Escudo do drone falhou!|Força excessiva!'],
+  feiticeiro: ['Energia disforme detectada. Fogo concentrado!|O Bem Maior não teme bruxaria.', 'Anomalia! Os sensores enlouqueceram!|Interferência psíquica!'],
+  demonio: ['Entidade disforme. Sem protocolo. Fogo à vontade!|O que é isso?! Fogo, fogo!', 'Ela atravessou o escudo!|Os drones não conseguem mirar!'],
+  ork: ['Orks. Mantenham distância e disciplina.|Fogo coordenado na massa verde!', 'Eles chegaram perto demais!|Força bruta! Recuar!'],
+  grot: ['Alvo pequeno. Prioridade baixa.', 'O pequeno também atira!'],
+  necron: ['Máquinas antigas. Mirem nas juntas!|Eles se levantam de novo! Fogo contínuo!', 'Gauss! A armadura está se desfazendo!|Eles não sentem dor!'],
+  tau: ['Renegados do Bem Maior! Voltem ao caminho!|Seita desviada. O Etéreo exige correção.', 'Fogo de pulso irmão! Que vergonha!|Eles conhecem nossas táticas!'],
+  kroot: ['Kroot rebelde. O contrato acabou.', 'Mordida! Não era esse o acordo!'],
+  tiranideo: ['Bioformas. Fogo de saturação!|O enxame não negocia. Nós também não.', 'Ácido nos sistemas!|Muitos demais! Recuar!'],
+  drukhari: ['Corsários. Ativar campos de supressão.|Velocidade não vence precisão.', 'Lâmina envenenada! Médico!|Eles riem de nós!'],
+  tecnoherege: ['Tecnologia corrompida. Interessante. Destruir.', 'Interferência nos drones!'],
+});
+rtF3b('drukhari', {
+  herege: ['Gado da Disformidade. Vocês gritam tão bonito.|Adoradores da Sedenta. Que ironia deliciosa.', 'O gado ousou me tocar.|Que sujo.'],
+  traidor: ['Um gigante caído. Vamos ver quanto tempo ele grita.|Servos dos deuses que nos caçam. Vingança.', 'Força bruta, nenhuma elegância.|Esse vai durar bastante na mesa.'],
+  feiticeiro: ['Bruxo da Disformidade. Sua alma já está prometida.|Brincando com fogo, mon-keigh?', 'A Disformidade fede.|Ele cheira à Sedenta.'],
+  demonio: ['Filho da Sedenta! Hoje não!|Volta para a Disformidade, coisa!', 'Ela quer a minha alma! Rápido!|O toque dela queima!'],
+  ork: ['Verdes barulhentos. Bom para arena.|Força sem graça.', 'Bruto!|O animal me sujou.'],
+  grot: ['Um brinquedo pequeno.', 'Picada.'],
+  necron: ['Metal sem alma. Sem dor para colher. Que tédio.|Os mortos-vivos de lata. Inúteis.', 'Raio frio. Detesto.|Nada para torturar.'],
+  tau: ['Peixinhos azuis. Escravos tão obedientes.|Seu Bem Maior vai virar mercadoria.', 'Tiro limpo. Sem graça.|Mirem nas pernas, eles corrigiram.'],
+  kroot: ['Penudos caçadores. Eu caço melhor.', 'Mordida de bicho.'],
+  tiranideo: ['O enxame. Ruim de vender, impossível de torturar.|Bichos sem medo. Que desperdício.', 'Garras! Rápidas!|Não há prazer nisso.'],
+  drukhari: ['Cabala rival. Sua cabeça vai decorar meu salão.|Arquiconte nenhum vai te salvar.|Commorragh só tem lugar para um de nós.', 'Veneno conhecido. Bem preparado.|Elegante. Mas não o bastante.'],
+  tecnoherege: ['Máquinas corrompidas. Feias.', 'Faísca.'],
+});
+
+/* ===== v14.8: brilho do time em cada peça, nova janela de TROPAS, novo gerador de encontros (todas as facções, TIME A/B) ===== */
+
+/* ---------- 1) brilho do time atrás de cada peça (jogadores: dourado · TIME A: verde · TIME B: vermelho) ---------- */
+rtTique(() => {
+  try {
+    document.querySelectorAll('.board-token[data-token-id]:not(.token-block)').forEach((el) => {
+      let eq = '';
+      try { const t = rtTokenById(el.dataset.tokenId); if (t && !isBlockKind(t.kind)) eq = rtEquipeDe(t); } catch (e) {}
+      ['j', 'a', 'i'].forEach((x) => { const c = 'rt-eq-' + x; if ((x === eq) !== el.classList.contains(c)) el.classList.toggle(c, x === eq); });
+    });
+  } catch (e) {}
+}, 400);
+
+/* ---------- 2) TROPAS: facções numa coluna à esquerda; vertentes no topo; unidades e menus no quadro ---------- */
+const RT_TROPA_GRUPO = { imperio: 'IMPERIUM', caos: 'CAOS E XENOS' };
+let RT_TROPA_SCROLL = { lado: 0, unis: 0, det: 0 };
+{
+  const f = rtBestRender;
+  rtBestRender = function () {
+    const m0 = document.getElementById('rtBestiario');
+    try {
+      if (m0) {
+        const a = m0.querySelector('.rt-tropa-lado'), b = m0.querySelector('.rt-best-unis');
+        if (a) RT_TROPA_SCROLL.lado = a.scrollTop;
+        if (b) RT_TROPA_SCROLL.unis = b.scrollTop;
+      }
+    } catch (e) {}
+    const r = f.apply(this, arguments);
+    try {
+      const m = document.getElementById('rtBestiario'); if (!m) return r;
+      const card = m.querySelector('.rt-best-card'); if (!card) return r;
+      card.classList.add('rt-tropa-card');
+      const tabs = card.querySelector('.rt-best-tabs'); if (!tabs) return r;
+      const corpo = document.createElement('div'); corpo.className = 'rt-tropa-corpo';
+      const lado = document.createElement('div'); lado.className = 'rt-tropa-lado';
+      const main = document.createElement('div'); main.className = 'rt-tropa-main';
+      let n = tabs.nextSibling; while (n) { const nx = n.nextSibling; main.appendChild(n); n = nx; }
+      // cabeçalhos dos grupos na coluna
+      const FACS = rtBestFacs();
+      tabs.querySelectorAll('[data-bf]').forEach((bt) => {
+        const g = RT_TROPA_GRUPO[bt.dataset.bf];
+        if (g) { const h = document.createElement('div'); h.className = 'rt-tropa-grupo'; h.textContent = g; tabs.insertBefore(h, bt); }
+        const F = FACS[bt.dataset.bf]; if (F) { bt.style.setProperty('--fc', F.cor || '#8a6a2e'); bt.innerHTML = '<i>' + rtEsc(F.icon || '•') + '</i><span>' + rtEsc(F.pt) + '</span>'; }
+      });
+      const pri = tabs.querySelector('[data-besp], [data-bnem]');
+      if (pri) { const h = document.createElement('div'); h.className = 'rt-tropa-grupo'; h.textContent = 'ESPECIAIS'; tabs.insertBefore(h, pri); }
+      lado.appendChild(tabs);
+      corpo.append(lado, main);
+      card.appendChild(corpo);
+      // vertentes no topo do quadro
+      const verts = main.querySelector('.rt-best-verts');
+      if (verts) {
+        const F = FACS[RT_BUI.f];
+        const tit = document.createElement('div'); tit.className = 'rt-tropa-fac';
+        tit.innerHTML = F ? '<b>' + rtEsc((F.icon || '') + ' ' + F.pt) + '</b><small>' + Object.keys(F.vert).length + (Object.keys(F.vert).length > 1 ? ' vertentes' : ' vertente') + ' · ' + Object.keys(F.uni).length + ' unidades</small>' : '';
+        main.insertBefore(tit, verts);
+      }
+      lado.scrollTop = RT_TROPA_SCROLL.lado;
+      const u = main.querySelector('.rt-best-unis'); if (u) u.scrollTop = RT_TROPA_SCROLL.unis;
+    } catch (e) { console.error('tropas: layout', e); }
+    return r;
+  };
+}
+
+/* ---------- 3) gerador de encontros: todas as facções e o TIME A/B ---------- */
+Object.assign(RT_ENC_PESO, { civil: .5, veiculo: 6 });
+Object.assign(RT_ENC, { time: 'B', rnd: false, veic: false });
+try { const t = localStorage.getItem('rt_enc_time'); if (t === 'A' || t === 'B') RT_ENC.time = t; } catch (e) {}
+const rtEncFacs = () => rtBestFacs();
+function rtEncSorteiaFac() {
+  const FS = rtEncFacs(); const ks = Object.keys(FS).filter((k) => k !== 'civis');
+  RT_ENC.f = ks[Math.floor(Math.random() * ks.length)];
+  const vs = Object.keys(FS[RT_ENC.f].vert); RT_ENC.v = vs[Math.floor(Math.random() * vs.length)];
+}
+rtEncGera = function () {
+  if (RT_ENC.rnd) rtEncSorteiaFac();
+  const FS = rtEncFacs(); const F = FS[RT_ENC.f];
+  if (!F) return [];
+  if (!F.vert[RT_ENC.v]) RT_ENC.v = Object.keys(F.vert)[0];
+  const G = rtEncGrupo();
+  const jog = RT_ENC.jog || G.jog;
+  let orc = jog * 2 * RT_ENC_DIF[RT_ENC.dif][1];
+  const itens = {};
+  const poe = (u, p) => { const k = u + '|' + p; itens[k] = itens[k] || { u, p, q: 0 }; itens[k].q++; orc -= RT_ENC_PESO[p] || 1; };
+  const papel = (u) => F.uni[u].papel || 'tropa';
+  if (RT_ENC.spawn && F.uni.spawnwarp) poe('spawnwarp', 'elite');
+  if (RT_ENC.veic) { const vs = Object.keys(F.uni).filter((u) => papel(u) === 'veiculo'); if (vs.length) poe(vs[Math.floor(Math.random() * vs.length)], 'veiculo'); }
+  if (RT_ENC.chefe) { const ch = Object.keys(F.uni).filter((u) => papel(u) === 'chefe'); if (ch.length) poe(ch[Math.floor(Math.random() * ch.length)], 'chefe'); }
+  const pool = Object.keys(F.uni).filter((u) => u !== 'spawnwarp' && !['chefe', 'veiculo'].includes(papel(u)));
+  let guarda = 80;
+  while (orc > .4 && guarda-- > 0) {
+    const cabe = pool.filter((u) => (RT_ENC_PESO[papel(u)] || 1) <= orc + .3);
+    if (!cabe.length) break;
+    const pesos = cabe.map((u) => (papel(u) === 'elite' ? 1 : 2.5));
+    let x = Math.random() * pesos.reduce((a, b) => a + b, 0), u = cabe[0];
+    for (let i = 0; i < cabe.length; i++) { x -= pesos[i]; if (x <= 0) { u = cabe[i]; break; } }
+    let p = papel(u);
+    if (p === 'tropa' && Math.random() * 100 < RT_ENC.patr) p = 'patrulha';
+    poe(u, p);
+  }
+  return Object.values(itens);
+};
+{
+  const f = rtEncEstimativa;
+  rtEncEstimativa = function () { if (RT_ENC.time === 'A') return { xp: 0, tr: 0 }; return f.apply(this, arguments); };
+}
+rtEncHtml = function () {
+  const E = rtEsc, G = rtEncGrupo(), FS = rtEncFacs();
+  if (!FS[RT_ENC.f]) RT_ENC.f = 'caos';
+  const F = FS[RT_ENC.f];
+  if (!F.vert[RT_ENC.v]) RT_ENC.v = Object.keys(F.vert)[0];
+  const nivel = RT_ENC.nivel || G.nivel, jog = RT_ENC.jog || G.jog;
+  if (!RT_ENC.lista) RT_ENC.lista = rtEncGera();
+  const F2 = FS[RT_ENC.f];
+  const est = rtEncEstimativa(RT_ENC.lista, nivel);
+  const modelos = Object.entries((RT_BEST_DB || {}).encontros || {});
+  const A = RT_ENC.time === 'A';
+  let h = '<div class="rt-pick-card rt-enc-card rt-enc2' + (A ? ' time-a' : ' time-b') + '" role="dialog" aria-modal="true">';
+  h += '<div class="rt-enc2-head"><b>⚔️ GERADOR DE ENCONTROS</b><small>' + (A ? 'TIME A: reforços do grupo (verde), entram pela esquerda' : 'TIME B: inimigos (vermelho), espalhados pelo mapa') + '</small>'
+    + '<div class="rt-time-sel"><button type="button" class="rt-time a' + (A ? ' on' : '') + '" data-enc-time="A"><b>TIME A</b><small>aliados</small></button><button type="button" class="rt-time b' + (A ? '' : ' on') + '" data-enc-time="B"><b>TIME B</b><small>inimigos</small></button></div>'
+    + '<button type="button" class="rt-btn" data-enc-x>✕</button></div>';
+  h += '<div class="rt-enc2-corpo"><div class="rt-enc2-lado">';
+  h += '<button type="button" class="rt-enc2-fac rnd' + (RT_ENC.rnd ? ' on' : '') + '" data-enc-rnd><i>🎲</i><span>Qualquer facção</span></button>';
+  Object.keys(FS).forEach((k) => {
+    const g = RT_TROPA_GRUPO[k]; if (g) h += '<div class="rt-tropa-grupo">' + g + '</div>';
+    h += '<button type="button" class="rt-enc2-fac' + (!RT_ENC.rnd && k === RT_ENC.f ? ' on' : '') + (RT_ENC.rnd && k === RT_ENC.f ? ' sorteada' : '') + '" data-enc-f="' + k + '" style="--fc:' + (FS[k].cor || '#8a6a2e') + '"><i>' + E(FS[k].icon || '•') + '</i><span>' + E(FS[k].pt) + '</span></button>';
+  });
+  h += '</div><div class="rt-enc2-main">';
+  h += '<div class="rt-tropa-fac"><b>' + E((F2.icon || '') + ' ' + F2.pt) + (RT_ENC.rnd ? ' <em>(sorteada)</em>' : '') + '</b><small>' + E(F2.vert[RT_ENC.v].desc || '') + '</small></div>';
+  h += '<div class="rt-best-verts">' + Object.keys(F2.vert).map((v) => '<button type="button" class="rt-best-vert' + (v === RT_ENC.v ? ' on' : '') + '" data-enc-v="' + v + '" style="--vc:' + F2.vert[v].cor + '"><i></i>' + E(F2.vert[v].pt) + '</button>').join('') + '</div>';
+  h += '<div class="rt-enc2-ctrl"><div class="rt-enc2-dif">' + Object.keys(RT_ENC_DIF).map((d) => '<button type="button" class="' + (d === RT_ENC.dif ? 'on ' : '') + d + '" data-enc-dif="' + d + '">' + RT_ENC_DIF[d][0] + '</button>').join('') + '</div>'
+    + '<label>Nível<input type="number" min="1" max="55" data-enc="nivel" value="' + nivel + '"></label>'
+    + '<label>Jogadores<input type="number" min="1" max="10" data-enc="jog" value="' + jog + '"></label>'
+    + '<label>Patrulha<select data-enc="patr">' + [0, 25, 50, 100].map((x) => '<option value="' + x + '"' + (+RT_ENC.patr === x ? ' selected' : '') + '>' + x + '%</option>').join('') + '</select></label>'
+    + '<label class="rt-enc2-chk' + (RT_ENC.chefe ? ' on' : '') + '"><input type="checkbox" data-enc="chefe"' + (RT_ENC.chefe ? ' checked' : '') + '>👑 Chefe</label>'
+    + '<label class="rt-enc2-chk' + (RT_ENC.veic ? ' on' : '') + '"><input type="checkbox" data-enc="veic"' + (RT_ENC.veic ? ' checked' : '') + '>🛡️ Veículo</label>'
+    + (F2.uni.spawnwarp ? '<label class="rt-enc2-chk' + (RT_ENC.spawn ? ' on' : '') + '"><input type="checkbox" data-enc="spawn"' + (RT_ENC.spawn ? ' checked' : '') + '>🌀 SpawnWarp</label>' : '')
+    + '</div>';
+  h += '<div class="rt-enc2-grade">' + (RT_ENC.lista.length ? RT_ENC.lista.map((it, i) => {
+    const sp = rtBestSpec(RT_ENC.f, RT_ENC.v, it.u, nivel, it.p); if (!sp) return '';
+    const im = rtBestImgOf(sp);
+    return '<div class="rt-enc2-item papel-' + it.p + '"><img src="' + im.src + '" alt=""><b class="q">' + it.q + '×</b><span><b>' + E(sp.nome) + '</b><small>' + E((RT_PAPEL[it.p] || {}).pt || it.p) + ' · ❤️ ' + sp.fer + (sp.size > 1 ? ' · ' + sp.size + '×' + sp.size : '') + '</small></span><div class="rt-enc2-qb"><button type="button" class="rt-btn" data-enc-q="' + i + '" data-d="-1">−</button><button type="button" class="rt-btn" data-enc-q="' + i + '" data-d="1">+</button></div></div>';
+  }).join('') : '<div class="rt-hint">Nada coube no orçamento. Aumente a dificuldade ou o número de jogadores.</div>') + '</div>';
+  h += '<div class="rt-enc2-rodape"><div class="rt-enc-est">' + (A ? '🦅 Reforços não dão XP nem tronos.' : '⭐ ~' + est.xp + ' XP no total · 🪙 ~' + est.tr + ' Tronos (para quem der o golpe final)') + '<small>Grupo agora: ' + G.jog + ' personagem(ns), nível médio ' + G.nivel + '. Orçamento: jogadores × 2 × dificuldade.</small></div>'
+    + '<div class="rt-enc-acoes"><button type="button" class="rt-btn" data-enc-gera>🎲 Gerar de novo</button><button type="button" class="rt-btn rt-pick-ok" data-enc-poe>➕ Colocar no TIME ' + (A ? 'A' : 'B') + '</button></div></div>';
+  h += '<details class="rt-enc2-modelos"' + (modelos.length ? '' : '') + '><summary>💾 Modelos salvos (' + modelos.length + ')</summary>'
+    + '<div class="rt-enc-salvar"><input type="text" data-enc="nome" maxlength="40" placeholder="Nome do modelo (ex.: Emboscada Ork)" value="' + E(RT_ENC.nome) + '"><button type="button" class="rt-btn" data-enc-salva>💾 Salvar este</button></div>'
+    + (modelos.length ? modelos.map(([k, mo]) => { const MF = FS[mo.f] || {}; return '<div class="rt-enc-modelo"><span><b>' + E(mo.nome || 'Encontro') + (mo.time === 'A' ? ' <em class="ta">TIME A</em>' : mo.time === 'B' ? ' <em class="tb">TIME B</em>' : '') + '</b><small>' + E((MF.pt || mo.f) + ' · nível ' + mo.nivel + ' · ' + (mo.itens || []).map((x) => x.q + '× ' + ((MF.uni || {})[x.u] || {}).pt).join(', ')) + '</small></span><button type="button" class="rt-btn" data-enc-usa="' + k + '">Usar</button><button type="button" class="rt-btn" data-enc-poem="' + k + '" title="Colocar no time escolhido">➕</button><button type="button" class="rt-btn" data-enc-del="' + k + '">✕</button></div>'; }).join('') : '<div class="rt-hint">Nenhum modelo ainda.</div>')
+    + '</details>';
+  h += '</div></div></div>';
+  return h;
+};
+// cliques novos (antes do tratador antigo)
+document.addEventListener('click', (e) => {
+  const m = document.getElementById('rtEncontro'); if (!m || !m.contains(e.target)) return;
+  const t = e.target; let b;
+  const para = () => { e.stopPropagation(); e.preventDefault(); };
+  if ((b = t.closest('[data-enc-time]'))) { para(); RT_ENC.time = b.dataset.encTime === 'A' ? 'A' : 'B'; try { localStorage.setItem('rt_enc_time', RT_ENC.time); } catch (er) {} rtEncDesenha(); return; }
+  if ((b = t.closest('[data-enc-rnd]'))) { para(); RT_ENC.rnd = !RT_ENC.rnd; RT_ENC.lista = null; rtEncDesenha(); return; }
+  if ((b = t.closest('[data-enc-f]'))) { para(); RT_ENC.rnd = false; RT_ENC.f = b.dataset.encF; RT_ENC.v = Object.keys(rtEncFacs()[RT_ENC.f].vert)[0]; RT_ENC.lista = null; rtEncDesenha(); return; }
+  if ((b = t.closest('[data-enc-v]'))) { para(); RT_ENC.v = b.dataset.encV; RT_ENC.lista = null; if (RT_ENC.rnd) { const f = RT_ENC.f, v = RT_ENC.v; RT_ENC.rnd = false; RT_ENC.f = f; RT_ENC.v = v; } rtEncDesenha(); return; }
+  if ((b = t.closest('[data-enc-dif]'))) { para(); RT_ENC.dif = b.dataset.encDif; RT_ENC.lista = null; rtEncDesenha(); return; }
+  if (t.closest('[data-enc-gera]') && RT_ENC.rnd) { RT_ENC.lista = null; }
+}, true);
+// colocar: o time do seletor decide (TIME A entra como reforço)
+let RT_ENC_NO_A = false;
+{
+  const BP = rtBestPlace;
+  rtBestPlace = function () { if (RT_ENC_NO_A) return rtAliPlace.apply(this, arguments); return BP.apply(this, arguments); };
+}
+{
+  const f = rtEncColoca;
+  rtEncColoca = function (fac, v, nivel, lista) {
+    RT_ENC_NO_A = RT_ENC.time === 'A';
+    let n = 0;
+    try { n = f.apply(this, arguments); } finally { RT_ENC_NO_A = false; }
+    try { if (n && RT_ENC.time === 'A') postToDiscord('🦅 REFORÇOS CHEGAM PARA AJUDAR O GRUPO.', null); } catch (e) {}
+    return n;
+  };
+}
+// salvar o modelo com o time
+{
+  document.addEventListener('click', (e) => {
+    const m = document.getElementById('rtEncontro'); if (!m || !m.contains(e.target)) return;
+    if (!e.target.closest('[data-enc-salva]')) return;
+    e.stopPropagation();
+    const G = rtEncGrupo();
+    const nome = (RT_ENC.nome || '').trim() || 'Encontro ' + new Date().toLocaleDateString('pt-BR');
+    const dado = { nome, f: RT_ENC.f, v: RT_ENC.v, nivel: RT_ENC.nivel || G.nivel, dif: RT_ENC.dif, time: RT_ENC.time, itens: (RT_ENC.lista || []).map((x) => ({ u: x.u, p: x.p, q: x.q })) };
+    if (fbDb) fbDb.ref('mesa40k/bestiario/encontros').push().set(dado).then(() => { RT_ENC.nome = ''; setTimeout(rtEncDesenha, 300); }).catch((err) => alert('Não foi possível salvar o modelo (confira as regras do Firebase: mesa40k/bestiario). ' + err.message));
+  }, true);
+}
+{
+  document.addEventListener('click', (e) => {
+    const m = document.getElementById('rtEncontro'); if (!m || !m.contains(e.target)) return;
+    const b = e.target.closest('[data-enc-usa]'); if (!b) return;
+    const x = ((RT_BEST_DB || {}).encontros || {})[b.dataset.encUsa];
+    if (x && (x.time === 'A' || x.time === 'B')) { RT_ENC.time = x.time; }
+    RT_ENC.rnd = false;
+  }, true);
+}
+try { RT_MM_DESC.rtEncBtn = 'Gera um grupo de qualquer facção pela dificuldade e pelo nível do grupo, no TIME A (reforços) ou no TIME B (inimigos).'; } catch (e) {}
+
+try { RT_NOVIDADES.unshift(['🎲 Gerador de encontros novo', 'O gerador de encontros tem um visual novo e usa todas as facções (Império, Caos e xenos, ou 🎲 qualquer uma sorteada), com o seletor TIME A (reforços) / TIME B (inimigos), dificuldade em botões, chefe, veículo e SpawnWarp. Os modelos salvos guardam o time.']); } catch (e) {}
+try { RT_NOVIDADES.unshift(['⚔️ Janela de TROPAS nova', 'As facções ficam numa coluna à esquerda (Imperium, Caos e xenos, Especiais), as vertentes no topo e as unidades com os menus dentro do quadro. O seletor TIME A / TIME B continua no alto.']); } catch (e) {}
+try { RT_NOVIDADES.unshift(['🌟 Brilho do time', 'Cada peça tem um brilho fraco da cor do time: dourado para os jogadores, verde para o TIME A e vermelho para o TIME B. Na vez da peça, a luz forte também segue essa cor (dourada para os jogadores).']); } catch (e) {}
+// fogo amigo (golpe no próprio time) não puxa fala de confronto
+{
+  const f = rtFalaMonta;
+  rtFalaMonta = function (att, tgt) {
+    try { if (att && tgt && tgt.id !== att.id && rtEquipeDe(att) !== 'j' && ((rtEquipeDe(att) === 'i') === (rtEquipeDe(tgt) === 'i'))) return null; } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+try { RT_NOVIDADES.unshift(['💬 Falas para os encontros novos', 'Com qualquer unidade em qualquer time, apareceram confrontos novos e eles ganharam falas próprias: Imperium contra Imperium (Guarda contra Krieg, Irmãs contra Astartes, Marte contra Marte, a turba de civis...), Caos contra Caos (o Grande Jogo entre os deuses), xenos contra xenos (orks contra T\'au, Necrons contra o enxame, cabalas rivais de Commorragh) e o Caos contra os xenos.']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -85271,6 +85780,150 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 @media (prefers-reduced-motion: reduce) {
   .board-token.rt-vez.rt-vez-ini:not(.rt-peca-boneco):not(.rt-brilho) { animation: none !important; box-shadow: 0 0 0 3px #ff4a3d, 0 0 16px 6px rgba(255,74,61,.85) !important; }
 }
+
+/* v14.7: efeitos da peça da vez ao lado dos pontos de ação */
+.ap-dots-bar.rt-apfx-on{ flex-wrap:nowrap; }
+.ap-dots-bar > .rt-apfx{ flex:1 1 0; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:0 6px; }
+.ap-dots-bar > .rt-apfx.neg{ justify-content:flex-end; }
+.ap-dots-bar > .rt-apfx.pos{ justify-content:flex-start; }
+.rt-apfx-ic{ position:relative; width:28px; height:28px; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; cursor:help;
+  background:radial-gradient(circle at 40% 35%, #2a2016, #0d0905); border:1.5px solid #7a6238; box-shadow:0 0 0 1px #000, 0 0 6px rgba(255,211,107,.35);
+  transition:transform .15s ease, box-shadow .15s ease; }
+.rt-apfx-ic.neg{ border-color:#a3302a; box-shadow:0 0 0 1px #000, 0 0 6px rgba(255,74,61,.45); }
+.rt-apfx-ic:hover, .rt-apfx-ic:focus-visible{ transform:scale(1.28); z-index:3; outline:none; box-shadow:0 0 0 1px #000, 0 0 12px rgba(255,211,107,.8); }
+.rt-apfx-ic.neg:hover, .rt-apfx-ic.neg:focus-visible{ box-shadow:0 0 0 1px #000, 0 0 12px rgba(255,74,61,.85); }
+.rt-apfx-ic .rt-fx-bi{ width:20px; height:20px; }
+.rt-apfx-emo{ font-size:15px; line-height:1; }
+.rt-apfx-ic > b{ position:absolute; right:-4px; bottom:-4px; min-width:14px; height:14px; padding:0 3px; border-radius:7px; background:#0d0905; border:1px solid currentColor; color:#ffd36b; font:700 9px/12px system-ui, sans-serif; }
+.rt-apfx-ic.neg > b{ color:#ff8a7a; }
+.rt-apfx-tip{ position:fixed; z-index:9999; max-width:280px; padding:8px 11px 9px; border-radius:8px; pointer-events:none; opacity:0; transform:translateY(4px); transition:opacity .12s, transform .12s;
+  background:linear-gradient(#1c150d,#0f0b07); border:1px solid #8a6d3a; box-shadow:0 0 0 1px #000, 0 8px 26px rgba(0,0,0,.7); color:#e9dcc0; font:13px/1.35 system-ui, sans-serif; }
+.rt-apfx-tip.on{ opacity:1; transform:none; }
+.rt-apfx-tip.neg{ border-color:#a3302a; }
+.rt-apfx-tip-cab{ display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.rt-apfx-tip-ic{ width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; }
+.rt-apfx-tip-ic .rt-fx-bi{ width:28px; height:28px; }
+.rt-apfx-tip-ic .rt-apfx-emo{ font-size:22px; }
+.rt-apfx-tip-cab b{ display:block; font:700 13px/1.2 Cinzel, Georgia, serif; color:#ffd36b; letter-spacing:.03em; }
+.rt-apfx-tip.neg .rt-apfx-tip-cab b{ color:#ff8a7a; }
+.rt-apfx-tip-cab small{ display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; opacity:.7; }
+.rt-apfx-tip p{ margin:2px 0 0; }
+.rt-apfx-tip-dur{ margin-top:5px; font-size:11.5px; color:#b9a57d; }
+
+/* v14.8: brilho do time em cada peça (jogadores dourado, TIME A verde, TIME B vermelho) */
+.board-token.rt-eq-j{ --rt-eqc:255,205,70; }
+.board-token.rt-eq-a{ --rt-eqc:63,214,96; }
+.board-token.rt-eq-i{ --rt-eqc:235,72,58; }
+.board-token.rt-peca-boneco.rt-eq-j{ --rt-base:#e9b949; }
+.board-token.rt-peca-boneco.rt-eq-a{ --rt-base:#3fc256; }
+.board-token.rt-peca-boneco.rt-eq-i{ --rt-base:#e0473a; }
+.board-token.rt-peca-boneco.rt-eq-j:not(.rt-vez):not(.rt-brilho)::before,
+.board-token.rt-peca-boneco.rt-eq-a:not(.rt-vez):not(.rt-brilho)::before,
+.board-token.rt-peca-boneco.rt-eq-i:not(.rt-vez):not(.rt-brilho)::before{
+  background:radial-gradient(closest-side, rgba(var(--rt-eqc),.32), rgba(0,0,0,.35) 70%, transparent);
+  box-shadow:0 0 0 1.5px var(--rt-base), 0 0 7px 2px rgba(var(--rt-eqc),.45); }
+.board-token.rt-peca-boneco.rt-eq-j:not(.rt-vez):not(.rt-brilho) > .rt-boneco-img,
+.board-token.rt-peca-boneco.rt-eq-a:not(.rt-vez):not(.rt-brilho) > .rt-boneco-img,
+.board-token.rt-peca-boneco.rt-eq-i:not(.rt-vez):not(.rt-brilho) > .rt-boneco-img{
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.85)) drop-shadow(0 0 2px rgba(var(--rt-eqc),.55)) drop-shadow(0 0 6px rgba(var(--rt-eqc),.28)); }
+.board-token:not(.rt-peca-boneco).rt-eq-j:not(.rt-vez), .board-token:not(.rt-peca-boneco).rt-eq-a:not(.rt-vez), .board-token:not(.rt-peca-boneco).rt-eq-i:not(.rt-vez){
+  filter:drop-shadow(0 0 4px rgba(var(--rt-eqc),.6)); }
+/* luz da vez dos jogadores: dourada */
+@keyframes rtVezPulsaJog {
+  0%, 100% { box-shadow: 0 0 0 2px #ffd34a, 0 0 10px 3px rgba(255,205,70,.75), 0 0 22px 8px rgba(230,170,40,.35); }
+  50% { box-shadow: 0 0 0 3px #fff1c4, 0 0 18px 7px rgba(255,205,70,.95), 0 0 38px 15px rgba(230,170,40,.6); }
+}
+@keyframes rtVezBaseJog {
+  0%, 100% { box-shadow: 0 0 0 2px #ffd34a, 0 0 10px 4px rgba(255,205,70,.8); background: radial-gradient(closest-side, rgba(255,205,70,.55), rgba(255,205,70,.18) 60%, transparent); }
+  50% { box-shadow: 0 0 0 3px #fff1c4, 0 0 22px 9px rgba(255,205,70,1); background: radial-gradient(closest-side, rgba(255,235,160,.85), rgba(255,205,70,.35) 60%, transparent); }
+}
+@keyframes rtVezFigJog {
+  0%, 100% { filter: drop-shadow(0 0 1px #ffe9a8) drop-shadow(0 0 5px rgba(255,205,70,.85)) drop-shadow(0 0 10px rgba(230,170,40,.45)); }
+  50% { filter: drop-shadow(0 0 2px #fff6dc) drop-shadow(0 0 10px rgba(255,205,70,1)) drop-shadow(0 0 20px rgba(230,170,40,.75)); }
+}
+.board-token.rt-vez.rt-eq-j:not(.rt-peca-boneco):not(.rt-brilho) { animation: rtVezPulsaJog 1.1s ease-in-out infinite !important; }
+.board-token.rt-peca-boneco.rt-vez.rt-eq-j:not(.rt-brilho)::before { animation: rtVezBaseJog 1.1s ease-in-out infinite; }
+.board-token.rt-peca-boneco.rt-vez.rt-eq-j:not(.rt-brilho) > .rt-boneco-img { animation: rtVezFigJog 1.1s ease-in-out infinite; }
+
+/* v14.8: janela de TROPAS (coluna de facções, vertentes no topo, quadro com unidades e menus) */
+.rt-best-card.rt-tropa-card{ width:min(1220px, 97vw); height:min(90vh, 860px); max-height:none; overflow:hidden; display:flex; flex-direction:column; padding:10px 14px 12px; }
+.rt-tropa-corpo{ flex:1; min-height:0; display:grid; grid-template-columns:230px 1fr; gap:12px; margin-top:6px; }
+.rt-tropa-lado{ min-height:0; overflow-y:auto; padding-right:4px; border-right:1px solid rgba(201,162,74,.22); scrollbar-width:thin; scrollbar-color:#7a5a24 #140e09; }
+.rt-tropa-lado .rt-best-tabs{ flex-direction:column; flex-wrap:nowrap; gap:4px; margin:0; }
+.rt-tropa-lado .rt-best-tab{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; border-radius:6px; padding:7px 10px; font:700 13px/1.15 system-ui, sans-serif;
+  background:linear-gradient(90deg, rgba(42,31,21,.95), rgba(26,19,13,.95)); border:1px solid #4a3820; border-left:4px solid var(--fc, #8a6a2e); }
+.rt-tropa-lado .rt-best-tab i{ font-style:normal; width:20px; text-align:center; flex:0 0 auto; }
+.rt-tropa-lado .rt-best-tab:hover{ border-color:#8a6a2e; border-left-color:var(--fc, #e6c06a); background:#2c2013; }
+.rt-tropa-lado .rt-best-tab.on{ background:linear-gradient(90deg, #5a3f16, #2c2013); border-color:#e6c06a; border-left-color:var(--fc, #e6c06a); color:#fff3d0; box-shadow:0 0 10px rgba(230,192,106,.25); }
+.rt-tropa-grupo{ font:800 10px/1 Roboto, Arial, sans-serif; letter-spacing:.14em; color:#9c8352; margin:10px 2px 3px; }
+.rt-tropa-grupo:first-child{ margin-top:2px; }
+.rt-tropa-main{ min-height:0; display:flex; flex-direction:column; gap:6px; overflow:hidden; }
+.rt-tropa-main > .rt-best-esp, .rt-tropa-main > .rt-best-vars{ overflow-y:auto; min-height:0; flex:1; }
+.rt-tropa-fac{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.rt-tropa-fac b{ font:700 19px/1.1 Cinzel, Georgia, serif; color:#e6c06a; }
+.rt-tropa-fac em{ font-style:normal; font-size:12px; color:#c9a24a; }
+.rt-tropa-fac small{ color:#a8946a; font-size:11.5px; }
+.rt-tropa-main .rt-best-verts{ margin:0; gap:6px; }
+.rt-tropa-main .rt-best-vert{ border-radius:6px; padding:6px 12px; font-weight:700; }
+.rt-tropa-main .rt-best-vdesc{ margin:0; }
+.rt-tropa-main .rt-best-cols{ flex:1; min-height:0; grid-template-columns:270px 1fr; gap:10px; padding:10px; border:1px solid rgba(201,162,74,.35); border-radius:8px; background:linear-gradient(180deg, rgba(22,15,10,.9), rgba(14,10,7,.95)); box-shadow:inset 0 0 0 1px #000; }
+.rt-tropa-main .rt-best-unis{ min-height:0; overflow-y:auto; padding-right:4px; scrollbar-width:thin; scrollbar-color:#7a5a24 #140e09; }
+.rt-tropa-main .rt-best-det{ min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#7a5a24 #140e09; }
+.rt-tropa-main .rt-best-uni img{ width:46px; height:46px; }
+@media (max-width:820px){ .rt-tropa-corpo{ grid-template-columns:1fr; grid-template-rows:auto 1fr; } .rt-tropa-lado{ max-height:150px; border-right:0; border-bottom:1px solid rgba(201,162,74,.22); }
+  .rt-tropa-main .rt-best-cols{ grid-template-columns:1fr; } .rt-best-card.rt-tropa-card{ height:94vh; } }
+
+/* v14.8: gerador de encontros */
+.rt-enc2{ width:min(1180px, 97vw) !important; height:min(90vh, 860px); max-height:none !important; display:flex; flex-direction:column; background:linear-gradient(180deg,#1d150e,#120c08) !important; border:1px solid #8a6a2e !important; border-radius:8px !important; overflow:hidden; color:#ecdcb8; }
+.rt-enc2.time-b{ box-shadow:0 0 0 1px rgba(224,71,58,.35), 0 10px 40px rgba(0,0,0,.7); }
+.rt-enc2.time-a{ box-shadow:0 0 0 1px rgba(63,194,86,.35), 0 10px 40px rgba(0,0,0,.7); }
+.rt-enc2-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 14px 8px; border-bottom:1px solid rgba(201,162,74,.25); }
+.rt-enc2-head > b{ font:700 18px Cinzel, Georgia, serif; color:#e6c06a; letter-spacing:.04em; }
+.rt-enc2-head > small{ flex:1; color:#a8946a; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+.rt-enc2-head .rt-time-sel{ display:inline-flex; gap:6px; }
+.rt-enc2-corpo{ flex:1; min-height:0; display:grid; grid-template-columns:230px 1fr; gap:12px; padding:10px 14px 12px; }
+.rt-enc2-lado{ min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:4px; padding-right:4px; border-right:1px solid rgba(201,162,74,.22); scrollbar-width:thin; scrollbar-color:#7a5a24 #140e09; }
+.rt-enc2-fac{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; cursor:pointer; border-radius:6px; padding:7px 10px; font:700 13px/1.15 system-ui, sans-serif; color:#e9d8b4;
+  background:linear-gradient(90deg, rgba(42,31,21,.95), rgba(26,19,13,.95)); border:1px solid #4a3820; border-left:4px solid var(--fc, #8a6a2e); }
+.rt-enc2-fac i{ font-style:normal; width:20px; text-align:center; }
+.rt-enc2-fac:hover{ border-color:#8a6a2e; background:#2c2013; }
+.rt-enc2-fac.on{ background:linear-gradient(90deg, #5a3f16, #2c2013); border-color:#e6c06a; color:#fff3d0; box-shadow:0 0 10px rgba(230,192,106,.25); }
+.rt-enc2-fac.sorteada{ border-color:#c9a24a; border-style:dashed; }
+.rt-enc2-fac.rnd{ border-left-color:#c77dff; }
+.rt-enc2-fac.rnd.on{ background:linear-gradient(90deg, #4a2a6a, #22152e); border-color:#c77dff; }
+.rt-enc2-main{ min-height:0; display:flex; flex-direction:column; gap:8px; overflow-y:auto; padding-right:4px; scrollbar-width:thin; scrollbar-color:#7a5a24 #140e09; }
+.rt-enc2-main .rt-best-verts{ margin:0; }
+.rt-enc2-main .rt-best-vert{ border-radius:6px; padding:6px 12px; font-weight:700; }
+.rt-enc2-ctrl{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; padding:8px 10px; border:1px solid rgba(201,162,74,.25); border-radius:8px; background:rgba(14,10,7,.7); }
+.rt-enc2-ctrl label{ display:flex; flex-direction:column; gap:3px; font:700 10.5px Roboto, Arial, sans-serif; letter-spacing:.06em; color:#cdb48a; text-transform:uppercase; }
+.rt-enc2-ctrl input[type=number], .rt-enc2-ctrl select{ width:76px; background:#1a120c; color:#ecd9b4; border:1px solid rgba(201,162,74,.4); border-radius:5px; padding:5px 6px; }
+.rt-enc2-dif{ display:inline-flex; border:1px solid #5c4626; border-radius:6px; overflow:hidden; }
+.rt-enc2-dif button{ background:#1a130d; color:#cdb48a; border:0; border-right:1px solid #3f2f1a; padding:8px 12px; font:700 12px system-ui, sans-serif; cursor:pointer; }
+.rt-enc2-dif button:last-child{ border-right:0; }
+.rt-enc2-dif button.on.facil{ background:#24502c; color:#d8ffe0; } .rt-enc2-dif button.on.normal{ background:#5a4416; color:#fff1c8; }
+.rt-enc2-dif button.on.dificil{ background:#6a3214; color:#ffe0c8; } .rt-enc2-dif button.on.mortal{ background:#6e1410; color:#ffd8d2; }
+.rt-enc2-chk{ flex-direction:row !important; align-items:center; gap:6px !important; padding:7px 10px; border:1px solid #4a3820; border-radius:6px; cursor:pointer; text-transform:none !important; font-size:12px !important; letter-spacing:0 !important; }
+.rt-enc2-chk.on{ border-color:#e6c06a; background:#2c2013; color:#fff3d0; }
+.rt-enc2-chk input{ accent-color:#e6c06a; }
+.rt-enc2-grade{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; }
+.rt-enc2-item{ position:relative; display:flex; align-items:center; gap:9px; padding:7px 8px; background:linear-gradient(180deg, rgba(34,24,16,.95), rgba(22,15,10,.95)); border:1px solid rgba(201,162,74,.28); border-radius:8px; }
+.rt-enc2-item img{ width:52px; height:52px; border-radius:50%; flex:0 0 auto; }
+.rt-enc2-item .q{ position:absolute; left:46px; top:4px; min-width:24px; padding:1px 5px; border-radius:9px; background:#0d0905; border:1px solid #e6c06a; color:#ffe6a6; font:800 11px system-ui, sans-serif; text-align:center; }
+.rt-enc2-item span{ flex:1; min-width:0; display:flex; flex-direction:column; font-size:12.5px; }
+.rt-enc2-item span b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rt-enc2-item small{ color:#a8936c; font-size:10.5px; }
+.rt-enc2-item.papel-chefe{ border-color:#e6c06a; box-shadow:0 0 10px rgba(230,192,106,.2); }
+.rt-enc2-item.papel-veiculo{ border-color:#8fb8ff; }
+.rt-enc2-qb{ display:flex; flex-direction:column; gap:3px; } .rt-enc2-qb .rt-btn{ padding:1px 8px; min-height:0; }
+.rt-enc2-rodape{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; border-top:1px solid rgba(201,162,74,.22); margin-top:auto; }
+.rt-enc2-rodape .rt-enc-est{ margin:0; display:flex; flex-direction:column; gap:2px; }
+.rt-enc2-rodape .rt-enc-est small{ font:400 11px system-ui, sans-serif; color:#a8936c; }
+.rt-enc2.time-a .rt-pick-ok{ background:linear-gradient(#2b6a37,#173a1d) !important; border-color:#3fc256 !important; color:#dfffe6 !important; }
+.rt-enc2.time-b .rt-pick-ok{ background:linear-gradient(#7a1f18,#3f0f0b) !important; border-color:#e0473a !important; color:#ffe0da !important; }
+.rt-enc2-modelos{ border:1px solid rgba(201,162,74,.22); border-radius:8px; padding:6px 10px; background:rgba(14,10,7,.6); }
+.rt-enc2-modelos summary{ cursor:pointer; font:800 11px Roboto, Arial, sans-serif; letter-spacing:.1em; color:#ff9d4d; }
+.rt-enc2-modelos em{ font-style:normal; font-size:10px; padding:0 5px; border-radius:4px; margin-left:4px; } .rt-enc2-modelos em.ta{ background:#173a1d; color:#9dffb0; } .rt-enc2-modelos em.tb{ background:#3f1512; color:#ffb0a6; }
+@media (max-width:820px){ .rt-enc2-corpo{ grid-template-columns:1fr; grid-template-rows:auto 1fr; } .rt-enc2-lado{ max-height:150px; border-right:0; border-bottom:1px solid rgba(201,162,74,.22); } }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
