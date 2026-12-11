@@ -5730,6 +5730,7 @@ html.rt-arrastando, html.rt-arrastando *{ cursor:grabbing !important; user-selec
   <button class="flip-btn rt-forja-btn" id="forjaBtn" title="A Forja: compre armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos com Tronos">⚒️ A FORJA</button>
   <button class="flip-btn rt-hosp-btn" id="hospitalBtn" title="Hospital: trate lesões e traumas pagando em Tronos">⚕️ HOSPITAL</button>
   <button class="flip-btn rt-loja-btn" id="lojaBtn" title="A Loja: Ludwig von Winterscale vende a aparência do personagem (cabelo, rosto, chapéus, capas, roupas e armaduras)">👑 A LOJA</button>
+  <button class="flip-btn rt-templo-btn" id="temploBtn" title="O Templo: as Irmãs rezam pela sua alma e tiram a insanidade (1 trono por ponto)">⛪ O TEMPLO</button>
   <button class="flip-btn rt-prefs-btn" id="rtPrefsBtn" title="Ajustes: volume dos sons, reduzir animações e o que há de novo">⚙️</button>
   <button class="cloud-btn" id="cloudSaveBtn">SALVAR</button>
   <button id="silenceBtn" class="mestre-only silence-btn" aria-pressed="false" title="Quando marcado, nada do que acontecer na ficha é enviado ao Discord nem entra no histórico compartilhado">🔊 SILENCIAR</button>
@@ -6273,6 +6274,7 @@ html.rt-arrastando, html.rt-arrastando *{ cursor:grabbing !important; user-selec
                     <button type="button" class="rt-btn" id="rtWPlus" title="Curar 1">+</button>
                   </div>
                   <div class="rt-bar"><div class="rt-bar-fill" id="rtWFill"></div></div>
+                  <div class="rt-ins" id="rtInsBox"><div class="rt-ins-top"><span>🌀 INSANIDADE</span><b id="rtInsVal">0 / 100</b></div><div class="rt-bar rt-ins-bar"><div class="rt-bar-fill rt-ins-fill" id="rtInsFill" style="width:0%"></div></div><div class="rt-hint" id="rtInsHint"></div></div>
                   <div class="rt-wounds-temp">
                     <label for="rtWTemp">Ferimentos temporários</label>
                     <input type="number" id="rtWTemp" value="0" min="0">
@@ -18217,7 +18219,7 @@ uso: "Notar armadilhas, objetos e passagens escondidas, detalhes suspeitos."
 }, {
 id: "carouse",
 en: "",
-pt: "Farra",
+pt: "Desprezo",
 c: "TGH",
 uso: "Resistir a venenos, estimulantes e álcool; abre opções de diálogo."
 }, {
@@ -21471,7 +21473,7 @@ sub: "Perícia"
 },
 base_skill_carouse: {
 en: "",
-pt: "Perícia Básica: Farra",
+pt: "Perícia Básica: Desprezo",
 d: "+7 na perícia escolhida e permite evoluí-la mesmo que arquétipo/origem não permitam.",
 cats: [ "comum" ],
 req: {},
@@ -21644,12 +21646,12 @@ sub: "Perícia"
 },
 adv_skill_carouse: {
 en: "",
-pt: "Perícia Avançada: Farra",
+pt: "Perícia Avançada: Desprezo",
 d: "+13 na perícia e +1 nova tentativa (reroll) em testes falhos dessa perícia.",
 cats: [ "comum" ],
 req: {
 tal: [ "base_skill_carouse" ],
-talTxt: "Perícia Básica: Farra"
+talTxt: "Perícia Básica: Desprezo"
 },
 fx: {
 sk: "carouse",
@@ -65673,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "16.8";
+const RT_VERSAO = "16.9";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65720,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "16.8";
+const RT_VERSAO_APP = "16.9";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72575,7 +72577,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "27bcb56dc8", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "loja": "31106c1ed0", "avatar2": "cf61dce2ba"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "27bcb56dc8", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "cf61dce2ba"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -85206,6 +85208,276 @@ rtTique(() => {
 }
 try { RT_NOVIDADES.unshift(['👑 A Loja da Casa Winterscale', 'Botão azul A LOJA em Campanha: Ludwig von Winterscale vende cabelos (100), rostos (100), acessórios e chapéus (150), capas (200), roupas e armaduras (300) e a troca de corpo e nome (1000), com desconto de Comércio. O que você já tem, veste de graça, e trocar a cor é grátis. A guia Aparência saiu da ficha, a roupa do boneco não segue mais a armadura vestida e, na criação, a aparência agora é só corpo, rosto, cabelo e roupa (com o retrato). Os rostos dependem do corpo escolhido.']); } catch (e) {}
 
+/* ===== v16.9: INSANIDADE (0 a 100) e O Templo (Bertha ou Bárbara rezam pela alma por 1 trono o ponto) ===== */
+
+/* ---------- a barra ---------- */
+const RT_INS_MAX = 100;
+const rtIns = () => Math.max(0, Math.min(RT_INS_MAX, parseInt((rtState && rtState.ins) || 0, 10) || 0));
+// cada 10 de insanidade tira 1 dos Ferimentos máximos
+{
+  const f = rtCompute;
+  rtCompute = function (st) {
+    const c = f.apply(this, arguments);
+    try {
+      const n = Math.max(0, Math.min(RT_INS_MAX, parseInt((st && st.ins) || 0, 10) || 0));
+      const p = Math.floor(n / 10);
+      if (c && p && Number.isFinite(c.wounds)) { c.insPen = p; c.wounds = Math.max(1, c.wounds - p); }
+    } catch (e) {}
+    return c;
+  };
+}
+// muda a insanidade da ficha aberta; a cada 25 (subindo) vem uma ferida permanente (um trauma)
+function rtInsMuda(d, motivo) {
+  if (!rtState || !d) return 0;
+  const antes = rtIns(), depois = Math.max(0, Math.min(RT_INS_MAX, antes + d));
+  if (depois === antes) return 0;
+  rtState.ins = depois;
+  let marca = parseInt(rtState.insMarca, 10); if (!Number.isFinite(marca)) marca = Math.floor(antes / 25);
+  const nova = Math.floor(depois / 25);
+  const novos = [];
+  if (nova > marca) {
+    const L = rtState.les || (rtState.les = { f: 0, a: 0, t: [] }); L.t = L.t || [];
+    const ks = Object.keys(RT_TRAUMAS);
+    for (let i = marca; i < nova; i++) { const k = ks[Math.floor(Math.random() * ks.length)]; L.t.push(k); novos.push(RT_TRAUMAS[k].pt); }
+  }
+  rtState.insMarca = nova;
+  try { rtCommit(); } catch (e) {}
+  try {
+    const nm = typeof rtFzNome === 'function' ? rtFzNome() : 'O personagem';
+    if (d > 0) postToDiscord('🌀 ' + nm + ' ganhou ' + (depois - antes) + ' de insanidade' + (motivo ? ' (' + motivo + ')' : '') + ': ' + depois + '/100.' + (novos.length ? ' A mente cedeu: ferida permanente — ' + novos.join(', ') + '.' : ''), null);
+  } catch (e) {}
+  if (d > 0) try { rtInsAviso('🌀 +' + (depois - antes) + ' INSANIDADE' + (motivo ? ' · ' + motivo.toUpperCase() : '') + (novos.length ? ' · FERIDA PERMANENTE: ' + novos.join(', ').toUpperCase() : '')); } catch (e) {}
+  try { if (typeof rtAutoPode === 'function' && rtAutoPode()) { clearTimeout(RT_ASAVE.t); RT_ASAVE.t = setTimeout(rtAutoSalvar, 1200); } } catch (e) {}
+  return depois - antes;
+}
+function rtInsAviso(txt) {
+  let el = document.getElementById('rtInsAviso');
+  if (!el) { el = document.createElement('div'); el.id = 'rtInsAviso'; el.className = 'rt-ins-aviso'; document.body.appendChild(el); }
+  el.textContent = txt; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), 4200);
+}
+// a ficha salva leva a insanidade junto
+{
+  const f = rtAutoSalvar;
+  rtAutoSalvar = function () {
+    try { const b = RT_ASAVE.base; if (b && rtState) { b.rt = b.rt || {}; b.rt.ins = rtIns(); b.rt.insMarca = rtState.insMarca || 0; b.rt.insVistos = (rtState.insVistos || []).slice(-150); if (rtState.les) b.rt.les = JSON.parse(JSON.stringify(rtState.les)); } } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtAutoSig;
+  rtAutoSig = function () { const s = f.apply(this, arguments); try { return s + '|I' + rtIns(); } catch (e) { return s; } };
+}
+// desenha a barra embaixo da vida
+function rtInsDesenha() {
+  const box = document.getElementById('rtInsBox'); if (!box || !rtReady) return;
+  const n = rtIns(), pen = Math.floor(n / 10), prox = n >= RT_INS_MAX ? null : (Math.floor(n / 25) + 1) * 25;
+  const k = n + '|' + pen; if (box.__k === k) return; box.__k = k;
+  box.querySelector('#rtInsVal').textContent = n + ' / ' + RT_INS_MAX;
+  box.querySelector('#rtInsFill').style.width = n + '%';
+  box.querySelector('#rtInsHint').textContent = (pen ? '−' + pen + ' de Ferimentos máximos. ' : '') + (prox ? 'Ferida permanente ao chegar a ' + prox + '.' : 'A mente está no limite.') + ' Reduza no ⛪ TEMPLO.';
+  box.classList.toggle('alta', n >= 50);
+}
+rtTique(() => { try { rtInsDesenha(); } catch (e) {} }, 600);
+
+/* ---------- de onde vem: demônios e fuzileiros do Caos à vista (1 vez cada), e o Véu cheio ---------- */
+function rtInsDaPeca(t) {
+  if (!t || !t.bst || rtIsDown(t)) return false;
+  try { if (rtTrait(t, 'demoniaco')) return true; } catch (e) {}
+  const f = t.bst.f, u = t.bst.u || '';
+  return f === 'caos' && (/demonio|traidor|feiticeiro|thaloren/.test(u));
+}
+const RT_INS = { veu: null };
+rtTique(() => {
+  try {
+    if (!rtReady || !rtState || !turnState || !turnState.active) { RT_INS.veu = null; return; }
+    if (!(typeof rtAutoDono === 'function' && rtAutoDono()) && !(typeof rtCanEdit === 'function' && rtCanEdit() && currentRole !== 'mestre')) return;
+    const toks = rtAllTokens();
+    const meus = toks.filter((t) => !t.bst && typeof isMyLiveToken === 'function' && isMyLiveToken(t) && !rtIsDown(t));
+    if (!meus.length) return;
+    // encontro
+    const vistos = rtState.insVistos || (rtState.insVistos = []);
+    let ganho = 0; const nomes = [];
+    toks.forEach((t) => {
+      if (!rtInsDaPeca(t) || vistos.includes(t.id)) return;
+      let ve = true; try { ve = rtCenaVisivel(t); } catch (e) {}
+      if (!ve) return;
+      vistos.push(t.id); ganho += 5; try { nomes.push(rtNm(t)); } catch (e) {}
+    });
+    if (vistos.length > 150) vistos.splice(0, vistos.length - 150);
+    if (ganho) rtInsMuda(ganho, nomes.length === 1 ? 'viu ' + nomes[0] : 'viu ' + nomes.length + ' horrores do Caos');
+    // o Véu encheu (20/20)
+    const r = rtTurnRt(); const v = (r && r.veil) || 0;
+    if (RT_INS.veu != null && RT_INS.veu < 20 && v >= 20) rtInsMuda(30, 'o Véu se rasgou');
+    RT_INS.veu = v;
+  } catch (e) {}
+}, 1000);
+
+/* ---------- O Templo ---------- */
+const RT_TP_IRMA = {
+  bertha: { nm: 'Irmã Bertha', sub: 'Irmã Repentia · Adepta Sororitas', img: 'templo_bertha' },
+  barbara: { nm: 'Irmã Bárbara', sub: 'Irmã de Batalha · Adepta Sororitas', img: 'templo_barbara' },
+};
+const RT_TP_FALAS = {
+  bertha: {
+    abre: ['Ajoelhe-se. O Imperador vê a podridão que você trouxe para dentro destas paredes.', 'Você cheira a Warp. Diga quanto vale a sua alma e eu a arranco das garras do Caos.', 'Mais um que olhou o abismo. Agradeça que eu estou aqui e não um Inquisidor.', 'Entre, pecador. A penitência começa na bolsa e termina na carne.', 'O herege que você viu ainda vive na sua cabeça. Vamos queimá-lo.'],
+    ora: ['Pelo Trono Dourado, eu ordeno: saia desta mente, imundície da Warp! O fogo do Imperador consome você!', 'Repita comigo: o herege é cinza, o traidor é pó, o demônio é nada. AVE IMPERATOR!', 'Santa Celestine, empreste-me a sua lâmina. Corto daqui cada sussurro do Caos, cada mentira, cada dúvida!', 'Que a dor lembre a você o preço da fraqueza. Que a fé apague o resto. Pelo Imperador, ESTÁ LIMPO!', 'Eu já arranquei demônios de homens melhores que você. Feche os olhos. Isto vai arder. GLÓRIA AO TRONO!', 'Morte ao mutante, ao herege e ao xenos! E morte a cada pensamento impuro que restar nesta cabeça!', 'A minha espada-serra reza mais alto do que eu. Mas hoje basta a minha voz: VADE RETRO, CAOS!'],
+    nada: ['A sua alma está limpa. Não me faça perder tempo, vá queimar hereges.', 'Nenhuma mácula. Por enquanto. Volte quando olhar o abismo de novo.'],
+    falta: ['Fé sem oferta é só barulho. Traga tronos.', 'O Imperador não aceita promessas. Pague ou saia.', 'Nem um trono? Então reze sozinho, e reze alto.'],
+    fecha: ['Nada de templo com o inimigo vivo. Vá lutar, covarde!', 'Primeiro o sangue do herege. Depois a oração.'],
+    toque: ['Não me toque. Estou em penitência.', 'Olhe para o altar, não para mim.', 'Cada vela aqui foi acesa por um herege que eu queimei.', 'Silêncio. Estou ouvindo os sussurros da sua alma.'],
+  },
+  barbara: {
+    abre: ['Seja bem-vindo, filho do Imperador. Aqui a mente pode descansar.', 'Sente-se. O que você viu lá fora não precisa ficar com você.', 'A Luz do Imperador alcança até os cantos mais escuros da alma. Vamos rezar juntos.', 'Você parece cansado. O Caos pesa em quem o enfrenta. Deixe um pouco desse peso aqui.', 'Não há vergonha em procurar o templo. Os mais fortes são os que voltam para rezar.'],
+    ora: ['Imperador da Humanidade, Pai de todos nós, olhe por este servo. Lave a sombra dos seus olhos e devolva-lhe a paz.', 'Que a Luz do Astronomicon guie esta alma de volta ao caminho. Que o medo se cale e a fé fale. Ave Imperator.', 'Santa Katherine, que caminhou entre os horrores e não vacilou, empreste a sua firmeza a este coração cansado.', 'Respire. O que você viu era real, mas o Imperador é maior. Ele protege, e hoje Ele protege você.', 'Eu rezo por você, e por todos que não voltaram. Que a dor vire força, e a força vire fé.', 'Que nenhuma voz da Warp encontre abrigo aqui. Esta mente pertence ao Trono, e o Trono a guarda.', 'Feche os olhos e ouça o coro. Cada nota é uma barreira contra a escuridão. Pronto. Está mais leve, não está?'],
+    nada: ['A sua mente está serena. O Imperador sorri para você hoje.', 'Nada pesa sobre você agora. Guarde os tronos e vá em paz.'],
+    falta: ['A oferta é simbólica, mas o templo precisa dela. Volte quando puder.', 'Não se preocupe. Junte alguns tronos e eu estarei aqui.', 'O Imperador entende. As velas, infelizmente, custam.'],
+    fecha: ['Os seus irmãos precisam de você no campo agora. Volte quando a batalha acabar.', 'Lute com fé. Eu rezo daqui por você.'],
+    toque: ['Paz, irmão. Ninguém vai lhe fazer mal aqui.', 'As velas iluminam melhor quando estamos calmos.', 'Quer conversar? O Imperador escuta. Eu também.', 'Este é um lugar seguro.'],
+  },
+};
+const RT_TP = { irma: 'barbara', fala: '', falaCat: 'abre', doa: 0 };
+function rtTpBloqueio() {
+  if (!rtReady) return 'A FICHA AINDA ESTÁ CARREGANDO.';
+  if (!rtCanEdit() || (typeof isFichaEditable === 'function' && !isFichaEditable())) return 'ABRA A SUA FICHA PARA USAR O TEMPLO.';
+  if (currentRole === 'mestre' && !(typeof rtAutoFichaMestre === 'function' && rtAutoFichaMestre())) return 'SÓ O DONO DA FICHA FAZ A OFERTA NO TEMPLO.';
+  if (typeof rtSetsEmCombate === 'function' && rtSetsEmCombate()) return 'O TEMPLO NÃO ATENDE DURANTE O COMBATE.';
+  return '';
+}
+function rtTpFala(cat) {
+  const L = (RT_TP_FALAS[RT_TP.irma] || RT_TP_FALAS.barbara)[cat] || RT_TP_FALAS.barbara.toque; let x, n = 0;
+  do { x = L[Math.floor(Math.random() * L.length)]; } while (L.length > 1 && x === RT_TP.fala && ++n < 8);
+  RT_TP.fala = x; RT_TP.falaCat = cat;
+  const f = document.querySelector('#rtTemplo .rt-fz-fala');
+  if (f) { f.textContent = '“' + x.toUpperCase() + '”'; f.classList.toggle('rt-tp-aviso', /falta|fecha/.test(cat)); f.classList.toggle('rt-tp-oracao', cat === 'ora'); f.classList.remove('rt-tp-nova'); void f.offsetWidth; f.classList.add('rt-tp-nova'); }
+}
+const rtTpMaxDoa = () => Math.max(0, Math.min(rtIns(), rtTronos()));
+function rtTpEsqHtml() {
+  const n = rtIns(), mx = rtTpMaxDoa(), I = RT_TP_IRMA[RT_TP.irma];
+  RT_TP.doa = Math.max(0, Math.min(mx, RT_TP.doa || mx));
+  let h = '<div class="rt-fz-tit">⛪ A SUA ALMA</div>'
+    + '<div class="rt-tp-ins"><div class="rt-tp-ins-top"><span>INSANIDADE</span><b>' + n + ' / ' + RT_INS_MAX + '</b></div><div class="rt-bar rt-ins-bar"><div class="rt-bar-fill rt-ins-fill" style="width:' + n + '%"></div>' + (RT_TP.doa ? '<div class="rt-tp-menos" style="left:' + (n - RT_TP.doa) + '%;width:' + RT_TP.doa + '%"></div>' : '') + '</div></div>'
+    + '<div class="rt-hint">A insanidade vem de encarar demônios e fuzileiros do Caos (+5 cada um, uma vez por criatura) e do Véu rasgado (+30 quando a degradação do Véu enche). Cada 10 pontos tiram 1 dos Ferimentos máximos, e a cada 25 a mente cede: uma ferida permanente (trauma).</div>';
+  if (!n) return h + '<div class="rt-tp-vazio">✠ A sua mente está limpa. Nada a purificar.</div>';
+  h += '<div class="rt-fz-tit">🕯️ OFERTA AO TEMPLO <small>· 1 trono por ponto de insanidade</small></div>'
+    + '<div class="rt-tp-doa"><input type="range" min="0" max="' + mx + '" step="1" value="' + RT_TP.doa + '" data-tp-faixa' + (mx ? '' : ' disabled') + '>'
+    + '<div class="rt-tp-doa-num"><button type="button" class="rt-btn" data-tp-mais="-10">−10</button><button type="button" class="rt-btn" data-tp-mais="-1">−1</button><input type="number" min="0" max="' + mx + '" value="' + RT_TP.doa + '" data-tp-num><button type="button" class="rt-btn" data-tp-mais="1">+1</button><button type="button" class="rt-btn" data-tp-mais="10">+10</button><button type="button" class="rt-btn" data-tp-tudo>TUDO</button></div>'
+    + '<div class="rt-tp-conta"><span>OFERTA</span><b>' + RT_TP.doa + ' 🪙</b><span>INSANIDADE DEPOIS</span><b>' + (n - RT_TP.doa) + ' / 100</b></div></div>'
+    + '<button type="button" class="rt-btn rt-tp-orar" data-tp-orar' + (RT_TP.doa > 0 ? '' : ' disabled') + '>🙏 OFERTAR E PEDIR A ORAÇÃO DA ' + rtEsc(I.nm.toUpperCase()) + '</button>'
+    + (mx < n ? '<div class="rt-hint">Você tem ' + rtTronos() + ' tronos: dá para tirar até ' + mx + ' pontos agora.</div>' : '');
+  return h;
+}
+function rtTpDirHtml() {
+  const I = RT_TP_IRMA[RT_TP.irma], img = (window.RT_IMG && window.RT_IMG[I.img]) || '';
+  return '<div class="rt-fz-retrato rt-tp-retrato">' + (img ? '<img src="' + img + '" alt="' + rtEsc(I.nm) + '">' : '<div class="rt-tp-semimg">⛪</div>')
+    + '<div class="rt-fz-fala' + (/falta|fecha/.test(RT_TP.falaCat) ? ' rt-tp-aviso' : '') + (RT_TP.falaCat === 'ora' ? ' rt-tp-oracao' : '') + '">' + (RT_TP.fala ? '“' + rtEsc(RT_TP.fala.toUpperCase()) + '”' : '') + '</div></div>'
+    + '<div class="rt-fz-item-box"><b class="rt-fz-nome">' + rtEsc(I.nm.toUpperCase()) + '</b><div class="rt-tp-sub2">' + rtEsc(I.sub) + '</div>'
+    + '<div class="rt-hint">' + (RT_TP.irma === 'bertha' ? 'Repentia fanática: as orações dela são um exorcismo aos gritos.' : 'Irmã de Batalha serena: reza com calma e compreensão.') + ' Quem atende muda a cada visita.</div></div>';
+}
+function rtTpDesenha() {
+  const box = document.getElementById('rtTemplo'); if (!box) return;
+  const I = RT_TP_IRMA[RT_TP.irma];
+  box.querySelector('[data-tp-saldo]').innerHTML = '🪙 <b>' + rtTronos() + '</b> TRONOS';
+  box.querySelector('[data-tp-sub]').textContent = I.nm + ' · ' + I.sub;
+  const why = rtTpBloqueio(); const bl = box.querySelector('[data-tp-bloq]'); bl.textContent = why ? '🔒 ' + why : ''; bl.hidden = !why;
+  box.querySelector('[data-tp-esq]').innerHTML = rtTpEsqHtml();
+  box.querySelector('[data-tp-dir]').innerHTML = rtTpDirHtml();
+}
+function rtTpAjusta(v) {
+  RT_TP.doa = Math.max(0, Math.min(rtTpMaxDoa(), Math.round(+v || 0)));
+  const box = document.getElementById('rtTemplo'); if (!box) return;
+  const esq = box.querySelector('[data-tp-esq]'); const sc = esq.scrollTop; esq.innerHTML = rtTpEsqHtml(); esq.scrollTop = sc;
+}
+function rtTpOrar() {
+  const why = rtTpBloqueio(); if (why) { rtFzAviso(why); rtTpFala(/COMBATE/.test(why) ? 'fecha' : 'toque'); return; }
+  const n = rtIns(); if (!n) { rtTpFala('nada'); return; }
+  const q = Math.max(0, Math.min(RT_TP.doa, n));
+  if (!q) return;
+  if (rtTronos() < q) { rtFzAviso('🪙 TRONOS INSUFICIENTES: FALTAM ' + (q - rtTronos()) + '.'); rtTpFala('falta'); return; }
+  RT_TR_MOTIVO = 'O Templo: oferta de ' + q;
+  if (!rtTronosMuda(-q)) { rtFzAviso('A FICHA NÃO TEM A LINHA DE TRONOS NO INVENTÁRIO.'); return; }
+  rtInsMuda(-q);
+  try { postToDiscord('⛪ ' + rtFzNome() + ' ofertou ' + q + ' tronos no Templo e a ' + RT_TP_IRMA[RT_TP.irma].nm + ' rezou pela sua alma: insanidade ' + n + ' → ' + rtIns() + '.', null); } catch (e) {}
+  try { const b = RT_ASAVE.base; if (b) { b.rt = b.rt || {}; b.rt.ins = rtIns(); b.rt.insMarca = rtState.insMarca || 0; } if (typeof rtAutoPode === 'function' && rtAutoPode()) rtAutoSalvar(); } catch (e) {}
+  RT_TP.doa = 0;
+  rtTpDesenha(); rtTpFala('ora');
+  try { rtSom('cura', 0); } catch (e) {}
+  const box = document.getElementById('rtTemplo'); if (box) { box.classList.remove('rt-tp-luz'); void box.offsetWidth; box.classList.add('rt-tp-luz'); }
+}
+function rtTemploAbrir() {
+  if (!rtReady) { rtFzAviso('A FICHA AINDA ESTÁ CARREGANDO.'); return; }
+  const old = document.getElementById('rtTemplo'); if (old) old.remove();
+  // quem atende alterna a cada visita
+  try { const u = localStorage.getItem('rt_templo_irma'); RT_TP.irma = u === 'barbara' ? 'bertha' : 'barbara'; localStorage.setItem('rt_templo_irma', RT_TP.irma); } catch (e) { RT_TP.irma = RT_TP.irma === 'barbara' ? 'bertha' : 'barbara'; }
+  RT_TP.doa = rtTpMaxDoa();
+  const box = document.createElement('div');
+  box.id = 'rtTemplo'; box.className = 'rt-fz-veu rt-tp-veu';
+  box.innerHTML = '<div class="rt-fz rt-tp" role="dialog" aria-modal="true" aria-label="O Templo">'
+    + '<div class="rt-fz-head"><b>⛪ O TEMPLO</b><span class="rt-tp-sub" data-tp-sub></span><span class="rt-fz-saldo" data-tp-saldo></span><button type="button" class="rt-btn" data-tp-x title="Fechar">✕</button></div>'
+    + '<div class="rt-fz-bloq" data-tp-bloq hidden></div>'
+    + '<div class="rt-fz-corpo"><div class="rt-fz-esq" data-tp-esq></div><div class="rt-fz-dir" data-tp-dir></div></div></div>';
+  document.body.appendChild(box);
+  RT_TP.fala = ''; rtTpDesenha();
+  const why = rtTpBloqueio(); rtTpFala(/COMBATE/.test(why) ? 'fecha' : rtIns() ? 'abre' : 'nada');
+  box.addEventListener('click', (e) => {
+    const t = e.target; let b;
+    if (t === box || t.closest('[data-tp-x]')) { box.remove(); return; }
+    if ((b = t.closest('[data-tp-mais]'))) { rtTpAjusta(RT_TP.doa + +b.dataset.tpMais); return; }
+    if (t.closest('[data-tp-tudo]')) { rtTpAjusta(rtTpMaxDoa()); return; }
+    if (t.closest('[data-tp-orar]')) { rtTpOrar(); return; }
+    if (t.closest('input')) return;
+    if (t.closest('.rt-tp-retrato')) rtTpFala('toque');
+  });
+  box.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.matches('[data-tp-faixa]')) { RT_TP.doa = +t.value; const esq = box.querySelector('[data-tp-esq]'); const n = rtIns();
+      const num = esq.querySelector('[data-tp-num]'); if (num) num.value = RT_TP.doa;
+      const c = esq.querySelectorAll('.rt-tp-conta b'); if (c[0]) c[0].textContent = RT_TP.doa + ' 🪙'; if (c[1]) c[1].textContent = (n - RT_TP.doa) + ' / 100';
+      const m = esq.querySelector('.rt-tp-menos'); if (m) { m.style.left = (n - RT_TP.doa) + '%'; m.style.width = RT_TP.doa + '%'; }
+      const o = esq.querySelector('[data-tp-orar]'); if (o) o.disabled = !RT_TP.doa;
+    }
+  });
+  box.addEventListener('change', (e) => { if (e.target.matches('[data-tp-num], [data-tp-faixa]')) rtTpAjusta(e.target.value); });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('#temploBtn, [data-rt-templo]'); if (!b) return;
+  e.preventDefault(); rtTemploAbrir();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const b = document.getElementById('rtTemplo'); if (b) b.remove(); } });
+(function () {
+  const poe = () => {
+    const b = document.getElementById('temploBtn'), l = document.getElementById('lojaBtn');
+    if (!b || !l || !l.parentNode.classList.contains('rt-gav-itens')) return false;
+    if (b.previousElementSibling !== l) l.parentNode.insertBefore(b, l.nextSibling);
+    return true;
+  };
+  let n = 0; const t = rtTique(() => { if (poe() || ++n > 60) clearInterval(t); }, 500);
+  try { const c = document.getElementById('rtGavCampanhaBtn'); if (c) c.title = 'Enredo, Mapa, Wiki, A Forja, o Hospital, A Loja e O Templo'; } catch (e) {}
+})();
+rtTique(() => {
+  try {
+    const box = document.getElementById('rtTemplo'); if (!box) return;
+    const k = rtTronos() + '|' + rtIns() + '|' + rtTpBloqueio() + '|' + !!(window.RT_IMG && window.RT_IMG.templo_bertha);
+    if (box.__k !== k) { const prim = box.__k === undefined; box.__k = k; if (!prim && !box.contains(document.activeElement)) rtTpDesenha(); }
+  } catch (e) {}
+}, 900);
+
+/* ---------- wiki e novidades ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const C = cats[0];
+      if (C && C.itens && !C.itens.some((x) => x.id === 'insanidade')) C.itens.push({ id: 'insanidade', t: '🌀 Insanidade e O Templo', tags: 'insanidade sanidade templo bertha barbara demonio caos veu trauma ferida permanente', html:
+        '<p>A barra verde <b>INSANIDADE</b> fica embaixo da vida, na ficha. Vai de 0 a 100 e começa em 0.</p>'
+        + '<ul><li><b>+5</b> ao encarar um demônio ou um fuzileiro do Caos no tabuleiro (cada criatura conta uma vez só).</li><li><b>+30</b> quando a degradação do Véu enche (20/20).</li><li>Cada <b>10</b> pontos: −1 de Ferimentos máximos.</li><li>A cada <b>25</b> (25, 50, 75 e 100): uma <b>ferida permanente</b> (um trauma), tratada no Hospital.</li></ul>'
+        + '<h5>⛪ O Templo</h5><p>Em Campanha. A Irmã Bertha (Repentia fanática) ou a Irmã Bárbara (Irmã de Batalha serena) atendem, uma de cada vez a cada visita. A oferta é de <b>1 trono por ponto</b> de insanidade removido: ajuste quanto quer doar e peça a oração. Não atende durante o combate.</p>' });
+    } catch (e) {}
+  };
+}
+try { RT_NOVIDADES.unshift(['🌀 Insanidade e O Templo', 'Nova barra verde INSANIDADE embaixo da vida (0 a 100): +5 ao encarar cada demônio ou fuzileiro do Caos, +30 quando o Véu se rasga. Cada 10 pontos tiram 1 de Ferimentos máximos e a cada 25 vem uma ferida permanente. Em Campanha, ⛪ O TEMPLO: a Irmã Bertha ou a Irmã Bárbara rezam pela sua alma, 1 trono por ponto removido. A perícia Farra agora se chama Desprezo.']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -86985,6 +87257,51 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .rt-wza-cores{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:6px; font:700 10px Roboto, Arial, sans-serif; color:#d8c79a; }
 .rt-wza-cor{ width:20px; height:20px; border-radius:50%; border:2px solid rgba(255,255,255,.25); cursor:pointer; padding:0; }
 .rt-wza-cor.on{ border-color:#ffcf5a; box-shadow:0 0 6px rgba(255,200,80,.7); }
+
+/* ===== v16.9: vida mais viva, insanidade, O Templo ===== */
+#rtWFormula{ display:none !important; }
+#rtWFill{ background:linear-gradient(90deg,#c0101c,#ff2b2b 55%,#ff6a55) !important; box-shadow:0 0 10px rgba(255,40,40,.75), inset 0 1px 0 rgba(255,210,200,.55); }
+#rtWFill.low{ background:linear-gradient(90deg,#a00812,#ff1a1a) !important; }
+.rt-ins{ margin-top:10px; }
+.rt-ins-top{ display:flex; justify-content:space-between; align-items:baseline; font:800 11px Cinzel, Georgia, serif; letter-spacing:.1em; color:#7dffa8; margin-bottom:3px; text-shadow:0 0 6px rgba(60,255,140,.35); }
+.rt-ins-top b{ font:800 12px Roboto, Arial, sans-serif; color:#c8ffd9; }
+.rt-ins-bar{ position:relative; }
+.rt-ins-fill{ background:linear-gradient(90deg,#0f6b2c,#2bea6a 60%,#9dffb8) !important; box-shadow:0 0 10px rgba(40,240,110,.6); animation:none !important; }
+.rt-ins.alta .rt-ins-fill{ animation:rtInsPulsa 1.6s ease-in-out infinite !important; }
+@keyframes rtInsPulsa{ 50%{ filter:brightness(1.35) saturate(1.3); } }
+.rt-ins .rt-hint{ margin-top:3px; }
+.rt-ins-aviso{ position:fixed; left:50%; top:86px; transform:translate(-50%,-10px); z-index:10400; background:rgba(4,20,10,.94); border:1px solid #2bea6a; color:#c8ffd9; font:800 12px Roboto, Arial, sans-serif; letter-spacing:.08em; padding:9px 16px; border-radius:8px; box-shadow:0 0 18px rgba(40,240,110,.45); opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; }
+.rt-ins-aviso.on{ opacity:1; transform:translate(-50%,0); }
+.rt-templo-btn{ background:linear-gradient(#7a6420,#2e2408) !important; border-color:#ffe08a !important; color:#fff6d8 !important; box-shadow:0 0 8px rgba(255,220,120,.3); }
+.rt-tp{ border-color:#c9a24a; box-shadow:0 0 40px rgba(255,210,120,.22), 0 10px 40px rgba(0,0,0,.8); background:linear-gradient(#1a1508,#0d0a04); color:#f3e6c4; }
+.rt-tp .rt-fz-head{ background:linear-gradient(90deg,#5a4510,#2a2008 60%,#1a1508); border-bottom-color:#c9a24a; }
+.rt-tp .rt-fz-head > b{ color:#ffe9a6; text-shadow:0 0 10px rgba(255,220,120,.6); }
+.rt-tp-sub, .rt-tp-sub2{ font:italic 600 12px Georgia, serif; color:#e5d3a0; letter-spacing:.04em; }
+.rt-tp-sub2{ text-align:center; }
+.rt-tp .rt-fz-dir{ border-left-color:rgba(201,162,74,.5); }
+.rt-tp .rt-fz-tit{ color:#ffd77a; }
+.rt-tp-retrato img{ height:360px; object-position:center 12%; }
+.rt-tp-semimg{ height:240px; display:flex; align-items:center; justify-content:center; font-size:90px; }
+.rt-tp .rt-fz-fala{ border-color:rgba(255,224,138,.6); color:#fff1c8; background:rgba(14,10,2,.86); font-size:12px; }
+.rt-tp .rt-fz-fala.rt-tp-oracao{ border-color:#fff0b0; color:#fffbe8; box-shadow:0 0 16px rgba(255,230,140,.55); font-size:12.5px; }
+.rt-tp .rt-fz-fala.rt-tp-aviso{ border-color:#ffb43a; color:#ffe3b0; background:rgba(40,24,4,.88); }
+.rt-tp .rt-fz-fala.rt-tp-nova{ animation:rtHpFala .6s ease-out; }
+.rt-tp-ins{ background:rgba(0,0,0,.3); border:1px solid rgba(43,234,106,.35); border-radius:8px; padding:8px 10px; }
+.rt-tp-ins-top{ display:flex; justify-content:space-between; font:800 11px Roboto, Arial, sans-serif; letter-spacing:.1em; color:#7dffa8; margin-bottom:4px; }
+.rt-tp-ins .rt-bar{ height:16px; }
+.rt-tp-menos{ position:absolute; top:0; bottom:0; background:repeating-linear-gradient(45deg, rgba(255,240,180,.85) 0 5px, rgba(255,210,100,.55) 5px 10px); box-shadow:0 0 8px rgba(255,230,140,.7); }
+.rt-tp-doa{ display:flex; flex-direction:column; gap:8px; margin:6px 0 10px; }
+.rt-tp-doa input[type=range]{ width:100%; accent-color:#ffd77a; }
+.rt-tp-doa-num{ display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+.rt-tp-doa-num input{ width:80px; text-align:center; background:#140f05; color:#fff1c8; border:1px solid rgba(255,215,122,.5); border-radius:5px; padding:5px; font:700 13px Roboto, Arial, sans-serif; }
+.rt-tp-conta{ display:grid; grid-template-columns:1fr auto; gap:3px 10px; font:700 11px Roboto, Arial, sans-serif; letter-spacing:.06em; background:rgba(0,0,0,.3); border:1px solid rgba(201,162,74,.35); border-radius:6px; padding:7px 10px; }
+.rt-tp-conta b{ text-align:right; color:#ffe08a; }
+.rt-tp-orar{ width:100%; background:linear-gradient(#b8902a,#5a4410) !important; border-color:#ffe08a !important; color:#fffbe8 !important; font-weight:800 !important; letter-spacing:.08em; padding:11px !important; box-shadow:0 0 12px rgba(255,215,120,.35); }
+.rt-tp-orar[disabled]{ filter:grayscale(.8); opacity:.55; box-shadow:none; }
+.rt-tp-vazio{ margin:16px 0; padding:14px; text-align:center; font:700 13px Cinzel, Georgia, serif; letter-spacing:.06em; color:#ffe9a6; border:1px dashed rgba(255,215,122,.45); border-radius:8px; }
+.rt-tp-luz .rt-tp{ animation:rtTpLuz 1.4s ease-out; }
+@keyframes rtTpLuz{ 0%{ box-shadow:0 0 120px rgba(255,240,180,.95), 0 10px 40px rgba(0,0,0,.8); } 100%{ box-shadow:0 0 40px rgba(255,210,120,.22), 0 10px 40px rgba(0,0,0,.8); } }
+@media (max-width:820px){ .rt-tp-retrato img{ height:220px; } }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
