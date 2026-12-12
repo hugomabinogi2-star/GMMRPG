@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "17.3";
+const RT_VERSAO = "17.4";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "17.3";
+const RT_VERSAO_APP = "17.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -85548,6 +85548,586 @@ rtAv2Sprite = function (rc, pose) {
 };
 try { RT_NOVIDADES.unshift(['⚔️ Duas armas no boneco', 'Quem luta com duas armas agora mostra uma em cada mão: duas lâminas (uma erguida e a outra na mão de baixo), lâmina e pistola, duas pistolas, ou escudo no braço com a arma na outra mão.']); } catch (e) {}
 
+/* ===== v17.4: Capítulos novos (Templários Negros, Cicatrizes Brancas, Salamandras), Dreadnoughts,
+   Helbrute do Caos e os Talons do Imperador (Custodiano e Irmã do Silêncio) ===== */
+
+/* ---------- traços novos ---------- */
+Object.assign(RT_TRACOS, {
+  dreadnought: ['🤖', 'Dreadnought', 'Um sarcófago de guerra com um herói lá dentro: força de veículo, mas ocupa só 1 casa. Conta como chefe (barra de vida no topo, imune a Dominar e Frenesi) e não pode ser empurrado.'],
+  motos_assalto: ['🏍️', 'Motos de Assalto', '+2 PM no começo do turno e não provoca ataques de oportunidade.'],
+  forjados_fogo: ['🔥', 'Forjados no Fogo', 'Imune a Queimando e +20% de dano com armas de chama e de fusão (melta).'],
+  paria: ['🔇', 'Pária', 'Uma alma vazia: imune a qualquer poder psíquico e a qualquer efeito de estado negativo (atordoar, dominar, frenesi, sangrar, toxina, queimar, cegar, intimidar...).'],
+  guardiao_dourado: ['🦅', 'Guardião Dourado', 'Imune a Intimidado, Provocação, Dominar, Frenesi e Atordoado.'],
+});
+Object.assign(RT_IMUNE, {
+  dreadnought: ['dominated', 'frenzy', 'prone', 'intimidated', 'bleed', 'toxin'],
+  forjados_fogo: ['burn'],
+  guardiao_dourado: ['intimidated', 'taunt', 'growled', 'dominated', 'frenzy', 'stun'],
+});
+try { RT_TRACO_ALIAS.motos_assalto = ['propulsores']; } catch (e) {}
+{
+  const f = rtTrait;
+  rtTrait = function (tok, id) {
+    if (f.apply(this, arguments)) return true;
+    if (id === 'chefe' || id === 'enorme') { try { return f.call(this, tok, 'dreadnought'); } catch (e) {} }
+    return false;
+  };
+}
+// Forjados no Fogo: +20% com chama e fusão
+{
+  const f = rtEabStrikeMods;
+  rtEabStrikeMods = function (att, tgt, w, M) {
+    const r = f.apply(this, arguments);
+    try { if (w && rtTrait(att, 'forjados_fogo') && (w.fam === 'chama' || w.fam === 'melta' || /chama|melta|fus[ãa]o/i.test(w.nome || ''))) M.pct += 20; } catch (e) {}
+    return r;
+  };
+}
+
+/* ---------- Pária (Irmã do Silêncio): sem poder psíquico e sem efeito negativo ---------- */
+const RT_PARIA_NEG = new Set(['stun', 'dominated', 'frenzy', 'bleed', 'toxin', 'burn', 'blind', 'exposed', 'dismantled', 'intimidated', 'enfeeble', 'enfeebleMini',
+  'rupture', 'semFolego', 'apMinus', 'prone', 'taunt', 'growled', 'sworn', 'psyMinus', 'halfFel', 'dmPenalty', 'breachDM']);
+const RT_PARIA_AVISO = {};
+function rtPariaAvisa(tok, txt) {
+  try {
+    const k = tok.id, agora = Date.now();
+    if (RT_PARIA_AVISO[k] && agora - RT_PARIA_AVISO[k] < 1500) return;
+    RT_PARIA_AVISO[k] = agora;
+    setTimeout(() => postToDiscord('🔇 ' + rtNm(tok) + ' é uma Pária: ' + txt, null), 250);
+  } catch (e) {}
+}
+const rtEhParia = (tok) => { try { return !!(tok && rtTrait(tok, 'paria')); } catch (e) { return false; } };
+{
+  const f = rtPsyHit;
+  rtPsyHit = function (att, tgt, lo, hi, o) {
+    if (!rtEhParia(tgt)) return f.apply(this, arguments);
+    o = o || {};
+    rtPariaAvisa(tgt, (o.nome || 'o poder psíquico') + ' se desfaz no vazio da alma dela.');
+    try { rtOnAttacked(att, tgt, { arma: o.nome || 'Poder', tipo: 'psy', outcome: 'erro', rolls: [], crit: false, dano: 0 }); } catch (e) {}
+    return { arma: o.nome || 'Poder', tipo: 'psy', outcome: 'erro', rolls: [], crit: false, dano: 0, bruto: 0, faixa: [Math.round(lo || 0), Math.round(hi || 0)], paria: true };
+  };
+}
+{
+  const f = rtAddEffect;
+  rtAddEffect = function (token, eff) {
+    try {
+      if (eff && rtEhParia(token)) {
+        let neg = RT_PARIA_NEG.has(eff.t);
+        if (!neg && eff.st && typeof eff.st === 'object') neg = Object.values(eff.st).some((v) => typeof v === 'number' && v < 0);
+        if (!neg) {
+          const src = eff.by ? rtTokenById(eff.by) : rtActorNow();
+          if (src && src.id !== token.id && (rtSideOf(src) !== rtSideOf(token) || (typeof rtRival === 'function' && rtRival(src, token)))) neg = true;
+        }
+        if (neg) {
+          const inf = (typeof RT_FX_INFO !== 'undefined' && RT_FX_INFO[eff.t]) || null;
+          rtPariaAvisa(token, (inf ? inf[1] : (eff.nm || 'o efeito')) + ' não a afeta.');
+          return;
+        }
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- Dreadnought: nível de veículo, 1 casa ---------- */
+const RT_DREAD_CH = { WS: 50, BS: 48, STR: 70, TGH: 70, AGI: 22, INT: 35, PER: 42, WP: 60, FEL: 20 };
+const rtDread = (pt, emoji, armas, o) => Object.assign({ pt, emoji, papel: 'veiculo', tam1: true, size: 1, ch: RT_CH0(RT_DREAD_CH), fer: 50, arm: 66, defl: 6, esq: 0, apa: 20,
+  armas, tr: ['dreadnought', 'maquina', 'sem_medo'] }, o || {});
+const rtPunhoDread = (nome) => CW(nome || 'Punho de Dreadnought', 'cac', 18, 28, 45, { arma: 'martelo' });
+
+const AST = RT_AFAC.astartes;
+AST.uni.dread = rtDread('Dreadnought Redentor', '🤖', [rtPunhoDread(), CW('Canhão Gatling Pesado Onslaught', 'distancia', 10, 15, 25, { alc: 14, cad: 4, modos: ['unico', 'rajada'] })]);
+AST.vert.ultramarines.desc += ' Dreadnought: Redentor.';
+const rtCapAst = (pt, armas, o) => Object.assign({ pt, armas }, o || {});
+Object.assign(AST.vert, {
+  templarios: {
+    pt: 'Templários Negros', cor: '#1d1d1d', sim: 'cross', ch: { WS: 5, WP: 5 }, tr: ['sem_medo', 'odio_psiquico'],
+    ren: {
+      intercessor: { pt: 'Iniciado Templário', armas: ['bolter', 'espada_serra'] },
+      assalto: { pt: 'Cruzado de Assalto' },
+      devastador: { pt: 'Devastador Templário' },
+      bibliotecario: { pt: 'Capelão Templário', emoji: '💀', ch: RT_CH0({ WS: 52, BS: 42, STR: 52, TGH: 50, AGI: 40, INT: 42, PER: 42, WP: 62, FEL: 45 }),
+        armas: [CW('Crozius Arcanum', 'cac', 12, 18, 35, { arma: 'martelo' }), 'bolt_pistola'] },
+      capitao: rtCapAst('Marechal dos Templários Negros', [CW('Espada Negra', 'cac', 14, 22, 40, { maos: 2, arma: 'espada' }), 'bolt_pistola']),
+      tanque: { pt: 'Land Raider Cruzado' },
+      dread: { pt: 'Dreadnought Cruzado', armas: [rtPunhoDread('Punho Sísmico'), 'lanca_chamas'] },
+    },
+    desc: 'A cruzada eterna de Sigismundo: odeiam bruxas e psíquicos. +5 em HA e Vontade, Sem Medo e Ódio Psíquico (metade do dano de poderes psíquicos). Não têm Bibliotecários: no lugar vem o Capelão. Dreadnought: Cruzado.',
+  },
+  cicatrizes: {
+    pt: 'Cicatrizes Brancas', cor: '#d9d3c0', sim: 'star', ch: { AGI: 10 }, esq: 10, tr: ['sem_medo', 'motos_assalto'],
+    ren: {
+      intercessor: { pt: 'Batedor de Chogoris' },
+      assalto: { pt: 'Cavaleiro de Moto', emoji: '🏍️' },
+      devastador: { pt: 'Devastador das Cicatrizes' },
+      bibliotecario: { pt: 'Profeta da Tempestade', emoji: '⛈️' },
+      capitao: rtCapAst('Khan das Cicatrizes Brancas', [CW('Dao de Energia', 'cac', 13, 20, 40, { arma: 'espada' }), 'plasma_pistola']),
+      tanque: { pt: 'Land Raider de Chogoris' },
+      dread: { pt: 'Dreadnought de Chogoris', armas: [rtPunhoDread('Lâmina de Dreadnought'), CW('Canhão de Assalto', 'distancia', 9, 14, 25, { alc: 12, cad: 4, modos: ['unico', 'rajada'] })] },
+    },
+    desc: 'Os filhos de Jaghatai Khan: golpes rápidos e somem antes da resposta. +10 de Agilidade, +10% de esquiva, Sem Medo e Motos de Assalto (+2 PM e sem ataques de oportunidade). Dreadnought: de Chogoris.',
+  },
+  salamandras: {
+    pt: 'Salamandras', cor: '#1f7a33', sim: 'skull', ch: { TGH: 10 }, tr: ['sem_medo', 'forjados_fogo'],
+    ren: {
+      intercessor: { pt: 'Irmão de Batalha Salamandra' },
+      assalto: { pt: 'Fuzileiro de Assalto Salamandra' },
+      devastador: { pt: 'Devastador Salamandra' },
+      bibliotecario: { pt: 'Bibliotecário Salamandra', armas: ['espada_forca', 'lanca_chamas'] },
+      capitao: rtCapAst('Mestre da Forja das Salamandras', [CW('Martelo Trovejante', 'cac', 16, 25, 45, { arma: 'martelo' }), 'plasma_pistola']),
+      tanque: { pt: 'Land Raider Redentor', armas: [CW('Canhões Lança-Chamas Furacão', 'distancia', 14, 22, 20, { alc: 5, fam: 'chama', modos: ['chama'] }), 'bolter_pesado'] },
+      dread: { pt: 'Dreadnought da Forja', armas: [rtPunhoDread(), 'multimelta'] },
+    },
+    desc: 'Os filhos de Vulkan, ferreiros e protetores do povo. +10 de Resistência, Sem Medo e Forjados no Fogo (imunes a Queimando e +20% de dano com chamas e fusão). Dreadnought: da Forja.',
+  },
+});
+
+/* ---------- Caos: Helbrute (o Dreadnought corrompido) ---------- */
+RT_BFAC.caos.uni.helbrute = rtDread('Helbrute', '👹', [rtPunhoDread('Punho do Helbrute'), CW('Multimelta Profano', 'distancia', 16, 24, 55, { alc: 6, fam: 'melta' })],
+  { ch: RT_CH0(Object.assign({}, RT_DREAD_CH, { WS: 52, WP: 50 })), fer: 52, arm: 62, tr: ['dreadnought', 'maquina', 'sem_medo', 'furia_sangue'] });
+
+/* ---------- Talons do Imperador: Custodiano e Irmã do Silêncio ---------- */
+const rtAfacAntes = (obj, chave, novo, antesDe) => {   // põe a facção nova antes dos Civis na coluna do Imperium
+  const out = {}; let pos = false;
+  Object.keys(obj).forEach((k) => { if (k === antesDe && !pos) { out[chave] = novo; pos = true; } out[k] = obj[k]; });
+  if (!pos) out[chave] = novo;
+  Object.keys(obj).forEach((k) => delete obj[k]); Object.assign(obj, out);
+};
+rtAfacAntes(RT_AFAC, 'custodes', {
+  pt: 'Talons do Imperador', icon: '🦅', cor: '#c9a13a',
+  vert: { talons: { pt: 'Talons do Imperador', cor: '#d4af37', sim: 'star', tr: [],
+    desc: 'A guarda pessoal do Imperador: os Custodianos, guerreiros dourados criados um a um, e as Irmãs do Silêncio, párias sem alma que caçam psíquicos.' } },
+  uni: {
+    custodio: { pt: 'Custodiano', emoji: '🦅', papel: 'chefe', ch: RT_CH0({ WS: 72, BS: 62, STR: 66, TGH: 66, AGI: 58, INT: 52, PER: 58, WP: 72, FEL: 55 }),
+      fer: 60, arm: 72, defl: 7, esq: 22, apa: 60,
+      armas: [CW('Lança Guardiã', 'cac', 18, 28, 55, { maos: 2, arma: 'espada' }), CW('Bólter da Lança Guardiã', 'distancia', 10, 16, 30, { alc: 12, cad: 2, modos: ['unico', 'rajada'] })],
+      tr: ['sem_medo', 'guardiao_dourado'] },
+    irma_silencio: { pt: 'Irmã do Silêncio', emoji: '🔇', papel: 'elite', ch: RT_CH0({ WS: 56, BS: 50, STR: 40, TGH: 42, AGI: 52, INT: 40, PER: 52, WP: 65, FEL: 20 }),
+      fer: 55, arm: 58, defl: 4, esq: 25, apa: 40, pa: 1,
+      armas: [CW('Lâmina Executora', 'cac', 14, 21, 40, { maos: 2, arma: 'espada' }), 'bolter'],
+      tr: ['sem_medo', 'paria'] },
+  },
+}, 'civis');
+
+/* ---------- especificação: nomes do capítulo e o tamanho do Dreadnought ---------- */
+{
+  const f = rtBestSpec;
+  rtBestSpec = function (fac, v, u, nivel, papel) {
+    const FA = typeof RT_AFAC !== 'undefined' ? RT_AFAC[fac] : null;
+    const R = FA && !RT_BFAC[fac] && FA.vert && FA.vert[v] && FA.vert[v].ren && FA.vert[v].ren[u];
+    let sp;
+    if (R && FA.uni[u]) { const U0 = FA.uni[u]; FA.uni[u] = Object.assign({}, U0, R); try { sp = f.apply(this, arguments); } finally { FA.uni[u] = U0; } }
+    else sp = f.apply(this, arguments);
+    try {
+      const F = RT_BFAC[fac] || FA; const U = F && F.uni && F.uni[u];
+      if (sp && U && U.tam1) {
+        sp.size = 1; sp.pm = 5;
+        sp.tr = Array.from(new Set((sp.tr || []).filter((x) => x !== 'veiculo').concat(['dreadnought'])));
+      }
+      if (sp && U && U.pa) sp.pa = (sp.pa || 3) + U.pa;
+    } catch (e) {}
+    return sp;
+  };
+}
+// TROPAS: o nome da unidade na lista segue o capítulo
+{
+  const f = rtBestRender;
+  rtBestRender = function () {
+    const r = f.apply(this, arguments);
+    try {
+      const FA = typeof RT_AFAC !== 'undefined' ? RT_AFAC[RT_BUI.f] : null;
+      const V = FA && FA.vert && FA.vert[RT_BUI.v]; const ren = V && V.ren;
+      if (ren) document.querySelectorAll('#rtBestiario [data-bu]').forEach((b) => {
+        const R = ren[b.dataset.bu]; const U = FA.uni[b.dataset.bu]; if (!R || !R.pt || !U) return;
+        const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n;
+        while ((n = w.nextNode())) if (n.nodeValue.indexOf(U.pt) >= 0 && n.nodeValue.indexOf(R.pt) < 0) n.nodeValue = n.nodeValue.replace(U.pt, R.pt);
+      });
+      document.querySelectorAll('#rtBestiario [data-bu]').forEach((b) => {
+        const F = rtBestFacs()[RT_BUI.f]; const U = F && F.uni[b.dataset.bu]; const s = b.querySelector('small');
+        if (U && U.tam1 && s) s.textContent = s.textContent.replace('4×4', '1 casa');
+      });
+      const Fc = rtBestFacs()[RT_BUI.f]; const Uc = Fc && Fc.uni[RT_BUI.u];
+      if (Uc && Uc.tam1) {
+        const m = document.getElementById('rtBestiario'); const w = m && document.createTreeWalker(m, NodeFilter.SHOW_TEXT); let n;
+        while (w && (n = w.nextNode())) {
+          if (n.nodeValue.indexOf(RT_PAPEL.veiculo.desc) >= 0) n.nodeValue = n.nodeValue.replace(RT_PAPEL.veiculo.desc, 'Dreadnought: nível de veículo (mais ferimentos e +1 PA), mas ocupa só 1 casa. Conta como chefe (barra de vida no topo, imune a Dominar e Frenesi) e não pode ser empurrado.');
+          else if (n.nodeValue.indexOf('ocupa 4×4') >= 0) n.nodeValue = n.nodeValue.replace(' · ocupa 4×4', '');
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* ---------- IA, paletas e prompts ---------- */
+try {
+  Object.assign(RT_AI_PERFIL, {
+    templarios: { cac: 1.4, cobertura: .8, fraco: 1 }, cicatrizes: { cac: 1.2, cobertura: .9, fraco: 1.2 }, salamandras: { cac: 1, cobertura: 1.1, fraco: 1 },
+    custodes: { cac: 1.4, cobertura: .8, fraco: 1.1 }, talons: { cac: 1.4, cobertura: .8, fraco: 1.1 },
+  });
+} catch (e) {}
+try {
+  Object.assign(RT_PX_PAL, {
+    'astartes:templarios': { a: '#1d1d1d', b: '#e8e0d0', c: '#0c0c0c', luz: '#ff3a2a' },
+    'astartes:cicatrizes': { a: '#e6e1d0', b: '#b3261e', c: '#3a342a', luz: '#ff4a3a' },
+    'astartes:salamandras': { a: '#1f7a33', b: '#d8b04a', c: '#14321a', luz: '#ff7a2a' },
+    'custodes:talons': { a: '#d4af37', b: '#8a1f1f', c: '#5a4410', luz: '#ffe27a' },
+  });
+} catch (e) {}
+try {
+  Object.assign(RT_PROMPT_UNI, {
+    'astartes:dread': 'an Ultramarines Redemptor Dreadnought: huge blue walking war machine with gold trim, a giant power fist and a gatling cannon arm',
+    'caos:helbrute': 'a Chaos Helbrute: corrupted dreadnought of black and brass with spikes, chains, mutated flesh and a huge power fist',
+    'custodes:custodio': 'an Adeptus Custodes guardian in ornate gold power armor with a tall crested helmet, red cape and a guardian spear',
+    'custodes:irma_silencio': 'a Sister of Silence in gold armor with a red hood, face covered, holding a huge executioner greatblade',
+  });
+} catch (e) {}
+
+/* ---------- wiki e novidades ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const BZ = cats.find((c) => c.id === 'bestiario') || cats[0];
+      if (!BZ || (BZ.itens || []).some((x) => x.id === 'astartes-v174')) return;
+      const html = '<p><b>Capítulos dos Adeptus Astartes</b> (vertentes na janela ⚔️ TROPAS):</p><ul>'
+        + '<li><b>Ultramarines:</b> Sem Medo. Dreadnought Redentor.</li>'
+        + '<li><b>Templários Negros:</b> +5 HA e Vontade, Sem Medo e 🚫 Ódio Psíquico. O Bibliotecário vira <b>Capelão Templário</b> (Crozius). Marechal com Espada Negra. Dreadnought Cruzado.</li>'
+        + '<li><b>Cicatrizes Brancas:</b> +10 Agilidade, +10% esquiva e 🏍️ Motos de Assalto (+2 PM, sem ataques de oportunidade). Profeta da Tempestade, Khan com Dao de Energia. Dreadnought de Chogoris.</li>'
+        + '<li><b>Salamandras:</b> +10 Resistência e 🔥 Forjados no Fogo (imunes a Queimando, +20% de dano com chamas e fusão). Mestre da Forja com martelo, Land Raider Redentor com lança-chamas. Dreadnought da Forja.</li></ul>'
+        + '<p><b>🤖 Dreadnought:</b> tem o nível de um veículo (ferimentos, PA extra, XP de veículo e entra no lugar do veículo no gerador de encontros), mas ocupa <b>só 1 casa</b>. Conta como chefe e não pode ser empurrado. O Caos tem o <b>Helbrute</b>, o Dreadnought corrompido, com Fúria de Sangue.</p>'
+        + '<p><b>🦅 Talons do Imperador</b> (Imperium):</p><ul>'
+        + '<li><b>Custodiano</b> (chefe): a unidade mais forte do jogo. Lança Guardiã de duas mãos com bólter embutido e 🦅 Guardião Dourado (imune a Intimidado, Provocação, Dominar, Frenesi e Atordoado).</li>'
+        + '<li><b>Irmã do Silêncio</b> (elite reforçada, +1 PA): um pouco mais fraca que um chefe. 🔇 <b>Pária</b>: imune a qualquer poder psíquico (o poder se desfaz e não causa dano) e a qualquer efeito de estado negativo vindo dos inimigos.</li></ul>';
+      (BZ.itens = BZ.itens || []).push({ id: 'astartes-v174', titulo: '🛡️ Capítulos, Dreadnoughts e Talons', sub: 'Templários Negros, Cicatrizes Brancas, Salamandras, Custodiano, Irmã do Silêncio', html,
+        busca: rtWikiNorm('astartes templarios negros cicatrizes brancas salamandras dreadnought helbrute custodiano custodes irma do silencio paria talons ' + html.replace(/<[^>]+>/g, ' ')) });
+    } catch (e) {}
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['🛡️ Novos capítulos Astartes', 'Templários Negros, Cicatrizes Brancas e Salamandras entram como vertentes dos Adeptus Astartes, cada um com traços e nomes próprios.'],
+    ['🤖 Dreadnoughts', 'Cada capítulo ganhou um Dreadnought: nível de veículo, mas ocupa só 1 casa. O Caos ganhou o Helbrute.'],
+    ['🦅 Talons do Imperador', 'Facção nova do Imperium: o Custodiano (chefe, a unidade mais forte do jogo) e a Irmã do Silêncio, uma Pária imune a poderes psíquicos e a efeitos de estado.']
+  );
+} catch (e) {}
+
+/* ===== v17.4: rede de visão do TIME B (inimigos) + botão do mestre para ver essa visão em vermelho ===== */
+// Mesma regra do TIME A: quem está no campo de visão de alguém da rede (e o vê de volta) entra nela,
+// em corrente. Todos da rede sabem o que qualquer um deles vê. Facções rivais não dividem a visão.
+const rtTimeBVivos = () => {
+  try {
+    return rtAllTokens().filter((t) => t && !isBlockKind(t.kind) && !t.pvp && boardActionSide(t) === 'inimigo' && !rtIsDown(t)
+      && !(typeof rtTrait === 'function' && rtTrait(t, 'civil')));
+  } catch (e) { return []; }
+};
+const rtTimeBLiga = (a, b) => {
+  try { return !(typeof rtRival === 'function' && rtRival(a, b)) && rtAiVe(a, b) && rtAiVe(b, a); } catch (e) { return false; }
+};
+let RT_REDEB = null;
+// redes do TIME B: Map id -> lista de peças da rede (guardado enquanto ninguém se mexe)
+function rtRedesTimeB() {
+  const vivos = rtTimeBVivos();
+  const sig = vivos.map((t) => t.id + '@' + t.anchorR + ',' + t.anchorC + ':' + (t.facing || '')).sort().join('|');
+  const agora = Date.now();
+  if (RT_REDEB && RT_REDEB.sig === sig && agora - RT_REDEB.t < 1500) return RT_REDEB.m;
+  const pai = {}; vivos.forEach((t) => { pai[t.id] = t.id; });
+  const acha = (x) => { while (pai[x] !== x) { pai[x] = pai[pai[x]]; x = pai[x]; } return x; };
+  for (let i = 0; i < vivos.length; i++) for (let j = i + 1; j < vivos.length; j++) {
+    const a = vivos[i], b = vivos[j];
+    if (acha(a.id) === acha(b.id)) continue;
+    if (rtTimeBLiga(a, b)) pai[acha(a.id)] = acha(b.id);
+  }
+  const grupos = {}; vivos.forEach((t) => { (grupos[acha(t.id)] = grupos[acha(t.id)] || []).push(t); });
+  const m = new Map(); Object.values(grupos).forEach((g) => g.forEach((t) => m.set(t.id, g)));
+  RT_REDEB = { sig, t: agora, m };
+  return m;
+}
+const rtRedeTimeB = (tok) => { try { return (tok && rtRedesTimeB().get(tok.id)) || (tok ? [tok] : []); } catch (e) { return tok ? [tok] : []; } };
+
+// acorda (alerta) pela rede inteira, não só pelo vizinho
+{
+  const f = rtAiMotivo;
+  rtAiMotivo = function (tok) {
+    const m = f.apply(this, arguments);
+    if (m) return m;
+    try {
+      if (!tok || boardActionSide(tok) !== 'inimigo') return null;
+      const rede = rtRedeTimeB(tok).filter((a) => a.id !== tok.id);
+      if (!rede.length) return null;
+      const foes = rtFoesOf(tok).filter((x) => !rtIsDown(x));
+      for (const a of rede) { const viu = foes.find((x) => rtAiVe(a, x)); if (viu) return { visto: viu, por: a }; }
+      const al = rede.find((a) => a.bst && rtAiAlerta(a));
+      if (al && foes[0]) return { visto: foes[0], por: al };
+    } catch (e) {}
+    return null;
+  };
+}
+/* ---------- casas que o TIME B enxerga (mesma regra de alcance e linha de visão dos inimigos) ---------- */
+let RT_VISB_CACHE = null;
+// a mesma conta do rtAiVe (alcance + linha de visão), mas para uma casa
+function rtVeCasa(t, fp, R, r, c) {
+  if (rtDistRect(fp, rtCellRect(r, c)) > R) return false;
+  const pr = Math.max(fp.r0, Math.min(fp.r1, r)), pc = Math.max(fp.c0, Math.min(fp.c1, c));
+  const cells = computeLineCells(pr, pc, r, c);
+  for (let i = 1; i < cells.length - 1; i++) { const o = rtTokenPool()[rtBoardKeyOf(cells[i][0], cells[i][1])]; if (o && isBlockKind(o.kind) && o.kind !== 'barreira_meia') return false; }
+  if (typeof rtLinhaBloqueada === 'function' && rtLinhaBloqueada(pr, pc, r, c)) return false;
+  return true;
+}
+function rtTimeBCasas() {
+  const vivos = rtTimeBVivos();
+  const sig = vivos.map((t) => t.id + '@' + t.anchorR + ',' + t.anchorC + ':' + (t.facing || '')).sort().join('|') + '#' + BOARD_ROWS + 'x' + BOARD_COLS;
+  if (RT_VISB_CACHE && RT_VISB_CACHE.sig === sig && Date.now() - RT_VISB_CACHE.t < 4000) return RT_VISB_CACHE.s;
+  const s = new Set();
+  vivos.forEach((t) => {
+    const R = rtAiVisao(t), [sr, sc] = tokenFootprintSize(t), fp = { r0: t.anchorR, c0: t.anchorC, r1: t.anchorR + sr - 1, c1: t.anchorC + sc - 1 };
+    for (let r = t.anchorR - R; r <= t.anchorR + sr - 1 + R; r++) {
+      if (r < 0 || r >= BOARD_ROWS) continue;
+      for (let c = t.anchorC - R; c <= t.anchorC + sc - 1 + R; c++) {
+        if (c < 0 || c >= BOARD_COLS) continue;
+        const k = liveBoardKey(r, c); if (s.has(k)) continue;
+        if (r >= t.anchorR && r < t.anchorR + sr && c >= t.anchorC && c < t.anchorC + sc) { s.add(k); continue; }
+        try { if (rtVeCasa(t, fp, R, r, c)) s.add(k); } catch (e) {}
+      }
+    }
+  });
+  RT_VISB_CACHE = { sig, t: Date.now(), s };
+  return s;
+}
+
+/* ---------- botão do mestre e contorno vermelho ---------- */
+let RT_VISB = false;
+try { RT_VISB = localStorage.getItem('rt_visb') === '1'; } catch (e) {}
+function rtVisBDesenha() {
+  const g = document.getElementById('liveBoardGrid');
+  let svg = document.getElementById('rtCampoVisB');
+  if (!g || !RT_VISB || currentRole !== 'mestre') { if (svg) svg.remove(); return; }
+  let s = null;
+  try {
+    const salva = liveBoardState;
+    liveBoardState = Object.assign({}, salva, { rows: BOARD_ROWS, cols: BOARD_COLS, tokens: boardTokens });
+    try { s = rtTimeBCasas(); } finally { liveBoardState = salva; }
+  } catch (e) { s = null; }
+  if (!s || !s.size) { if (svg) svg.remove(); return; }
+  const c0 = g.querySelector('.board-cell'); if (!c0) return;
+  const cw = c0.offsetWidth, ch = c0.offsetHeight; if (!cw) return;
+  const sig = RT_VISB_CACHE.sig + '@' + cw + 'x' + ch + '@' + c0.offsetLeft + ',' + c0.offsetTop;
+  if (svg && svg.__sig === sig && svg.parentElement === g) return;
+  if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'rtCampoVisB'; svg.setAttribute('class', 'rt-campo-vis rt-campo-visb'); }
+  if (svg.parentElement !== g) g.appendChild(svg);
+  svg.__sig = sig;
+  const W = g.scrollWidth, H = g.scrollHeight;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  const pos = {};
+  g.querySelectorAll('.board-cell').forEach((ce) => { pos[liveBoardKey(+ce.dataset.r, +ce.dataset.c)] = [ce.offsetLeft, ce.offsetTop]; });
+  let d = '', f = '';
+  s.forEach((k) => {
+    const [r, c] = k.split('_').map(Number);
+    const p = pos[k]; if (!p) return;
+    const x = p[0], y = p[1];
+    f += 'M' + x + ' ' + y + 'h' + cw + 'v' + ch + 'h' + (-cw) + 'z';
+    if (!s.has(liveBoardKey(r - 1, c))) d += 'M' + x + ' ' + y + 'h' + cw;
+    if (!s.has(liveBoardKey(r + 1, c))) d += 'M' + x + ' ' + (y + ch) + 'h' + cw;
+    if (!s.has(liveBoardKey(r, c - 1))) d += 'M' + x + ' ' + y + 'v' + ch;
+    if (!s.has(liveBoardKey(r, c + 1))) d += 'M' + (x + cw) + ' ' + y + 'v' + ch;
+  });
+  svg.innerHTML = '<path class="area" d="' + f + '"/><path class="borda-sombra" d="' + d + '"/><path class="borda" d="' + d + '"/>';
+}
+function rtVisBBotao() {
+  try {
+    const b = document.getElementById('rtVisBBtn');
+    if (currentRole !== 'mestre') { if (b) b.remove(); return; }
+    if (b) { b.classList.toggle('on', RT_VISB); b.setAttribute('aria-pressed', RT_VISB ? 'true' : 'false'); return; }
+    const ref = document.getElementById('boardDarkModeLabel') || document.getElementById('rtPausaBtn'); if (!ref) return;
+    const nb = document.createElement('button');
+    nb.type = 'button'; nb.id = 'rtVisBBtn'; nb.className = 'board-mode-toggle ar-ap-tip rt-visb-btn' + (RT_VISB ? ' on' : '');
+    nb.setAttribute('aria-pressed', RT_VISB ? 'true' : 'false');
+    nb.innerHTML = '<span class="board-mode-toggle-name">👁️</span><div class="cs-tooltip">VISÃO DO TIME B</div>';
+    nb.addEventListener('click', () => {
+      RT_VISB = !RT_VISB;
+      try { localStorage.setItem('rt_visb', RT_VISB ? '1' : '0'); } catch (e) {}
+      rtVisBBotao(); rtVisBDesenha();
+    });
+    ref.insertAdjacentElement('afterend', nb);
+  } catch (e) {}
+}
+rtTique(() => { try { rtVisBBotao(); rtVisBDesenha(); } catch (e) {} }, 500);
+
+try { RT_MM_DESC.rtVisBBtn = 'Mostra em vermelho tudo o que o TIME B (inimigos) enxerga com a rede de visão compartilhada.'; } catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (it.id === 'interface' && typeof it.html === 'string' && it.html.indexOf('TIME B também') < 0) {
+          it.html += '<p><b>👁️ Rede de visão do TIME B:</b> os inimigos seguem a mesma regra do TIME A. Quem está no campo de visão de outro inimigo (e o vê de volta) entra na rede dele, e a rede se espalha em corrente. Se qualquer um da rede avista um jogador ou aliado, todos da rede acordam e entram no combate. Facções rivais não dividem a visão. O mestre liga o botão <b style="color:#ff4d4d">👁️ VISÃO DO TIME B</b> na barra do tabuleiro para ver, com contorno vermelho, tudo o que o TIME B enxerga (alcance de 8 casas + bônus de Percepção e linha de visão livre).</p>';
+        }
+      }));
+    } catch (e) {}
+  };
+}
+try { RT_NOVIDADES.unshift(['👁️ Visão compartilhada do TIME B', 'Os inimigos agora também têm rede de visão, com as mesmas regras do TIME A: se um inimigo da rede avista alguém, todos da rede acordam. O mestre tem o botão vermelho 👁️ VISÃO DO TIME B na barra do tabuleiro para ver o que eles enxergam.']); } catch (e) {}
+
+/* ===== v17.4: BARREIRA 50% — não bloqueia a visão nem o movimento: atravessar cada casa dela custa 2 de movimento ===== */
+const rtEhMeia = (o) => !!(o && o.kind === 'barreira_meia');
+// 0 = bloqueado · 1 = livre · 2 = só de passagem (alguma casa é barreira 50%: custa 2 e não dá para parar)
+function rtMeiaPasso(n, r, c, rows, cols, pool, key, selfId, ignoraVivos) {
+  if (r < 0 || c < 0 || r + n > rows || c + n > cols) return 0;
+  let meia = false;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const o = pool[key(r + i, c + j)];
+    if (!o || o.id === selfId) continue;
+    if (rtEhMeia(o)) { meia = true; continue; }
+    if (isBlockKind(o.kind)) return 0;
+    if (!ignoraVivos) return 0;
+    if (!rtIsDown(o)) return 0;
+  }
+  return meia ? 2 : 1;
+}
+// Dijkstra com fila por baldes (custos 1 e 2)
+function rtMeiaDijkstra(r0, c0, limit, dirs, passo) {
+  const best = new Map(), k0 = r0 + '_' + c0;
+  const n0 = { r: r0, c: c0, d: 0, prev: null, st: 1 };
+  best.set(k0, n0);
+  const baldes = [[n0]];
+  for (let d = 0; d < baldes.length; d++) {
+    const b = baldes[d]; if (!b) continue;
+    for (let q = 0; q < b.length; q++) {
+      const a = b[q]; if (best.get(a.r + '_' + a.c) !== a || a.d >= limit) continue;
+      for (const [dr, dc] of dirs) {
+        const r = a.r + dr, c = a.c + dc, st = passo(r, c); if (!st) continue;
+        const nd = a.d + (st === 2 ? 2 : 1);
+        if (nd > limit || (st === 2 && nd >= limit)) continue;   // parar em cima da barreira não pode: precisa sobrar movimento para sair
+        const k = r + '_' + c, old = best.get(k);
+        if (old && old.d <= nd) continue;
+        const nn = { r, c, d: nd, prev: a, st };
+        best.set(k, nn); (baldes[nd] = baldes[nd] || []).push(nn);
+      }
+    }
+  }
+  return best;
+}
+const RT_DIR4 = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+const RT_DIR8 = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+const rtMeiaTem = (pool) => { try { return Object.values(pool || {}).some(rtEhMeia); } catch (e) { return false; } };
+
+/* ---------- alcance do tabuleiro (jogador e mestre): 4 direções ---------- */
+function rtMeiaAlcance4(r0, c0, limit, pool, rows, cols, key) {
+  const best = rtMeiaDijkstra(r0, c0, limit, RT_DIR4, (r, c) => {
+    if (r < 0 || c < 0 || r >= rows || c >= cols) return 0;
+    const o = pool[key(r, c)];
+    if (o && rtEhMeia(o)) return 2;
+    if (o && isBlockKind(o.kind)) return 0;
+    return 1;
+  });
+  const out = new Map();
+  best.forEach((n, k) => { if (n.d > 0) out.set(key(n.r, n.c), n.d); });
+  return out;
+}
+{
+  const f = computeLiveBoardReachable;
+  computeLiveBoardReachable = function (r, c, limit) {
+    try {
+      const pool = liveBoardState.tokens || {}, t = pool[liveBoardKey(r, c)];
+      if (rtMeiaTem(pool) && !(typeof RT_FP_OFF !== 'undefined' && !RT_FP_OFF && rtFpGrande(t, r, c)))
+        return rtMeiaAlcance4(r, c, limit, pool, liveBoardState.rows || 8, liveBoardState.cols || 8, liveBoardKey);
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = computeBoardReachable;
+  computeBoardReachable = function (r, c, limit) {
+    try {
+      const t = boardTokens[boardKey(r, c)];
+      if (rtMeiaTem(boardTokens) && !(typeof RT_FP_OFF !== 'undefined' && !RT_FP_OFF && rtFpGrande(t, r, c)))
+        return rtMeiaAlcance4(r, c, limit, boardTokens, BOARD_ROWS, BOARD_COLS, boardKey);
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+/* ---------- peças grandes (v15.1): a barreira 50% também dá passagem ---------- */
+{
+  const f = rtFpAlcance;
+  rtFpAlcance = function (tok, r0, c0, limit, pool, rows, cols, key) {
+    if (!rtMeiaTem(pool)) return f.apply(this, arguments);
+    const n = +tok.size || 1;
+    const best = rtMeiaDijkstra(r0, c0, limit, RT_DIR4, (r, c) => rtMeiaPasso(n, r, c, rows, cols, pool, key, tok.id, true));
+    const dist = new Map(), prev = new Map(), k0 = key(r0, c0);
+    best.forEach((nd) => {
+      const k = key(nd.r, nd.c);
+      if (nd.prev) prev.set(k, key(nd.prev.r, nd.prev.c));
+      if (nd.d > 0 && nd.st !== 2) dist.set(k, nd.d);
+    });
+    return { dist, prev, k0 };
+  };
+}
+
+/* ---------- IA e seta do movimento: 8 direções ---------- */
+{
+  const f = rtAiAlcance;
+  rtAiAlcance = function (tok, pm) {
+    try {
+      const pool = rtTokenPool();
+      if (!rtMeiaTem(pool)) return f.apply(this, arguments);
+      const p0 = rtPosOf(tok), D = rtBoardDims(), n = tok.size || 1;
+      const best = rtMeiaDijkstra(p0.r, p0.c, pm, RT_DIR8, (r, c) => rtMeiaPasso(n, r, c, D.rows, D.cols, pool, rtBoardKeyOf, tok.id, false));
+      return [...best.values()].filter((x) => x.st !== 2);
+    } catch (e) { return f.apply(this, arguments); }
+  };
+}
+const rtMeiaNoFp = (t, r, c) => {
+  try {
+    const n = t.size || 1, pool = rtTokenPool();
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (rtEhMeia(pool[rtBoardKeyOf(r + i, c + j)])) return true;
+  } catch (e) {}
+  return false;
+};
+// andar da IA: a casa da barreira é pulada (a peça não para em cima dela), mas custa 2
+rtAiAndar = async function (tok, caminho, id) {
+  for (let i = 1; i < caminho.length; i++) {
+    if (!rtAiDaVez(id) || RT_AI_RODANDO !== id) return false;
+    const t = rtTokenById(id);
+    if (!t || rtIsDown(t)) return false;
+    const de = rtPosOf(t);
+    let para = caminho[i], custo = 1;
+    while (rtMeiaNoFp(t, para.r, para.c) && i + 1 < caminho.length) { custo += 2;   // 2 por casa de barreira + 1 pela casa onde para
+      i++; para = caminho[i]; }
+    if (rtMeiaNoFp(t, para.r, para.c) || !rtAiLivre(t, para.r, para.c)) return true;
+    rtMoveToken(t, para.r, para.c);
+    const r = rtTurnRt();
+    r.mp = Math.max(0, (r.mp || 0) - custo);
+    try { rtOpportunityAttacks(rtTokenById(id) || t, de, para); } catch (err) { console.error(err); }
+    await rtAiEspera(270);
+  }
+  return true;
+};
+
+/* ---------- textos ---------- */
+try {
+  RT_NOVIDADES.unshift(['🧱 Barreira 50%', 'A barreira 50% não bloqueia mais a visão nem o movimento: dá para enxergar e andar através dela, mas cada casa dela custa 2 de movimento para atravessar (não dá para parar em cima). Continua dando 50% de chance de parar tiros.']);
+} catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (typeof it.html === 'string' && /barreira 50%/i.test(it.html) && it.html.indexOf('custa 2 de movimento') < 0)
+          it.html += '<p><b>🧱 Barreira 50%:</b> não bloqueia a visão nem o movimento. Para atravessar, cada casa dela custa 2 de movimento (e não dá para parar em cima dela). A visão que passa por ela também perde 1 casa de alcance. Continua com 50% de chance de parar tiros.</p>';
+      }));
+    } catch (e) {}
+  };
+}
+rtTique(() => {
+  try {
+    document.querySelectorAll('.tray-coin.token-barreira_meia').forEach((el) => {
+      if (el.title && el.title.indexOf('custa 2') < 0) el.title = el.title.replace('não bloqueia a visão', 'não bloqueia a visão nem o movimento; atravessar custa 2 casas por casa de barreira');
+    });
+  } catch (e) {}
+}, 1500);
+
 rtInit();
 recalc();
 })();
@@ -87372,6 +87952,12 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .rt-tp-luz .rt-tp{ animation:rtTpLuz 1.4s ease-out; }
 @keyframes rtTpLuz{ 0%{ box-shadow:0 0 120px rgba(255,240,180,.95), 0 10px 40px rgba(0,0,0,.8); } 100%{ box-shadow:0 0 40px rgba(255,210,120,.22), 0 10px 40px rgba(0,0,0,.8); } }
 @media (max-width:820px){ .rt-tp-retrato img{ height:220px; } }
+/* v17.4: visão do TIME B */
+.rt-campo-visb .area{ fill:rgba(255,60,60,.08); }
+.rt-campo-visb .borda{ stroke:#ff3b3b; filter:drop-shadow(0 0 4px rgba(255,59,59,.9)); }
+.rt-visb-btn .board-mode-toggle-name{ filter:hue-rotate(-40deg) saturate(2); }
+.rt-visb-btn{ border-color:#8a1f1f !important; }
+.rt-visb-btn.on{ background:#a3161a !important; border-color:#ff4d4d !important; box-shadow:0 0 10px rgba(255,60,60,.8); color:#fff; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
