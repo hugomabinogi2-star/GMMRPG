@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "17.9";
+const RT_VERSAO = "18.0";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "17.9";
+const RT_VERSAO_APP = "18.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -87072,6 +87072,67 @@ Object.keys(RT_F179B).forEach((v) => rtF3b(v, RT_F179B[v]));
 
 try { RT_NOVIDADES.unshift(['💬 Falas novas', 'Os capítulos novos falam como eles mesmos (Templários, Cicatrizes Brancas e Salamandras), os Dreadnoughts como Anciãos, o Helbrute e o Motor Penitente gritam de dor, o Custodiano fala pouco e a Irmã do Silêncio só faz sinais. As lendas têm falas próprias e duelos entre si (Celestine × Fulgrim, Fabius × Fulgrim, Angron × Fulgrim...), e todas as facções ganharam falas contra elas.']); } catch (e) {}
 
+/* ===== v18.0: TROPAS — aba própria 👑 Lendas dentro de ESPECIAIS ===== */
+const RT_NEM_TODOS = RT_NEM_ORDEM.slice();
+const RT_LENDAS_ORDEM = ['fulgrim_demonio', 'angron', 'mortarion', 'trazyn', 'celestine', 'fulgrim', 'fabius'].filter((u) => RT_NEM[u]);
+let RT_NEM_MODO = 'esp';
+function rtNemModo(m) {
+  RT_NEM_MODO = m === 'lendas' ? 'lendas' : 'esp';
+  const lista = RT_NEM_MODO === 'lendas' ? RT_LENDAS_ORDEM : RT_NEM_TODOS.filter((u) => !RT_LENDAS[u]);
+  RT_NEM_ORDEM.length = 0; lista.forEach((u) => RT_NEM_ORDEM.push(u));
+}
+rtNemModo('esp');
+// a wiki continua listando todos
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function () {
+    const antes = RT_NEM_ORDEM.slice();
+    RT_NEM_ORDEM.length = 0; RT_NEM_TODOS.forEach((u) => RT_NEM_ORDEM.push(u));
+    try { return f.apply(this, arguments); } finally { RT_NEM_ORDEM.length = 0; antes.forEach((u) => RT_NEM_ORDEM.push(u)); }
+  };
+}
+{
+  const f = rtNemCorpoHtml;
+  rtNemCorpoHtml = function () {
+    let h = f.apply(this, arguments);
+    if (RT_NEM_MODO === 'lendas') h = h.replace(/<div class="rt-esp-topo"><span>[\s\S]*?<\/span>/, '<div class="rt-esp-topo"><span><b>👑 Lendas do 41º milênio.</b> Os chefes finais (Fulgrim Demônio, Angron, Mortarion, Trazyn e Celestine) são muito mais fortes que um chefe, têm +1 PA e dão 8× o XP. Fulgrim, o Fênix e Fabius Bile são chefes com regras especiais (4× o XP). Entram já posicionados e usam o turno automático.</span>');
+    else h = h.replace(/Inimigos únicos, mais fortes que um chefe\.[^<]*?(?=Entram)/, 'Seis inimigos únicos, um pouco mais fortes que um chefe. ');
+    return h;
+  };
+}
+// botão na coluna, logo abaixo de ☠️ Especiais
+{
+  const f = rtBestRender;
+  rtBestRender = function () {
+    const r = f.apply(this, arguments);
+    try {
+      const m = document.getElementById('rtBestiario'); if (!m) return r;
+      const esp = m.querySelector('[data-bnem]'); if (!esp || m.querySelector('[data-blendas]')) return r;
+      const bt = document.createElement('button');
+      bt.type = 'button'; bt.className = esp.className.replace(/\bon\b/g, '').trim() + ' rt-best-tab-lendas'; bt.dataset.blendas = '1';
+      bt.textContent = '👑 Lendas';
+      esp.insertAdjacentElement('afterend', bt);
+      const naAba = RT_BUI.aba === 'nem';
+      esp.classList.toggle('on', naAba && RT_NEM_MODO !== 'lendas');
+      bt.classList.toggle('on', naAba && RT_NEM_MODO === 'lendas');
+      const card = m.querySelector('.rt-best-nem'); if (card) card.classList.toggle('rt-best-lendas', RT_NEM_MODO === 'lendas');
+    } catch (e) { console.error('aba lendas', e); }
+    return r;
+  };
+}
+window.addEventListener('click', (e) => {
+  const m = document.getElementById('rtBestiario');
+  if (!m || !m.contains(e.target)) return;
+  if (e.target.closest('[data-blendas]')) {
+    e.stopPropagation();
+    rtNemModo('lendas');
+    RT_BUI.aba = 'nem'; RT_BUI.edit = null; RT_BUI.varId = null; RT_BUI.msg = '';
+    rtBestRender(); return;
+  }
+  if (e.target.closest('[data-bnem]') && RT_NEM_MODO !== 'esp') rtNemModo('esp');
+}, true);
+try { RT_NOVIDADES.unshift(['👑 Aba das Lendas', 'Na janela ⚔️ TROPAS, em ESPECIAIS, as lendas (Fulgrim, Angron, Mortarion, Trazyn, Celestine e Fabius Bile) ganharam uma aba própria, 👑 Lendas. A aba ☠️ Especiais ficou só com os seis inimigos especiais.']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -88906,6 +88967,9 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .rt-nem-final{ border-color:#ffd34d !important; box-shadow:0 0 14px rgba(255,200,60,.45), inset 0 0 18px rgba(255,200,60,.12); }
 .rt-nem-final .rt-esp-info > b{ color:#ffd34d; }
 .rt-nem-final .rt-esp-info > b::before{ content:"👑 "; }
+/* v18.0: aba das lendas */
+.rt-best-tab-lendas{ --fc:#ffd34d; }
+.rt-best-tab-lendas.on{ box-shadow:0 0 10px rgba(255,200,60,.55); border-color:#ffd34d !important; color:#ffe9a8; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
