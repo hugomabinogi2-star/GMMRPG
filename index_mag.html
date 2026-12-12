@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "17.2";
+const RT_VERSAO = "17.3";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "17.2";
+const RT_VERSAO_APP = "17.3";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -85491,6 +85491,62 @@ rtTique(() => {
   };
 }
 try { RT_NOVIDADES.unshift(['🌀 Insanidade e O Templo', 'Nova barra verde INSANIDADE embaixo da vida (0 a 100): +5 ao encarar cada demônio ou fuzileiro do Caos, +30 quando o Véu se rasga. Cada 10 pontos tiram 1 de Ferimentos máximos e a cada 25 vem uma ferida permanente. Em Campanha, ⛪ O TEMPLO: a Irmã Bertha ou a Irmã Bárbara rezam pela sua alma, 1 trono por ponto removido. A perícia Farra agora se chama Desprezo.']); } catch (e) {}
+
+/* ===== v17.3: duas armas no boneco (uma em cada mão) ===== */
+const RT_AV2_MAOS = {"m_neutra": [[368, 592], [659, 580]], "m_fuzil": [[481, 446], [712, 479]], "m_escudo": [[479, 441], [768, 360]], "m_duas": [[421, 341]], "m_golpe": [[367, 108], [713, 480]], "f_neutra": [[369, 594], [659, 583]], "f_fuzil": [[480, 445], [713, 480]], "f_escudo": [[478, 445], [817, 284]], "f_duas": [[454, 361]], "f_golpe": [[350, 117], [713, 480]]};
+// mão que segura a arma em cada pose (índice em RT_AV2_MAOS) e a outra mão livre
+const RT_AV2_MAO_ARMA = { escudo: 1, golpe: 0, fuzil: 1, duas: 0 };
+const RT_AV2_MAO_LIVRE = { escudo: 0, golpe: 1 };
+// o que pôr em cada mão: arma principal (define a pose) e a segunda arma
+function rtAv2Plano(rc, g) {
+  const tem = (w) => w && w.id && RT_AV2_POSE[w.id] && RT_AV2_IM.has('w:' + w.id + '_' + g + '_' + RT_AV2_POSE[w.id]);
+  const L = ((rc && rc.armas) || []).filter(tem);
+  if (!L.length) return null;
+  L.sort((a, b) => (b.mao === 'dir') - (a.mao === 'dir'));
+  const pose = (w) => RT_AV2_POSE[w.id];
+  const duas = L.find((w) => pose(w) === 'fuzil' || pose(w) === 'duas');
+  if (duas) return { arma: duas.id, pose: pose(duas) };
+  const esc = L.find((w) => RT_AV2_ESCUDOS.has(w.id)), outras = L.filter((w) => !RT_AV2_ESCUDOS.has(w.id));
+  if (esc && outras.length) return { arma: esc.id, pose: 'escudo', arma2: outras[0].id };   // escudo no braço da frente, a arma na outra mão
+  if (esc) return { arma: esc.id, pose: 'escudo' };
+  if (outras.length === 1) return { arma: outras[0].id, pose: pose(outras[0]) };
+  // duas armas de uma mão: se houver uma de corpo a corpo, ela vai erguida (pose de golpe) e a outra na mão de baixo
+  const cac = outras.find((w) => pose(w) === 'golpe');
+  if (cac) { const o = outras.find((w) => w !== cac); return { arma: cac.id, pose: 'golpe', arma2: o.id }; }
+  return { arma: outras[0].id, pose: 'escudo', arma2: outras[1].id };   // duas pistolas
+}
+// desenha a segunda arma na mão livre: pega a arte da arma (na pose dela) e leva a empunhadura até a outra mão
+function rtAv2SegundaArma(cv, g, pose, id) {
+  const A = RT_AV2, pW = RT_AV2_POSE[id], k = 'w:' + id + '_' + g + '_' + pW;
+  const im = RT_AV2_IM.get(k); if (!im || !A.off[k]) return;
+  const de = (RT_AV2_MAOS[g + '_' + pW] || [])[RT_AV2_MAO_ARMA[pW]];
+  const para = (RT_AV2_MAOS[g + '_' + pose] || [])[RT_AV2_MAO_LIVRE[pose]];
+  if (!de || !para) return;
+  const q = 4, T = A.T;
+  const fx = de[0] / q, fy = de[1] / q + T, tx = para[0] / q, ty = para[1] / q + T;
+  // lâmina erguida (pose de golpe) fica mais em pé na outra mão; pistola continua apontando para a frente
+  const rot = pW === 'golpe' ? -25 : 0;
+  const cx = cv.getContext('2d');
+  cx.save(); cx.translate(tx, ty); cx.rotate(rot * Math.PI / 180); cx.translate(-fx, -fy);
+  cx.drawImage(im, A.off[k][0], A.off[k][1]);
+  cx.restore();
+}
+rtAv2Sprite = function (rc, pose) {
+  const av = rc.av; const g = (RT_AV.corpo[av.corpo] || ['m'])[0].startsWith('f') ? 'f' : 'm';
+  const sem = pose === 'idleSem' || pose === 'atkSem';
+  const P = sem ? null : rtAv2Plano(rc, g);
+  const p = P ? P.pose : 'neutra';
+  const roupa = rtAv2Roupa(rc, av, false);
+  const aug = ((rc && rc.aug) || []).map((x) => (x && x.id) || x);
+  const ck = JSON.stringify([av, g, p, P && P.arma, P && P.arma2, roupa, aug]);
+  if (RT_AV2_CACHE.has(ck)) return RT_AV2_CACHE.get(ck);
+  const cv = rtAv2Tela(av, { g, pose: p, arma: P && P.arma, roupa, aug });
+  if (P && P.arma2) { try { rtAv2SegundaArma(cv, g, p, P.arma2); } catch (e) { console.error('segunda arma', e); } }
+  const url = rtAv2Quadrado(cv).toDataURL('image/png');
+  if (RT_AV2_CACHE.size > 300) RT_AV2_CACHE.clear();
+  RT_AV2_CACHE.set(ck, url); return url;
+};
+try { RT_NOVIDADES.unshift(['⚔️ Duas armas no boneco', 'Quem luta com duas armas agora mostra uma em cada mão: duas lâminas (uma erguida e a outra na mão de baixo), lâmina e pistola, duas pistolas, ou escudo no braço com a arma na outra mão.']); } catch (e) {}
 
 rtInit();
 recalc();
