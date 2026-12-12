@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "17.5";
+const RT_VERSAO = "17.7";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "17.5";
+const RT_VERSAO_APP = "17.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72577,7 +72577,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "b025766fa1", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "7ed2533429"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "b995b65718", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "7ed2533429"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -86134,6 +86134,248 @@ rtTique(() => {
   } catch (e) {}
 }, 1500);
 
+/* ===== v17.6: LENDAS — chefes finais (Fulgrim Demônio, Trazyn, Angron) e Fulgrim Primarca e Fabius Bile ===== */
+Object.assign(RT_TRACOS, {
+  chefe_final: ['👑', 'Chefe Final', 'Uma lenda do 41º milênio: muito mais forte que um chefe, +1 PA e 8× o XP ao cair.'],
+  ascensao_demoniaca: ['🐍', 'Ascensão Demoníaca', 'Ao zerar a Vida, o corpo se desfaz e ele renasce ao lado como Fulgrim, Príncipe Demônio de Slaanesh (chefe final), do mesmo nível.'],
+  arquivo_trazyn: ['🏛️', 'Arquivo de Solemnace', 'Duas ações por vez: no começo de cada vez dele em combate, tira do arquivo uma unidade de QUALQUER facção (tropa ou elite) que luta do lado dele; depois anda e ataca. No máximo 6 vivas ao mesmo tempo.'],
+  criador_carne: ['🧪', 'Criador de Carne', 'Duas ações por vez: no começo de cada vez dele em combate, convoca um Fuzileiro Traidor de Slaanesh. Uma vez por combate tem 20% de chance de, no lugar, trazer Fulgrim na forma de Primarca. No máximo 6 convocados vivos.'],
+});
+Object.assign(RT_IMUNE, { chefe_final: ['dominated', 'frenzy', 'stun', 'intimidated', 'taunt', 'growled'] });
+
+const rtNecV = Object.keys(RT_BFAC.necrons.vert)[0];
+const RT_LENDAS = {
+  fulgrim_demonio: { f: 'caos', v: 'slaanesh', final: 1, def: {
+    pt: 'Fulgrim, Príncipe Demônio', emoji: '🐍', papel: 'chefe', size: 2, pa: 1,
+    ch: RT_CH0({ WS: 85, BS: 55, STR: 75, TGH: 72, AGI: 72, INT: 62, PER: 62, WP: 82, FEL: 85 }), fer: 105, arm: 58, defl: 7, esq: 25, apa: 60,
+    armas: [CW('Lâminas da Fênix', 'cac', 26, 40, 55, { arma: 'espada', fam: 'energizada' }), CW('Garras da Serpente', 'cac', 18, 28, 40), CW('Olhar do Êxtase', 'distancia', 14, 22, 40, { alc: 10, fam: 'exotica' })],
+    tr: ['enorme', 'demoniaco', 'dor', 'sem_medo', 'chefe_final'], eab: ['aura_terror'],
+    ds: 'CHEFE FINAL. O Primarca dos Filhos do Imperador, agora um Príncipe Demônio de Slaanesh: corpo de serpente com quatro braços (2×2), lâminas que dançam rápido demais para acompanhar, alimenta-se da dor e desnorteia quem chega perto.' } },
+  fulgrim: { f: 'caos', v: 'slaanesh', def: {
+    pt: 'Fulgrim, o Fênix', emoji: '🗡️', papel: 'chefe',
+    ch: RT_CH0({ WS: 78, BS: 55, STR: 62, TGH: 60, AGI: 65, INT: 60, PER: 60, WP: 70, FEL: 80 }), fer: 46, arm: 62, defl: 5, esq: 20, apa: 55,
+    armas: [CW('Lâmina de Fogo', 'cac', 18, 28, 45, { arma: 'espada', fam: 'energizada' }), CW('Pistola de Plasma Ornamentada', 'distancia', 14, 22, 40, { alc: 8 })],
+    tr: ['sem_medo', 'ascensao_demoniaca'],
+    ds: 'Um chefe: Fulgrim ainda na forma de Primarca, o duelista perfeito. Mas cuidado: ao zerar a Vida ele não morre — renasce ao lado como Fulgrim, Príncipe Demônio (chefe final).' } },
+  trazyn: { f: 'necrons', v: rtNecV, final: 1, def: {
+    pt: 'Trazyn, o Infinito', emoji: '🏛️', papel: 'chefe', pa: 1,
+    ch: RT_CH0({ WS: 68, BS: 66, STR: 66, TGH: 70, AGI: 40, INT: 85, PER: 65, WP: 80, FEL: 60 }), fer: 85, arm: 72, defl: 7, esq: 10, apa: 45,
+    armas: [CW('Obliterador Empático', 'cac', 22, 34, 50, { arma: 'martelo', fam: 'energizada' }), CW('Raio do Arquivo', 'distancia', 14, 22, 45, { alc: 14, fam: 'exotica' })],
+    tr: ['sem_medo', 'arquivo_trazyn', 'chefe_final'],
+    ds: 'CHEFE FINAL. O Senhor Supremo colecionador de Solemnace. A cada vez dele tira do arquivo uma unidade de qualquer facção (Imperium, Caos ou xenos) para lutar ao seu lado, e esmaga com o Obliterador Empático.' } },
+  angron: { f: 'caos', v: 'khorne', final: 1, def: {
+    pt: 'Angron, o Anjo Vermelho', emoji: '🪓', papel: 'chefe', size: 2, pa: 1,
+    ch: RT_CH0({ WS: 92, BS: 30, STR: 88, TGH: 78, AGI: 58, INT: 30, PER: 55, WP: 85, FEL: 40 }), fer: 120, arm: 52, defl: 7, esq: 10, apa: 50,
+    armas: [CW('Lâminas-Machado Paixão e Fúria', 'cac', 30, 46, 55, { maos: 2, arma: 'espada', fam: 'energizada' }), CW('Garras do Anjo Vermelho', 'cac', 20, 30, 40)],
+    tr: ['enorme', 'demoniaco', 'voador', 'sem_medo', 'chefe_final'], eab: ['aura_terror'],
+    ds: 'CHEFE FINAL. O Primarca dos Devoradores de Mundos, Príncipe Demônio de Khorne (2×2) com asas: o golpe mais forte do jogo, sangra os alvos, fica mais forte a cada um que cai perto e resiste a poderes psíquicos.' } },
+  fabius: { f: 'caos', v: 'slaanesh', def: {
+    pt: 'Fabius Bile', emoji: '🧪', papel: 'chefe',
+    ch: RT_CH0({ WS: 58, BS: 55, STR: 55, TGH: 58, AGI: 42, INT: 80, PER: 55, WP: 65, FEL: 40 }), fer: 40, arm: 58, defl: 4, esq: 5, apa: 35,
+    armas: [CW('Haste do Tormento', 'cac', 13, 20, 30, { arma: 'martelo' }), CW('Agulheiro Xyclos', 'distancia', 9, 14, 30, { alc: 10 })],
+    tr: ['toxico', 'sem_medo', 'criador_carne'],
+    ds: 'Um chefe comum, mas perigoso: o Primogenitor. A cada vez dele convoca um Fuzileiro Traidor de Slaanesh, e uma vez por combate pode trazer Fulgrim na forma de Primarca. Seus tiros envenenam.' } },
+};
+Object.keys(RT_LENDAS).forEach((u) => {
+  RT_NEM[u] = RT_LENDAS[u];
+  const F = RT_BFAC[RT_LENDAS[u].f];
+  if (F && F.uni) Object.defineProperty(F.uni, u, { value: RT_LENDAS[u].def, enumerable: false, configurable: true, writable: true });
+});
+RT_NEM_ORDEM.push('fulgrim_demonio', 'angron', 'trazyn', 'fulgrim', 'fabius');
+const rtEhFinal = (t) => !!(t && t.bst && RT_LENDAS[t.bst.u] && RT_LENDAS[t.bst.u].final && RT_LENDAS[t.bst.u].f === t.bst.f);
+{
+  const f = rtBestSpec;
+  rtBestSpec = function (fac, v, u) {
+    const sp = f.apply(this, arguments);
+    try {
+      if (sp && RT_LENDAS[u] && RT_LENDAS[u].f === fac) {
+        if (fac === 'necrons') sp.tr = (sp.tr || []).filter((x) => x !== 'protocolo_ressurreicao');
+        if (RT_LENDAS[u].final) sp.tr = Array.from(new Set((sp.tr || []).concat(['chefe_final'])));
+      }
+    } catch (e) {}
+    return sp;
+  };
+}
+{
+  const f = rtXpPapelMult;
+  rtXpPapelMult = function (t) { if (rtEhFinal(t)) return 8; return f.apply(this, arguments); };
+}
+// retrato do card: usa também os retratos novos
+{
+  const f = rtNemImg;
+  rtNemImg = function (u) {
+    const r = f.apply(this, arguments); if (r) return r;
+    try { const N = RT_NEM[u]; const b = RT_BEST_PNG[N.f + '_' + u]; return b ? 'data:image/webp;base64,' + b : ''; } catch (e) { return ''; }
+  };
+}
+{
+  const f = rtNemCorpoHtml;
+  rtNemCorpoHtml = function () {
+    return f.apply(this, arguments).replace('Seis inimigos únicos, um pouco mais fortes que um chefe.', 'Inimigos únicos, mais fortes que um chefe. Os 👑 CHEFES FINAIS (Fulgrim Demônio, Angron e Trazyn) são muito mais fortes e dão 8× o XP.');
+  };
+}
+{
+  const f = rtNemCard;
+  rtNemCard = function (u) {
+    let h = f.apply(this, arguments);
+    if (RT_LENDAS[u] && RT_LENDAS[u].final) h = h.replace('class="rt-esp-card rt-nem-card"', 'class="rt-esp-card rt-nem-card rt-nem-final"').replace('⭐ ', '👑 ').replace(/(\d+) XP<\/span>/, (m, n) => (2 * +n) + ' XP</span>');
+    return h;
+  };
+}
+
+/* ---------- convocações: Trazyn (qualquer facção) e Fabius Bile (Slaanesh / Fulgrim) ---------- */
+const rtLendaInvocador = (t) => !!(t && t.bst && (rtTrait(t, 'arquivo_trazyn') || rtTrait(t, 'criador_carne')));
+function rtTrazynSorteia() {
+  const FS = rtBestFacs();
+  const facs = Object.keys(FS).filter((f) => f !== 'civis' && FS[f] && FS[f].uni && FS[f].vert);
+  for (let i = 0; i < 20; i++) {
+    const f = rtSorteia(facs), F = FS[f];
+    const v = rtSorteia(Object.keys(F.vert));
+    const so = (F.vert[v] && F.vert[v].so) || null;
+    const us = Object.keys(F.uni).filter((u) => u !== 'spawnwarp' && ['tropa', 'elite'].includes(F.uni[u].papel) && !((F.uni[u].size || 1) > 1) && (!so || so.includes(u)));
+    if (us.length) return { f, v, u: rtSorteia(us) };
+  }
+  return { f: 'necrons', v: rtNecV, u: 'guerreiro' };
+}
+async function rtLendaInvoca(id) {
+  const tok = rtTokenById(id);
+  if (!tok || rtIsDown(tok) || !rtAiDaVez(id)) return;
+  const r = rtTurnRt(); r.nemInv = r.nemInv || {};
+  const k = rtCdKey(id, 'li'), vez = (turnState.round || 1) + '_' + (turnState.turnIndex || 0);
+  if (r.nemInv[k] === vez) return;
+  r.nemInv[k] = vez;
+  if (!(rtAiAlerta(tok) || rtAiMotivo(tok))) return;
+  try { rtAiMarcaAlerta(tok); } catch (e) {}
+  const trazyn = rtTrait(tok, 'arquivo_trazyn');
+  const ic = trazyn ? '🏛️' : '🧪';
+  if (rtNemVivosDe(tok) >= RT_NEM_INV_MAX) { postToDiscord(`${ic} ${rtNm(tok)} tenta convocar mais, mas já tem ${RT_NEM_INV_MAX} servos de pé.`, null); return; }
+  const N = Math.max(1, parseInt(rtcOrDefault(tok).nivel, 10) || 1);
+  let esc, fulgrim = false;
+  if (trazyn) esc = rtTrazynSorteia();
+  else {
+    const jaTem = rtAllTokens().some((t) => t && t.bst && t.bst.u === 'fulgrim' && !rtIsDown(t));
+    if (!tok.rtFabFulgrim && !jaTem && Math.random() < 0.2) { fulgrim = true; esc = { f: 'caos', v: 'slaanesh', u: 'fulgrim' }; }
+    else esc = { f: 'caos', v: 'slaanesh', u: 'traidor' };
+  }
+  const sp = rtBestSpec(esc.f, esc.v, esc.u, N, null);
+  if (!sp) return;
+  const cel = rtSpawnCelulaTam(tok, sp.size || 1);
+  if (!cel) { postToDiscord(`${ic} ${rtNm(tok)} não tem espaço livre perto para convocar.`, null); return; }
+  const iguais = rtAllTokens().filter((t) => t.bst && t.bst.f === esc.f && t.bst.u === esc.u).length;
+  const nt = rtBestToken(sp, fulgrim ? 0 : iguais + 1);
+  nt.rtInvPor = tok.id;
+  if (currentRole === 'mestre') nt.portrait = rtBestPortrait(nt);
+  rtSpawnToken(nt, cel.r, cel.c);
+  try { for (let a = 0; a < (sp.size || 1); a++) for (let b = 0; b < (sp.size || 1); b++) renderBoardCell(cel.r + a, cel.c + b); } catch (e) {}
+  rtBestAddToOrder(nt);
+  try { rtAiMarcaAlerta(nt); } catch (e) {}
+  if (fulgrim) rtSyncToken(tok, { rtFabFulgrim: 1 });
+  pushTurnState();
+  try { await rtPlayAndBroadcast(tok, nt, { rt: 1, kind: 'buff', icon: ic, vfx: 'tele_escuro', txt: fulgrim ? 'FULGRIM!' : trazyn ? 'ARQUIVO' : 'CARNE', spawn: 1, deidade: '' }); } catch (e) {}
+  RT_POST_LIVRE = true;
+  try {
+    const FS = rtBestFacs();
+    postToDiscord(trazyn
+      ? `🏛️ ${rtNm(tok)} abre o Arquivo de Solemnace e liberta ${String(nt.name).toUpperCase()} (${(FS[esc.f] || {}).pt || esc.f}, nível ${N}) para lutar por ele!`
+      : fulgrim
+        ? `🧪🐍 ${rtNm(tok)} desperta sua obra-prima: FULGRIM, O FÊNIX, na forma de Primarca, entra no combate (nível ${N})!`
+        : `🧪 ${rtNm(tok)} solta das cubas um ${String(nt.name).toUpperCase()} (nível ${N})!`, null);
+  } finally { RT_POST_LIVRE = false; }
+  try { renderTurnBars(); } catch (e) {}
+  await rtAiEspera(600);
+}
+{
+  const f = rtAiTurno;
+  rtAiTurno = function (id) {
+    const tok = rtTokenById(id), self = this, args = arguments;
+    if (!tok || !rtLendaInvocador(tok) || rtIsDown(tok)) return f.apply(this, arguments);
+    return (async () => {
+      const antes = RT_AI_RODANDO; RT_AI_RODANDO = id;
+      try { await rtLendaInvoca(id); } catch (e) { console.error('invocação lenda', e); }
+      if (RT_AI_RODANDO === id) RT_AI_RODANDO = antes;
+      if (!rtAiDaVez(id)) return;
+      return f.apply(self, args);
+    })();
+  };
+}
+
+// o que sai do arquivo de Trazyn luta como parte da facção dele (não é rival dos Necrons)
+{
+  const f = rtFacDe;
+  rtFacDe = function (tok) {
+    try {
+      if (tok && tok.rtInvPor) { const d = rtTokenById(tok.rtInvPor); if (d && d.id !== tok.id && d.bst && rtTrait(d, 'arquivo_trazyn')) return f.call(this, d); }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- Ascensão: Fulgrim Primarca vira Fulgrim Demônio ---------- */
+const RT_ASC_FEITO = new Set();
+async function rtFulgrimAscende(t) {
+  RT_ASC_FEITO.add(t.id);
+  rtSyncToken(t, { rtAscendeu: 1 });
+  const N = Math.max(1, parseInt(rtcOrDefault(t).nivel, 10) || 1);
+  const sp = rtBestSpec('caos', 'slaanesh', 'fulgrim_demonio', N, null); if (!sp) return;
+  const cel = rtSpawnCelulaTam(t, 2) || rtSpawnCelulaTam(t, 1);
+  if (!cel) { postToDiscord(`🐍 A alma de ${rtNm(t)} tenta ascender, mas não há espaço no tabuleiro!`, null); return; }
+  const nt = rtBestToken(sp, 0);
+  nt.rtInvPor = t.id;
+  nt.portrait = rtBestPortrait(nt);
+  rtSpawnToken(nt, cel.r, cel.c);
+  try { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) renderBoardCell(cel.r + a, cel.c + b); } catch (e) {}
+  rtBestAddToOrder(nt);
+  try { rtAiMarcaAlerta(nt); } catch (e) {}
+  pushTurnState();
+  try { await rtPlayAndBroadcast(t, nt, { rt: 1, kind: 'buff', icon: '🐍', vfx: 'tele_escuro', txt: 'ASCENSÃO', spawn: 1, deidade: 'slaanesh' }); } catch (e) {}
+  RT_POST_LIVRE = true;
+  try { postToDiscord(`🐍 O corpo de FULGRIM se desfaz em luz profana... e ele RENASCE como FULGRIM, PRÍNCIPE DEMÔNIO DE SLAANESH (nível ${N})! 👑 CHEFE FINAL`, null); } finally { RT_POST_LIVRE = false; }
+  try { renderTurnBars(); } catch (e) {}
+}
+rtTique(() => {
+  try {
+    if (currentRole !== 'mestre') return;
+    rtAllTokens().forEach((t) => {
+      if (!t || !t.bst || t.bst.u !== 'fulgrim' || t.bst.f !== 'caos' || t.rtAscendeu || RT_ASC_FEITO.has(t.id)) return;
+      if (!rtIsDown(t)) return;
+      rtFulgrimAscende(t).catch((e) => console.error('ascensão', e));
+    });
+  } catch (e) {}
+}, 900);
+
+/* ---------- prompts, wiki e novidades ---------- */
+try {
+  Object.assign(RT_PROMPT_UNI, {
+    'caos:fulgrim_demonio': 'Fulgrim as a Daemon Prince of Slaanesh: huge serpent body with purple and green scales instead of legs, four arms with ornate swords, long white hair, pale beautiful face, purple and gold armour',
+    'caos:fulgrim': 'Fulgrim, Primarch of the Emperor\'s Children: giant noble warrior in ornate purple and gold power armour, long white hair, pale perfect face, a golden fire blade',
+    'necrons:trazyn': 'Trazyn the Infinite, Necron Overlord: silver-gold metal skeleton with a long green cape, ornate headdress, holding a glowing staff (empathic obliterator)',
+    'caos:angron': 'Angron as a Daemon Prince of Khorne: huge red-skinned winged daemon with brass armour, horns, nails in the skull, two giant chain axes',
+    'caos:fabius': 'Fabius Bile: gaunt pale old man with long white hair in purple armour, a mechanical surgical spider-harness (chirurgeon) on his back, a needle pistol and a staff',
+  });
+} catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats, add) {
+    f.apply(this, arguments);
+    try {
+      const BZ = cats.find((c) => c.id === 'bestiario'); if (!BZ || (BZ.itens || []).some((x) => x.id === 'lendas-v176')) return;
+      const html = '<p>Estão na aba <b>☠️ Especiais</b> da janela ⚔️ TROPAS, junto dos outros inimigos especiais.</p><ul>'
+        + '<li><b>👑 Chefes finais</b> (muito mais fortes que um chefe, +1 PA, 8× o XP, imunes a Dominar, Frenesi, Atordoado, Intimidado e Provocação):<ul>'
+        + '<li><b>🐍 Fulgrim, Príncipe Demônio</b> (Slaanesh, 2×2): lâminas rapidíssimas, alimenta-se da dor, desnorteia e espalha terror.</li>'
+        + '<li><b>🪓 Angron, o Anjo Vermelho</b> (Khorne, 2×2, voa): o golpe mais forte do jogo, sangra, fica mais forte a cada um que cai perto e resiste a poderes psíquicos.</li>'
+        + '<li><b>🏛️ Trazyn, o Infinito</b> (Necrons): a cada vez dele, primeiro tira do arquivo uma unidade (tropa ou elite) de <b>qualquer facção</b>, que luta do lado dele; depois anda e ataca.</li></ul></li>'
+        + '<li><b>🗡️ Fulgrim, o Fênix</b> (chefe): ao zerar a Vida não morre — <b>renasce ao lado como Fulgrim, Príncipe Demônio</b>, do mesmo nível, já em alerta.</li>'
+        + '<li><b>🧪 Fabius Bile</b> (chefe comum): a cada vez dele convoca um Fuzileiro Traidor de Slaanesh; <b>uma vez por combate</b> tem 20% de chance de trazer, no lugar, Fulgrim na forma de Primarca. Seus tiros envenenam.</li></ul>'
+        + '<p>Trazyn e Fabius têm no máximo 6 convocados vivos ao mesmo tempo, e os convocados entram no mesmo time de quem os chamou.</p>';
+      add(BZ, 'lendas-v176', '👑 Lendas: chefes finais', 'Fulgrim, Angron, Trazyn e Fabius Bile', html, 'chefe final lendas fulgrim demonio primarca angron trazyn infinito fabius bile slaanesh khorne necron ascensao arquivo');
+    } catch (e) { console.error('wiki lendas', e); }
+  };
+}
+try {
+  RT_NOVIDADES.unshift(['👑 Lendas: chefes finais', 'Na aba ☠️ Especiais: Fulgrim Príncipe Demônio, Angron e Trazyn, o Infinito (chefes finais, 8× o XP), Fulgrim, o Fênix (chefe que renasce como Príncipe Demônio ao cair) e Fabius Bile (convoca Fuzileiros de Slaanesh e, uma vez por combate, pode trazer Fulgrim).']);
+} catch (e) {}
+try { RT_NOVIDADES.unshift(['🖼️ Arte das lendas', 'Fulgrim (Demônio e Primarca), Angron, Trazyn e Fabius Bile ganharam miniatura e retrato próprios.']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -87964,6 +88206,10 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .rt-visb-btn .board-mode-toggle-name{ filter:hue-rotate(-40deg) saturate(2); }
 .rt-visb-btn{ border-color:#8a1f1f !important; }
 .rt-visb-btn.on{ background:#a3161a !important; border-color:#ff4d4d !important; box-shadow:0 0 10px rgba(255,60,60,.8); color:#fff; }
+/* v17.6: chefes finais */
+.rt-nem-final{ border-color:#ffd34d !important; box-shadow:0 0 14px rgba(255,200,60,.45), inset 0 0 18px rgba(255,200,60,.12); }
+.rt-nem-final .rt-esp-info > b{ color:#ffd34d; }
+.rt-nem-final .rt-esp-info > b::before{ content:"👑 "; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
