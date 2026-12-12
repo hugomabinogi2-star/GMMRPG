@@ -36903,8 +36903,8 @@ icon: c.icon,
 vfx: c.id,
 label: c.pt,
 dd: rtDanoDados(resultados),
-cr: tgt.anchorR,
-cc: tgt.anchorC,
+cr: ((typeof rtPontoImpacto === "function" && rtPontoImpacto(att, tgt)) || { r: tgt.anchorR }).r,
+cc: ((typeof rtPontoImpacto === "function" && rtPontoImpacto(att, tgt)) || { c: tgt.anchorC }).c,
 multi: multi.length ? multi : [ {
 r: tgt.anchorR,
 c: tgt.anchorC,
@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "18.5";
+const RT_VERSAO = "18.6";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "18.5";
+const RT_VERSAO_APP = "18.6";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -80047,7 +80047,7 @@ function rtVeiGolpe(att, alvo, d, mult) {
     rtSetCooldown(entry.id, 'eab_' + id);
     if (currentRole === 'mestre') rtAllTokens().forEach((t) => { if (t.anchorR != null) renderBoardCell(t.anchorR, t.anchorC); }); else renderLiveBoardMini();
     const acertos = multi.filter((g) => g.alvo);
-    const pt = rtPosOf(tgt) || { r: tgt.anchorR, c: tgt.anchorC };
+    const pt = (typeof rtPontoImpacto === 'function' && rtPontoImpacto(att, tgt)) || rtPosOf(tgt) || { r: tgt.anchorR, c: tgt.anchorC };
     const fxVal = { rt: 1, kind: 'multi', icon: d.icon, vfx: d.vfx, label: d.pt, cr: pt.r, cc: pt.c, nAre: d.tipo === 'chuva' ? d.n : 1,
       dd: rtDanoDados(acertos.map((g) => g.res)),
       multi: acertos.map((g) => ({ r: g.alvo.anchorR, c: g.alvo.anchorC, out: g.res.outcome === 'acerto' ? 'acerto' : 'erro', txt: g.res.outcome === 'acerto' ? '-' + g.res.dano : (g.res.outcome === 'esquivou' ? 'ESQUIVOU' : 'X') })), deidade: '' };
@@ -87770,6 +87770,44 @@ try {
     ['🔗 Dois webhooks', 'O LOG e o VOX podem ir para canais diferentes do Discord: a janela de webhooks tem um campo para cada um (o VOX vazio continua usando o canal do LOG).'],
     ['🖼️ Arte dos Inquisidores', 'Aurek Valdrecht, Severine Ashgrave e Cassius Morn ganharam miniatura e retrato próprios.']
   );
+} catch (e) {}
+
+/* ===== v18.6: explosões e ataques em área a partir do ponto de impacto ===== */
+// Antes, contra peças grandes (2×2, 4×4) a área contava a partir da peça INTEIRA: um tanque + raio 1 virava
+// uma área de 6×6 e pegava quem estava longe do ponto em que a explosão caiu (e a animação saía no canto da peça).
+// Agora a área conta a partir da casa da peça mais próxima de quem atacou (o ponto de impacto).
+function rtPontoImpacto(att, tgt) {
+  try {
+    if (!tgt) return null;
+    if ((+tgt.size || 1) <= 1 || !att || att.id === tgt.id) return rtPosOf(tgt);
+    const pp = rtCasasProximas(att, tgt); return pp ? pp[1] : rtPosOf(tgt);
+  } catch (e) { return rtPosOf(tgt); }
+}
+const rtImpactoDe = (center) => {
+  try {
+    if (!center || (+center.size || 1) <= 1) return null;
+    const a = rtActorNow(); if (!a || a.id === center.id) return null;      // aura em volta de si mesmo: continua pela peça inteira
+    return rtPontoImpacto(a, center);
+  } catch (e) { return null; }
+};
+{
+  const f = rtInRadius;
+  rtInRadius = function (center, raio, list) {
+    const cel = rtImpactoDe(center);
+    if (!cel) return f.apply(this, arguments);
+    return (list || []).filter((t) => t && (t.id === center.id || (rtPosOf(t) && rtDistTokCell(t, cel.r, cel.c) <= raio)));
+  };
+}
+{
+  const f = rtAliveNear;
+  rtAliveNear = function (center, raio, filtro) {
+    const cel = rtImpactoDe(center);
+    if (!cel) return f.apply(this, arguments);
+    return rtAllTokens().filter((t) => rtIsCombatToken(t) && !rtIsDown(t) && (t.id === center.id || rtDistTokCell(t, cel.r, cel.c) <= raio) && (!filtro || filtro(t)));
+  };
+}
+try {
+  RT_NOVIDADES.unshift(['💥 Explosões no ponto certo', 'Explosões, barragens, granadas e poderes em área agora contam a área a partir do ponto de impacto (a casa do alvo mais próxima de quem atacou). Antes, contra peças grandes (Demônio Maior, tanques), a área contava a partir da peça inteira e acertava miniaturas longe da explosão. A animação também sai nesse ponto.']);
 } catch (e) {}
 
 rtInit();
