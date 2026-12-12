@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "18.1";
+const RT_VERSAO = "18.2";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "18.1";
+const RT_VERSAO_APP = "18.2";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -84741,6 +84741,7 @@ function rtAv2Tela(av, o) {
   const ac = (RT_AV.caraAc[av.caraAc] || ['nada'])[0];
   if (AUG.has('somatico')) poeAug('somatico');
   poeCapa('f');
+  if (capa && capa !== 'nada' && RT_OMB_PESADA.has(o.roupa)) rtAv2Ombreira(cx, rk, pele, g);   // ombreiras grandes por cima da capa
   if (RT_AV2_BARBA[caraId]) poe('b:' + caraId, rtAv2Tinge('b:' + caraId, cab, 'cab'));
   const cabId = (RT_AV.cab[av.cab] || ['curto'])[0];
   const tapa = RT_AV2_TAPA.has(ch) || ac === 'coif';
@@ -84848,6 +84849,65 @@ function rtAv2Sprite(rc, pose) {
 try {
   RT_NOVIDADES.unshift(['🧑 Avatar novo dos jogadores', 'O boneco do jogador foi refeito do zero (com as 12 capas e mantos redesenhados, na cor escolhida) no estilo das miniaturas das tropas: 6 rostos e 4 barbas, 30 penteados (com 9 novos, vários vitorianos), 33 acessórios do rosto e 74 chapéus e elmos, todos pintados na cor de cabelo e de pele escolhidas. A roupa segue a armadura vestida (reforçada, antiestilhaço, carapaça, energizada ou a das Irmãs) e, sem armadura, a roupa escolhida no guarda-roupa (nova aba ROUPA: simples, sobretudo, uniforme de oficial, traje de nobre, batina, túnica do Mechanicus ou gangue). A arma equipada aparece na mão, com a pose certa: fuzis e armas pesadas apontadas, pistolas e escudos no braço esticado, armas de uma mão erguidas e as de duas mãos e cajados com as duas mãos.']);
 } catch (e) {}
+
+/* ---------- v18.2: ombreiras das armaduras pesadas por cima da capa ---------- */
+const RT_OMB_PESADA = new Set(['energizada', 'sagrada', 'carapaca']);
+const RT_OMB_CACHE = new Map();
+function rtAv2Ombreira(cx, rk, pele, g) {
+  const A = RT_AV2, key = rk + '|' + pele;
+  let c = RT_OMB_CACHE.get(key);
+  if (c === undefined) {
+    const im = RT_AV2_IM.get(rk); if (!im || !A.off[rk] || !(im.complete !== false && (im.naturalWidth || im.width))) return;
+    c = null;
+    try {
+      const t = document.createElement('canvas'); t.width = A.W; t.height = A.H; const tx = t.getContext('2d');
+      tx.drawImage(im, A.off[rk][0], A.off[rk][1]);
+      if (A.off[rk + '~p']) { const pi = rtAv2Tinge(rk + '~p', pele, 'pele'); if (pi) tx.drawImage(pi, A.off[rk + '~p'][0], A.off[rk + '~p'][1]); }
+      const d = tx.getImageData(0, 0, A.W, A.H), px = d.data, Wd = A.W, Hd = A.H;
+      const hk = 'h:' + (g === 'f' ? 'f' : 'm') + '_limpo', hi = RT_AV2_IM.get(hk);
+      if (!hi || !(hi.naturalWidth || hi.width)) { RT_OMB_CACHE.delete(key); return; }
+      const hcx = hi && A.off[hk] ? A.off[hk][0] + (hi.naturalWidth || hi.width) / 2 : Wd / 2;
+      const al = (x, y) => px[(y * Wd + x) * 4 + 3] > 40;
+      let y0 = -1;
+      for (let y = 0; y < Hd && y0 < 0; y++) { let n = 0; for (let x = Math.round(hcx - 12); x < hcx + 12; x++) if (al(x, y)) n++; if (n >= 4) y0 = y; }
+      if (y0 >= 0) {
+        const hb = 34, sobe = 8; let wid = 0;
+        for (let y = y0; y < Math.min(Hd, y0 + hb); y++) {
+          let mn = 1e9, mx = -1;
+          for (let x = Math.max(0, Math.round(hcx - 70)); x < Math.min(Wd, hcx + 70); x++) if (al(x, y)) { if (x < mn) mn = x; if (x > mx) mx = x; }
+          if (mx >= 0) wid = Math.max(wid, mx - mn);
+        }
+        const nw = wid * .27;
+        for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) if (!(y >= y0 - sobe && y < y0 + hb && Math.abs(x - hcx) > nw)) px[(y * Wd + x) * 4 + 3] = 0;
+        tx.putImageData(d, 0, 0); c = t;
+      }
+    } catch (e) { c = null; }
+    RT_OMB_CACHE.set(key, c);
+  }
+  if (c) cx.drawImage(c, 0, 0);
+}
+// realce da figura do jogador: nitidez leve e contorno escuro de 1 pixel (como as miniaturas das tropas)
+function rtAv2Realce(cv) {
+  try {
+    const W = cv.width, H = cv.height, x = cv.getContext('2d'); const d = x.getImageData(0, 0, W, H), p = d.data;
+    const o = new Uint8ClampedArray(p);
+    const K = .55;
+    for (let y = 1; y < H - 1; y++) for (let xx = 1; xx < W - 1; xx++) {
+      const i = (y * W + xx) * 4; if (p[i + 3] < 30) continue;
+      for (let c = 0; c < 3; c++) {
+        const m = (p[i - 4 + c] + p[i + 4 + c] + p[i - W * 4 + c] + p[i + W * 4 + c] + 4 * p[i + c]) / 8;
+        o[i + c] = p[i + c] + K * (p[i + c] - m);
+      }
+    }
+    for (let y = 1; y < H - 1; y++) for (let xx = 1; xx < W - 1; xx++) {
+      const i = (y * W + xx) * 4; if (p[i + 3] >= 100) continue;
+      if (p[i - 4 + 3] >= 100 || p[i + 4 + 3] >= 100 || p[i - W * 4 + 3] >= 100 || p[i + W * 4 + 3] >= 100) { o[i] = 18; o[i + 1] = 12; o[i + 2] = 8; o[i + 3] = Math.max(p[i + 3], 205); }
+    }
+    d.data.set(o); x.putImageData(d, 0, 0);
+  } catch (e) {}
+  return cv;
+}
+try { RT_NOVIDADES.unshift(['🛡️ Ombreiras por cima da capa', 'Nas armaduras Energizada, Sagrada e Carapaça as ombreiras agora ficam por cima da capa, que sai por baixo delas. As figuras dos jogadores também ganharam nitidez e um contorno escuro fino, como as miniaturas das tropas.']); } catch (e) {}
 
 /* ===== v16.8: A LOJA (Ludwig von Winterscale) — aparência comprada com tronos; criação só com corpo, rosto, cabelo e roupa ===== */
 
@@ -85542,7 +85602,7 @@ rtAv2Sprite = function (rc, pose) {
   if (RT_AV2_CACHE.has(ck)) return RT_AV2_CACHE.get(ck);
   const cv = rtAv2Tela(av, { g, pose: p, arma: P && P.arma, roupa, aug });
   if (P && P.arma2) { try { rtAv2SegundaArma(cv, g, p, P.arma2); } catch (e) { console.error('segunda arma', e); } }
-  const url = rtAv2Quadrado(cv).toDataURL('image/png');
+  const url = rtAv2Quadrado(rtAv2Realce(cv)).toDataURL('image/png');
   if (RT_AV2_CACHE.size > 300) RT_AV2_CACHE.clear();
   RT_AV2_CACHE.set(ck, url); return url;
 };
