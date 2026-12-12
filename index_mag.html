@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "18.2";
+const RT_VERSAO = "18.3";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "18.2";
+const RT_VERSAO_APP = "18.3";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -87229,6 +87229,344 @@ try {
   RT_NOVIDADES.unshift(['⚖️ Equilíbrio de vida', 'As fichas de jogador têm +50% de Ferimentos. Os inimigos têm menos vida: elite ×1,0 (era ×1,4), chefe ×1,5 (era ×2,5), horda ×1,8 (era ×2,5), veículo ×1,5 (era ×2,4) e os chefes finais mais −15%. As batalhas ficam mais curtas e os heróis aguentam mais.']);
 } catch (e) {}
 
+/* ===== v18.3: visão compartilhada por redes (também sem jogador por perto) e botão do TIME B ao lado do olho do TIME A ===== */
+
+/* ---------- redes do TIME A: os jogadores sempre se ligam; aliados, reforços e pets formam redes próprias ---------- */
+// antes: quem não estava ligado a um jogador não mostrava nada. Agora cada rede do TIME A revela o que enxerga,
+// e cada peça usa a visão da SUA rede (reforço longe do grupo enxerga com os aliados que estão com ele).
+rtVisaoCompartilhada = function (toks) {
+  const vivos = toks.filter((t) => t && !isBlockKind(t.kind) && !t.pvp && boardActionSide(t) === 'jogador' && !rtIsDown(t) && !(typeof rtTrait === 'function' && rtTrait(t, 'civil')));
+  if (!vivos.length) return null;
+  const V = new Map();
+  const visDe = (t) => { if (!V.has(t.id)) { const s = rtVisaoDe(t); rtVisaoCasas(t).forEach((k) => s.add(k)); V.set(t.id, s); } return V.get(t.id); };
+  const seVeem = (a, b) => rtVisaoCasas(b).some((k) => visDe(a).has(k)) && rtVisaoCasas(a).some((k) => visDe(b).has(k));
+  const pai = {}; vivos.forEach((t) => { pai[t.id] = t.id; });
+  const acha = (x) => { while (pai[x] !== x) { pai[x] = pai[pai[x]]; x = pai[x]; } return x; };
+  const une = (a, b) => { const ra = acha(a), rb = acha(b); if (ra !== rb) pai[ra] = rb; };
+  const herois = vivos.filter((t) => rtEhHeroiJogador(t));
+  for (let i = 1; i < herois.length; i++) une(herois[0].id, herois[i].id);       // jogadores sempre veem o que os outros jogadores veem
+  for (let i = 0; i < vivos.length; i++) for (let j = i + 1; j < vivos.length; j++) {
+    if (acha(vivos[i].id) === acha(vivos[j].id)) continue;
+    if (seVeem(vivos[i], vivos[j])) une(vivos[i].id, vivos[j].id);
+  }
+  const redes = new Map();
+  vivos.forEach((t) => { const r = acha(t.id); if (!redes.has(r)) redes.set(r, new Set()); visDe(t).forEach((k) => redes.get(r).add(k)); });
+  const vis = new Set();
+  redes.forEach((s) => s.forEach((k) => vis.add(k)));
+  const raizHerois = herois.length ? acha(herois[0].id) : null;
+  vis.ligados = new Set(vivos.map((t) => t.id));
+  vis.doGrupo = new Set(vivos.filter((t) => raizHerois && acha(t.id) === raizHerois).map((t) => t.id));
+  vis.redeDe = (id) => (pai[id] != null ? redes.get(acha(id)) : null) || null;
+  vis.nRedes = redes.size;
+  return vis;
+};
+// reforço/aliado: ataca quem ele vê ou quem alguém da rede DELE vê
+rtRefPode = function (t, x) {
+  try {
+    if (rtAiVe(t, x)) return true;
+    const g = rtVisGrupo(); const s = g && g.redeDe && g.redeDe(t.id); if (!s) return false;
+    return rtVisaoCasas(x).some((k) => s.has(k));
+  } catch (e) { return false; }
+};
+// habilidades de área: o campo da peça + a visão da rede dela
+rtNoCampoDaAcao = function (a, x) {
+  try {
+    if (!a || !x || a.id === x.id) return true;
+    if (rtDistTok(a, x) <= 1) return true;
+    const cx = rtVisaoCasas(x);
+    const meu = rtCampoDe(a);
+    if (meu && cx.some((k) => meu.has(k))) return true;
+    const g = rtVisGrupo(); const s = g && g.redeDe && g.redeDe(a.id);
+    if (s && cx.some((k) => s.has(k))) return true;
+    return !meu;
+  } catch (e) { return true; }
+};
+rtAlcanceOrdem = rtNoCampoDaAcao;
+
+/* ---------- botão do TIME B ao lado do olho do TIME A (barra do turno) ---------- */
+rtVisBBotao = function () {
+  try {
+    document.querySelectorAll('#rtVisBBtn').forEach((b) => b.remove());          // o botão antigo da barra do tabuleiro sai
+    const mestre = currentRole === 'mestre';
+    document.querySelectorAll('.rt-olho-btn').forEach((olho) => {
+      let b = olho.parentElement && olho.parentElement.querySelector('.rt-olho-b');
+      if (!mestre) { if (b) b.remove(); return; }
+      if (!b) {
+        b = document.createElement('button');
+        b.type = 'button'; b.className = 'mini-btn rt-olho-b';
+        b.addEventListener('click', (e) => {
+          e.preventDefault(); e.stopPropagation();
+          RT_VISB = !RT_VISB;
+          try { localStorage.setItem('rt_visb', RT_VISB ? '1' : '0'); } catch (er) {}
+          rtVisBBotao(); rtVisBDesenha();
+        });
+        olho.insertAdjacentElement('afterend', b);
+      }
+      if (b.__on !== RT_VISB) {
+        b.__on = RT_VISB;
+        b.innerHTML = RT_VISB ? RT_OLHO_ABERTO : RT_OLHO_FECHADO;
+        b.classList.toggle('on', RT_VISB);
+        b.setAttribute('aria-pressed', RT_VISB ? 'true' : 'false');
+        b.title = RT_VISB ? 'Visão do TIME B: exibindo o contorno vermelho (clique para esconder)' : 'Visão do TIME B: escondida (clique para exibir o contorno vermelho do que os inimigos enxergam)';
+      }
+    });
+  } catch (e) {}
+};
+// o olho do TIME A ganha a dica de que é o verde
+{
+  const f = rtOlhoAtualiza;
+  rtOlhoAtualiza = function () {
+    const r = f.apply(this, arguments);
+    try { document.querySelectorAll('.rt-olho-btn').forEach((b) => { if (b.title && b.title.indexOf('TIME A') < 0) b.title = 'TIME A — ' + b.title; }); } catch (e) {}
+    return r;
+  };
+}
+try { RT_MM_DESC.rtVisBBtn = 'Na barra do turno, ao lado do olho verde (TIME A): o olho vermelho mostra o que o TIME B enxerga.'; } catch (e) {}
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (it.id !== 'interface' || typeof it.html !== 'string') return;
+        it.html = it.html.replace('O mestre liga o botão <b style="color:#ff4d4d">👁️ VISÃO DO TIME B</b> na barra do tabuleiro', 'O mestre liga o <b style="color:#ff4d4d">olho vermelho</b> na barra do turno, ao lado do olho verde do TIME A,');
+        if (it.html.indexOf('redes do TIME A') < 0) it.html += '<p><b>👥 Redes do TIME A:</b> os jogadores sempre veem o que os outros jogadores veem. Aliados, reforços e pets que se veem formam uma rede (em corrente), e <b>toda rede revela o que enxerga</b>, mesmo longe dos jogadores: um reforço que avança na frente vira batedor e mostra o caminho. Cada peça ataca e usa habilidades de área com a visão da própria rede.</p>';
+      }));
+    } catch (e) {}
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['👁️ Olho do TIME B na barra do turno', 'O botão da visão do TIME B (olho vermelho, só o mestre) agora fica ao lado do olho verde do TIME A, na barra do turno.'],
+    ['👥 Visão compartilhada por redes', 'Aliados, reforços e pets agora revelam o que enxergam mesmo sem um jogador por perto: cada grupo que se vê forma uma rede, e toda rede do TIME A aparece no mapa. Um reforço longe do grupo ataca o que ele e os aliados ao lado dele enxergam.']
+  );
+} catch (e) {}
+
+/* ===== v18.3: três Inquisidores na comitiva — Ordo Xenos, Ordo Hereticus e Ordo Malleus ===== */
+Object.assign(RT_TRACOS, {
+  cacador_xenos: ['🛸', 'Caçador de Xenos', '+25% de dano contra xenos (Orks, Necrons, T\'au, Tiranídeos, Drukhari e Aeldari).'],
+  cacador_hereges: ['🔥', 'Caçador de Hereges', '+25% de dano contra hereges: cultistas, traidores, feiticeiros e fichas inimigas. Imune a Dominar.'],
+  cacador_demonios: ['📕', 'Caçador de Demônios', '+40% de dano contra demônios e imune a Intimidado, Dominar, Frenesi e ao Terror.'],
+  rosette: ['🌹', 'Rosette Inquisitorial', 'A autoridade do Imperador: imune a Intimidado e Provocação.'],
+});
+Object.assign(RT_IMUNE, {
+  cacador_hereges: ['dominated'], cacador_demonios: ['intimidated', 'dominated', 'frenzy', 'growled'], rosette: ['intimidated', 'taunt'],
+});
+const RT_XENOS_F = new Set(['orks', 'necrons', 'tau', 'tiranideos', 'drukhari', 'aeldari']);
+const rtEhXenoInq = (t) => !!(t && t.bst && RT_XENOS_F.has(t.bst.f));
+const rtEhDemInq = (t) => { try { return !!(t && rtTrait(t, 'demoniaco')); } catch (e) { return false; } };
+const rtEhHeregeInq = (t) => { try { if (!t || rtEhDemInq(t)) return false; if (t.bst) return t.bst.f === 'caos' || ((rtcOf(t) || {}).eab || []).some((x) => /disforme|psiquic/.test(x)); return rtSideOf(t) === 'inimigo'; } catch (e) { return false; } };
+{
+  const f = rtEabStrikeMods;
+  rtEabStrikeMods = function (att, tgt, w, M) {
+    const r = f.apply(this, arguments);
+    try {
+      if (rtTrait(att, 'cacador_xenos') && rtEhXenoInq(tgt)) M.pct += 25;
+      if (rtTrait(att, 'cacador_hereges') && rtEhHeregeInq(tgt)) M.pct += 25;
+      if (rtTrait(att, 'cacador_demonios') && rtEhDemInq(tgt)) M.pct += 40;
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* ---------- os três ---------- */
+Object.assign(RT_ESP_DEF.uni, {
+  valdrecht: { pt: 'Inquisidor Aurek Valdrecht', emoji: '🛸', papel: 'chefe', ch: RT_CH0({ WS: 45, BS: 52, STR: 38, TGH: 42, AGI: 40, INT: 60, PER: 55, WP: 55, FEL: 40 }), fer: 19, arm: 55, defl: 3, esq: 15, apa: 30,
+    armas: [CW('Bólter Inquisitorial (munição Kraken)', 'distancia', 12, 18, 40, { alc: 14, maos: 2, cad: 2, fam: 'solido', modos: ['unico', 'rajada'] }), CW('Lâmina de Ossoespectral Confiscada', 'cac', 12, 19, 40, { arma: 'espada', fam: 'energizada' })],
+    tr: ['cacador_xenos', 'rosette'], eab: ['dossie_xenos'],
+    ds: 'Ordo Xenos. Frio, metódico e paciente: estuda cada raça antes de exterminá-la. Abre o Dossiê Xenos sobre o alvo (−20% de esquiva, −15% de aparar e −10% de armadura) e causa +25% de dano contra xenos.' },
+  ashgrave: { pt: 'Inquisidora Severine Ashgrave', emoji: '🔥', papel: 'chefe', ch: RT_CH0({ WS: 50, BS: 50, STR: 35, TGH: 40, AGI: 45, INT: 52, PER: 50, WP: 62, FEL: 58 }), fer: 19, arm: 52, defl: 3, esq: 20, apa: 35,
+    armas: [CW('Pistola Inferno Inquisitorial', 'distancia', 15, 23, 55, { alc: 5, fam: 'melta' }), CW('Espada de Energia Consagrada', 'cac', 14, 21, 35, { arma: 'espada', fam: 'energizada' })],
+    tr: ['cacador_hereges', 'rosette'], eab: ['auto_de_fe'],
+    ds: 'Ordo Hereticus. Carismática, teatral e implacável: acredita que o fogo revela a verdade. O Auto de Fé incendeia o alvo e quem estiver colado nele, e ela causa +25% de dano contra hereges.' },
+  morn: { pt: 'Inquisidor Cassius Morn', emoji: '📕', papel: 'chefe', ch: RT_CH0({ WS: 50, BS: 42, STR: 40, TGH: 45, AGI: 35, INT: 58, PER: 50, WP: 68, FEL: 30 }), fer: 20, arm: 58, defl: 4, esq: 10, apa: 35,
+    armas: [CW('Espada Nêmesis', 'cac', 14, 22, 40, { arma: 'espada', fam: 'forca' }), CW('Pistola Bólter Santificada', 'distancia', 11, 17, 20, { alc: 8, fam: 'solido' })],
+    tr: ['cacador_demonios', 'rosette'], eab: ['ritual_banimento'],
+    ds: 'Ordo Malleus. Sombrio, ascético e psíquico: conhece nomes que não deveriam ser ditos. O Ritual de Banimento causa dano psíquico (2,5× contra demônios, que ainda ficam Atordoados) e ele causa +40% de dano contra demônios.' },
+});
+RT_ESP_ORDEM.push('valdrecht', 'ashgrave', 'morn');
+Object.assign(RT_PROMPT_UNI, {
+  'especiais:valdrecht': 'Inquisitor Aurek Valdrecht of the Ordo Xenos: tall lean man in his fifties, short iron-grey hair, sharp clean-shaven face, cold grey eyes, a bionic monocle lens, long dark green and black inquisitorial greatcoat over carapace armour, the Inquisition I-symbol on the chest, a confiscated pale wraithbone alien sword at the belt, holding a heavy ornate bolter',
+  'especiais:ashgrave': 'Inquisitor Severine Ashgrave of the Ordo Hereticus: a striking woman in her thirties, long straight crimson-red hair with a black wide-brimmed witch-hunter hat, pale skin, intense green eyes, a confident cruel smile, black and red leather coat over ornate breastplate, the Inquisition I-symbol, holding an inferno pistol and a consecrated power sword with a flame-shaped guard',
+  'especiais:morn': 'Inquisitor Cassius Morn of the Ordo Malleus: gaunt ascetic man, shaved head with ritual scars, tired haunted dark eyes, short grey beard, heavy dark silver and black power armour covered in purity seals and hexagrammic wards, a heavy chained book hanging from the hip, a long red sash, holding a glowing Nemesis force sword',
+});
+
+/* ---------- habilidades ---------- */
+RT_EAB.dossie_xenos = { pt: 'Dossiê Xenos', icon: '📂', alvo: 'inimigo', alc: 12, pa: 1, d: 'Ele já estudou essa criatura: por 2 rodadas o alvo tem −20% de esquiva, −15% de aparar e −10% de armadura (se não for xenos, só −10% de esquiva).' };
+RT_EAB.ritual_banimento = { pt: 'Ritual de Banimento', icon: '📕', alvo: 'inimigo', alc: 10, pa: 2, d: 'Ele diz o nome verdadeiro da criatura: (6 + bônus de VON + nível/2) a (12 + 2×bônus de VON + nível) de dano psíquico, penetração 40. Contra demônios causa 2,5× o dano e quem sobreviver fica Atordoado.' };
+RT_VEI_AREA.auto_de_fe = { pt: 'Auto de Fé', icon: '🔥', alc: 6, pa: 2, tipo: 'explosao', raio: 1, lo: 9, hi: 15, pen: 15, efeito: 'burn', vfx: 'granada_expl', d: 'Ela ergue a mão e o fogo da purificação cai sobre o alvo: ele e todos os inimigos a até 1 casa sofrem o dano (os de volta, 70%) e ficam Queimando.' };
+RT_EAB.auto_de_fe = Object.assign({ alvo: 'inimigo' }, RT_VEI_AREA.auto_de_fe);
+const RT_EAB_INQ = new Set(['dossie_xenos', 'ritual_banimento']);
+{
+  const f = rtUseEab;
+  rtUseEab = function (att, id, tgt) {
+    if (!RT_EAB_INQ.has(id)) return f.apply(this, arguments);
+    const why = rtEabReason(att, id, tgt);
+    if (why) { postToDiscord('⛔ ' + why, null); return Promise.resolve(); }
+    const d = RT_EAB[id], entry = currentTurnEntry(), N = rtLvl(att), W = rtB(att, 'WP');
+    let txt = '', multi = null;
+    if (id === 'dossie_xenos') {
+      const x = rtEhXenoInq(tgt);
+      rtAddEffect(tgt, x ? { t: 'dossieXenos', st: { esq: -20, apa: -15, arm: -10 }, exp: rtExpTurn(2), ic: '📂', nm: 'Dossiê Xenos', ds: '−20% de esquiva, −15% de aparar, −10% de armadura', by: att.id }
+        : { t: 'dossieXenos', st: { esq: -10 }, exp: rtExpTurn(2), ic: '📂', nm: 'Dossiê Xenos', ds: '−10% de esquiva', by: att.id });
+      txt = x ? `${rtNm(tgt)} foi estudado: −20% de esquiva, −15% de aparar e −10% de armadura por 2 rodadas.` : `${rtNm(tgt)} não é xenos: só −10% de esquiva por 2 rodadas.`;
+    } else {
+      const dem = rtEhDemInq(tgt);
+      const res = rtPsyHit(att, tgt, 6 + W + N / 2, 12 + 2 * W + N, { nome: d.pt, pen: 40, mult: dem ? 2.5 : 1 }); multi = [{ alvo: tgt, res }];
+      let ex = '';
+      if (dem && !res.abate && !rtIsDown(tgt) && res.dano > 0) { rtAddEffect(tgt, { t: 'stun', exp: rtExpTurn(1), by: att.id }); ex = ' e fica Atordoado'; }
+      txt = `${rtNm(tgt)} sofre ${res.dano} de dano psíquico${dem ? ' (demônio: 2,5×)' : ''}${ex}.` + (res.abate ? ' — BANIDO!' : '');
+    }
+    rtSpendAp(d.pa);
+    rtSetCooldown(entry.id, 'eab_' + id);
+    if (currentRole === 'mestre') rtAllTokens().forEach((t) => { if (t.anchorR != null) renderBoardCell(t.anchorR, t.anchorC); }); else renderLiveBoardMini();
+    const fxVal = multi ? { rt: 1, kind: 'multi', icon: d.icon, vfx: 'tele_escuro', psy: 1, label: d.pt, dd: rtDanoDados(multi.map((g) => g.res)), multi: multi.map((g) => ({ r: g.alvo.anchorR, c: g.alvo.anchorC, out: 'acerto', txt: '-' + g.res.dano })), deidade: '' }
+      : { rt: 1, kind: 'buff', icon: d.icon, vfx: 'tele_escuro', txt: d.pt, label: d.pt, deidade: '' };
+    return rtPlayAndBroadcast(att, multi ? att : tgt, fxVal).then(() => {
+      postToDiscord(`${d.icon} ${rtNm(att)} usa ${d.pt} em ${rtNm(tgt)} (${d.pa} PA): ${txt}`, null);
+      rtAfterAction(entry, rtNm(att));
+    });
+  };
+}
+
+/* ---------- retrato no card da comitiva (os novos vêm dos retratos gerais) ---------- */
+{
+  const f = rtEspCard;
+  rtEspCard = function (u) {
+    let h = f.apply(this, arguments);
+    try {
+      const b = RT_BEST_PNG['especiais_' + u]; const U = RT_ESP_DEF.uni[u];
+      if (b && U && h.indexOf('<span>' + U.emoji + '</span>') >= 0) h = h.replace('<span>' + U.emoji + '</span>', '<img src="data:image/webp;base64,' + b + '" alt="">');
+    } catch (e) {}
+    return h;
+  };
+}
+
+/* ---------- falas ---------- */
+RT_ESP_VOZES.push('valdrecht', 'ashgrave', 'morn');
+Object.assign(RT_VOZ_GRUPO, { valdrecht: 'imperio', ashgrave: 'imperio', morn: 'imperio' });
+{
+  const f = rtAlvoTipos;
+  rtAlvoTipos = function (t) {
+    const b = t && t.bst;
+    if (b && b.f === 'especiais' && ['valdrecht', 'ashgrave', 'morn'].includes(b.u)) return ['inquisidor', 'comitiva'];
+    return f.apply(this, arguments);
+  };
+}
+Object.assign(RT_FALAS, {
+  valdrecht: {
+    atk: ['Espécime catalogado. Agora, eliminado.', 'Conheça o inimigo. Depois, apague-o.', 'O Ordo Xenos tem um arquivo inteiro sobre a sua espécie.', 'Interessante. E irrelevante.', 'Cada xenos morto é uma página que eu fecho.', 'A curiosidade não salva você. Só me informa.'],
+    contra: {
+      caos: ['Hereges não são a minha especialidade. Mas sei atirar em qualquer coisa.', 'O Hereticus cuidaria de você. Hoje, cuido eu.'],
+      orks: ['Fungo com armas. Fascinante biologia, péssima companhia.', 'Esporos. Queimem os corpos depois.'],
+      necrons: ['Tecnologia de sessenta milhões de anos. Quero cada parafuso.', 'Mirem nos Cripteks. Eu explico depois.'],
+      tau: ['O Bem Maior é uma doutrina perigosa. Cheia de convertidos humanos.', 'Diplomacia xenos. A mais traiçoeira de todas.'],
+      tiranideos: ['Matem as criaturas sinápticas. Isso não é um pedido.', 'A Grande Devoradora. Nenhuma amostra vale um mundo.'],
+      drukhari: ['Commorragh. Já perdi três agentes para esses piratas.', 'Rápidos e cruéis. Mas previsíveis para quem leu o dossiê.'],
+      aeldari: ['Aeldari. Mentem até quando ajudam. Principalmente quando ajudam.', 'Seus Videntes vão prever a própria morte hoje.'],
+      trazyn: ['Trazyn. Ele roubou dois dos meus arquivos. Hoje eu cobro.', 'O colecionador. Vamos ver quem cataloga quem.'],
+      ashgrave: ['Severine, guarde o fogo para os seus hereges.', 'Ashgrave, você queima provas. Eu preciso delas.'],
+      morn: ['Cassius, nem tudo no universo é demônio.', 'Morn, sua paranoia ainda vai nos matar.'],
+    },
+    resp: ['Anotado.', 'Ferimento leve. Continuo.', 'Previsto no dossiê. Doeu igual.', 'Interessante reação.'],
+    morte: ['O arquivo... continua... sem mim...', 'Queimem... minhas anotações...', 'Conheça... o inimigo...'],
+    abate: ['Catalogado e eliminado.', 'Uma página fechada.', 'Próximo espécime.', 'Arquivo atualizado.'],
+  },
+  ashgrave: {
+    atk: ['Ajoelhe-se e confesse. Ou queime. Tanto faz para mim.', 'O fogo revela a verdade!', 'A dúvida é o primeiro passo para a heresia. Você deu todos.', 'Pela autoridade do Santo Ordo!', 'Que lindo! Mais uma alma para purificar.', 'O Imperador perdoa. Eu não preciso.'],
+    contra: {
+      caos: ['Hereges! Finalmente, a minha especialidade!', 'Seus deuses não vão aparecer no seu julgamento.', 'Que a fogueira seja o seu último sermão.'],
+      orks: ['Orks não têm alma para purificar. Que decepção.', 'Bárbaros verdes. Queimam bem, ao menos.'],
+      necrons: ['Máquinas sem alma. Não há heresia para julgar. Só sucata.'],
+      aeldari: ['Bruxaria xenos! O fogo serve para elfos também.'],
+      drukhari: ['Corsários sádicos. Vocês e eu gostamos de dor, mas eu tenho licença.'],
+      thaloren: ['Um Portador da Palavra! Meu sermão é mais curto: fogo.', 'Apóstata! A sua congregação termina em cinzas.'],
+      fabius: ['Fabius Bile! Tenho um mandado com o seu nome desde antes de eu nascer.'],
+      valdrecht: ['Aurek, você ainda guarda brinquedos xenos? Que radical da sua parte.', 'Cuidado, Valdrecht. Eu tenho um arquivo sobre você também.'],
+      morn: ['Cassius, você fala com demônios. Eu só queimo quem fala.', 'Morn, quando acabar aqui, vamos conversar sobre aquele seu livro.'],
+      emanuela: ['Navegadora, tire esse terceiro olho de perto de mim.'],
+      ludwig: ['Rogue Trader. Seu Mandado não está acima do Santo Ordo.'],
+    },
+    resp: ['Isso vai constar no seu processo.', 'Ah, resistência! Adoro.', 'Ferida? Ótimo, fico mais zangada.', 'Arranhou o meu casaco. Herege.'],
+    morte: ['O fogo... não se apaga... comigo...', 'Imperador... eu purifiquei... o bastante...?', 'Queimem... meu corpo... por precaução...'],
+    abate: ['Purificado.', 'Caso encerrado.', 'Confissão aceita.', 'Mais cinzas para o Imperador.'],
+  },
+  morn: {
+    atk: ['Eu conheço o seu nome.', 'Silêncio. Não fale. Não pense.', 'Pelo Ordo Malleus.', 'A Disformidade não terá este mundo.', 'Cada palavra minha é uma corrente.', 'Ajoelhe-se diante do nome verdadeiro.'],
+    contra: {
+      caos: ['Você abriu a porta. Eu a fecho. Com você do lado de dentro.', 'Feiticeiros são só portas abertas para algo pior.'],
+      orks: ['Orks. Barulho na Disformidade. Nada mais.'],
+      aeldari: ['Aeldari. A raça que pariu Ela que Tem Sede. Nunca esquecerei.'],
+      drukhari: ['Vocês fogem de um deus. Eu caço os servos dele.'],
+      thaloren: ['Portador da Palavra. Você reza para coisas que eu já bani.'],
+      fulgrim_demonio: ['Fulgrim. Eu carrego o seu nome verdadeiro há vinte anos.', 'Príncipe. Seu nome queima na minha língua. E na sua carne.'],
+      angron: ['Angron. Nem a sua fúria resiste ao nome certo.'],
+      mortarion: ['Mortarion. O seu jardim termina aqui.'],
+      valdrecht: ['Aurek, xenos são carne. Demônios são outra coisa.'],
+      ashgrave: ['Severine, fogo não fecha portas para a Disformidade.'],
+      emanuela: ['Navegadora. Fique perto de mim. A Disformidade a observa.'],
+    },
+    resp: ['Dor é só mais uma corrente.', 'Isso não me alcança.', 'Já senti coisas piores tentarem entrar.', '...continuo.'],
+    morte: ['O livro... não deixem... ninguém abrir...', 'Eu ouço... eles... me chamando...', 'Que a minha alma... seja vigiada...'],
+    abate: ['Banido.', 'Volte ao abismo.', 'O nome foi dito.', 'Um a menos na Disformidade.'],
+  },
+});
+const RT_F185 = {
+  valdrecht: {
+    ork: ['Fungo armado. Mirem na cabeça, o resto cresce de novo.', 'Força bruta. Anotado.'],
+    necron: ['Necron. Os protocolos de reanimação falham com dano concentrado.', 'Metal antigo. Resistente. Anotado.'],
+    tiranideo: ['Bio-forma comum. Sinapse primeiro!', 'Ácido. Previsto.'],
+    aeldari: ['Aeldari. Graciosos, arrogantes e mortais.', 'Lâmina rápida. Anotado.'],
+    drukhari: ['Drukhari. Não deixem que capturem ninguém vivo.', 'Veneno. Previsto no dossiê.'],
+    tau: ['T\'au. Mirem nos drones primeiro.', 'Precisos. Anotado.'],
+    demonio: ['Isso é assunto do Malleus. Mas eu atiro mesmo assim.', 'Disformidade. Não é a minha área.'],
+    traidor: ['Traidor. Fora da minha jurisdição, dentro do meu alcance.', 'Força de Astartes caído.'],
+  },
+  ashgrave: {
+    herege: ['Confesse!|Herege! O fogo te aguarda!', 'Resistir só piora o processo.'],
+    traidor: ['Traidor das Legiões! O pior tipo de herege!', 'Força corrompida. Fogo puro.'],
+    feiticeiro: ['Bruxo! A fogueira é sua!|Psíquico não sancionado! Queimar!', 'Bruxaria! Que deliciosa evidência!'],
+    demonio: ['Isso é do Morn. Mas fogo também serve.', 'Demônio! Eu ainda queimo você.'],
+    xenos: ['Xenos. Queimam igual.', 'Garra xenos. Que nojo.'],
+  },
+  morn: {
+    demonio: ['Eu sei o seu nome. VOLTE!|Pelo Ordo Malleus, eu te bano!', 'Seu toque não me corrompe.'],
+    feiticeiro: ['Bruxo. Você chamou o que não pode controlar.', 'Poder da Disformidade. Eu já vi pior.'],
+    primarca: ['Um Príncipe Demônio. Eu me preparei a vida inteira para isto.', 'A força de um semideus caído. Mas eu sei o nome.'],
+    traidor: ['Traidor. Sua alma já pertence a eles.', 'Força corrompida.'],
+  },
+};
+Object.keys(RT_F185).forEach((v) => rtF3b(v, RT_F185[v]));
+['ork', 'necron', 'tiranideo', 'aeldari', 'drukhari', 'tau'].forEach((k) => { try { rtF3b('ashgrave', { [k]: RT_F185.ashgrave.xenos }); } catch (e) {} });
+rtF3b('caos_culto', { inquisidor: ['A Inquisição! Corram!|O inquisidor! Matem-no antes que ele nos queime!', 'O inquisidor me feriu!'] });
+rtF3b('caos_traidor', { inquisidor: ['Um inquisidor. Já queimei dezenas como você.|O cão do Trono veio farejar.', 'A Rosette não te protege de tudo.'] });
+rtF3b('caos_demonio', { inquisidor: ['Um caçador de demônios! Sua alma vai durar séculos!', 'Ele sabe nomes! AFASTEM-NO!'] });
+rtF3b('aeldari', { inquisidor: ['A Inquisição do mon-keigh. Paranoicos com razão.', 'O inquisidor sabe mais do que deveria.'] });
+rtF3b('drukhari', { inquisidor: ['Um inquisidor! Que escravo valioso!', 'Ele tem dentes, o cão do Trono.'] });
+rtF3b('necrons', { inquisidor: ['Um investigador de carne. Ele não entenderá nada.', 'Dano registrado.'] });
+rtF3b('ludwig', { inquisidor: ['A Inquisição na minha comitiva. Meus advogados vão adorar.', 'Cuidado com a mira, inquisidor.'] });
+rtF3b('emanuela', { inquisidor: ['Inquisidores. Eles olham para o meu terceiro olho como se fosse uma confissão.', 'Ai! O inquisidor sabe ferir.'] });
+rtF3b('barbara', { inquisidor: ['O Santo Ordo luta conosco. Que honra.', 'O inquisidor bate com fé.'] });
+rtF3b('bertha', { inquisidor: ['Senhora inquisidora! A Bertha queima junto!', 'A Bertha mereceu!'] });
+
+try {
+  RT_NOVIDADES.unshift(['🌹 Inquisidores na comitiva', 'Três Inquisidores entram na comitiva: Aurek Valdrecht (Ordo Xenos, Dossiê Xenos e +25% contra xenos), Severine Ashgrave (Ordo Hereticus, Auto de Fé e +25% contra hereges) e Cassius Morn (Ordo Malleus, Ritual de Banimento e +40% contra demônios). Cada um tem falas próprias e conversa com os outros.']);
+} catch (e) {}
+// textos da comitiva: agora são nove
+{
+  const f = rtEspCorpoHtml;
+  rtEspCorpoHtml = function () { return f.apply(this, arguments).replace('seis aliados únicos', 'nove aliados únicos (com três Inquisidores)'); };
+}
+{
+  const f = rtEspDesenha;
+  rtEspDesenha = function () {
+    const r = f.apply(this, arguments);
+    try { const s = document.querySelector('#rtAliEsp .rt-esp-topo span'); if (s) s.innerHTML = s.innerHTML.replace('seis aliados únicos', 'nove aliados únicos (com três Inquisidores)'); } catch (e) {}
+    return r;
+  };
+}
+try { RT_MM_DESC.rtAliEspBtn = 'A comitiva Von Winterscale: nove aliados únicos no nível de chefe, com três Inquisidores.'; } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -89066,6 +89404,9 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 /* v18.0: aba das lendas */
 .rt-best-tab-lendas{ --fc:#ffd34d; }
 .rt-best-tab-lendas.on{ box-shadow:0 0 10px rgba(255,200,60,.55); border-color:#ffd34d !important; color:#ffe9a8; }
+/* v18.3: olho do TIME B */
+.rt-olho-b{ color:#ff8a7a !important; border-color:#7a2323 !important; }
+.rt-olho-b.on{ color:#fff !important; background:#a3161a !important; border-color:#ff4d4d !important; box-shadow:0 0 8px rgba(255,60,60,.7); }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
