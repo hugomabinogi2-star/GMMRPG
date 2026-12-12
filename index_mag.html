@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "18.3";
+const RT_VERSAO = "18.5";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "18.3";
+const RT_VERSAO_APP = "18.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72577,7 +72577,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "4d08d0e770", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "7ed2533429"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "7339839650", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "7ed2533429"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -87567,6 +87567,211 @@ try {
 }
 try { RT_MM_DESC.rtAliEspBtn = 'A comitiva Von Winterscale: nove aliados únicos no nível de chefe, com três Inquisidores.'; } catch (e) {}
 
+/* ===== v18.4: civis crianças — para proteger e resgatar (ninguém as ataca) ===== */
+RT_TRACOS.crianca = ['🧒', 'Criança', 'Civil que precisa de proteção: nenhum inimigo a ataca nem a escolhe como alvo, ela não é atingida por ataques em área, não pode ser possuída por demônios e não sofre dano. Está ali para ser escoltada e resgatada.'];
+try {
+  const U = RT_AFAC.civis.uni;
+  const CH = RT_CH0({ WS: 8, BS: 5, STR: 15, TGH: 20, AGI: 35, INT: 22, PER: 32, WP: 18, FEL: 35 });
+  Object.assign(U, {
+    menino: RT_CIVIL('Menino da Colmeia', '👦', { fer: 8, ch: CH, tr: ['civil', 'crianca'] }),
+    menina: RT_CIVIL('Menina da Colmeia', '👧', { fer: 8, ch: CH, tr: ['civil', 'crianca'] }),
+  });
+  Object.assign(RT_PROMPT_UNI, {
+    'civis:menino': 'a small Imperial hive city BOY of about ten, messy dark hair, big worried eyes, oversized patched grey jacket and scarf, holding a small wooden toy aquila, unarmed',
+    'civis:menina': 'a small Imperial hive city GIRL of about ten, two short braids, big brave eyes, patched brown dress over trousers, worn boots, hugging a cloth doll, unarmed',
+  });
+  Object.assign(RT_PORTE_U, { menino: .7, menina: .7 });
+} catch (e) { console.error('crianças', e); }
+const rtEhCrianca = (t) => { try { return !!(t && rtTrait(t, 'crianca')); } catch (e) { return false; } };
+// ninguém escolhe uma criança como alvo (nem em área)
+{
+  const f = rtFoesOf;
+  rtFoesOf = function () { const out = f.apply(this, arguments); try { return Array.isArray(out) ? out.filter((t) => !rtEhCrianca(t)) : out; } catch (e) { return out; } };
+}
+// sem dano e sem possessão
+{
+  const f = rtApplyDamage;
+  rtApplyDamage = function (tok) { if (rtEhCrianca(tok)) { const v = (rtHpInfo(tok) || {}).vida || 0; return { absorvido: 0, vidaAntes: v, vidaDepois: v }; } return f.apply(this, arguments); };
+}
+{
+  const f = rtCivilPossuido;
+  rtCivilPossuido = function (id) { try { if (rtEhCrianca(rtTokenById(id))) return; } catch (e) {} return f.apply(this, arguments); };
+}
+// falas
+{
+  const f = rtVoz;
+  rtVoz = function (t) { const b = t && t.bst; if (b && b.f === 'civis' && (b.u === 'menino' || b.u === 'menina')) return 'crianca'; return f.apply(this, arguments); };
+}
+RT_VOZ_GRUPO.crianca = 'imperio';
+RT_FALAS.crianca = {
+  atk: ['Eu tô com medo!', 'Cadê a minha mãe?', 'Moço, me leva daqui?', 'Eu fico quietinho, prometo!', 'O Imperador protege, né?'],
+  contra: {
+    astartes: ['Um Anjo do Imperador! É de verdade!', 'Ele é enorme! Ele vai salvar a gente!'],
+    custodes: ['Ele é todo de ouro! É o Imperador?'],
+    sororitas: ['As Irmãs vieram! A gente tá salvo!'],
+    caos: ['Os monstros! Não deixa eles chegarem perto!'],
+    orks: ['Os verdes grandões! Corre!'],
+    tiranideos: ['Os bichos! Eu vi os bichos!'],
+  },
+  resp: ['Eu tô bem, eu tô bem!', 'Não me deixa sozinho!', 'Eu fui corajoso, viu?'],
+  morte: ['Eu... tô cansado...'],
+  abate: ['Ele foi embora?', 'A gente ganhou?'],
+};
+try {
+  RT_NOVIDADES.unshift(['🧒 Civis crianças', 'Os Civis ganharam o Menino e a Menina da Colmeia. Ninguém os ataca nem os possui, e eles não sofrem dano: estão no cenário para serem escoltados e resgatados.']);
+} catch (e) {}
+
+/* ===== v18.5: COMITIVA NO VOX (só o mestre) e webhooks separados para o LOG e o VOX ===== */
+
+/* ---------- 1) webhook próprio do VOX ---------- */
+const WEBHOOK_VOX_KEY = 'rpg_ficha_discord_webhook_vox';
+let RT_WH_VOX_FB = null, RT_WH_USA_VOX = false, RT_WHV_LIGADO = false;
+function rtGetWebhookVox() {
+  if (RT_WH_VOX_FB !== null) return RT_WH_VOX_FB;
+  try { const s = localStorage.getItem(WEBHOOK_VOX_KEY); return s === null ? '' : s; } catch (e) { return ''; }
+}
+function rtSetWebhookVox(url) {
+  try { localStorage.setItem(WEBHOOK_VOX_KEY, url); } catch (e) {}
+  try { if (fbReady && currentRole === 'mestre') fbDb.ref('mesa40k/config/webhookVox').set(url).catch((err) => console.warn('webhook do VOX', err)); } catch (e) {}
+}
+// o VOX usa o webhook dele; vazio = usa o do LOG (como era antes)
+{
+  const f = getWebhook;
+  getWebhook = function () {
+    if (RT_WH_USA_VOX) { const v = rtGetWebhookVox(); if (v) return v; }
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = postChatToDiscord;
+  postChatToDiscord = function () {
+    RT_WH_USA_VOX = true;
+    try { return f.apply(this, arguments); } finally { RT_WH_USA_VOX = false; }
+  };
+}
+rtTique(() => {
+  try {
+    if (RT_WHV_LIGADO || !fbReady || !fbDb) return;
+    RT_WHV_LIGADO = true;
+    fbDb.ref('mesa40k/config/webhookVox').on('value', (snap) => { const v = snap.val(); RT_WH_VOX_FB = v === null || v === undefined ? null : v; rtWhVoxStatus(); },
+      (err) => console.warn('webhook do VOX (leitura)', err));
+  } catch (e) {}
+}, 1000);
+// a janela do webhook ganha a parte do VOX
+function rtWhVoxStatus() {
+  try {
+    const st = document.getElementById('webhookVoxStatus'); if (!st) return;
+    const url = rtGetWebhookVox();
+    if (url) { st.textContent = '✓ VOX no canal próprio (termina em ...' + url.slice(-6) + '). As mensagens do chat vão para este canal.'; st.classList.add('ok'); }
+    else { st.textContent = 'Sem webhook do VOX: as mensagens do chat vão para o mesmo canal do LOG.'; st.classList.remove('ok'); }
+  } catch (e) {}
+}
+rtTique(() => {
+  try {
+    const modal = document.getElementById('webhookModal'); if (!modal || modal.querySelector('#webhookVoxInput')) return;
+    const box = modal.querySelector('.modal-box'); const acoes = modal.querySelector('.modal-actions'); if (!box || !acoes) return;
+    const lab = modal.querySelector('.token-field label'); if (lab) lab.textContent = '📜 WEBHOOK DO LOG (rolagens, ações, avisos e prints)';
+    const h = modal.querySelector('.modal-head h2'); if (h) h.textContent = '🔗 WEBHOOKS DO DISCORD';
+    const sub = modal.querySelector('.modal-sub'); if (sub) sub.textContent = 'Dois canais: o LOG recebe as rolagens, as ações do tabuleiro e os avisos; o VOX recebe as mensagens do chat (jogadores, mestre e a comitiva). O mestre salva e vale para todos.';
+    const d = document.createElement('div'); d.className = 'rt-whvox';
+    d.innerHTML = '<hr class="rt-whvox-hr"><div id="webhookVoxStatus" class="token-status"></div>'
+      + '<div class="token-field"><label>📡 WEBHOOK DO VOX (mensagens do chat)</label><input type="text" id="webhookVoxInput" placeholder="https://discord.com/api/webhooks/... (vazio = usa o do LOG)" autocomplete="off"></div>'
+      + '<div class="modal-actions"><button id="webhookVoxSaveBtn" type="button">SALVAR WEBHOOK DO VOX</button><button id="webhookVoxRemoveBtn" type="button" class="danger">USAR O DO LOG</button></div>';
+    acoes.insertAdjacentElement('afterend', d);
+    const inp = d.querySelector('#webhookVoxInput'); inp.value = rtGetWebhookVox();
+    d.querySelector('#webhookVoxSaveBtn').addEventListener('click', () => { const v = inp.value.trim(); rtSetWebhookVox(v); inp.value = v; RT_WH_VOX_FB = v || null; rtWhVoxStatus(); });
+    d.querySelector('#webhookVoxRemoveBtn').addEventListener('click', () => { rtSetWebhookVox(''); inp.value = ''; RT_WH_VOX_FB = null; rtWhVoxStatus(); });
+    rtWhVoxStatus();
+    const b = document.getElementById('webhookConfigBtn'); if (b) { b.textContent = '🔗 WEBHOOKS DO DISCORD'; b.addEventListener('click', () => { inp.value = rtGetWebhookVox(); rtWhVoxStatus(); }); }
+  } catch (e) {}
+}, 800);
+
+/* ---------- 2) COMITIVA NO VOX: o mestre fala como um dos personagens ---------- */
+let RT_CV_SEL = null;
+function rtCvRetrato(u) {
+  try {
+    const b = (window.RT_IMG && window.RT_IMG.especiais_ret && window.RT_IMG.especiais_ret['especiais_' + u]) || RT_BEST_PNG['especiais_' + u];
+    return b ? 'data:image/webp;base64,' + b : null;
+  } catch (e) { return null; }
+}
+function rtCvNome(u) { const U = RT_ESP_DEF.uni[u]; return U ? U.pt.toUpperCase() : u.toUpperCase(); }
+function rtCvPush(u, texto, img) {
+  if (!fbReady || !currentUser || currentRole !== 'mestre') return false;
+  const nome = rtCvNome(u);
+  const t = String(texto || '').slice(0, 500).toUpperCase();
+  fbDb.ref('mesa40k/chat').push({ kind: 'texto', nome, role: currentRole, uid: currentUser.uid, texto: t, imagem: img || null, ts: firebase.database.ServerValue.TIMESTAMP })
+    .catch((err) => reportLiveSyncError('mesa40k/chat', 'a mensagem da comitiva no VOX', err));
+  postChatToDiscord(nome, t, img || null);
+  try { if (typeof rtChatAba === 'function') rtChatAba('vox'); } catch (e) {}
+  return true;
+}
+function rtCvDesenha() {
+  const box = document.getElementById('rtComVox'); if (!box) return;
+  const E = rtEsc;
+  const cards = RT_ESP_ORDEM.map((u) => {
+    const U = RT_ESP_DEF.uni[u]; if (!U) return '';
+    const r = rtCvRetrato(u);
+    return '<div class="rt-cv-card' + (RT_CV_SEL === u ? ' on' : '') + '" data-cv="' + u + '">'
+      + '<div class="rt-cv-foto">' + (r ? '<img src="' + r + '" alt="">' : '<span>' + U.emoji + '</span>') + '</div>'
+      + '<b>' + E(U.pt) + '</b>'
+      + '<button type="button" class="rt-btn rt-cv-foto-btn" data-cv-foto="' + u + '"' + (r ? '' : ' disabled') + '>📡 FOTO NO VOX</button></div>';
+  }).join('');
+  const sel = RT_CV_SEL && RT_ESP_DEF.uni[RT_CV_SEL];
+  box.querySelector('.rt-cv-grade').innerHTML = cards;
+  const q = box.querySelector('.rt-cv-quem');
+  q.innerHTML = sel ? (rtCvRetrato(RT_CV_SEL) ? '<img src="' + rtCvRetrato(RT_CV_SEL) + '" alt="">' : '') + '<span>Falando como <b>' + E(sel.pt) + '</b></span>' : '<span>Clique num retrato para escolher quem fala.</span>';
+  const ta = box.querySelector('.rt-cv-txt'), bt = box.querySelector('[data-cv-enviar]');
+  ta.disabled = !sel; bt.disabled = !sel;
+  ta.placeholder = sel ? 'Mensagem de ' + sel.pt + ' para o VOX (Enter envia, Shift+Enter quebra a linha)' : 'Escolha um personagem primeiro';
+}
+function rtComVoxAbrir() {
+  if (currentRole !== 'mestre') return;
+  let box = document.getElementById('rtComVox');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'rtComVox'; box.className = 'rt-cv-ov';
+    box.innerHTML = '<div class="rt-cv-card-box"><div class="rt-cv-head"><b>📡 COMITIVA NO VOX</b><small>Só o mestre vê. Mande a foto de um personagem no VOX ou escreva como se fosse ele.</small><button type="button" class="rt-cv-x" data-cv-x>✕</button></div>'
+      + '<div class="rt-cv-grade"></div>'
+      + '<div class="rt-cv-baixo"><div class="rt-cv-quem"></div><textarea class="rt-cv-txt" rows="2" maxlength="500"></textarea><button type="button" class="rt-btn rt-cv-enviar" data-cv-enviar>📡 ENVIAR NO VOX</button><div class="rt-cv-aviso"></div></div></div>';
+    document.body.appendChild(box);
+    const aviso = (t) => { const a = box.querySelector('.rt-cv-aviso'); a.textContent = t; clearTimeout(a.__t); a.__t = setTimeout(() => { a.textContent = ''; }, 2500); };
+    const envia = () => {
+      const ta = box.querySelector('.rt-cv-txt'); const t = (ta.value || '').trim(); if (!t || !RT_CV_SEL) return;
+      if (rtCvPush(RT_CV_SEL, t, null)) { ta.value = ''; aviso('✓ Enviado no VOX como ' + rtCvNome(RT_CV_SEL) + '.'); } else aviso('Sem conexão com a mesa.');
+    };
+    box.addEventListener('click', (e) => {
+      if (e.target === box || e.target.closest('[data-cv-x]')) { box.remove(); return; }
+      const fb = e.target.closest('[data-cv-foto]');
+      if (fb) { const u = fb.dataset.cvFoto; RT_CV_SEL = u; if (rtCvPush(u, '', rtCvRetrato(u))) aviso('✓ Foto de ' + rtCvNome(u) + ' enviada no VOX.'); rtCvDesenha(); return; }
+      const c = e.target.closest('[data-cv]'); if (c) { RT_CV_SEL = c.dataset.cv; rtCvDesenha(); box.querySelector('.rt-cv-txt').focus(); return; }
+      if (e.target.closest('[data-cv-enviar]')) envia();
+    });
+    box.querySelector('.rt-cv-txt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envia(); } e.stopPropagation(); });
+  }
+  rtCvDesenha();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const b = document.getElementById('rtComVox'); if (b) b.remove(); } });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#comVoxBtn'); if (!b) return; e.preventDefault(); rtComVoxAbrir(); });
+// botão na gaveta CAMPANHA, logo depois de O TEMPLO (só para o mestre)
+rtTique(() => {
+  try {
+    let b = document.getElementById('comVoxBtn');
+    const ref = document.getElementById('temploBtn') || document.getElementById('lojaBtn');
+    if (!b && ref && ref.parentNode) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'comVoxBtn'; b.className = 'flip-btn rt-comvox-btn';
+      b.title = 'Só o mestre: fotos da comitiva e mensagens no VOX como se fosse um dos personagens'; b.textContent = '📡 COMITIVA NO VOX';
+      ref.insertAdjacentElement('afterend', b);
+    }
+    if (b) { const d = currentRole === 'mestre' ? '' : 'none'; if (b.style.display !== d) b.style.display = d; }
+  } catch (e) {}
+}, 1000);
+try {
+  RT_NOVIDADES.unshift(
+    ['📡 Comitiva no VOX', 'Na gaveta CAMPANHA o mestre tem a aba COMITIVA NO VOX: os retratos de toda a comitiva, um botão para mandar a foto de cada um no VOX e um campo para escrever no VOX como se fosse o personagem escolhido.'],
+    ['🔗 Dois webhooks', 'O LOG e o VOX podem ir para canais diferentes do Discord: a janela de webhooks tem um campo para cada um (o VOX vazio continua usando o canal do LOG).'],
+    ['🖼️ Arte dos Inquisidores', 'Aurek Valdrecht, Severine Ashgrave e Cassius Morn ganharam miniatura e retrato próprios.']
+  );
+} catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -89407,6 +89612,33 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 /* v18.3: olho do TIME B */
 .rt-olho-b{ color:#ff8a7a !important; border-color:#7a2323 !important; }
 .rt-olho-b.on{ color:#fff !important; background:#a3161a !important; border-color:#ff4d4d !important; box-shadow:0 0 8px rgba(255,60,60,.7); }
+/* v18.5: comitiva no VOX e webhook do VOX */
+.rt-comvox-btn{ background:linear-gradient(#1f5a3a,#0a2416) !important; border-color:#6dff9a !important; color:#dcffe8 !important; box-shadow:0 0 8px rgba(100,255,150,.3); }
+.rt-whvox-hr{ border:0; border-top:1px solid rgba(201,162,74,.35); margin:14px 0 10px; }
+.rt-cv-ov{ position:fixed; inset:0; z-index:9500; background:rgba(5,4,3,.78); display:flex; align-items:center; justify-content:center; padding:16px; }
+.rt-cv-card-box{ width:min(980px,100%); max-height:94vh; overflow:auto; background:linear-gradient(#1c1610,#0e0a07); border:1px solid #c9a24a; border-radius:10px; box-shadow:0 0 30px rgba(0,0,0,.8); padding:14px 16px; color:#ead9b0; }
+.rt-cv-head{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; border-bottom:1px solid rgba(201,162,74,.35); padding-bottom:8px; margin-bottom:12px; }
+.rt-cv-head b{ font-size:18px; letter-spacing:2px; color:#6dff9a; }
+.rt-cv-head small{ color:#b9a67e; flex:1; }
+.rt-cv-x{ background:none; border:1px solid #c9a24a; color:#ead9b0; border-radius:6px; padding:2px 9px; cursor:pointer; }
+.rt-cv-grade{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+.rt-cv-card{ background:rgba(255,255,255,.03); border:1px solid rgba(201,162,74,.35); border-radius:8px; padding:8px; text-align:center; cursor:pointer; display:flex; flex-direction:column; gap:6px; align-items:center; transition:.15s; }
+.rt-cv-card:hover{ border-color:#c9a24a; background:rgba(201,162,74,.08); }
+.rt-cv-card.on{ border-color:#6dff9a; box-shadow:0 0 12px rgba(100,255,150,.45); background:rgba(100,255,150,.07); }
+.rt-cv-foto{ width:96px; height:96px; border-radius:50%; overflow:hidden; border:2px solid #c9a24a; background:#0b0806; display:flex; align-items:center; justify-content:center; font-size:40px; }
+.rt-cv-card.on .rt-cv-foto{ border-color:#6dff9a; }
+.rt-cv-foto img{ width:100%; height:100%; object-fit:cover; }
+.rt-cv-card b{ font-size:12px; line-height:1.2; min-height:2.4em; }
+.rt-cv-foto-btn{ font-size:11px !important; padding:4px 8px !important; }
+.rt-cv-baixo{ margin-top:14px; border-top:1px solid rgba(201,162,74,.35); padding-top:10px; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end; }
+.rt-cv-quem{ grid-column:1 / -1; display:flex; align-items:center; gap:10px; color:#b9a67e; }
+.rt-cv-quem img{ width:40px; height:40px; border-radius:50%; border:2px solid #6dff9a; object-fit:cover; }
+.rt-cv-quem b{ color:#6dff9a; }
+.rt-cv-txt{ width:100%; resize:vertical; background:#0b0806; color:#ead9b0; border:1px solid #6a5630; border-radius:6px; padding:8px; font:inherit; text-transform:uppercase; }
+.rt-cv-txt:disabled{ opacity:.5; }
+.rt-cv-enviar{ height:44px; }
+.rt-cv-aviso{ grid-column:1 / -1; color:#6dff9a; min-height:1.2em; font-size:12px; }
+@media (max-width:600px){ .rt-cv-baixo{ grid-template-columns:1fr; } }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
