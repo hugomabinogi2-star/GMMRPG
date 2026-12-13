@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "20.3";
+const RT_VERSAO = "20.5";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "20.3";
+const RT_VERSAO_APP = "20.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -90023,6 +90023,159 @@ rtTique(() => {
   } catch (e) {}
 }, 3000);
 try { RT_NOVIDADES.unshift(['🖼️ Retratos atualizados', 'As unidades sempre mostram o retrato pintado do jogo: as imagens trocadas à mão na janela TROPAS não valem mais (o botão "Imagem desta unidade" saiu) e as peças que já estavam no tabuleiro trocam o retrato antigo pelo novo.']); } catch (e) {}
+
+/* ===== v20.4: um Helbrute para cada deus do Caos (o Indiviso continua o mesmo) ===== */
+const RT_HELB = {
+  khorne: { armas: () => [CW('Grande Lâmina-Serra Sanguinária', 'cac', 20, 30, 40, { maos: 2, arma: 'espada', fam: 'serra' }), CW('Canhão Segador', 'distancia', 11, 17, 25, { alc: 12, fam: 'bolter', modos: ['unico', 'rajada'], cad: 3 })] },
+  nurgle: { armas: () => [rtPunhoDread('Punho Apodrecido'), CW('Lança-Pragas Pesado', 'distancia', 12, 18, 25, { alc: 5, fam: 'chama', modos: ['chama'] })] },
+  tzeentch: { armas: () => [rtPunhoDread('Punho Mutante'), CW('Lança-Chamas Disforme', 'distancia', 13, 20, 35, { alc: 5, fam: 'chama', modos: ['chama'] })] },
+  slaanesh: { armas: () => [CW('Garras do Êxtase', 'cac', 17, 27, 40), CW('Canhão Sônico', 'distancia', 12, 19, 35, { alc: 10, fam: 'exotica', modos: ['unico', 'rajada'], cad: 2 })] },
+};
+{
+  const f = rtBestSpec;
+  rtBestSpec = function (fac, v, u) {
+    if (fac !== 'caos' || u !== 'helbrute' || !RT_HELB[v]) return f.apply(this, arguments);
+    const U = RT_BFAC.caos.uni.helbrute, H = RT_HELB[v], U0 = Object.assign({}, U);
+    U.armas = H.armas();
+    try { return f.apply(this, arguments); } finally { Object.keys(U).forEach((k) => delete U[k]); Object.assign(U, U0); }
+  };
+}
+{
+  const f = rtSprUnidade;
+  rtSprUnidade = function (fa, v, u) {
+    try {
+      if (fa === 'caos' && u === 'helbrute' && RT_HELB[v]) {
+        const F = (window.RT_IMG && window.RT_IMG.figuras) || {}; const k = 'u:caos:' + v + ':helbrute';
+        if (F[k]) return F[k];
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+Object.assign(RT_PROMPT_UNI, {
+  'caos:khorne:helbrute': 'a Khorne Helbrute: blood-red and brass corrupted dreadnought with skulls and spikes, a huge chainblade arm and a reaper autocannon',
+  'caos:nurgle:helbrute': 'a Nurgle Helbrute: rotting green corrupted dreadnought with bloated flesh, flies and rust, a plague spewer and a fist',
+  'caos:tzeentch:helbrute': 'a Tzeentch Helbrute: blue and gold corrupted dreadnought with eyes and mutating flesh, a warpflamer with pink and blue fire',
+  'caos:slaanesh:helbrute': 'a Slaanesh Helbrute: pink, purple and black corrupted dreadnought with silk, piercings and claws, a sonic cannon',
+});
+try { RT_NOVIDADES.unshift(['👹 Helbrutes dos deuses', 'Cada deus do Caos tem agora o seu Helbrute: o de Khorne com lâmina-serra e canhão segador, o de Nurgle com lança-pragas, o de Tzeentch com lança-chamas disforme e o de Slaanesh com garras e canhão sônico. O do Caos Indiviso continua o mesmo.']); } catch (e) {}
+
+/* ===== v20.5: dano em área = 60% do dano que o alvo principal sofreu =====
+   Vale para: jato de chamas, rede de teia, sobrecarga em área, granadas, explosões de veículo/Auto de Fé/Tiro Exitus
+   e os poderes que pegam o alvo + quem está perto dele. Os outros da área não rolam nada: sofrem 60% do dano
+   que o alvo principal sofreu (depois da armadura dele). Talentos e efeitos que mexem só no dano em área
+   (Matança em Massa, Concentração, Queima-Roupa, Lâminas do Véu...) se aplicam em cima desses 60%.
+   Se o alvo principal não sofrer dano (errou, esquivou), a área também não sofre. */
+const RT_A60_PCT = 0.6;
+let RT_A60 = null; // { att, tgt, prim } durante a parte síncrona de um ataque em área
+const RT_A60_PSY = new Set(['feixe_derretido', 'ataque_psiquico', 'tempestade_fogo']);
+const RT_A60_EAB = new Set(['olhar_disforme', 'tempestade_eldritch']);
+
+function rtA60Ativo(att, tgt, fn) {
+  const ant = RT_A60;
+  RT_A60 = { att: att && att.id, tgt: tgt && tgt.id, prim: null };
+  try { return fn(); } finally { RT_A60 = ant; }
+}
+function rtA60Base() { const p = RT_A60 && RT_A60.prim; return p && p.outcome === 'acerto' ? Math.max(0, p.dano || 0) : 0; }
+// o que só vale em área (talentos/efeitos ligados a opts.area): diferença entre os modificadores com e sem área
+function rtA60Mods(att, tgt, w, opts) {
+  const R = { flat: 0, pct: 0, mult: 1 };
+  try {
+    const o = Object.assign({}, opts || {}, { area: true });
+    const A = rtStrikeMods(att, tgt, w, o), N = rtStrikeMods(att, tgt, w, Object.assign({}, o, { area: false }));
+    R.flat = (A.flat || 0) - (N.flat || 0);
+    R.pct = (A.pct || 0) - (N.pct || 0);
+    R.mult = N.mult ? (A.mult == null ? 1 : A.mult) / N.mult : (A.mult == null ? 1 : A.mult);
+  } catch (e) {}
+  return R;
+}
+function rtA60Res(att, tgt, w, opts) {
+  const base = rtA60Base();
+  const res = { arma: (w && w.nome) || 'Área', tipo: (w && w.tipo) || 'distancia', outcome: 'acerto', rolls: [], crit: false, dano: 0, area60: true };
+  if (base <= 0) { res.outcome = 'errou'; res.extraTxt = ' (a área não pegou)'; return res; }
+  const M = w ? rtA60Mods(att, tgt, w, opts) : { flat: 0, pct: 0, mult: 1 };
+  res.dano = Math.max(0, Math.round((base * RT_A60_PCT + M.flat) * (1 + M.pct / 100) * M.mult));
+  return res;
+}
+const rtA60Sec = (att, tgt) => !!(RT_A60 && att && tgt && RT_A60.att === att.id && tgt.id !== RT_A60.tgt && RT_A60.prim);
+const rtA60Prim = (att, tgt) => !!(RT_A60 && att && tgt && RT_A60.att === att.id && tgt.id === RT_A60.tgt && !RT_A60.prim);
+
+/* ---------- golpes de arma (e granadas, explosões: tudo passa por rtResolveStrike com área) ---------- */
+{
+  const f = rtResolveStrike;
+  rtResolveStrike = function (att, tgt, w, opts) {
+    if (opts && opts.area && rtA60Sec(att, tgt)) return rtA60Res(att, tgt, w, opts);
+    const res = f.apply(this, arguments);
+    if (rtA60Prim(att, tgt)) RT_A60.prim = res;
+    return res;
+  };
+}
+/* ---------- poderes psíquicos / habilidades que pegam o alvo e quem está perto ---------- */
+{
+  const f = rtPsyHit;
+  rtPsyHit = function (att, tgt, lo, hi, o) {
+    if (rtA60Sec(att, tgt)) {
+      const res = rtA60Res(att, tgt, null, {});
+      res.tipo = 'psy'; res.arma = (o && o.nome) || 'Poder';
+      if (res.outcome === 'acerto') rtApplyStrike(att, tgt, res); else { res.outcome = 'acerto'; res.dano = 0; }
+      return res;
+    }
+    const res = f.apply(this, arguments);
+    if (rtA60Prim(att, tgt)) RT_A60.prim = res;
+    return res;
+  };
+}
+// durante um ataque em área, o alvo principal sempre vem primeiro nas listas de quem está na área
+{
+  const poe = (lista) => {
+    if (!RT_A60 || !Array.isArray(lista)) return lista;
+    const i = lista.findIndex((t) => t && t.id === RT_A60.tgt);
+    if (i > 0) { const t = lista.splice(i, 1)[0]; lista.unshift(t); }
+    return lista;
+  };
+  const a = rtAliveNear; rtAliveNear = function () { return poe(a.apply(this, arguments)); };
+  const b = rtInRadius; rtInRadius = function () { return poe(b.apply(this, arguments)); };
+}
+/* ---------- quem liga o modo ---------- */
+{
+  const f = rtDoWeaponAttack;
+  rtDoWeaponAttack = function (att, tgt, w, opts) {
+    let area = false;
+    try { const m = rtModeOf(w, (opts || {}).modo); area = !!(m && RT_205_MODOS.has(m.id)); } catch (e) {}
+    return area ? rtA60Ativo(att, tgt, () => f.apply(this, arguments)) : f.apply(this, arguments);
+  };
+}
+{
+  const f = rtUseCons;
+  rtUseCons = function (att, id, tgt) {
+    const c = (RT_CONS || []).find((x) => x.id === id);
+    return c && c.tipo === 'granada' && tgt ? rtA60Ativo(att, tgt, () => f.apply(this, arguments)) : f.apply(this, arguments);
+  };
+}
+{
+  const f = rtUsePsy;
+  rtUsePsy = function (att, id, tgt) {
+    return RT_A60_PSY.has(id) && tgt ? rtA60Ativo(att, tgt, () => f.apply(this, arguments)) : f.apply(this, arguments);
+  };
+}
+{
+  const f = rtUseEab;
+  rtUseEab = function (att, id, tgt) {
+    const d = RT_VEI_AREA[id];
+    const area = (d && d.tipo === 'explosao') || RT_A60_EAB.has(id);
+    return area && tgt ? rtA60Ativo(att, tgt, () => f.apply(this, arguments)) : f.apply(this, arguments);
+  };
+}
+// textos
+try {
+  Object.keys(RT_VEI_AREA).forEach((id) => {
+    ['d'].forEach((k) => {
+      if (RT_VEI_AREA[id][k]) RT_VEI_AREA[id][k] = RT_VEI_AREA[id][k].replace('(os de volta, 70%)', '(os de volta, 60% do dano do alvo)');
+      if (RT_EAB[id] && RT_EAB[id][k]) RT_EAB[id][k] = RT_EAB[id][k].replace('(os de volta, 70%)', '(os de volta, 60% do dano do alvo)');
+    });
+  });
+} catch (e) {}
+try { RT_NOVIDADES.unshift(['💥 Dano em área: 60% do alvo', 'Jatos de chamas, redes, sobrecarga em área, granadas, explosões e poderes que pegam o alvo e quem está em volta agora funcionam assim: o alvo principal sofre o ataque normal, e todos os outros na área (aliados também) sofrem 60% do dano que ele sofreu. Talentos e efeitos de dano em área somam em cima desses 60%. Se o alvo principal não sofrer dano, a área também não sofre. As salvas de mísseis (cada míssil cai num lugar) continuam como antes.']); } catch (e) {}
 
 rtInit();
 recalc();
