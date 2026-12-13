@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "19.8";
+const RT_VERSAO = "19.9";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "19.8";
+const RT_VERSAO_APP = "19.9";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -89903,6 +89903,85 @@ try {
   RT_NOVIDADES.unshift(['🎨 Retratos pintados', 'A comitiva corrompida ganhou miniatura e retrato. E as tropas começaram a ganhar retratos pintados próprios (no lugar do corte da miniatura): Astra Militarum, Death Korps de Krieg, Adepta Sororitas e Adeptus Astartes (Ultramarines, Templários Negros, Cicatrizes Brancas, Salamandras e parte dos Lobos Espaciais).']);
 } catch (e) {}
 
+/* ===== v19.9: TROPAS — coluna organizada em grupos fixos (sem pular de lugar), sub-guias dentro de cada
+   facção-mãe, Adeptus Ministorum, Civis nos Especiais, aba ALEATÓRIOS e sem "Minhas variantes" ===== */
+const RT_213_ARVORE = [
+  ['IMPERIUM', [['imperio', ['imperio', 'krieg']], ['sororitas', ['sororitas']], ['astartes', ['astartes', 'custodes']],
+    ['ministorum', ['assassinorum', 'mechanicus', 'arbites']], ['escoria', ['escoria']]]],
+  ['CAOS E XENOS', [['caos', ['caos']], ['drukhari', ['drukhari']], ['orks', ['orks']], ['necrons', ['necrons']], ['tau', ['tau', 'guevesa']],
+    ['tiranideos', ['tiranideos']], ['aeldari', ['aeldari']]]],
+  ['ESPECIAIS', [['@nem'], ['@lendas'], ['@esp'], ['civis', ['civis', 'corrompidos']], ['@aleat']]],
+];
+const RT_213_MINISTORUM = { pt: 'Adeptus Ministorum', icon: '🏛️', cor: '#7a5a2a' };
+const rt213GrupoDe = (f) => { for (const [, L] of RT_213_ARVORE) for (const it of L) if (it[1] && it[1].includes(f)) return it; return null; };
+let RT_ALEAT = false;
+function rt213Organiza() {
+  const m = document.getElementById('rtBestiario'); if (!m) return;
+  const tabs = m.querySelector('.rt-best-tabs'); if (!tabs) return;
+  const FACS = rtBestFacs(), S = RT_BUI;
+  const porF = {}; tabs.querySelectorAll('[data-bf]').forEach((b) => { porF[b.dataset.bf] = b; });
+  const esp = { '@nem': tabs.querySelector('[data-bnem]'), '@lendas': tabs.querySelector('[data-blendas]'), '@esp': tabs.querySelector('[data-besp]') };
+  const novo = document.createDocumentFragment();
+  RT_213_ARVORE.forEach(([g, L]) => {
+    const h = document.createElement('div'); h.className = 'rt-tropa-grupo'; h.dataset.grupo = g; h.textContent = g; novo.appendChild(h);
+    L.forEach(([k, membros]) => {
+      if (k === '@aleat') {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'rt-best-tab rt-best-tab-aleat' + (RT_ALEAT ? ' on' : ''); b.dataset.baleat = '1';
+        b.innerHTML = '<i>🎲</i><span>Aleatórios</span>'; novo.appendChild(b); return;
+      }
+      if (k[0] === '@') { const b = esp[k]; if (b) { if (RT_ALEAT) b.classList.remove('on'); novo.appendChild(b); } return; }
+      const ativo = !RT_ALEAT && S.aba === 'fac' && membros.includes(S.f);
+      let b;
+      if (k === 'ministorum') {
+        b = document.createElement('button'); b.type = 'button'; b.className = 'rt-best-tab'; b.dataset.bf = membros.find((x) => FACS[x]) || 'assassinorum';
+        b.style.setProperty('--fc', RT_213_MINISTORUM.cor);
+        b.innerHTML = '<i>' + RT_213_MINISTORUM.icon + '</i><span>' + RT_213_MINISTORUM.pt + '</span>';
+      } else {
+        b = porF[k]; if (!b) return;
+        if (b.dataset.bf !== k) b.dataset.bf = k;
+      }
+      b.classList.toggle('on', ativo);
+      if (membros.length > 1) b.classList.add('rt-best-tab-mae');
+      novo.appendChild(b);
+    });
+  });
+  tabs.innerHTML = ''; tabs.appendChild(novo);
+  try { rtTropaGrupos(); } catch (e) {}
+  // sub-guias: as facções que moram dentro da guia escolhida
+  const main = m.querySelector('.rt-tropa-main');
+  if (main && RT_ALEAT) {
+    main.innerHTML = '<div class="rt-tropa-fac"><b>🎲 Aleatórios</b><small>Em breve</small></div><div class="rt-aleat-vazio">Ainda não há unidades nesta guia. Vamos preencher as unidades aleatórias em breve.</div>';
+    return;
+  }
+  const it = S.aba === 'fac' ? rt213GrupoDe(S.f) : null;
+  if (main && it && it[1].length > 1 && !main.querySelector('.rt-sub-facs')) {
+    const bar = document.createElement('div'); bar.className = 'rt-sub-facs';
+    bar.innerHTML = it[1].filter((f) => FACS[f]).map((f) => '<button type="button" class="rt-sub-fac' + (f === S.f ? ' on' : '') + '" data-bf="' + f + '" style="--fc:' + (FACS[f].cor || '#8a6a2e') + '"><i>' + rtEsc(FACS[f].icon || '•') + '</i>' + rtEsc(FACS[f].pt) + '</button>').join('');
+    const tit = main.querySelector('.rt-tropa-fac');
+    if (tit) main.insertBefore(bar, tit); else main.insertBefore(bar, main.firstChild);
+    if (it[0] === 'ministorum' && tit) { const b = tit.querySelector('b'); if (b) b.insertAdjacentHTML('afterbegin', '<span class="rt-sub-mae">🏛️ Adeptus Ministorum › </span>'); }
+  }
+}
+{
+  const f = rtBestRender;
+  rtBestRender = function () {
+    if (RT_BUI.aba === 'var') RT_BUI.aba = 'fac';
+    const r = f.apply(this, arguments);
+    try { rt213Organiza(); } catch (e) { console.error('tropas: organiza', e); }
+    return r;
+  };
+}
+// ALEATÓRIOS: clicar abre a aba; clicar em qualquer outra guia sai dela
+window.addEventListener('click', (e) => {
+  const m = document.getElementById('rtBestiario'); if (!m || !e.target || !e.target.closest) return;
+  const a = e.target.closest('#rtBestiario [data-baleat]');
+  if (a) { e.stopPropagation(); e.preventDefault(); RT_ALEAT = true; rtBestRender(); return; }
+  if (e.target.closest('#rtBestiario [data-bf], #rtBestiario [data-bnem], #rtBestiario [data-blendas], #rtBestiario [data-besp]')) RT_ALEAT = false;
+}, true);
+try {
+  RT_NOVIDADES.unshift(['🗂️ TROPAS reorganizadas', 'A coluna da janela ⚔️ TROPAS ficou fixa (nada pula para o topo ao clicar) e agrupada: Death Korps de Krieg dentro da Astra Militarum, Talons do Imperador dentro dos Adeptus Astartes, Gue\'vesa dentro dos T\'au, a guia nova ADEPTUS MINISTORUM com o Officio Assassinorum, o Adeptus Mechanicus e o Adeptus Arbites, e os Civis (com os Civis Corrompidos dentro) nos Especiais. Ao abrir uma dessas guias, as facções dela aparecem como sub-guias no topo. Nos Especiais há a guia nova 🎲 ALEATÓRIOS (ainda vazia) e "Minhas variantes" saiu.']);
+} catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -91792,6 +91871,14 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .rt-tropa-grupo.rt-tropa-grupo-btn:hover{ color:#e0c27a; }
 .rt-tropa-grupo.min{ opacity:.8; }
 .rt-best-tabs > .rt-tropa-oculta{ display:none !important; }
+/* v19.9: TROPAS — sub-guias e Aleatórios */
+.rt-sub-facs{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 6px; padding-bottom:6px; border-bottom:1px solid rgba(201,162,74,.25); }
+.rt-sub-fac{ display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:6px; border:1px solid #4a3d28; border-left:3px solid var(--fc,#8a6a2e); background:#14100a; color:#d8c39a; font:700 12.5px/1 Roboto, Arial, sans-serif; cursor:pointer; opacity:.8; }
+.rt-sub-fac.on{ border-color:#e6c06a; border-left-color:var(--fc,#8a6a2e); background:linear-gradient(#2a2010,#18120a); color:#fff3d0; opacity:1; box-shadow:0 0 10px rgba(230,192,106,.3); }
+.rt-sub-fac:not(.on):hover{ opacity:1; }
+.rt-sub-mae{ color:#b99a5a; font-size:.8em; }
+.rt-best-tab.rt-best-tab-mae span::after{ content:' ›'; opacity:.55; }
+.rt-aleat-vazio{ margin:30px auto; max-width:440px; text-align:center; color:#b9a57d; font:600 14px/1.5 Roboto, Arial, sans-serif; padding:24px; border:1px dashed #5c4626; border-radius:10px; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
