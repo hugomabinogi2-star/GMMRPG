@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "19.6";
+const RT_VERSAO = "19.7";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "19.6";
+const RT_VERSAO_APP = "19.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72577,7 +72577,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "3d1028a062", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "7ed2533429"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "623dd64980", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "7ed2533429"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -88458,6 +88458,7 @@ async function rt199GovChama(id) {
   const iguais = rtAllTokens().filter((t) => t.bst && t.bst.f === esc.f && t.bst.u === esc.u).length;
   const nt = rtBestToken(sp, iguais + 1);
   nt.rtInvPor = tok.id;
+  try { rtInvTime(nt, tok); } catch (e) {}
   if (currentRole === 'mestre') nt.portrait = rtBestPortrait(nt);
   rtSpawnToken(nt, cel.r, cel.c);
   try { renderBoardCell(cel.r, cel.c); } catch (e) {}
@@ -89659,6 +89660,242 @@ window.addEventListener('click', (e) => {
 try {
   RT_NOVIDADES.unshift(['🔵 TIME C (neutros)', 'Na janela ⚔️ TROPAS há agora o TIME C: as peças colocadas nele não entram na fila de ações (nunca jogam) e podem ser atacadas pelo TIME A, pelo TIME B e pelos jogadores. Servem para alvos, objetivos, prisioneiros, reféns ou qualquer coisa que todos possam atacar. Ficam com um anel azul no tabuleiro.']);
   RT_NOVIDADES.unshift(['🎨 Mais Civis Corrompidos', 'Cidadã, Operário, Escrivã Herege, Peregrino Apóstata, Peregrina Flagelante, Nobre Decadente e as crianças sussurrantes ganharam miniatura e retrato.']);
+} catch (e) {}
+
+/* ===== v19.7: VOX com abas (Comitiva e Especiais), grupos minimizáveis em TROPAS, Governador na comitiva
+   e a comitiva corrompida (uma versão do Caos de cada membro) nos inimigos especiais ===== */
+
+/* ---------- 1) Governador Aldric Vonnhausen agora é da comitiva ---------- */
+try {
+  const D = RT_NEM.governador && RT_NEM.governador.def;
+  if (D) {
+    RT_ESP_DEF.uni.governador = Object.assign({}, D, {
+      pt: 'Governador Aldric Vonnhausen', papel: 'chefe',
+      ds: 'O Governador Planetário, agora (a contragosto) parte da comitiva de Ludwig. Arrogante e protegido: tem duas ações por vez, chama a Guarda Planetária para lutar ao lado do grupo (um soldado por vez, até 4) e se esconde atrás do Campo Refrator (20% de chance de anular um golpe).',
+    });
+    delete RT_NEM.governador;
+    [RT_NEM_TODOS, RT_NEM_ORDEM].forEach((L) => { const i = L.indexOf('governador'); if (i >= 0) L.splice(i, 1); });
+    RT_ESP_ORDEM.push('governador');
+    RT_ESP_VOZES.push('governador');
+  }
+} catch (e) { console.error('governador comitiva', e); }
+{
+  const T = (s) => String(s).replace('onze aliados únicos (com três Inquisidores, um Ogryn e uma Felinid)', 'doze aliados únicos (com três Inquisidores, um Ogryn, uma Felinid e o Governador)');
+  const f = rtEspCorpoHtml;
+  rtEspCorpoHtml = function () { return T(f.apply(this, arguments)); };
+  const g = rtEspDesenha;
+  rtEspDesenha = function () { const r = g.apply(this, arguments); try { const s = document.querySelector('#rtAliEsp .rt-esp-topo span'); if (s) s.innerHTML = T(s.innerHTML); } catch (e) {} return r; };
+  try { RT_MM_DESC.rtAliEspBtn = 'A comitiva Von Winterscale: doze aliados únicos no nível de chefe.'; } catch (e) {}
+}
+try {
+  const G = RT_FALAS.governador;
+  G.atk = ['Guardas! Protejam a comitiva! E a mim, principalmente!', 'Este planeta é MEU, e eu não vou perdê-lo para vocês!', 'Atirem! Eu pago o dízimo, eu dou as ordens!', 'Vocês sabem com quem estão falando?!', 'Pelo Trono e pelos meus impostos!', 'Isso vai custar caro aos seus herdeiros!'];
+  delete G.contra.comitiva;
+  G.contra.ludwig = ['Von Winterscale, meus guardas estão às suas ordens. Por enquanto.', 'Ludwig, depois discutimos a taxa portuária.'];
+  G.contra.governador_caos = ['Isso... sou eu?! Guardas! Atirem naquele impostor!', 'Não! Eu nunca faria um pacto! Nunca!'];
+  rt199Contra('ludwig', { governador: ['Aldric, fique atrás do Grumm e tente não morrer. Você me deve dinheiro.'], governador_caos: ['Aldric... então era verdade. Que desperdício de um bom devedor.'] });
+} catch (e) {}
+
+/* ---------- 2) a comitiva corrompida ---------- */
+const RT_209_CORR = {
+  ludwig_caos: { o: 'ludwig', v: 'slaanesh', def: {
+    pt: 'Ludwig, o Mercador de Almas', emoji: '💰', papel: 'chefe', ch: RT_CH0({ WS: 55, BS: 58, STR: 42, TGH: 45, AGI: 45, INT: 50, PER: 50, WP: 58, FEL: 72 }), fer: 32, arm: 50, defl: 4, esq: 18, apa: 35,
+    armas: [CW('Pistola de Plasma Profana', 'distancia', 16, 24, 45, { alc: 12, fam: 'plasma', modos: ['unico', 'sobrecarga'] }), CW('Espada Demoníaca Ancestral', 'cac', 16, 25, 40, { arma: 'espada', fam: 'energizada' })],
+    tr: ['dor', 'sem_medo'], eab: ['bencao_sombria'],
+    ds: 'O Rogue Trader que vendeu a alma (e a de toda a tripulação) a Slaanesh em troca de riqueza sem fim. Duelista excelente, abençoa os servos e fica mais forte com a dor que causa.' } },
+  emanuela_caos: { o: 'emanuela', v: 'tzeentch', def: {
+    pt: 'Emanuela, o Olho Aberto', emoji: '👁️', papel: 'chefe', ch: RT_CH0({ WS: 30, BS: 40, STR: 25, TGH: 35, AGI: 40, INT: 60, PER: 60, WP: 75, FEL: 50 }), fer: 26, arm: 25, defl: 3, esq: 22, apa: 10,
+    armas: [CW('Olhar da Disformidade Aberta', 'distancia', 15, 23, 45, { alc: 10, fam: 'exotica' }), 'laspistola'],
+    tr: ['escudo_mutavel'], eab: ['fogo_disforme', 'aura_terror'],
+    ds: 'A Navegadora que olhou fundo demais na Disformidade e deixou Tzeentch olhar de volta. O terceiro olho queima com fogo disforme, e quem chega perto se apavora.' } },
+  donovan_caos: { o: 'donovan', v: 'nurgle', def: {
+    pt: 'Donovan, o Cirurgião da Praga', emoji: '🦠', papel: 'chefe', ch: RT_CH0({ WS: 40, BS: 30, STR: 35, TGH: 50, AGI: 30, INT: 60, PER: 45, WP: 50, FEL: 30 }), fer: 24, arm: 30, defl: 2, esq: 8, apa: 15,
+    armas: [CW('Bisturi Pestilento', 'cac', 11, 17, 25, { arma: 'espada' }), CW('Injetor de Pragas', 'distancia', 9, 14, 20, { alc: 5, fam: 'exotica' })],
+    tr: ['toxico', 'moscas', 'regeneracao'], eab: ['bencao_sombria'],
+    ds: 'O médico de Ludwig descobriu que o Avô Nurgle cura tudo... do jeito dele. Envenena, regenera e espalha moscas que atrapalham quem chega perto.' } },
+  bhaskara_caos: { o: 'bhaskara', v: 'indiv', def: {
+    pt: 'Bhaskara, a Tecno-Herege', emoji: '⚙️', papel: 'chefe', ch: RT_CH0({ WS: 38, BS: 62, STR: 40, TGH: 48, AGI: 35, INT: 65, PER: 55, WP: 50, FEL: 20 }), fer: 30, arm: 52, defl: 3, esq: 8, apa: 15,
+    armas: [CW('Arcabuz Tecno-Herege', 'distancia', 15, 23, 45, { alc: 18, maos: 2, cad: 3, fam: 'solido', modos: ['unico', 'rajada', 'certeiro'] }), CW('Mecadendritos Profanos', 'cac', 9, 15, 25)],
+    tr: ['maquina', 'escudo_mutavel'], eab: ['grito_caos'],
+    ds: 'A tecnossacerdotisa que trocou o Omnissiah pelo Mechanicum Negro: armas arqueotec corrompidas, mecadendritos com espinhos e um campo de energia profano.' } },
+  bertha_caos: { o: 'bertha', v: 'khorne', def: {
+    pt: 'Bertha, a Carniceira de Khorne', emoji: '🪓', papel: 'chefe', ch: RT_CH0({ WS: 66, BS: 15, STR: 62, TGH: 55, AGI: 52, INT: 18, PER: 35, WP: 55, FEL: 10 }), fer: 36, arm: 20, defl: 1, esq: 35, apa: 25,
+    armas: [CW('Eviscerador de Khorne', 'cac', 24, 38, 40, { maos: 2, arma: 'espada', fam: 'serra' })],
+    tr: ['furia_sangue', 'sangria', 'sem_medo'], eab: ['grito_caos'],
+    ds: 'A Repentia que trocou a penitência pelo Deus do Sangue. Ainda maior e mais rápida, o eviscerador sangra os alvos e ela fica mais forte a cada um que cai perto.' } },
+  barbara_caos: { o: 'barbara', v: 'slaanesh', def: {
+    pt: 'Barbara, a Apóstata', emoji: '🥀', papel: 'chefe', ch: RT_CH0({ WS: 62, BS: 45, STR: 48, TGH: 50, AGI: 45, INT: 38, PER: 42, WP: 60, FEL: 50 }), fer: 32, arm: 66, defl: 5, esq: 12, apa: 40,
+    armas: [CW('Espada Profana do Êxtase', 'cac', 15, 23, 40, { arma: 'espada', fam: 'energizada' }), CW('Lança-Chamas Profano', 'distancia', 10, 16, 15, { alc: 4, fam: 'chama', modos: ['chama'] })],
+    tr: ['extase', 'sem_medo'], eab: ['bencao_sombria'],
+    ds: 'A Irmã veterana que caiu para Slaanesh: a armadura sagrada coberta de seda e pregos, golpes que desnorteiam e chamas rosadas.' } },
+  valdrecht_caos: { o: 'valdrecht', v: 'tzeentch', def: {
+    pt: 'Valdrecht, o Herege Radical', emoji: '📜', papel: 'chefe', ch: RT_CH0({ WS: 50, BS: 58, STR: 40, TGH: 45, AGI: 42, INT: 70, PER: 58, WP: 60, FEL: 40 }), fer: 30, arm: 52, defl: 4, esq: 15, apa: 30,
+    armas: [CW('Bólter Profano', 'distancia', 13, 20, 40, { alc: 14, maos: 2, cad: 2, fam: 'solido', modos: ['unico', 'rajada'] }), CW('Lâmina Xenos Amaldiçoada', 'cac', 13, 21, 45, { arma: 'espada', fam: 'energizada' })],
+    tr: ['escudo_mutavel', 'sem_medo'], eab: ['fogo_disforme'],
+    ds: 'O Inquisidor do Ordo Xenos que estudou demais: agora usa o conhecimento proibido a favor de Tzeentch. Lâmina xenos amaldiçoada e fogo disforme.' } },
+  ashgrave_caos: { o: 'ashgrave', v: 'tzeentch', def: {
+    pt: 'Ashgrave, a Chama de Tzeentch', emoji: '🔥', papel: 'chefe', ch: RT_CH0({ WS: 55, BS: 55, STR: 38, TGH: 44, AGI: 48, INT: 55, PER: 52, WP: 66, FEL: 62 }), fer: 30, arm: 50, defl: 4, esq: 22, apa: 35,
+    armas: [CW('Pistola Inferno Profana', 'distancia', 16, 25, 55, { alc: 5, fam: 'melta' }), CW('Espada do Fogo Disforme', 'cac', 15, 23, 40, { arma: 'espada', fam: 'energizada' })],
+    tr: ['sem_medo'], eab: ['auto_de_fe'],
+    ds: 'A caçadora de bruxas que queimou tantos hereges que o fogo começou a falar com ela. Agora as chamas são rosas e azuis, e o Auto de Fé queima quem estiver perto do alvo.' } },
+  morn_caos: { o: 'morn', v: 'indiv', def: {
+    pt: 'Morn, o Possuído', emoji: '😈', papel: 'chefe', ch: RT_CH0({ WS: 58, BS: 45, STR: 50, TGH: 55, AGI: 40, INT: 58, PER: 50, WP: 72, FEL: 25 }), fer: 36, arm: 55, defl: 4, esq: 10, apa: 35,
+    armas: [CW('Espada Nêmesis Corrompida', 'cac', 16, 25, 45, { arma: 'espada', fam: 'forca' }), CW('Grimório Profano', 'distancia', 12, 19, 40, { alc: 10, fam: 'exotica' })],
+    tr: ['demoniaco', 'sem_medo'], eab: ['fogo_disforme', 'aura_terror'],
+    ds: 'O caçador de demônios carregou nomes demais: um deles entrou. Agora é um possuído, com a espada nêmesis corrompida e o livro proibido aberto.' } },
+  grumm_caos: { o: 'grumm', v: 'nurgle', def: {
+    pt: 'Grumm, o Inchado', emoji: '🪰', papel: 'chefe', ch: RT_CH0({ WS: 55, BS: 28, STR: 72, TGH: 72, AGI: 22, INT: 10, PER: 28, WP: 45, FEL: 20 }), fer: 34, arm: 40, defl: 1, esq: 3, apa: 25,
+    armas: [CW('Ripper Enferrujada', 'distancia', 11, 17, 10, { alc: 6, maos: 2, cad: 3, fam: 'solido', modos: ['unico', 'rajada'] }), CW('Punho Inchado', 'cac', 18, 28, 20, { arma: 'martelo' })],
+    tr: ['moscas', 'regeneracao', 'guarda_costas', 'sem_medo'], eab: ['grito_caos'],
+    ds: 'O Ogryn leal que o Avô Nurgle "abraçou": inchado, coberto de moscas e feridas abertas, regenera e protege os servos do Caos colados nele.' } },
+  kaela_caos: { o: 'kaela', v: 'slaanesh', def: {
+    pt: 'Kaela, a Gata Perdida', emoji: '🐈‍⬛', papel: 'chefe', ch: RT_CH0({ WS: 62, BS: 46, STR: 40, TGH: 40, AGI: 70, INT: 36, PER: 62, WP: 45, FEL: 55 }), fer: 28, arm: 55, defl: 3, esq: 35, apa: 30,
+    armas: [CW('Garras de Slaanesh', 'cac', 13, 20, 35), CW('Pistola Profana', 'distancia', 10, 16, 25, { alc: 8, fam: 'exotica' })],
+    tr: ['acrobacias', 'extase'], eab: [],
+    ds: 'A Felinid que nunca foi aceita de verdade pelas Irmãs ouviu uma voz que a aceitava inteira. Rápida, cruel e brincalhona: garras que desnorteiam e acrobacias.' } },
+};
+Object.keys(RT_209_CORR).forEach((u) => {
+  const N = RT_209_CORR[u];
+  RT_NEM[u] = { f: 'caos', v: N.v, def: N.def };
+  Object.defineProperty(RT_BFAC.caos.uni, u, { value: N.def, enumerable: false, configurable: true, writable: true });
+  if (!RT_NEM_TODOS.includes(u)) RT_NEM_TODOS.push(u);
+});
+try { rtNemModo(RT_NEM_MODO); } catch (e) {}
+Object.assign(RT_PORTE2, { 'caos:grumm_caos': 1.5, 'caos:bertha_caos': 1.24, 'caos:barbara_caos': 1.06, 'caos:morn_caos': 1.06 });
+Object.assign(RT_NEM_TIPO, {
+  ludwig_caos: ['ludwig_caos', 'herege'], emanuela_caos: ['emanuela_caos', 'feiticeiro', 'herege'], donovan_caos: ['donovan_caos', 'herege'], bhaskara_caos: ['bhaskara_caos', 'tecnoherege', 'herege'],
+  bertha_caos: ['bertha_caos', 'herege'], barbara_caos: ['barbara_caos', 'herege'], valdrecht_caos: ['valdrecht_caos', 'herege'], ashgrave_caos: ['ashgrave_caos', 'feiticeiro', 'herege'],
+  morn_caos: ['morn_caos', 'demonio'], grumm_caos: ['grumm_caos', 'herege'], kaela_caos: ['kaela_caos', 'herege'],
+});
+Object.keys(RT_209_CORR).forEach((u) => { RT_VOZ_NOVA_U[u] = u; RT_VOZ_GRUPO[u] = 'caos'; RT_FALA_FALLBACK[u] = [u === 'morn_caos' ? 'caos_demonio' : 'caos_traidor']; });
+const RT_209_F = {
+  ludwig_caos: ['Tudo tem preço. Inclusive você.', 'A Dinastia agora serve a um patrão mais generoso.', 'Que prazer, que DOR deliciosa!', 'Vendi o meu Mandado por algo muito melhor.', 'Ajoelhe-se e negocie.'],
+  emanuela_caos: ['Eu vejo os seus fios. Todos eles. E corto.', 'O terceiro olho nunca mais fecha.', 'A Disformidade canta o seu nome.', 'Tudo segue o plano. O plano DELE.', 'Olhe para mim. Só um instante.'],
+  donovan_caos: ['Deixe-me ver essa ferida... ah, vai infeccionar lindamente.', 'O Avô cura tudo. Do jeito dele.', 'Abra bem. Isso não vai doer. Muito.', 'Moscas são só enfermeiras pequenas.', 'Diagnóstico: podridão. Prognóstico: excelente.'],
+  bhaskara_caos: ['A carne é fraca. A minha agora é profana.', 'O Omnissiah calou. Outra voz respondeu.', 'Alvo travado. Bênção do Mechanicum Negro.', 'Seus implantes serão meus.', 'Recalculando a sua morte.'],
+  bertha_caos: ['SANGUE! SANGUE PARA O DEUS DO SANGUE!', 'A BERTHA NÃO PEDE MAIS PERDÃO!', 'CRÂNIOS! MAIS CRÂNIOS!', 'O eviscerador tem SEDE!', 'MORRE! MORRE! MORRE!'],
+  barbara_caos: ['A fé era tão... sem graça.', 'Sinta cada corte, querido.', 'Eu ainda rezo. Só mudei o destinatário.', 'O fogo agora é cor-de-rosa. Que lindo.', 'Ajoelhe-se. Não para rezar.'],
+  valdrecht_caos: ['O conhecimento proibido é o único que vale a pena.', 'Eu catalogo você. Depois apago.', 'O Ordo Xenos nunca entendeu. Eu entendi.', 'Tzeentch tem um arquivo muito maior.', 'Interessante. E descartável.'],
+  ashgrave_caos: ['O fogo me contou segredos. Quer ouvir?', 'Queime! Em azul, em rosa, em todas as cores!', 'Eu purifiquei tanto que o fogo me escolheu.', 'Confesse! Ou não. O fogo não se importa mais.', 'Que fogueira linda vai ser.'],
+  morn_caos: ['Eu sei o seu nome. E ELE também.', 'O Cassius que você conhecia está trancado aqui dentro.', 'Hahaha! Ele grita, sabia? Lá no fundo.', 'O livro está aberto. Para sempre.', 'Eu fui a porta. Agora sou o que passou por ela.'],
+  grumm_caos: ['GRUMM... ESMAGA... hehe...', 'O Vovô gosta do Grumm.', 'Grumm tá inchado! Grumm tá feliz!', 'Moscas são amigas do Grumm!', 'Chefinho... não é mais chefinho.'],
+  kaela_caos: ['Miau. Hora de brincar com a comida.', 'As Irmãs nunca me quiseram. ELE quer.', 'Sete vidas e nenhuma pro Imperador.', 'Que arranhão gostoso!', 'Corre, ratinho. Corre!'],
+};
+Object.keys(RT_209_F).forEach((u) => {
+  const o = RT_209_CORR[u].o;
+  RT_FALAS[u] = {
+    atk: RT_209_F[u],
+    contra: { [o]: ['Olhe para mim. Isso é o que você vai ser.', 'Você ainda acredita no Trono? Que fofo.'], imperio: ['Servos do cadáver dourado!'] },
+    resp: ['Hahaha! Mais!', 'Isso não me alcança mais.', 'A dor é um presente.', 'Arranhão.'],
+    morte: ['Não... eu prometi a minha alma...', 'Eles... vão me cobrar...', 'Finalmente... silêncio...'],
+    abate: ['Mais um para os deuses.', 'Que delícia.', 'Caiu.', 'Próximo.'],
+  };
+  const orig = { ludwig: 'Esse sou eu?! Que horror de alfaiate!', emanuela: 'Não! Eu nunca olharia tão fundo... nunca!', donovan: 'Isso não é medicina! É um crime!', bhaskara: 'Profanação! Cada engrenagem dela é heresia!',
+    bertha: 'A Bertha MÁ! A Bertha boa vai te parar!', barbara: 'Irmã... o que eles fizeram com você?!', valdrecht: 'Fascinante. E repugnante. Sou eu, se eu falhar.', ashgrave: 'Eu jamais deixaria o fogo falar comigo! JAMAIS!',
+    morn: 'Então é isso que me espera se eu errar um nome.', grumm: 'Grumm feio! Grumm bom esmaga Grumm feio!', kaela: 'Sssss! Eu NUNCA cairia! Nunca!' }[o];
+  try { rt199Contra(o, { [u]: [orig] }); } catch (e) {}
+});
+
+/* ---------- 3) VOX: duas abas (Comitiva e Especiais) ---------- */
+let RT_CV_ABA = 'comitiva';
+{
+  const f = rtCvRetrato;
+  rtCvRetrato = function (k) {
+    if (String(k).indexOf('nem:') === 0) { try { const r = rtNemImg(k.slice(4)); return r || null; } catch (e) { return null; } }
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtCvNome;
+  rtCvNome = function (k) {
+    if (String(k).indexOf('nem:') === 0) { const N = RT_NEM[k.slice(4)]; return N ? N.def.pt.toUpperCase() : k.slice(4).toUpperCase(); }
+    return f.apply(this, arguments);
+  };
+}
+const rtCvLista = () => (RT_CV_ABA === 'especiais' ? RT_NEM_TODOS.filter((u) => RT_NEM[u]).map((u) => 'nem:' + u) : RT_ESP_ORDEM.slice());
+const rtCvDef = (k) => (String(k).indexOf('nem:') === 0 ? (RT_NEM[k.slice(4)] || {}).def : RT_ESP_DEF.uni[k]);
+rtCvDesenha = function () {
+  const box = document.getElementById('rtComVox'); if (!box) return;
+  const E = rtEsc;
+  box.querySelectorAll('[data-cv-aba]').forEach((b) => b.classList.toggle('on', b.dataset.cvAba === RT_CV_ABA));
+  const cards = rtCvLista().map((k) => {
+    const U = rtCvDef(k); if (!U) return '';
+    const r = rtCvRetrato(k);
+    return '<div class="rt-cv-card' + (RT_CV_SEL === k ? ' on' : '') + '" data-cv="' + k + '">'
+      + '<div class="rt-cv-foto">' + (r ? '<img src="' + r + '" alt="">' : '<span>' + (U.emoji || '❔') + '</span>') + '</div>'
+      + '<b>' + E(U.pt) + '</b>'
+      + '<button type="button" class="rt-btn rt-cv-foto-btn" data-cv-foto="' + k + '"' + (r ? '' : ' disabled') + '>📡 FOTO NO VOX</button></div>';
+  }).join('');
+  const sel = RT_CV_SEL && rtCvDef(RT_CV_SEL);
+  box.querySelector('.rt-cv-grade').innerHTML = cards;
+  const q = box.querySelector('.rt-cv-quem');
+  const rs = RT_CV_SEL ? rtCvRetrato(RT_CV_SEL) : null;
+  q.innerHTML = sel ? (rs ? '<img src="' + rs + '" alt="">' : '') + '<span>Falando como <b>' + E(sel.pt) + '</b></span>' : '<span>Clique num retrato para escolher quem fala.</span>';
+  const ta = box.querySelector('.rt-cv-txt'), bt = box.querySelector('[data-cv-enviar]');
+  ta.disabled = !sel; bt.disabled = !sel;
+  ta.placeholder = sel ? 'Mensagem de ' + sel.pt + ' para o VOX (Enter envia, Shift+Enter quebra a linha)' : 'Escolha um personagem primeiro';
+};
+{
+  const f = rtComVoxAbrir;
+  rtComVoxAbrir = function () {
+    const novo = !document.getElementById('rtComVox');
+    const r = f.apply(this, arguments);
+    try {
+      const box = document.getElementById('rtComVox');
+      if (box && novo) {
+        const h = box.querySelector('.rt-cv-head b'); if (h) h.textContent = '📡 VOX';
+        const sm = box.querySelector('.rt-cv-head small'); if (sm) sm.textContent = 'Só o mestre vê. Mande a foto de um personagem no VOX ou escreva como se fosse ele.';
+        const g = box.querySelector('.rt-cv-grade');
+        g.insertAdjacentHTML('beforebegin', '<div class="rt-cv-abas"><button type="button" data-cv-aba="comitiva">⭐ COMITIVA</button><button type="button" data-cv-aba="especiais">☠️ ESPECIAIS</button></div>');
+        box.addEventListener('click', (e) => { const a = e.target.closest('[data-cv-aba]'); if (!a) return; RT_CV_ABA = a.dataset.cvAba; rtCvDesenha(); });
+        rtCvDesenha();
+      }
+    } catch (e) { console.error('vox abas', e); }
+    return r;
+  };
+}
+rtTique(() => {
+  try {
+    const b = document.getElementById('comVoxBtn');
+    if (b && b.textContent !== '📡 VOX') { b.textContent = '📡 VOX'; b.title = 'Só o mestre: fotos da comitiva e dos especiais e mensagens no VOX como se fosse um dos personagens'; }
+  } catch (e) {}
+}, 700);
+
+/* ---------- 4) TROPAS: cada grupo (Imperium, Caos e Xenos, Especiais) pode ser minimizado ---------- */
+let RT_TROPA_MIN = new Set();
+try { RT_TROPA_MIN = new Set(JSON.parse(localStorage.getItem('rt_tropa_min') || '[]')); } catch (e) {}
+function rtTropaGrupos() {
+  const tabs = document.querySelector('#rtBestiario .rt-best-tabs'); if (!tabs) return;
+  let atual = null;
+  [...tabs.children].forEach((el) => {
+    if (el.classList.contains('rt-tropa-grupo')) {
+      atual = (el.dataset.grupo = el.dataset.grupo || el.textContent.replace(/[▸▾]/g, '').trim());
+      const min = RT_TROPA_MIN.has(atual);
+      el.classList.add('rt-tropa-grupo-btn'); el.classList.toggle('min', min);
+      el.textContent = (min ? '▸ ' : '▾ ') + atual;
+      el.title = min ? 'Mostrar' : 'Minimizar';
+      return;
+    }
+    if (atual) el.classList.toggle('rt-tropa-oculta', RT_TROPA_MIN.has(atual));
+  });
+}
+{
+  const f = rtBestRender;
+  rtBestRender = function () { const r = f.apply(this, arguments); try { rtTropaGrupos(); } catch (e) {} return r; };
+}
+window.addEventListener('click', (e) => {
+  const g = e.target && e.target.closest && e.target.closest('#rtBestiario .rt-tropa-grupo'); if (!g) return;
+  e.stopPropagation(); e.preventDefault();
+  const k = g.dataset.grupo || g.textContent.replace(/[▸▾]/g, '').trim();
+  if (RT_TROPA_MIN.has(k)) RT_TROPA_MIN.delete(k); else RT_TROPA_MIN.add(k);
+  try { localStorage.setItem('rt_tropa_min', JSON.stringify([...RT_TROPA_MIN])); } catch (er) {}
+  rtTropaGrupos();
+}, true);
+
+try {
+  RT_NOVIDADES.unshift(['📡 VOX com abas', 'A aba COMITIVA NO VOX virou só 📡 VOX e tem duas abas: ⭐ COMITIVA e ☠️ ESPECIAIS (os inimigos especiais e as lendas). O mestre pode mandar a foto ou falar como qualquer um deles.']);
+  RT_NOVIDADES.unshift(['📂 TROPAS minimizáveis', 'Na janela ⚔️ TROPAS, clique em IMPERIUM, CAOS E XENOS ou ESPECIAIS para minimizar ou mostrar o grupo. A escolha fica salva.']);
+  RT_NOVIDADES.unshift(['😈 A comitiva corrompida', 'O Governador Aldric Vonnhausen agora é da comitiva (a versão corrompida dele continua nos especiais). E cada membro da comitiva ganhou uma versão corrompida pelo Caos nos inimigos especiais: Ludwig, o Mercador de Almas; Emanuela, o Olho Aberto; Donovan, o Cirurgião da Praga; Bhaskara, a Tecno-Herege; Bertha, a Carniceira de Khorne; Barbara, a Apóstata; Valdrecht, o Herege Radical; Ashgrave, a Chama de Tzeentch; Morn, o Possuído; Grumm, o Inchado e Kaela, a Gata Perdida. Cada um reconhece o seu "gêmeo".']);
 } catch (e) {}
 
 rtInit();
@@ -91542,6 +91779,14 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .board-token.rt-time-c{ box-shadow:0 0 0 2px #3a8ae0, 0 0 10px rgba(58,138,224,.6) !important; }
 .board-token.rt-peca-boneco.rt-time-c{ box-shadow:none !important; }
 .board-token.rt-peca-boneco.rt-time-c > .rt-boneco-img{ filter:drop-shadow(0 0 2px #3a8ae0) drop-shadow(0 0 5px rgba(58,138,224,.75)) !important; }
+/* v19.7: VOX com abas e grupos de TROPAS minimizáveis */
+.rt-cv-abas{ display:flex; gap:6px; margin:6px 0 8px; }
+.rt-cv-abas button{ flex:1; padding:7px 10px; border-radius:6px; border:1px solid #4a3d28; background:#14100a; color:#b9a57d; font:700 12px/1 Cinzel, Georgia, serif; letter-spacing:.08em; cursor:pointer; opacity:.75; }
+.rt-cv-abas button.on{ border-color:#c9a24a; color:#ffe3a3; background:linear-gradient(#2a2010,#18120a); opacity:1; box-shadow:0 0 10px rgba(201,162,74,.35); }
+.rt-tropa-grupo.rt-tropa-grupo-btn{ cursor:pointer; user-select:none; }
+.rt-tropa-grupo.rt-tropa-grupo-btn:hover{ color:#e0c27a; }
+.rt-tropa-grupo.min{ opacity:.8; }
+.rt-best-tabs > .rt-tropa-oculta{ display:none !important; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
