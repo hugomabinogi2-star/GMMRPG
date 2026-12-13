@@ -5783,10 +5783,10 @@ html.rt-arrastando, html.rt-arrastando *{ cursor:grabbing !important; user-selec
         <span class="board-mode-toggle-name">🌫️</span><div class="cs-tooltip">NEVOA</div>
       </button>
       <button type="button" class="board-mode-toggle ar-ap-tip" id="boardFogPretaModeLabel" aria-pressed="false">
-        <span class="board-mode-toggle-name">🖤</span><div class="cs-tooltip">FUMAÇA</div>
+        <span class="board-mode-toggle-name">🖤</span><div class="cs-tooltip">ESCURIDÃO</div>
       </button>
       <button type="button" class="board-mode-toggle ar-ap-tip" id="boardFogRoxaModeLabel" aria-pressed="false">
-        <span class="board-mode-toggle-name">💜</span><div class="cs-tooltip">ESTRANHEZA</div>
+        <span class="board-mode-toggle-name">🌀</span><div class="cs-tooltip">WARP</div>
       </button>
       <button type="button" class="board-mode-toggle ar-ap-tip" id="boardDarkModeLabel" aria-pressed="false">
         <span class="board-mode-toggle-name">🌑</span><div class="cs-tooltip">ESCURIDÃO TOTAL</div>
@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "18.6";
+const RT_VERSAO = "18.7";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "18.6";
+const RT_VERSAO_APP = "18.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -87810,6 +87810,118 @@ try {
   RT_NOVIDADES.unshift(['💥 Explosões no ponto certo', 'Explosões, barragens, granadas e poderes em área agora contam a área a partir do ponto de impacto (a casa do alvo mais próxima de quem atacou). Antes, contra peças grandes (Demônio Maior, tanques), a área contava a partir da peça inteira e acertava miniaturas longe da explosão. A animação também sai nesse ponto.']);
 } catch (e) {}
 
+/* ===== v18.7: névoa contínua e fofa (sem quadrados), ESCURIDÃO e WARP ===== */
+// As casas cobertas não recebem mais um quadrado cada: um único desenho cobre toda a área,
+// com bordas desfocadas e textura de nuvem.
+const RT_MIST_COR = {
+  cinza: { base: [150, 160, 174, 1], luz: [240, 244, 250], sombra: [92, 100, 114], kl: .55, ks: .35 },
+  preta: { base: [2, 2, 5, 1], luz: [34, 34, 46], sombra: [0, 0, 0], kl: .5, ks: .5 },
+  roxa: { base: [120, 18, 196, 1], luz: [244, 140, 255], sombra: [48, 0, 104], kl: .8, ks: .45 },
+};
+// ruído contínuo (repete sem emenda), em tons de alfa
+const RT_MIST_RUIDO = {};
+function rtMistRuido(seed) {
+  if (RT_MIST_RUIDO[seed]) return RT_MIST_RUIDO[seed];
+  const N = 160, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const cx = cv.getContext('2d'), img = cx.createImageData(N, N);
+  let s = seed * 9973 + 17; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const oct = [[5, .5], [10, .3], [20, .2]].map(([G, w]) => { const g = []; for (let i = 0; i < G * G; i++) g.push(rnd()); return { G, w, g }; });
+  const sm = (t) => t * t * (3 - 2 * t);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let v = 0;
+    oct.forEach(({ G, w, g }) => {
+      const fx = x / N * G, fy = y / N * G, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = sm(fx - x0), ty = sm(fy - y0);
+      const at = (i, j) => g[((j + G) % G) * G + ((i + G) % G)];
+      const a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * tx, b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * tx;
+      v += (a + (b - a) * ty) * w;
+    });
+    const i = (y * N + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = Math.max(0, Math.min(255, (v - .35) * 2.2 * 255));
+  }
+  cx.putImageData(img, 0, 0);
+  return (RT_MIST_RUIDO[seed] = cv);
+}
+const RT_MIST_TINTA = {};
+function rtMistTinta(seed, rgb) {
+  const k = seed + '|' + rgb.join(','); if (RT_MIST_TINTA[k]) return RT_MIST_TINTA[k];
+  const r = rtMistRuido(seed), cv = document.createElement('canvas'); cv.width = r.width; cv.height = r.height;
+  const cx = cv.getContext('2d'); cx.drawImage(r, 0, 0); cx.globalCompositeOperation = 'source-in'; cx.fillStyle = 'rgb(' + rgb.join(',') + ')'; cx.fillRect(0, 0, cv.width, cv.height);
+  return (RT_MIST_TINTA[k] = cv);
+}
+function rtMistDesenha() {
+  const g = document.getElementById('liveBoardGrid');
+  let cv = document.getElementById('rtMistCv');
+  const cells = g ? g.querySelectorAll('.board-cell.board-cell-mist') : [];
+  if (!g || !cells.length) { if (cv) cv.remove(); if (g) g.classList.remove('rt-mist-on'); return; }
+  const c0 = g.querySelector('.board-cell'); if (!c0) return;
+  const cw = c0.offsetWidth, ch = c0.offsetHeight; if (!cw) return;
+  let cor = 'cinza';
+  const lista = [];
+  cells.forEach((ce) => { lista.push([ce.offsetLeft, ce.offsetTop]); if (ce.classList.contains('mist-preta')) cor = 'preta'; else if (ce.classList.contains('mist-roxa')) cor = 'roxa'; });
+  const W = g.scrollWidth, H = g.scrollHeight;
+  const sig = cor + '|' + W + 'x' + H + '|' + cw + '|' + lista.map((p) => p[0] + ',' + p[1]).join(';');
+  if (cv && cv.__sig === sig && cv.parentElement === g) return;
+  if (!cv) { cv = document.createElement('canvas'); cv.id = 'rtMistCv'; }
+  if (cv.parentElement !== g) g.appendChild(cv);
+  cv.__sig = sig; cv.className = 'rt-mist-cv rt-mist-' + cor;
+  const s = Math.min(1, 1100 / Math.max(W, H));                       // resolução: a névoa é macia, não precisa de todos os pixels
+  cv.width = Math.max(1, Math.round(W * s)); cv.height = Math.max(1, Math.round(H * s));
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const x = cv.getContext('2d'); x.setTransform(s, 0, 0, s, 0, 0); x.clearRect(0, 0, W, H);
+  const C = RT_MIST_COR[cor];
+  // 1) forma da névoa: as casas cobertas, um pouco maiores, com a borda desfocada
+  const e = cw * .08, bl = cw * .34;
+  x.save();
+  if ('filter' in x) x.filter = 'blur(' + (bl * s).toFixed(1) + 'px)';
+  x.fillStyle = '#fff';
+  lista.forEach(([px, py]) => x.fillRect(px - e, py - e, cw + 2 * e, ch + 2 * e));
+  x.restore();
+  // curva no alfa: o miolo fica opaco e a borda vira um degradê curto e contínuo
+  try {
+    const id = x.getImageData(0, 0, cv.width, cv.height), d = id.data;
+    for (let i = 3; i < d.length; i += 4) { let t = (d[i] / 255 - .18) / .5; t = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); d[i] = t * 255; }
+    x.putImageData(id, 0, 0);
+  } catch (er) {}
+  // 2) cor de base dentro da forma
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = 'rgba(' + C.base.join(',') + ')'; x.fillRect(0, 0, W, H);
+  // 3) textura de nuvem (claros e escuros em escalas diferentes)
+  x.globalCompositeOperation = 'source-atop';
+  const tile = (img, T, alfa, ox, oy) => {
+    x.globalAlpha = alfa;
+    const pat = x.createPattern(img, 'repeat');
+    if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined') {
+      pat.setTransform(new DOMMatrix().translateSelf(ox, oy).scaleSelf(T / img.width, T / img.height));
+      x.fillStyle = pat; x.fillRect(0, 0, W, H);
+    } else {
+      for (let yy = -T + (oy % T); yy < H; yy += T) for (let xx = -T + (ox % T); xx < W; xx += T) x.drawImage(img, Math.round(xx), Math.round(yy), Math.ceil(T) + 1, Math.ceil(T) + 1);
+    }
+  };
+  tile(rtMistTinta(1, C.luz), cw * 4.5, C.kl, 0, 0);
+  tile(rtMistTinta(2, C.sombra), cw * 3.2, C.ks, cw * 1.3, cw * .7);
+  tile(rtMistTinta(3, C.luz), cw * 2, C.kl * .45, cw * .4, cw * 1.9);
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  g.classList.add('rt-mist-on');
+}
+rtTique(() => { try { rtMistDesenha(); } catch (e) {} }, 350);
+{
+  const f = renderLiveBoardMini;
+  renderLiveBoardMini = function () { const r = f.apply(this, arguments); try { requestAnimationFrame(() => { try { rtMistDesenha(); } catch (e) {} }); } catch (e) {} return r; };
+}
+// wiki
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (typeof it.html !== 'string') return;
+        it.html = it.html.replace(/\(cinza, fumaça ou estranheza\)/gi, '(névoa, escuridão ou warp)').replace(/fumaça ou estranheza/gi, 'escuridão ou warp');
+      }));
+    } catch (e) {}
+  };
+}
+try { RT_NOVIDADES.unshift(['🌫️ Névoa nova', 'A névoa agora é uma nuvem contínua e fofa, sem os quadrados de cada casa. A FUMAÇA virou ESCURIDÃO (bem mais escura) e a ESTRANHEZA virou WARP, com um roxo vivo e brilhante que pulsa.']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -89677,6 +89789,13 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .rt-cv-enviar{ height:44px; }
 .rt-cv-aviso{ grid-column:1 / -1; color:#6dff9a; min-height:1.2em; font-size:12px; }
 @media (max-width:600px){ .rt-cv-baixo{ grid-template-columns:1fr; } }
+/* v18.7: névoa contínua */
+#liveBoardGrid.rt-mist-on .board-cell.board-cell-mist::after{ background:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; animation:none !important; }
+.rt-mist-cv{ position:absolute; left:0; top:0; pointer-events:none; z-index:7; }
+.rt-mist-cv.rt-mist-cinza{ animation:rtMistBreath 8s ease-in-out infinite alternate; }
+.rt-mist-cv.rt-mist-roxa{ animation:rtWarpPulse 3.2s ease-in-out infinite alternate; }
+@keyframes rtMistBreath{ from{ filter:brightness(.94); } to{ filter:brightness(1.04); } }
+@keyframes rtWarpPulse{ from{ filter:brightness(1) saturate(1.1); } to{ filter:brightness(1.35) saturate(1.4) hue-rotate(-14deg); } }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
