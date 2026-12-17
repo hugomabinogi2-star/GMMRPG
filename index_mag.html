@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "21.7";
+const RT_VERSAO = "21.8";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "21.7";
+const RT_VERSAO_APP = "21.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -92394,6 +92394,8 @@ const RT_RF_FALAS = {
   cheio: ['Três tokens já é o limite. Use um antes, chefinho.', 'Não cabe mais na sua bolsa. Regras do Munitorum.'],
   falta: ['Sem tronos, sem soldados. O Munitorum não aceita fiado.', 'Hmm... volta quando tiver mais tronos.'],
   treino: ['Treino puxado! Sem dor, sem glória.', 'Cada trono vira suor. E o suor vira experiência.', 'Mais uma volta na pista! Vai, vai, vai!'],
+  fav: ['Anotado! Esse fica separadinho para você.', 'Favorito? Bom gosto. Prrr.'],
+  favCheio: ['Seis favoritos já! Tira um da lista primeiro.'],
   toque: ['Ei! As orelhas não!', 'Miau? Quer alguma coisa?', 'Não me distrai, estou contando os papéis.'],
 };
 const RT_RF_FALAS_CAOS = { abre: ['Os reforços agora servem a outro mestre. Prrr...'], compra: ['Ele é seu. A alma dele é de outro.'], cheio: ['Até a ganância tem limite.'], falta: ['Sem tronos? Há outras moedas.'], treino: ['Sangue e suor. Mais sangue.'], toque: ['Cuidado. Eu arranho.'] };
@@ -92432,10 +92434,36 @@ function rtRfSorteia() {
     const k = x.f + ':' + x.u; if (vistos.has(k)) continue; vistos.add(k);
     try { const sp = rtBestSpec(x.f, x.v, x.u, N, null); if (sp) out.push(Object.assign({}, x, { sp, forca: rtRfForca(sp), nivel: N })); } catch (e) {}
   }
-  const min = Math.min(...out.map((o) => o.forca));
-  out.forEach((o) => { o.preco = Math.max(RT_RF_BASE, Math.round(RT_RF_BASE * o.forca / min / 10) * 10); o.id = rtBcNovoId(); });
+  const min = Math.min(...out.map((o) => o.forca)); RT_RF.minForca = min;
+  out.forEach((o) => { o.preco = rtRfPreco(o.forca); o.id = rtBcNovoId(); });
   out.sort((a, b) => a.preco - b.preco);
   return out;
+}
+const rtRfPreco = (forca) => Math.max(RT_RF_BASE, Math.round(RT_RF_BASE * forca / Math.max(1e-6, RT_RF.minForca || forca) / 10) * 10);
+// FAVORITOS: até 6 unidades fixas para recomprar sempre (no nível atual do jogador)
+const RT_RF_FAV_MAX = 6;
+const rtRfFavs = () => { try { return Array.isArray(rtState.rfFav) ? rtState.rfFav : (rtState.rfFav = []); } catch (e) { return []; } };
+const rtRfEhFav = (o) => rtRfFavs().some((x) => x.f === o.f && x.u === o.u);
+function rtRfFavSalva() {
+  try { const b = RT_ASAVE.base; if (b) { b.rt = b.rt || {}; b.rt.rfFav = rtRfFavs().slice(); } } catch (e) {}
+  try { rtCommit(); } catch (e) {}
+  try { if (typeof rtAutoPode === 'function' && rtAutoPode()) { clearTimeout(RT_ASAVE.t); RT_ASAVE.t = setTimeout(rtAutoSalvar, 900); } } catch (e) {}
+}
+function rtRfFavOfertas() {
+  const N = rtRfNivel();
+  RT_RF.favOfertas = rtRfFavs().map((x) => {
+    try { const sp = rtBestSpec(x.f, x.v, x.u, N, null); if (!sp) return null; const forca = rtRfForca(sp); return Object.assign({}, x, { sp, forca, nivel: N, preco: rtRfPreco(forca), fav: 1 }); } catch (e) { return null; }
+  }).filter(Boolean);
+}
+function rtRfFavMuda(o) {
+  if (!o) return;
+  const L = rtRfFavs(), i = L.findIndex((x) => x.f === o.f && x.u === o.u);
+  if (i >= 0) L.splice(i, 1);
+  else {
+    if (L.length >= RT_RF_FAV_MAX) { rtFzAviso('⭐ JÁ SÃO ' + RT_RF_FAV_MAX + ' FAVORITOS. TIRE UM PARA FAVORITAR OUTRO.'); rtRfDiz('favCheio'); rtRfDesenha(); return; }
+    L.push({ f: o.f, v: o.v, u: o.u }); rtRfDiz('fav');
+  }
+  rtRfFavSalva(); rtRfFavOfertas(); rtRfDesenha();
 }
 function rtRfImg(o) {
   try { const t = rtBestToken(o.sp, 0); return rtBestPortrait(t) || ''; } catch (e) { return ''; }
@@ -92447,15 +92475,15 @@ function rtRfBloqueio() {
   if (typeof rtSetsEmCombate === 'function' && rtSetsEmCombate()) return 'A KAELA NÃO ATENDE DURANTE O COMBATE.';
   return '';
 }
-function rtRfCompra(i) {
+function rtRfCompra(ref) {
   const why = rtRfBloqueio(); if (why) { rtFzAviso(why); return; }
-  const o = RT_RF.ofertas[i]; if (!o || o.vendido) return;
+  const [src, n] = String(ref).split(':'), o = (src === 'f' ? RT_RF.favOfertas || [] : RT_RF.ofertas)[+n]; if (!o || o.vendido) return;
   if (rtRfLista().length >= RT_RF_MAX) { rtFzAviso('🎖️ VOCÊ JÁ CARREGA ' + RT_RF_MAX + ' TOKENS. USE UM ANTES DE COMPRAR OUTRO.'); rtRfDiz('cheio'); rtRfDesenha(); return; }
   if (rtTronos() < o.preco) { rtFzAviso('🪙 TRONOS INSUFICIENTES: ESSE CUSTA ' + o.preco + '.'); rtRfDiz('falta'); rtRfDesenha(); return; }
   RT_TR_MOTIVO = 'Reforços: ' + o.sp.nome;
   if (!rtTronosMuda(-o.preco)) { rtFzAviso('A FICHA NÃO TEM A LINHA DE TRONOS NO INVENTÁRIO.'); return; }
-  rtRfLista().push({ id: o.id, f: o.f, v: o.v, u: o.u, nivel: o.nivel, nome: o.sp.nome, emoji: o.sp.emoji || '🎖️', preco: o.preco, ts: Date.now() });
-  o.vendido = 1; rtRfSalva(); rtRfDiz('compra'); rtRfDesenha();
+  rtRfLista().push({ id: rtBcNovoId(), f: o.f, v: o.v, u: o.u, nivel: o.nivel, nome: o.sp.nome, emoji: o.sp.emoji || '🎖️', preco: o.preco, ts: Date.now() });
+  if (!o.fav) o.vendido = 1; rtRfSalva(); rtRfDiz('compra'); rtRfDesenha();
   try { postToDiscord('🎖️ REFORÇOS: ' + rtFzNome() + ' comprou um token de ' + String(o.sp.nome).toUpperCase() + ' (nível ' + o.nivel + ') por ' + o.preco + ' tronos.', null); } catch (e) {}
 }
 const rtRfXpPorTrono = () => Math.round(RT_RF_XP * 1000 / Math.max(1, rtFzComDesc(1000)) * 100) / 100;
@@ -92471,6 +92499,15 @@ function rtRfTreina() {
   rtRfDiz('treino'); rtRfDesenha();
   try { postToDiscord('📚 TREINAMENTO: ' + rtFzNome() + ' treinou com a Kaela e ganhou ' + xp + ' XP (' + t + ' tronos).', null); } catch (e) {}
 }
+function rtRfCardHtml(o, ref) {
+  const E = rtEsc, im = rtRfImg(o), F = RT_AFAC[o.f] || {}, sp = o.sp, w = (sp.armas || []).filter((x) => x && x.nome).slice(0, 2).map((x) => x.nome).join(' · '), fav = rtRfEhFav(o);
+  return '<div class="rt-rf-card' + (o.vendido ? ' vendido' : '') + (o.fav ? ' fav' : '') + '" style="--fc:' + (F.cor || '#6a8a3a') + '">'
+    + '<button type="button" class="rt-rf-estrela' + (fav ? ' on' : '') + '" data-rf-fav="' + ref + '" title="' + (fav ? 'Tirar dos favoritos' : 'Favoritar (fica fixo embaixo para recomprar)') + '">' + (fav ? '★' : '☆') + '</button>'
+    + '<div class="rt-rf-img">' + (im ? '<img src="' + im + '" alt="">' : '<i>' + (sp.emoji || '🎖️') + '</i>') + '</div>'
+    + '<b>' + E(String(sp.nome).toUpperCase()) + '</b><small>' + E(F.pt || o.f) + ' · ' + E((RT_PAPEL[sp.papel] || {}).pt || sp.papel || '') + ' · nível ' + o.nivel + '</small>'
+    + '<div class="rt-rf-st">❤️ ' + (sp.fer || 0) + ' · 🛡️ ' + (sp.arm || 0) + '%</div><div class="rt-rf-arm">' + E(w) + '</div>'
+    + '<button type="button" class="rt-btn rt-rf-comprar" data-rf-compra="' + ref + '"' + (o.vendido ? ' disabled' : '') + '>' + (o.vendido ? '✔ COMPRADO' : '🪙 ' + o.preco) + '</button></div>';
+}
 function rtRfDesenha() {
   const box = document.getElementById('rtReforcos'); if (!box) return;
   const E = rtEsc, caos = rtWarpAtivo();
@@ -92485,11 +92522,10 @@ function rtRfDesenha() {
   const L = rtRfLista();
   if (RT_RF.aba === 'unid') {
     h += '<div class="rt-fz-tit">🎖️ REFORÇOS DE HOJE <small>· nível ' + rtRfNivel() + ' · mudam toda vez que você entra</small></div><div class="rt-rf-grade">'
-      + RT_RF.ofertas.map((o, i) => { const im = rtRfImg(o), F = RT_AFAC[o.f] || {}, sp = o.sp, w = (sp.armas || []).filter((x) => x && x.nome).slice(0, 2).map((x) => x.nome).join(' · ');
-        return '<div class="rt-rf-card' + (o.vendido ? ' vendido' : '') + '" style="--fc:' + (F.cor || '#6a8a3a') + '"><div class="rt-rf-img">' + (im ? '<img src="' + im + '" alt="">' : '<i>' + (sp.emoji || '🎖️') + '</i>') + '</div>'
-          + '<b>' + E(String(sp.nome).toUpperCase()) + '</b><small>' + E(F.pt || o.f) + ' · ' + E((RT_PAPEL[sp.papel] || {}).pt || sp.papel || '') + ' · nível ' + o.nivel + '</small>'
-          + '<div class="rt-rf-st">❤️ ' + (sp.fer || 0) + ' · 🛡️ ' + (sp.arm || 0) + '%</div><div class="rt-rf-arm">' + E(w) + '</div>'
-          + '<button type="button" class="rt-btn rt-rf-comprar" data-rf-compra="' + i + '"' + (o.vendido ? ' disabled' : '') + '>' + (o.vendido ? '✔ COMPRADO' : '🪙 ' + o.preco) + '</button></div>'; }).join('') + '</div>'
+      + RT_RF.ofertas.map((o, i) => rtRfCardHtml(o, 'h:' + i)).join('') + '</div>'
+      + '<div class="rt-fz-tit rt-rf-favtit">⭐ FAVORITOS <small>· ' + rtRfFavs().length + ' / ' + RT_RF_FAV_MAX + ' · ficam sempre aqui para recomprar (no seu nível atual)</small></div>'
+      + ((RT_RF.favOfertas || []).length ? '<div class="rt-rf-grade rt-rf-favs">' + RT_RF.favOfertas.map((o, i) => rtRfCardHtml(o, 'f:' + i)).join('') + '</div>'
+        : '<div class="rt-hint">Clique na ☆ de uma unidade para favoritar. No máximo ' + RT_RF_FAV_MAX + '; tire a ★ de uma para favoritar outra.</div>')
       + '<div class="rt-fz-tit">🎒 SEUS TOKENS <small>· ' + L.length + ' / ' + RT_RF_MAX + '</small></div>'
       + (L.length ? '<div class="rt-rf-tokens">' + L.map((t) => '<span class="rt-rf-token">' + (t.emoji || '🎖️') + ' ' + E(String(t.nome).toUpperCase()) + ' <small>nv ' + t.nivel + '</small></span>').join('') + '</div>' : '<div class="rt-hint">Nenhum token ainda.</div>')
       + '<div class="rt-hint">No combate, clique na sua própria peça: o token aparece junto dos consumíveis (1 PA) e chama a unidade ao seu lado, como um pet. Ele some depois de usado. No máximo ' + RT_RF_MAX + ' tokens ao mesmo tempo.</div>';
@@ -92507,7 +92543,7 @@ function rtRfDesenha() {
 }
 function rtRfAbrir() {
   const old = document.getElementById('rtReforcos'); if (old) old.remove();
-  RT_RF.ofertas = rtRfSorteia(); rtRfDiz('abre');
+  RT_RF.ofertas = rtRfSorteia(); rtRfFavOfertas(); rtRfDiz('abre');
   const box = document.createElement('div');
   box.id = 'rtReforcos'; box.className = 'rt-fz-veu rt-rf-veu';
   box.innerHTML = '<div class="rt-fz rt-rf" role="dialog" aria-modal="true" aria-label="Reforços">'
@@ -92521,7 +92557,8 @@ function rtRfAbrir() {
     const t = e.target; let b;
     if (t === box || t.closest('[data-rf-x]')) { box.remove(); return; }
     if ((b = t.closest('[data-rf-aba]'))) { RT_RF.aba = b.dataset.rfAba; if (RT_RF.aba === 'treino') rtRfDiz('treino'); rtRfDesenha(); return; }
-    if ((b = t.closest('[data-rf-compra]'))) { rtRfCompra(+b.dataset.rfCompra); return; }
+    if ((b = t.closest('[data-rf-fav]'))) { const [src, n] = b.dataset.rfFav.split(':'); rtRfFavMuda((src === 'f' ? RT_RF.favOfertas || [] : RT_RF.ofertas)[+n]); return; }
+    if ((b = t.closest('[data-rf-compra]'))) { rtRfCompra(b.dataset.rfCompra); return; }
     if ((b = t.closest('[data-rf-tpoe]'))) { RT_RF.treino = Math.min(+b.dataset.rfTpoe, rtTronos()); rtRfDesenha(); return; }
     if (t.closest('[data-rf-treinar]')) { rtRfTreina(); return; }
     if (t.closest('.rt-rf-retrato')) { rtRfDiz('toque'); rtRfDesenha(); }
@@ -92616,6 +92653,7 @@ async function rtRfUsa(att, id) {
 }
 try {
   RT_NOVIDADES.unshift(
+    ['⭐ Favoritos nos Reforços', 'Na loja REFORÇOS, clique na ☆ de uma unidade para favoritar: ela fica fixa embaixo, na parte FAVORITOS, para recomprar sempre que quiser (no seu nível atual). São no máximo 6 favoritos; tire a ★ de um para favoritar outro.'],
     ['🎖️ Loja REFORÇOS (Kaela)', 'Loja nova em LOJAS: a Irmã Kaela mostra 6 unidades do Imperium no seu nível (mudam toda vez que você entra; a mais barata custa 150 e as mais fortes custam mais). Comprar dá um token (no máximo 3) que aparece na ficha, junto dos consumíveis, e no combate (clique na sua peça, 1 PA) chama a unidade para lutar ao seu lado. O token guarda o nível em que foi comprado. Na aba TREINAMENTO, cada trono vira 10 de experiência (mais com Comércio).'],
     ['🏦 Banco consertado', 'A conta compartilhada, as transferências entre fichas e a afinidade agora funcionam para todos. Quando as regras do Firebase não deixam o jogador gravar direto, o pedido vai para o mestre, que confirma sozinho (o jogador vê o aviso de que está esperando). As transferências chegam mesmo com o dono da outra ficha fora da mesa.']
   );
@@ -94813,6 +94851,12 @@ html.rt-sem-anim .rt-bar-med-bar i, html.rt-sem-anim .rt-bar-med-bar i::after{ a
 @media (max-width:820px){ .rt-rf-grade{ grid-template-columns:repeat(2, 1fr); } }
 .rt-bc-mestre-aj{ font:800 11px Cinzel, Georgia, serif; color:#ffe36a; }
 .rt-bc-pend{ margin:6px 0; padding:6px 10px; border-radius:8px; background:#2a1a08; border:1px solid #d0a03a; color:#ffe3a0; font:700 11px Georgia, serif; }
+/* v21.8: favoritos dos Reforços */
+.rt-rf-estrela{ position:absolute; top:6px; right:6px; width:26px; height:26px; border-radius:50%; border:1px solid #6a6040; background:rgba(10,8,4,.85); color:#c8b880; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center; transition:transform .15s, color .15s; z-index:2; }
+.rt-rf-estrela:hover{ transform:scale(1.15); color:#ffe36a; }
+.rt-rf-estrela.on{ color:#ffd23a; border-color:#ffd23a; text-shadow:0 0 8px rgba(255,210,60,.8); box-shadow:0 0 8px rgba(255,210,60,.4); }
+.rt-rf-favtit{ border-top:1px solid rgba(255,210,60,.3); padding-top:10px; }
+.rt-rf-favs .rt-rf-card{ border-color:#d0a83a; background:linear-gradient(180deg,#2a220c,#0c0a06); }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
