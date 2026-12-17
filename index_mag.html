@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "21.2";
+const RT_VERSAO = "21.4";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "21.2";
+const RT_VERSAO_APP = "21.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -90732,7 +90732,8 @@ function rtBarLigaMuda(k, on) {
   try { if (fbReady && currentRole === 'mestre') fbDb.ref('mesa40k/config/bar/' + rtBarKey(k)).set(on ? true : null).catch((e) => { console.warn('bar', e); rtFzAviso('NÃO FOI POSSÍVEL SALVAR NO FIREBASE.'); }); } catch (e) {}
   rtBarDesenha();
 }
-const rtBarTodos = () => RT_ESP_ORDEM.slice();   // no bar, só a comitiva
+const RT_BAR_ESP = ['lyraeth', 'aun_fio', 'aurelia', 'krull', 'nyx'];      // dos Especiais, só estes vão ao bar
+const rtBarTodos = () => RT_ESP_ORDEM.concat(RT_BAR_ESP.filter((u) => RT_NEM[u]).map((u) => 'nem:' + u));
 const rtBarLigado = (k) => !!RT_BAR_LIG[rtBarKey(k)];
 const rtBarId = (k) => String(k).replace(/^nem:/, '');
 // com a WARP no tabuleiro, quem é da comitiva aparece corrompido
@@ -90749,7 +90750,7 @@ const RT_BAR_DIF = {
   4: { n: 'MUITO DIFÍCIL', lim: 16, esp: .45, premio: 110 },
   5: { n: 'LENDÁRIO', lim: 19, esp: .6, premio: 160 },
 };
-const RT_BAR_NIVEL = { kaela: 1, emanuela: 1, barbara: 2, bhaskara: 2, donovan: 2, valdrecht: 3, ashgrave: 3, ludwig: 3, governador: 3, morn: 4, bertha: 4, grumm: 5 };
+const RT_BAR_NIVEL = { aun_fio: 2, aurelia: 3, nyx: 3, lyraeth: 4, krull: 5, kaela: 1, emanuela: 1, barbara: 2, bhaskara: 2, donovan: 2, valdrecht: 3, ashgrave: 3, ludwig: 3, governador: 3, morn: 4, bertha: 4, grumm: 5 };
 function rtBarNivel(k) {
   const id = rtBarId(k), base = id.replace(/_caos$/, '');
   const n = RT_BAR_NIVEL[base] || 3;
@@ -90777,7 +90778,7 @@ function rtBarFala(k, cat) {
 }
 
 /* ---------- BAR: o jogo ---------- */
-const RT_BAR = { conv: null, lista: false, fase: 'convite', aposta: 0, travada: 0, eu: 0, ele: 0, copos: null, cheio: false, euCopo: null, eleCopo: null, fim: null, fala: '', falaCat: '', ocupado: false };
+const RT_BAR = { conv: null, lista: false, fase: 'convite', aposta: 0, pergunta: false, serveTs: 0, modelos: [1, 2, 3], falaTs: 0, travada: 0, eu: 0, ele: 0, copos: null, cheio: false, euCopo: null, eleCopo: null, fim: null, fala: '', falaCat: '', ocupado: false };
 function rtBarBloqueio(comAposta) {
   if (typeof rtSetsEmCombate === 'function' && rtSetsEmCombate()) return 'O BAR NÃO ATENDE DURANTE O COMBATE.';
   if (!comAposta) return '';
@@ -90786,17 +90787,17 @@ function rtBarBloqueio(comAposta) {
   if (currentRole === 'mestre' && !(typeof rtAutoFichaMestre === 'function' && rtAutoFichaMestre())) return 'SÓ O DONO DA FICHA APOSTA.';
   return '';
 }
-function rtBarDiz(cat) { const k = rtBarEfetivo(RT_BAR.conv); RT_BAR.falaCat = cat; RT_BAR.fala = k ? rtBarFala(k, cat) : ''; }
-function rtBarZera() { Object.assign(RT_BAR, { fase: 'aposta', travada: 0, eu: 0, ele: 0, copos: null, cheio: false, euCopo: null, eleCopo: null, fim: null }); }
+function rtBarDiz(cat, txt) { const k = rtBarEfetivo(RT_BAR.conv); RT_BAR.falaCat = cat; RT_BAR.fala = txt || (k ? rtBarFala(k, cat) : ''); RT_BAR.falaTs = Date.now(); }
+function rtBarZera() { Object.assign(RT_BAR, { pergunta: false, fase: 'aposta', travada: 0, eu: 0, ele: 0, copos: null, cheio: false, euCopo: null, eleCopo: null, fim: null }); }
 function rtBarConvida(k) {
   if (RT_BAR.fase === 'jogo' && RT_BAR.travada) { rtFzAviso('TERMINE A RODADA ANTES DE CONVIDAR OUTRA PESSOA.'); return; }
   RT_BAR.conv = k; RT_BAR.lista = false; rtBarZera(); rtBarDiz('abre');
   try { rtSom('moedas', 0); } catch (e) {}
   rtBarDesenha();
 }
-function rtBarComeca() {
+function rtBarComeca(valor) {
   if (!RT_BAR.conv) return;
-  let a = Math.max(0, Math.floor(+RT_BAR.aposta || 0));
+  let a = Math.max(0, Math.floor(+(valor == null ? RT_BAR.aposta : valor) || 0));
   const why = rtBarBloqueio(a > 0); if (why) { rtFzAviso(why); return; }
   if (a > rtTronos()) { rtFzAviso('🪙 TRONOS INSUFICIENTES: VOCÊ TEM ' + rtTronos() + '.'); return; }
   if (a > 0) {
@@ -90804,19 +90805,22 @@ function rtBarComeca() {
     if (!rtTronosMuda(-a)) { rtFzAviso('A FICHA NÃO TEM A LINHA DE TRONOS NO INVENTÁRIO.'); return; }
     rtBarSalva();
   }
-  RT_BAR.travada = a; RT_BAR.fase = 'jogo'; RT_BAR.eu = 0; RT_BAR.ele = 0; RT_BAR.fim = null;
+  RT_BAR.travada = a; RT_BAR.fase = 'jogo'; RT_BAR.eu = 0; RT_BAR.ele = 0; RT_BAR.fim = null; RT_BAR.pergunta = false;
+  rtBarDiz(a <= 0 ? 'semAposta' : a >= 200 ? 'apostaAlta' : 'aposta');
   rtBarServe();
 }
 function rtBarServe() {
   const v = [1, 2, 3];
   for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
-  RT_BAR.copos = v; RT_BAR.cheio = false; RT_BAR.euCopo = null; RT_BAR.eleCopo = null; RT_BAR.ocupado = true;
+  const m = [1, 2, 3]; for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
+  RT_BAR.copos = v; RT_BAR.modelos = m; RT_BAR.cheio = false; RT_BAR.euCopo = null; RT_BAR.eleCopo = null; RT_BAR.ocupado = true; RT_BAR.serveTs = Date.now();
+  try { rtSom('moedas', 0); } catch (e) {}
   rtBarDesenha();
-  setTimeout(() => { RT_BAR.cheio = true; RT_BAR.ocupado = false; rtBarDesenha(); }, 900);
+  setTimeout(() => { RT_BAR.cheio = true; RT_BAR.ocupado = false; rtBarDesenha(); }, RT_BAR_CHEGA + 2 * RT_BAR_PASSO + 60);
 }
 function rtBarEscolhe(i) {
   if (RT_BAR.fase !== 'jogo' || !RT_BAR.cheio || RT_BAR.ocupado || RT_BAR.euCopo != null) return;
-  RT_BAR.euCopo = i; RT_BAR.ocupado = true; rtBarDesenha();
+  RT_BAR.euCopo = i; RT_BAR.ocupado = true; if (Math.random() < .4) rtBarDiz('escolhe'); rtBarDesenha();
   setTimeout(() => {
     const resto = [0, 1, 2].filter((x) => x !== i);
     // quanto mais difícil, mais ele "sente" o copo mais fraco
@@ -90866,6 +90870,7 @@ function rtBarFim(r) {
 }
 
 /* ---------- BAR: a tela ---------- */
+const RT_BAR_CHEGA = 900, RT_BAR_PASSO = 220;      // cada copo leva 0,9 s deslizando, um depois do outro
 function rtBarCopoHtml(i) {
   const v = RT_BAR.copos, cls = ['rt-bar-copo'];
   if (RT_BAR.cheio) cls.push('cheio');
@@ -90873,12 +90878,42 @@ function rtBarCopoHtml(i) {
   if ((RT_BAR.euCopo === i || RT_BAR.eleCopo === i) && RT_BAR.eleCopo != null) cls.push('bebido');
   const pode = RT_BAR.fase === 'jogo' && RT_BAR.cheio && !RT_BAR.ocupado && RT_BAR.euCopo == null;
   const quem = RT_BAR.euCopo === i ? 'VOCÊ' : RT_BAR.eleCopo === i ? rtEsc(rtCvNome(rtBarEfetivo(RT_BAR.conv)).split(/[ ,]/)[0]) : '';
+  const C = (window.RT_IMG && window.RT_IMG.bar_copos) || {}, mod = (RT_BAR.modelos || [1, 2, 3])[i];
+  const vazio = (RT_BAR.euCopo === i || RT_BAR.eleCopo === i) && RT_BAR.eleCopo != null;
+  const im = C['copo_' + mod + '_' + (vazio ? 'vazio' : 'cheio')];
+  if (im) cls.push('img');
+  // a animação continua de onde estava mesmo quando a tela é redesenhada
+  const dt = Date.now() - (RT_BAR.serveTs || 0), atraso = i * RT_BAR_PASSO - dt;
+  const desl = atraso > -RT_BAR_CHEGA - 50 ? ' style="animation-delay:' + atraso + 'ms"' : ' style="animation:none"';
   return '<button type="button" class="' + cls.join(' ') + '" data-bar-copo="' + i + '"' + (pode ? '' : ' disabled') + ' title="' + (pode ? 'Beber este copo' : '') + '">'
-    + '<span class="rt-bar-vidro"><i class="rt-bar-liq"></i><i class="rt-bar-espuma"></i></span>' + (quem ? '<small>' + quem + '</small>' : '') + '</button>';
+    + '<span class="rt-bar-desl"' + desl + '>' + (im ? '<img class="rt-bar-copo-img" src="' + im + '" alt="">' : '<span class="rt-bar-vidro"><i class="rt-bar-liq"></i><i class="rt-bar-espuma"></i></span>') + '</span>'
+    + (quem ? '<small>' + quem + '</small>' : '') + '</button>';
 }
 function rtBarMedidor(rot, v, lim, cls) {
   const p = Math.min(100, v / lim * 100);
   return '<div class="rt-bar-med ' + cls + '"><span>' + rot + '</span><div class="rt-bar-med-bar"><i style="width:' + p + '%"></i></div><b>' + v + ' / ' + String(lim).replace('.', ',') + '</b></div>';
+}
+function rtBarPerguntaHtml(k) {
+  const tem = rtTronos(), why = rtBarBloqueio(true), v = Math.max(0, Math.min(tem, Math.floor(+RT_BAR.aposta || 0)));
+  return '<div class="rt-bar-modal"><div class="rt-bar-mcx">'
+    + '<b class="rt-bar-mtit">🪙 QUER APOSTAR TRONOS?</b>'
+    + '<p>Contra <b>' + rtEsc(rtCvNome(k)) + '</b> · ' + rtBarCaveiras(k) + ' ' + rtBarDif(k).n + '<br>Se vencer: recebe a aposta de volta <b class="mais">+' + rtBarPremio(k) + '%</b>. Se cair: perde tudo o que apostou.</p>'
+    + (why ? '<div class="rt-bar-maviso">🔒 ' + why + '</div>' : '')
+    + '<div class="rt-bar-mval"><button type="button" class="rt-btn" data-bar-ajusta="-10"' + (why ? ' disabled' : '') + '>−10</button>'
+    + '<label>🪙<input type="number" min="0" max="' + tem + '" step="10" value="' + v + '" data-bar-valor' + (why ? ' disabled' : '') + '></label>'
+    + '<button type="button" class="rt-btn" data-bar-ajusta="10"' + (why ? ' disabled' : '') + '>+10</button></div>'
+    + '<div class="rt-bar-mchips">' + [10, 50, 100, 250].map((n) => '<button type="button" class="rt-btn" data-bar-poe="' + n + '"' + (why || n > tem ? ' disabled' : '') + '>' + n + '</button>').join('')
+    + '<button type="button" class="rt-btn" data-bar-poe="' + tem + '"' + (why || !tem ? ' disabled' : '') + '>TUDO</button></div>'
+    + '<small class="rt-bar-mtem">Você tem <b>' + tem + '</b> tronos. Não dá para apostar mais do que isso.</small>'
+    + '<div class="rt-bar-macoes"><button type="button" class="rt-btn rt-bar-mok" data-bar-joga="1"' + (why ? ' disabled' : '') + '>🍺 APOSTAR <span data-bar-mv>' + v + '</span> E BEBER</button>'
+    + '<button type="button" class="rt-btn" data-bar-joga="0">SÓ BEBER, SEM APOSTA</button><button type="button" class="rt-btn rt-bar-mvolta" data-bar-volta>VOLTAR</button></div>'
+    + '</div></div>';
+}
+function rtBarApostaPoe(v, box) {
+  const tem = rtTronos(); v = Math.max(0, Math.floor(+v || 0));
+  if (v > tem) { v = tem; rtFzAviso('🪙 VOCÊ SÓ TEM ' + tem + ' TRONOS.'); }
+  RT_BAR.aposta = v;
+  if (box) { const i = box.querySelector('[data-bar-valor]'); if (i && +i.value !== v) i.value = v; const s = box.querySelector('[data-bar-mv]'); if (s) s.textContent = v; }
 }
 function rtBarDesenha() {
   const box = document.getElementById('rtBar'); if (!box) return;
@@ -90892,10 +90927,10 @@ function rtBarDesenha() {
   if (RT_BAR.conv) {
     const trav = RT_BAR.fase === 'jogo';
     ap.hidden = false;
-    ap.innerHTML = '<label>🪙 APOSTA <input type="number" min="0" step="10" data-bar-valor value="' + (trav ? RT_BAR.travada : (RT_BAR.aposta || 0)) + '"' + (trav ? ' disabled' : '') + '></label>'
+    ap.innerHTML = (trav ? '<span class="rt-bar-ap-val">🪙 APOSTA <b>' + RT_BAR.travada + '</b></span>' : '')
       + '<span class="rt-bar-dif" title="Dificuldade">' + rtBarCaveiras(k) + ' <b>' + rtBarDif(k).n + '</b></span>'
       + '<span class="rt-bar-premio">SE VENCER: <b>+' + rtBarPremio(k) + '%</b> · SE PERDER: TUDO</span>'
-      + (trav ? '<span class="rt-bar-trav">🔒 APOSTA NA MESA</span>' : RT_BAR.fase === 'fim' ? '' : '<button type="button" class="rt-btn rt-bar-servir" data-bar-comeca>🍺 SERVIR A RODADA</button>');
+      + (trav ? '<span class="rt-bar-trav">🔒 ' + (RT_BAR.travada > 0 ? 'APOSTA NA MESA' : 'SEM APOSTA') + '</span>' : RT_BAR.fase === 'fim' ? '' : '<button type="button" class="rt-btn rt-bar-servir" data-bar-pergunta>🍺 SERVIR A RODADA</button>');
   } else ap.hidden = true;
   // cena
   const cena = box.querySelector('[data-bar-cena]');
@@ -90909,9 +90944,10 @@ function rtBarDesenha() {
   const temFase = fase && R[rtBarId(k) + '_' + fase];
   cena.innerHTML = '<div class="rt-bar-parede"></div>'
     + (k ? '<div class="rt-bar-pessoa' + (temFase ? '' : estado) + '"><img src="' + img + '" alt=""></div>' : '<div class="rt-bar-vazio">O BALCÃO ESTÁ VAZIO.<br><small>' + (mestre ? 'Ligue quem pode ser convidado na lista ao lado.' : 'Clique em CONVIDAR.') + '</small></div>')
-    + (k && RT_BAR.fala ? '<div class="rt-bar-fala' + (/vence|perde/.test(RT_BAR.falaCat) ? ' forte' : '') + '"><b>' + E(rtCvNome(k)) + '</b>“' + E(RT_BAR.fala.toUpperCase()) + '”</div>' : '')
+    + (k && RT_BAR.fala ? '<div class="rt-bar-fala' + (/vence|perde/.test(RT_BAR.falaCat) ? ' forte' : '') + (Date.now() - RT_BAR.falaTs < 500 ? ' nova' : '') + '"><b>' + E(rtCvNome(k)) + '</b>“' + E(RT_BAR.fala.toUpperCase()) + '”</div>' : '')
     + '<div class="rt-bar-balcao"></div>'
     + (RT_BAR.copos && RT_BAR.fase !== 'fim' ? '<div class="rt-bar-copos">' + [0, 1, 2].map(rtBarCopoHtml).join('') + '</div>' : '')
+    + (RT_BAR.pergunta && k ? rtBarPerguntaHtml(k) : '')
     + (RT_BAR.fim ? '<div class="rt-bar-res rt-bar-res-' + RT_BAR.fim + '">' + (RT_BAR.fim === 'venceu' ? '🏆 VOCÊ VENCEU' : RT_BAR.fim === 'perdeu' ? '🥴 VOCÊ CAIU' : '🤝 EMPATE') + '</div>' : '');
   // medidores
   const med = box.querySelector('[data-bar-med]');
@@ -90931,7 +90967,8 @@ function rtBarDesenha() {
   if (mestre) {
     const lin = (x) => { const on = rtBarLigado(x); return '<label class="rt-bar-lig' + (on ? ' on' : '') + '"><span>' + E(rtCvNome(x)) + '</span><input type="checkbox" data-bar-lig="' + E(x) + '"' + (on ? ' checked' : '') + '><i>' + (on ? 'LIGADO' : 'DESLIGADO') + '</i></label>'; };
     h += '<div class="rt-bar-mestre"><div class="rt-fz-tit">👑 QUEM PODE SER CONVIDADO <small>· só o mestre vê</small></div>'
-      + '<div class="rt-bar-grupo">COMITIVA</div>' + RT_ESP_ORDEM.map(lin).join('') + '</div>';
+      + '<div class="rt-bar-grupo">COMITIVA</div>' + RT_ESP_ORDEM.map(lin).join('')
+      + '<div class="rt-bar-grupo">ESPECIAIS</div>' + rtBarTodos().filter((x) => String(x).indexOf('nem:') === 0).map(lin).join('') + '</div>';
   }
   const sc = lado.scrollTop; lado.innerHTML = h; lado.scrollTop = sc;
   const bl = box.querySelector('[data-bar-bloq]'); const why = rtBarBloqueio(false); bl.textContent = why ? '🔒 ' + why : ''; bl.hidden = !why;
@@ -90955,17 +90992,30 @@ function rtBarAbrir() {
     if (t === box || t.closest('[data-bar-x]')) { if (RT_BAR.fase === 'jogo' && RT_BAR.travada) { rtFzAviso('A APOSTA ESTÁ NA MESA: TERMINE A RODADA.'); return; } box.remove(); return; }
     if ((b = t.closest('[data-bar-conv]'))) { rtBarConvida(b.dataset.barConv); return; }
     if (t.closest('[data-bar-lista]')) { if (RT_BAR.fase === 'jogo' && RT_BAR.travada) { rtFzAviso('TERMINE A RODADA ANTES.'); return; } RT_BAR.lista = !RT_BAR.lista || RT_BAR.fase === 'fim'; rtBarDesenha(); return; }
-    if (t.closest('[data-bar-comeca]')) { rtBarComeca(); return; }
-    if (t.closest('[data-bar-revanche]')) { rtBarZera(); rtBarDiz('abre'); rtBarDesenha(); return; }
+    if (t.closest('[data-bar-pergunta]')) { RT_BAR.pergunta = true; rtBarApostaPoe(RT_BAR.aposta); rtBarDiz('pergunta'); rtBarDesenha(); return; }
+    if (t.closest('[data-bar-volta]')) { RT_BAR.pergunta = false; rtBarDesenha(); return; }
+    if ((b = t.closest('[data-bar-ajusta]'))) { rtBarApostaPoe((+RT_BAR.aposta || 0) + +b.dataset.barAjusta, box); return; }
+    if ((b = t.closest('[data-bar-poe]'))) { rtBarApostaPoe(+b.dataset.barPoe, box); return; }
+    if ((b = t.closest('[data-bar-joga]'))) {
+      if (b.dataset.barJoga === '1') { const v = Math.floor(+RT_BAR.aposta || 0); if (v > rtTronos()) { rtBarApostaPoe(v, box); return; } if (!v) { rtFzAviso('ESCOLHA QUANTO APOSTAR (OU BEBA SEM APOSTA).'); return; } rtBarComeca(v); }
+      else rtBarComeca(0);
+      return;
+    }
+    if (t.closest('[data-bar-revanche]')) { rtBarZera(); rtBarDiz('revanche'); RT_BAR.pergunta = true; rtBarDesenha(); return; }
     if ((b = t.closest('[data-bar-copo]'))) { rtBarEscolhe(+b.dataset.barCopo); return; }
     if (t.closest('.rt-bar-pessoa') && RT_BAR.conv && RT_BAR.fase !== 'jogo') { rtBarDiz('bebe'); rtBarDesenha(); }
   });
   box.addEventListener('change', (e) => {
     const t = e.target;
     if (t.matches('[data-bar-lig]')) { rtBarLigaMuda(t.dataset.barLig, t.checked); return; }
-    if (t.matches('[data-bar-valor]')) { RT_BAR.aposta = Math.max(0, Math.floor(+t.value || 0)); }
+    if (t.matches('[data-bar-valor]')) rtBarApostaPoe(t.value, box);
   });
-  box.addEventListener('input', (e) => { if (e.target.matches('[data-bar-valor]')) RT_BAR.aposta = Math.max(0, Math.floor(+e.target.value || 0)); });
+  box.addEventListener('input', (e) => { if (e.target.matches('[data-bar-valor]')) { const v = Math.floor(+e.target.value || 0); if (v > rtTronos()) rtBarApostaPoe(v, box); else { RT_BAR.aposta = Math.max(0, v); const s = box.querySelector('[data-bar-mv]'); if (s) s.textContent = RT_BAR.aposta; } } });
+  // passar o mouse num copo: às vezes o convidado provoca
+  box.addEventListener('mouseover', (e) => {
+    const c = e.target.closest && e.target.closest('[data-bar-copo]:not([disabled])'); if (!c || c.__prov) return; c.__prov = 1;
+    if (Math.random() < .25 && Date.now() - RT_BAR.falaTs > 2500) { rtBarDiz('provoca'); const f = box.querySelector('.rt-bar-fala'); if (f) rtBarDesenha(); }
+  });
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#barBtn'); if (!b) return; e.preventDefault(); rtBarAbrir(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const b = document.getElementById('rtBar'); if (b && !(RT_BAR.fase === 'jogo' && RT_BAR.travada)) b.remove(); } });
@@ -91344,34 +91394,91 @@ const RT_BANCO_FALAS = {
   transf: ['Transferência feita. Os escribas já registraram.', 'Generosidade. Que comovente.'],
   presente: ['Um presente? Que gentil. Vou garantir que chegue... intacto.', 'Afeto comprado ainda é afeto. Entregue.'],
   falta: ['Sem fundos, sem negócio.', 'O Banco não empresta. Nem para heróis.'],
-  fofoca: ['Ah, quer saber o que dizem de você nos corredores? Tudo tem preço.', 'Eu ouço tudo nesta nave. Tudo.'],
+  fofoca: ['Ah, quer saber o que dizem de você nos corredores? Tudo tem preço.', 'Eu ouço tudo nesta nave. Tudo.', 'Escolha um rosto. Eu conto o que ele diz quando você não está.', 'Fofoca é a moeda mais valiosa do setor.'],
+  depositoAlto: ['Uma soma respeitável! O cofre está quase sorrindo.', 'Com depósitos assim, até eu começo a gostar de vocês.', 'Isso sim é contribuir para o esforço de guerra.'],
+  conta: ['O cofre é de todos. A responsabilidade também.', 'Cada trono que entra fica anotado. Cada um que sai, também.', 'Depositar é fácil. Difícil é não sacar.'],
+  transfAba: ['Para quem vai a generosidade hoje?', 'Transferências são rápidas. Arrependimentos, nem tanto.', 'Escolha o destinatário. Os escribas cuidam do resto.'],
+  toque: ['Mãos longe do selo do Governador.', 'Algo mais? Meu tempo também custa tronos.', 'Sim, o bigode é natural.', 'Não se apoie na mesa. É madeira de Terra.'],
 };
 const RT_BANCO_FALAS_CAOS = {
   abre: ['O cofre agora pertence ao meu patrono. Mas pode depositar.', 'Tronos, almas... tudo é moeda.'],
   deposito: ['Mais uma oferta. O culto agradece.'], saque: ['Leve. A dívida fica comigo.'], transf: ['Feito. O pacto anota tudo.'],
-  presente: ['Um presente... o patrono adora presentes.'], falta: ['Sem fundos? Há outras moedas, sabia?'], fofoca: ['Todos falam de você nos sussurros.'],
+  presente: ['Um presente... o patrono adora presentes.'], falta: ['Sem fundos? Há outras moedas, sabia?'], fofoca: ['Todos falam de você nos sussurros.', 'Os sussurros contam tudo. Pergunte.'],
+  depositoAlto: ['Que oferta generosa... o patrono vai lembrar do seu nome.'], conta: ['O cofre tem dentes agora. Deposite com cuidado.'], transfAba: ['Dar é tão... delicioso.'],
+  toque: ['Não toque. A pele está... mudando.', 'Hehe. Você ouve os sussurros também?'],
 };
-function rtBancoDiz(cat) { const F = rtWarpAtivo() ? RT_BANCO_FALAS_CAOS : RT_BANCO_FALAS, L = F[cat] || RT_BANCO_FALAS[cat] || []; RT_BANCO.fala = L.length ? L[Math.floor(Math.random() * L.length)] : ''; }
+function rtBancoDiz(cat, txt) { const F = rtWarpAtivo() ? RT_BANCO_FALAS_CAOS : RT_BANCO_FALAS, L = F[cat] || RT_BANCO_FALAS[cat] || []; RT_BANCO.fala = txt || (L.length ? L[Math.floor(Math.random() * L.length)] : ''); RT_BANCO.falaTs = Date.now(); }
+
+/* ---------- dados no Firebase: dois lugares (o principal e um reserva dentro do tabuleiro ao vivo, que todos
+   já podem gravar). Lê os dois e junta; grava no principal e, se as regras negarem, no reserva ---------- */
+const RT_BC_BASES = { p: 'mesa40k', a: 'mesa40k/liveBoard/lojas' };
+const RT_BC = { p: { saldo: 0, log: {}, afin: {}, nomes: {} }, a: { saldo: 0, log: {}, afin: {}, nomes: {} }, err: '' };
+const rtBcNega = (e) => /permission|denied/i.test(String(e && (e.code || e.message) || e));
+const rtBcRef = (b, p) => fbDb.ref(RT_BC_BASES[b] + '/' + p);
+const rtBcErro = (e) => { RT_BC.err = String(e && (e.code || e.message) || e || 'ERRO').toUpperCase(); };
+// tenta no principal; negado, tenta no reserva
+async function rtBcGrava(fn) {
+  try { return await fn('p'); } catch (e) {
+    if (!rtBcNega(e)) { rtBcErro(e); throw e; }
+    try { return await fn('a'); } catch (e2) { rtBcErro(e2); throw e2; }
+  }
+}
+function rtBcJunta() {
+  RT_BANCO.conta = { saldo: (+RT_BC.p.saldo || 0) + (+RT_BC.a.saldo || 0) };
+  const L = Object.assign({}, RT_BC.p.log, RT_BC.a.log);
+  RT_BANCO.log = Object.keys(L).map((k) => L[k]).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
+  // afinidade: cada valor é um número (antigo) ou {v, ts}; ganha o mais recente
+  const A = {}, norm = (x) => (x && typeof x === 'object' ? { v: +x.v || 0, ts: +x.ts || 0 } : { v: +x || 0, ts: 0 });
+  ['p', 'a'].forEach((b) => { const S = RT_BC[b].afin || {}; Object.keys(S).forEach((pp) => { const Q = S[pp] || {}; A[pp] = A[pp] || {};
+    Object.keys(Q).forEach((fid) => { const n = norm(Q[fid]); if (!A[pp][fid] || n.ts >= A[pp][fid].ts) A[pp][fid] = n; }); }); });
+  Object.keys(RT_BANCO.otim || {}).forEach((key) => { const [pp, fid] = key.split('|'), o = RT_BANCO.otim[key]; if (Date.now() - o.t > 8000) { delete RT_BANCO.otim[key]; return; } A[pp] = A[pp] || {}; A[pp][fid] = { v: o.v, ts: Infinity }; });
+  RT_BANCO.afin = A;
+  RT_BANCO.nomes = Object.assign({}, RT_BC.a.nomes, RT_BC.p.nomes);
+  rtBancoListaJunta();
+}
 function rtBancoFb() {
   if (RT_BANCO.fb) return;
   try {
     if (!fbReady || !fbDb) return;
     RT_BANCO.fb = true;
-    fbDb.ref('mesa40k/banco/conta').on('value', (s) => { RT_BANCO.conta = s.val() || { saldo: 0 }; rtBancoDesenha(); });
-    fbDb.ref('mesa40k/banco/log').limitToLast(30).on('value', (s) => { const v = s.val() || {}; RT_BANCO.log = Object.keys(v).map((k) => v[k]).sort((a, b) => (b.ts || 0) - (a.ts || 0)); rtBancoDesenha(); });
-    fbDb.ref('mesa40k/afinidade').on('value', (s) => { RT_BANCO.afin = s.val() || {}; rtBancoDesenha(); });
+    ['p', 'a'].forEach((b) => {
+      const ok = (campo, f) => (s) => { RT_BC[b][campo] = f(s.val()); rtBcJunta(); rtBancoDesenha(); };
+      const falha = (e) => { if (b === 'p') console.warn('banco (principal):', e && e.code); };
+      rtBcRef(b, 'banco/conta/saldo').on('value', ok('saldo', (v) => +v || 0), falha);
+      rtBcRef(b, 'banco/log').limitToLast(30).on('value', ok('log', (v) => v || {}), falha);
+      rtBcRef(b, 'afinidade').on('value', ok('afin', (v) => v || {}), falha);
+      rtBcRef(b, 'banco/nomes').on('value', ok('nomes', (v) => v || {}), falha);
+      rtBcRef(b, 'config/fofocas').on('value', (s) => { RT_FOF_CFG[b] = s.val(); rtFofCfgJunta(); rtBancoDesenha(); }, falha);
+    });
   } catch (e) { RT_BANCO.fb = false; }
+}
+// quem tem ficha: as fichas salvas (quando dá para ler) + quem já passou pelo banco
+RT_BANCO.fichasArq = []; RT_BANCO.nomes = {}; RT_BANCO.otim = {};
+function rtBancoListaJunta() {
+  const M = {};
+  RT_BANCO.fichasArq.forEach((f) => { M[f.fid] = f; });
+  Object.keys(RT_BANCO.nomes || {}).forEach((fid) => { const n = RT_BANCO.nomes[fid]; if (n && !M[fid]) M[fid] = { k: fid, fid, fidOrig: n.fidOrig || null, uid: n.uid || '', nome: String(n.nome || 'Sem nome') }; });
+  RT_BANCO.fichas = Object.keys(M).map((k) => M[k]).sort((a, b) => a.nome.localeCompare(b.nome));
 }
 async function rtBancoFichas() {
   if (RT_BANCO.carregando) return; RT_BANCO.carregando = true;
   try {
     const snap = await fbDb.ref(FB_STORE_ROOT + '/fichas').once('value');
     const v = snap.val() || {};
-    RT_BANCO.fichas = Object.keys(v).map((k) => { let j = null; try { j = JSON.parse(v[k].json); } catch (e) {} if (!j) return null;
-      return { k, fid: rtBarKey(j.fichaId || k), fidOrig: j.fichaId || null, uid: v[k].ownerUid || j.ownerUid || '', nome: String(j.nome || 'Sem nome') }; }).filter(Boolean)
-      .sort((a, b) => a.nome.localeCompare(b.nome));
+    RT_BANCO.fichasArq = Object.keys(v).map((k) => { let j = null; try { j = JSON.parse(v[k].json); } catch (e) {} if (!j) return null;
+      return { k, fid: rtBarKey(j.fichaId || k), fidOrig: j.fichaId || null, uid: v[k].ownerUid || j.ownerUid || '', nome: String(j.nome || v[k].nome || 'Sem nome') }; }).filter(Boolean);
   } catch (e) { console.warn('banco fichas', e); }
-  RT_BANCO.carregando = false; rtBancoDesenha();
+  RT_BANCO.carregando = false; rtBancoListaJunta(); rtBancoDesenha();
+}
+// cada jogador que abre o banco com a ficha aberta se registra (assim todos veem as barras dele)
+function rtBancoRegistra() {
+  try {
+    const fid = rtBancoMinha(); if (!fid || !rtReady || currentRole === 'mestre') return;
+    const nome = rtFzNome(); if (!nome) return;
+    const uid = (typeof loadedFichaOwnerUid !== 'undefined' && loadedFichaOwnerUid) || (currentUser && currentUser.uid) || '';
+    const n = RT_BANCO.nomes[fid]; if (n && n.nome === nome && n.uid === uid) return;
+    rtBcGrava((b) => rtBcRef(b, 'banco/nomes/' + fid).set({ nome, uid, fidOrig: currentFichaId || null, ts: firebase.database.ServerValue.TIMESTAMP })).catch(() => {});
+  } catch (e) {}
 }
 const rtBancoMinha = () => { try { return currentFichaId ? rtBarKey(currentFichaId) : ''; } catch (e) { return ''; } };
 function rtBancoBloqueio() {
@@ -91382,9 +91489,10 @@ function rtBancoBloqueio() {
 }
 function rtBancoSalva() { try { if (typeof rtAutoPode === 'function' && rtAutoPode()) { clearTimeout(RT_ASAVE.t); RT_ASAVE.t = setTimeout(rtAutoSalvar, 900); } } catch (e) {} }
 function rtBancoLog(tipo, d, extra) {
-  try { fbDb.ref('mesa40k/banco/log').push({ ts: firebase.database.ServerValue.TIMESTAMP, nome: rtFzNome(), tipo, d, extra: extra || '' }); } catch (e) {}
+  rtBcGrava((b) => rtBcRef(b, 'banco/log').push({ ts: firebase.database.ServerValue.TIMESTAMP, nome: rtFzNome(), tipo, d, extra: extra || '' })).catch(() => {});
 }
 function rtBancoValor() { return Math.max(0, Math.floor(+RT_BANCO.valor || 0)); }
+const rtBcAviso = (msg) => rtFzAviso(msg + (RT_BC.err ? ' (' + RT_BC.err + ')' : ''));
 function rtBancoDeposita() {
   const why = rtBancoBloqueio(); if (why) { rtFzAviso(why); return; }
   const v = rtBancoValor(); if (!v) return;
@@ -91392,21 +91500,32 @@ function rtBancoDeposita() {
   RT_TR_MOTIVO = 'Banco: depósito na conta compartilhada';
   if (!rtTronosMuda(-v)) return;
   rtBancoSalva();
-  fbDb.ref('mesa40k/banco/conta/saldo').transaction((s) => (+s || 0) + v).then(() => {
-    rtBancoLog('deposito', v); rtBancoDiz('deposito'); rtBancoDesenha();
+  rtBcGrava((b) => rtBcRef(b, 'banco/conta/saldo').transaction((s) => (+s || 0) + v)).then(() => {
+    rtBancoLog('deposito', v); rtBancoDiz(v >= 500 ? 'depositoAlto' : 'deposito'); rtBancoDesenha();
     try { postToDiscord('🏦 BANCO: ' + rtFzNome() + ' depositou ' + v + ' tronos na conta compartilhada.', null); } catch (e) {}
-  }).catch((e) => { console.warn(e); RT_TR_MOTIVO = 'Banco: depósito devolvido'; rtTronosMuda(v); rtFzAviso('O BANCO NÃO RESPONDEU. O DEPÓSITO FOI DEVOLVIDO.'); });
+  }).catch((e) => { console.warn(e); RT_TR_MOTIVO = 'Banco: depósito devolvido'; rtTronosMuda(v); rtBancoSalva(); rtBcAviso('O BANCO NÃO RESPONDEU. O DEPÓSITO FOI DEVOLVIDO'); });
 }
-function rtBancoSaca() {
+// tira de um lugar só (o que tiver mais); se nenhum tiver tudo, tira do principal e o resto do reserva
+async function rtBcTira(b, v) {
+  let ok = false;
+  const r = await rtBcRef(b, 'banco/conta/saldo').transaction((s) => { s = +s || 0; if (s < v) { ok = false; return; } ok = true; return s - v; });
+  return !!(r && r.committed && ok);
+}
+async function rtBancoSaca() {
   const why = rtBancoBloqueio(); if (why) { rtFzAviso(why); return; }
   const v = rtBancoValor(); if (!v) return;
-  let ok = false;
-  fbDb.ref('mesa40k/banco/conta/saldo').transaction((s) => { s = +s || 0; if (s < v) { ok = false; return; } ok = true; return s - v; }).then((r) => {
-    if (!r.committed || !ok) { rtFzAviso('🏦 A CONTA SÓ TEM ' + ((r.snapshot && r.snapshot.val()) || 0) + ' TRONOS.'); rtBancoDiz('falta'); rtBancoDesenha(); return; }
-    RT_TR_MOTIVO = 'Banco: saque da conta compartilhada'; rtTronosMuda(v); rtBancoSalva();
-    rtBancoLog('saque', -v); rtBancoDiz('saque'); rtBancoDesenha();
-    try { postToDiscord('🏦 BANCO: ' + rtFzNome() + ' sacou ' + v + ' tronos da conta compartilhada.', null); } catch (e) {}
-  }).catch((e) => { console.warn(e); rtFzAviso('O BANCO NÃO RESPONDEU.'); });
+  if (v > (+RT_BANCO.conta.saldo || 0)) { rtFzAviso('🏦 A CONTA SÓ TEM ' + (+RT_BANCO.conta.saldo || 0) + ' TRONOS.'); rtBancoDiz('falta'); rtBancoDesenha(); return; }
+  try {
+    const sp = +RT_BC.p.saldo || 0, sa = +RT_BC.a.saldo || 0;
+    let feito = false;
+    if (sp >= v) feito = await rtBcTira('p', v);
+    else if (sa >= v) feito = await rtBcTira('a', v);
+    else if (sp > 0 && await rtBcTira('p', sp)) { feito = await rtBcTira('a', v - sp); if (!feito) await rtBcRef('p', 'banco/conta/saldo').transaction((s) => (+s || 0) + sp); }
+    if (!feito) { rtFzAviso('🏦 A CONTA MUDOU ENQUANTO VOCÊ SACAVA. TENTE DE NOVO.'); return; }
+  } catch (e) { rtBcErro(e); rtBcAviso('O BANCO NÃO RESPONDEU'); return; }
+  RT_TR_MOTIVO = 'Banco: saque da conta compartilhada'; rtTronosMuda(v); rtBancoSalva();
+  rtBancoLog('saque', -v); rtBancoDiz('saque'); rtBancoDesenha();
+  try { postToDiscord('🏦 BANCO: ' + rtFzNome() + ' sacou ' + v + ' tronos da conta compartilhada.', null); } catch (e) {}
 }
 function rtBancoTransfere() {
   const why = rtBancoBloqueio(); if (why) { rtFzAviso(why); return; }
@@ -91424,13 +91543,18 @@ function rtBancoTransfere() {
     ts: firebase.database.ServerValue.TIMESTAMP, gid: ref.key, fichaId: F.fidOrig || null }).then(() => {
     rtBancoLog('transf', -v, F.nome); rtBancoDiz('transf'); rtBancoDesenha();
     try { postToDiscord('🏦 BANCO: ' + rtFzNome() + ' transferiu ' + v + ' tronos para ' + F.nome + '.', null); } catch (e) {}
-  }).catch((e) => { console.warn(e); RT_TR_MOTIVO = 'Banco: transferência devolvida'; rtTronosMuda(v); rtFzAviso('A TRANSFERÊNCIA FALHOU E FOI DEVOLVIDA.'); });
+  }).catch((e) => { console.warn(e); rtBcErro(e); RT_TR_MOTIVO = 'Banco: transferência devolvida'; rtTronosMuda(v); rtBancoSalva(); rtBcAviso('A TRANSFERÊNCIA FALHOU E FOI DEVOLVIDA'); });
 }
 // afinidade: 0 (odeia) a 100 (adora)
-const rtAfin = (p, fid) => { const v = ((RT_BANCO.afin || {})[p] || {})[fid]; return v == null ? RT_AFIN_BASE : Math.max(0, Math.min(100, +v || 0)); };
-function rtAfinMuda(p, fid, d) {
-  return fbDb.ref('mesa40k/afinidade/' + p + '/' + fid).transaction((s) => Math.max(0, Math.min(100, (s == null ? RT_AFIN_BASE : +s || 0) + d)));
+const rtAfin = (p, fid) => { const x = ((RT_BANCO.afin || {})[p] || {})[fid]; return x == null ? RT_AFIN_BASE : Math.max(0, Math.min(100, Math.round(+x.v || 0))); };
+function rtAfinPoe(p, fid, v) {
+  v = Math.max(0, Math.min(100, Math.round(v)));
+  RT_BANCO.otim[p + '|' + fid] = { v, t: Date.now() }; rtBcJunta(); rtBancoDesenha();      // mexe na hora, sem esperar o servidor
+  return rtBcGrava((b) => rtBcRef(b, 'afinidade/' + p + '/' + fid).set({ v, ts: firebase.database.ServerValue.TIMESTAMP }))
+    .then(() => { setTimeout(() => { delete RT_BANCO.otim[p + '|' + fid]; rtBcJunta(); rtBancoDesenha(); }, 1500); })
+    .catch((e) => { delete RT_BANCO.otim[p + '|' + fid]; rtBcJunta(); rtBancoDesenha(); throw e; });
 }
+const rtAfinMuda = (p, fid, d) => rtAfinPoe(p, fid, rtAfin(p, fid) + d);
 const rtAfinPreco = () => rtFzComDesc(RT_AFIN_PRECO);
 function rtBancoPresente() {
   const why = rtBancoBloqueio(); if (why) { rtFzAviso(why); return; }
@@ -91439,22 +91563,55 @@ function rtBancoPresente() {
   if (!n) { rtFzAviso(atual >= 100 ? 'JÁ ESTÁ NO MÁXIMO.' : 'ESCOLHA QUANTOS PONTOS.'); return; }
   const custo = n * rtAfinPreco();
   if (custo > rtTronos()) { rtFzAviso('🪙 O PRESENTE CUSTA ' + custo + ' TRONOS.'); rtBancoDiz('falta'); rtBancoDesenha(); return; }
-  RT_TR_MOTIVO = 'Banco: presente para ' + rtCvNome(p);
+  RT_TR_MOTIVO = 'Banco: presente para ' + rtFofNome(p);
   if (!rtTronosMuda(-custo)) return;
   rtBancoSalva();
-  rtAfinMuda(p, fid, n).then(() => {
-    rtBancoDiz('presente'); rtBancoDesenha();
-    try { postToDiscord('🎁 ' + rtFzNome() + ' mandou um presente para ' + rtCvNome(p) + ' (+' + n + ' de afinidade, ' + custo + ' tronos).', null); } catch (e) {}
-  }).catch((e) => { console.warn(e); RT_TR_MOTIVO = 'Banco: presente devolvido'; rtTronosMuda(custo); rtFzAviso('O PRESENTE NÃO FOI ENTREGUE. TRONOS DEVOLVIDOS.'); });
+  rtAfinPoe(p, fid, atual + n).then(() => {
+    rtBancoDiz('presente', rtBancoFofoca(p, atual + n, true)); rtBancoDesenha();
+    try { postToDiscord('🎁 ' + rtFzNome() + ' mandou um presente para ' + rtFofNome(p) + ' (+' + n + ' de afinidade, ' + custo + ' tronos).', null); } catch (e) {}
+  }).catch((e) => { console.warn(e); RT_TR_MOTIVO = 'Banco: presente devolvido'; rtTronosMuda(custo); rtBancoSalva(); rtBcAviso('O PRESENTE NÃO FOI ENTREGUE. TRONOS DEVOLVIDOS'); });
 }
-function rtBancoComRet(id) { return (rtWarpAtivo() && RT_NEM['' + id + '_caos'] ? rtCvRetrato('nem:' + id + '_caos') : '') || rtCvRetrato(id) || ''; }
+// o que o Governador conta sobre o que alguém da comitiva pensa de você
+function rtBancoFofoca(p, v, presente) {
+  const nm = rtFofNome(p).replace(/^(INQUISIDORA?|TECH-SACERDOTISA|IRMÃ|GOVERNADOR) /i, '').split(/[ ,]/)[0], sorte = (L) => L[Math.floor(Math.random() * L.length)];
+  if (presente) return sorte(['Entregue. ' + nm + ' abriu o pacote ali mesmo, na frente de todo mundo.', nm + ' fingiu não ligar para o presente. Mas guardou no bolso.', 'O presente chegou. ' + nm + ' perguntou de quem era... duas vezes.']);
+  if (v >= 90) return sorte([nm + ' fala de você com um brilho nos olhos. Chega a ser constrangedor.', 'Dizem que ' + nm + ' guarda um retrato seu. Eu não disse nada.']);
+  if (v >= 70) return sorte([nm + ' confia em você. Raro, nesta nave.', nm + ' defendeu o seu nome numa discussão ontem.']);
+  if (v >= 45) return sorte([nm + ' não tem nada contra você. Nem a favor.', 'Para ' + nm + ', você é só mais um rosto na tripulação. Por enquanto.']);
+  if (v >= 25) return sorte([nm + ' revira os olhos quando você passa.', 'Ouvi ' + nm + ' reclamando de você no refeitório.']);
+  return sorte([nm + ' cospe no chão quando ouve o seu nome.', 'Se eu fosse você, não dormiria perto de ' + nm + '.']);
+}
+const rtFofEhCom = (id) => RT_ESP_ORDEM.includes(id);
+const rtFofCv = (id) => (rtFofEhCom(id) ? id : 'nem:' + id);
+function rtBancoComRet(id) { return (rtWarpAtivo() && RT_NEM['' + id + '_caos'] ? rtCvRetrato('nem:' + id + '_caos') : '') || rtCvRetrato(rtFofCv(id)) || ''; }
+const rtFofNome = (id) => rtCvNome(rtFofCv(id));
+// FOFOCAS EXTERNAS: quem está no menu ESPECIAIS (sem as versões corrompidas da comitiva e sem as lendas)
+const rtFofExternos = () => RT_NEM_TODOS.filter((u) => RT_NEM[u] && !RT_LENDAS[u] && !/_caos$/.test(u) && !rtFofEhCom(u));
+const rtFofLista = (aba) => (aba === 'externas' ? rtFofExternos() : RT_ESP_ORDEM.slice());
+// o que o mestre esconde dos jogadores: abas inteiras e pessoas
+const RT_FOF_CFG = { p: null, a: null, v: { off: {}, oculto: {} } };
+function rtFofCfgJunta() {
+  const P = RT_FOF_CFG.p, A = RT_FOF_CFG.a, x = (P && A) ? ((+A.ts || 0) > (+P.ts || 0) ? A : P) : (P || A);
+  RT_FOF_CFG.v = { off: (x && x.off) || {}, oculto: (x && x.oculto) || {} };
+}
+const rtFofAbaOff = (aba) => !!RT_FOF_CFG.v.off[aba];
+const rtFofOculto = (id) => !!RT_FOF_CFG.v.oculto[id];
+function rtFofCfgMuda(fn) {
+  if (currentRole !== 'mestre') return;
+  const v = { off: Object.assign({}, RT_FOF_CFG.v.off), oculto: Object.assign({}, RT_FOF_CFG.v.oculto) };
+  fn(v);
+  Object.keys(v.off).forEach((k) => { if (!v.off[k]) delete v.off[k]; }); Object.keys(v.oculto).forEach((k) => { if (!v.oculto[k]) delete v.oculto[k]; });
+  RT_FOF_CFG.v = v; rtBancoDesenha();
+  rtBcGrava((b) => rtBcRef(b, 'config/fofocas').set({ off: v.off, oculto: v.oculto, ts: firebase.database.ServerValue.TIMESTAMP })).catch(() => rtBcAviso('NÃO FOI POSSÍVEL SALVAR'));
+}
 function rtBancoDesenha() {
   const box = document.getElementById('rtBanco'); if (!box) return;
   const E = rtEsc, mestre = currentRole === 'mestre', caos = rtWarpAtivo();
   box.classList.toggle('rt-loja-warp', caos);
   box.querySelector('[data-bc-saldo]').innerHTML = '🪙 <b>' + rtTronos() + '</b> TRONOS';
-  const bl = box.querySelector('[data-bc-bloq]'); const why = rtBancoBloqueio(); bl.textContent = why && RT_BANCO.aba !== 'fofocas' ? '🔒 ' + why : ''; bl.hidden = !bl.textContent;
-  box.querySelectorAll('[data-bc-aba]').forEach((b) => b.classList.toggle('on', b.dataset.bcAba === RT_BANCO.aba));
+  const bl = box.querySelector('[data-bc-bloq]'); const why = rtBancoBloqueio(); bl.textContent = why && !/fofocas|externas/.test(RT_BANCO.aba) ? '🔒 ' + why : ''; bl.hidden = !bl.textContent;
+  if (!mestre && /fofocas|externas/.test(RT_BANCO.aba) && rtFofAbaOff(RT_BANCO.aba)) RT_BANCO.aba = 'conta';
+  box.querySelectorAll('[data-bc-aba]').forEach((b) => { b.classList.toggle('on', b.dataset.bcAba === RT_BANCO.aba); const off = rtFofAbaOff(b.dataset.bcAba); b.hidden = off && !mestre; b.classList.toggle('rt-bc-aba-off', off); });
   // retrato e fala
   const img = (caos ? rtCvRetrato('nem:governador_caos') : '') || rtCvRetrato('governador') || '';
   const dir = box.querySelector('[data-bc-dir]');
@@ -91476,46 +91633,64 @@ function rtBancoDesenha() {
       + '<div class="rt-bc-lin"><label>VALOR <input type="number" min="1" step="10" value="' + rtBancoValor() + '" data-bc-valor></label><button type="button" class="rt-btn" data-bc-transf>💸 TRANSFERIR</button></div>'
       + '<div class="rt-hint">Os tronos saem da sua ficha na hora e entram na ficha escolhida quando o dono dela abrir a ficha.</div>';
   } else {
-    h += '<div class="rt-fz-tit">🗣️ FOFOCAS <small>· o que a comitiva pensa de cada um</small></div><div class="rt-bc-com">'
-      + RT_ESP_ORDEM.map((id) => { const r = rtBancoComRet(id); return '<button type="button" class="rt-bc-pes' + (RT_BANCO.fofoca === id ? ' on' : '') + '" data-bc-fof="' + id + '">' + (r ? '<img src="' + r + '" alt="">' : '') + '<small>' + E(rtCvNome(id)) + '</small></button>'; }).join('') + '</div>';
+    const aba = RT_BANCO.aba, ext = aba === 'externas', abaOff = rtFofAbaOff(aba);
+    const lista = rtFofLista(aba).filter((id) => mestre || !rtFofOculto(id));
+    if (RT_BANCO.fofoca && !lista.includes(RT_BANCO.fofoca)) RT_BANCO.fofoca = null;
+    h += '<div class="rt-fz-tit">' + (ext ? '🌐 FOFOCAS EXTERNAS <small>· o que os especiais pensam de cada um</small>' : '🗣️ FOFOCAS <small>· o que a comitiva pensa de cada um</small>') + '</div>'
+      + (mestre ? '<label class="rt-loja-chave rt-bc-chave' + (abaOff ? '' : ' on') + '"><input type="checkbox" data-bc-aba-chave="' + aba + '"' + (abaOff ? '' : ' checked') + '><i></i><span>' + (abaOff ? 'ABA ESCONDIDA DOS JOGADORES' : 'ABA VISÍVEL PARA OS JOGADORES') + '</span></label>' : '')
+      + '<div class="rt-bc-com">'
+      + (lista.length ? lista.map((id) => { const r = rtBancoComRet(id), oc = rtFofOculto(id);
+        return '<button type="button" class="rt-bc-pes' + (RT_BANCO.fofoca === id ? ' on' : '') + (oc ? ' oculto' : '') + '" data-bc-fof="' + id + '">' + (r ? '<img src="' + r + '" alt="">' : '') + '<small>' + E(rtFofNome(id)) + '</small>'
+          + (mestre ? '<span class="rt-bc-olho' + (oc ? '' : ' on') + '" data-bc-olho="' + id + '" title="Só o mestre vê: ' + (oc ? 'escondido dos jogadores (clique para mostrar)' : 'visível para os jogadores (clique para esconder)') + '">' + (oc ? '🚫' : '👁️') + '</span>' : '') + '</button>'; }).join('')
+        : '<div class="rt-hint">Ninguém para fofocar por aqui agora.</div>') + '</div>';
     const p = RT_BANCO.fofoca;
     if (p) {
       const minha = rtBancoMinha(), r = rtBancoComRet(p), pr = rtAfinPreco();
-      h += '<div class="rt-bc-alvo">' + (r ? '<img src="' + r + '" alt="">' : '') + '<div><b>' + E(rtCvNome(p).toUpperCase()) + '</b>'
+      h += '<div class="rt-bc-alvo">' + (r ? '<img src="' + r + '" alt="">' : '') + '<div><b>' + E(rtFofNome(p).toUpperCase()) + '</b>'
         + (minha && !mestre ? '<div class="rt-bc-lin"><label>PONTOS <input type="number" min="1" max="100" value="' + Math.max(1, Math.floor(+RT_BANCO.presente || 1)) + '" data-bc-pres></label><button type="button" class="rt-btn" data-bc-dar>🎁 DOAR PRESENTE · ' + pr + ' 🪙 / PONTO</button></div>' : '')
-        + '<div class="rt-hint">0 = ódio, 100 = adora. Todo mundo começa em ' + RT_AFIN_BASE + '. ' + (mestre ? 'Como mestre, use os botões para mudar livremente.' : 'Cada ponto custa ' + pr + ' tronos (com Comércio).') + '</div></div></div>'
-        + '<div class="rt-bc-barras">' + (RT_BANCO.fichas.length ? RT_BANCO.fichas.map((f) => { const v = rtAfin(p, f.fid);
-          return '<div class="rt-bc-barra' + (f.fid === minha ? ' eu' : '') + '"><span class="rt-bc-nm">' + E(f.nome.toUpperCase()) + '</span><span class="rt-bc-cor">❤️</span><div class="rt-bc-trilho"><i style="width:' + v + '%"></i></div><span class="rt-bc-cor">😈</span><b>' + v + '</b>'
+        + '<div class="rt-hint">❤️ 100 = adora · 😈 0 = odeia. Todo mundo começa em ' + RT_AFIN_BASE + '. ' + (mestre ? 'Como mestre, clique na barra ou use os botões para mudar livremente.' : 'Cada ponto custa ' + pr + ' tronos (com Comércio).') + '</div></div></div>'
+        + '<div class="rt-bc-barras">' + (RT_BANCO.fichas.length ? RT_BANCO.fichas.map((f) => { const v = rtAfin(p, f.fid), hum = v >= 80 ? '😍' : v >= 60 ? '🙂' : v >= 40 ? '😐' : v >= 20 ? '😒' : '😠';
+          return '<div class="rt-bc-barra' + (f.fid === minha ? ' eu' : '') + '"><span class="rt-bc-nm" title="' + E(f.nome) + '">' + E(f.nome.toUpperCase()) + '</span><span class="rt-bc-cor">❤️</span>'
+            + '<div class="rt-bc-trilho' + (mestre ? ' mexe' : '') + '" data-bc-trilho="' + E(f.fid) + '" title="' + v + ' / 100' + (mestre ? ' · clique para mudar' : '') + '"><i style="left:' + (100 - v) + '%"></i><em style="left:' + (100 - v) + '%">' + hum + '</em></div>'
+            + '<span class="rt-bc-cor">😈</span><b>' + v + '</b>'
             + (mestre ? '<span class="rt-bc-mm">' + [-10, -1, 1, 10].map((d) => '<button type="button" class="rt-btn" data-bc-af="' + E(f.fid) + '" data-d="' + d + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</button>').join('') + '</span>' : '') + '</div>'; }).join('')
-          : '<div class="rt-hint">' + (RT_BANCO.carregando ? 'Carregando as fichas...' : 'Nenhuma ficha de jogador.') + '</div>') + '</div>';
+          : '<div class="rt-hint">' + (RT_BANCO.carregando ? 'Carregando as fichas...' : 'Nenhuma ficha ainda. Cada jogador aparece aqui quando abre o Banco com a ficha dele.') + '</div>') + '</div>';
     } else h += '<div class="rt-hint">Clique num retrato para ver o que essa pessoa pensa de cada jogador.</div>';
   }
   esq.innerHTML = h; esq.scrollTop = sc;
 }
 function rtBancoAbrir() {
   const old = document.getElementById('rtBanco'); if (old) old.remove();
-  rtBancoFb(); rtBancoFichas(); rtBancoDiz('abre');
+  rtBancoFb(); rtBancoFichas(); rtBancoDiz('abre'); setTimeout(rtBancoRegistra, 1200);
   const box = document.createElement('div');
   box.id = 'rtBanco'; box.className = 'rt-fz-veu rt-bc-veu';
   box.innerHTML = '<div class="rt-fz rt-bc" role="dialog" aria-modal="true" aria-label="Banco">'
     + '<div class="rt-fz-head"><b>🏦 BANCO</b><span class="rt-hp-sub">Banco Planetário · Governador Aldric Vonnhausen</span><span class="rt-fz-saldo" data-bc-saldo></span><button type="button" class="rt-btn" data-bc-x title="Fechar">✕</button></div>'
     + '<div class="rt-fz-bloq" data-bc-bloq hidden></div>'
-    + '<div class="rt-fz-abas"><button type="button" class="rt-fz-aba" data-bc-aba="conta">🏦 CONTA COMPARTILHADA</button><button type="button" class="rt-fz-aba" data-bc-aba="transf">💸 TRANSFERIR</button><button type="button" class="rt-fz-aba" data-bc-aba="fofocas">🗣️ FOFOCAS</button></div>'
+    + '<div class="rt-fz-abas"><button type="button" class="rt-fz-aba" data-bc-aba="conta">🏦 CONTA COMPARTILHADA</button><button type="button" class="rt-fz-aba" data-bc-aba="transf">💸 TRANSFERIR</button><button type="button" class="rt-fz-aba" data-bc-aba="fofocas">🗣️ FOFOCAS</button><button type="button" class="rt-fz-aba" data-bc-aba="externas">🌐 FOFOCAS EXTERNAS</button></div>'
     + '<div class="rt-fz-corpo"><div class="rt-fz-esq" data-bc-esq></div><div class="rt-fz-dir" data-bc-dir></div></div></div>';
   document.body.appendChild(box);
   rtBancoDesenha();
   box.addEventListener('click', (e) => {
     const t = e.target; let b;
     if (t === box || t.closest('[data-bc-x]')) { box.remove(); return; }
-    if ((b = t.closest('[data-bc-aba]'))) { RT_BANCO.aba = b.dataset.bcAba; if (RT_BANCO.aba === 'fofocas') rtBancoDiz('fofoca'); rtBancoDesenha(); return; }
+    if ((b = t.closest('[data-bc-aba]'))) { if (RT_BANCO.aba !== b.dataset.bcAba) RT_BANCO.fofoca = null; RT_BANCO.aba = b.dataset.bcAba; rtBancoDiz(/fofocas|externas/.test(RT_BANCO.aba) ? 'fofoca' : RT_BANCO.aba === 'transf' ? 'transfAba' : 'conta'); rtBancoDesenha(); return; }
+    if (t.closest('.rt-bc-retrato')) { rtBancoDiz('toque'); rtBancoDesenha(); return; }
     if (t.closest('[data-bc-dep]')) { rtBancoDeposita(); return; }
     if (t.closest('[data-bc-saq]')) { rtBancoSaca(); return; }
     if (t.closest('[data-bc-transf]')) { rtBancoTransfere(); return; }
     if ((b = t.closest('[data-bc-para]'))) { RT_BANCO.para = b.dataset.bcPara; rtBancoDesenha(); return; }
-    if ((b = t.closest('[data-bc-fof]'))) { RT_BANCO.fofoca = b.dataset.bcFof; rtBancoDesenha(); return; }
+    if ((b = t.closest('[data-bc-olho]'))) { const id = b.dataset.bcOlho; rtFofCfgMuda((v) => { v.oculto[id] = !v.oculto[id]; }); return; }
+    if ((b = t.closest('[data-bc-fof]'))) { const p = b.dataset.bcFof, m = rtBancoMinha(); RT_BANCO.fofoca = p; rtBancoDiz('fofoca', m && currentRole !== 'mestre' ? rtBancoFofoca(p, rtAfin(p, m)) : ''); rtBancoDesenha(); return; }
+    if ((b = t.closest('[data-bc-trilho]')) && currentRole === 'mestre' && RT_BANCO.fofoca) {
+      const r = b.getBoundingClientRect(), v = Math.round(100 - ((e.clientX - r.left) / r.width) * 100);
+      rtAfinPoe(RT_BANCO.fofoca, b.dataset.bcTrilho, v).catch(() => rtBcAviso('NÃO FOI POSSÍVEL SALVAR'));
+      return;
+    }
     if (t.closest('[data-bc-dar]')) { rtBancoPresente(); return; }
-    if ((b = t.closest('[data-bc-af]'))) { if (currentRole === 'mestre' && RT_BANCO.fofoca) rtAfinMuda(RT_BANCO.fofoca, b.dataset.bcAf, +b.dataset.d).catch((er) => rtFzAviso('NÃO FOI POSSÍVEL SALVAR.')); return; }
+    if ((b = t.closest('[data-bc-af]'))) { if (currentRole === 'mestre' && RT_BANCO.fofoca) rtAfinMuda(RT_BANCO.fofoca, b.dataset.bcAf, +b.dataset.d).catch(() => rtBcAviso('NÃO FOI POSSÍVEL SALVAR')); return; }
   });
+  box.addEventListener('change', (e) => { const t = e.target; if (t.matches('[data-bc-aba-chave]')) { const a = t.dataset.bcAbaChave; rtFofCfgMuda((v) => { v.off[a] = !t.checked; }); } });
   box.addEventListener('input', (e) => {
     if (e.target.matches('[data-bc-valor]')) RT_BANCO.valor = Math.max(0, Math.floor(+e.target.value || 0));
     if (e.target.matches('[data-bc-pres]')) RT_BANCO.presente = Math.max(0, Math.floor(+e.target.value || 0));
@@ -91752,6 +91927,158 @@ try {
     ['🏛️ Sororitas no Ministorum', 'As Adepta Sororitas agora ficam dentro da guia ADEPTUS MINISTORUM, junto do Officio Assassinorum, do Adeptus Mechanicus e do Adeptus Arbites.']
   );
 } catch (e) {}
+
+/* ===== v21.3: menu LOJAS em cartões, mais falas nas lojas novas (Bar, Tarot e Banco) ===== */
+
+/* ---------- BAR: falas novas (pergunta da aposta, aposta, provocação, escolha, revanche) ---------- */
+Object.assign(RT_BAR_FALAS_GERAL, {
+  pergunta: ['Vai apostar ou só beber de graça?', 'Coloque uns tronos na mesa. Fica mais divertido.', 'Quanto vale a sua dignidade hoje?'],
+  semAposta: ['Sem aposta? Bebe pela honra, então.', 'De graça? Tudo bem. A ressaca é por sua conta.'],
+  aposta: ['Aposta aceita. Sirva!', 'Tronos na mesa. Agora é sério.'],
+  apostaAlta: ['Tudo isso?! Agora eu fiquei com sede.', 'Uma aposta dessas merece a garrafa boa.'],
+  provoca: ['Esse aí? Tem certeza?', 'Pega logo, que eu estou com sede.', 'Hm... eu escolheria outro.', 'Vai pensar a noite toda?'],
+  escolhe: ['Boa escolha. Ou não.', 'Saúde!', 'Vira tudo!'],
+  revanche: ['Revanche? Adoro gente teimosa.', 'De novo? Sirva mais uma!'],
+});
+const RT_BAR_FALAS_MAIS = {
+  ludwig: { pergunta: ['Um Winterscale nunca recusa uma aposta. E você?'], apostaAlta: ['Agora sim, uma aposta digna de uma Carta de Comércio!'], semAposta: ['Sem aposta? Que pão-duro.'], provoca: ['Eu cobraria juros por essa hesitação.'] },
+  emanuela: { pergunta: ['Já vi o resultado nas cartas. Aposte mesmo assim.'], provoca: ['Esse copo... tem um futuro estranho.'], escolhe: ['Eu sabia que você ia pegar esse.'] },
+  donovan: { pergunta: ['Aposte. O tratamento do fígado sai caro.'], provoca: ['Esse aí tem mais solvente que bebida.'], escolhe: ['Anotado no seu prontuário.'] },
+  bhaskara: { pergunta: ['Calculando probabilidades... aposte.'], provoca: ['Análise: esse copo contém 2,7 doses. Talvez.'], escolhe: ['Escolha registrada.'] },
+  bertha: { pergunta: ['APOSTE! O IMPERADOR AMA OS CORAJOSOS!'], provoca: ['ESCOLHA LOGO, PECADOR!'], apostaAlta: ['ISSO! UMA APOSTA DE MÁRTIR!'] },
+  barbara: { pergunta: ['Aposte pouco. A Irmandade não aprova jogatina.'], provoca: ['Esse parece... forte demais.'] },
+  valdrecht: { pergunta: ['Uma aposta é um experimento. Vamos medir.'], provoca: ['Hipótese: você vai errar.'] },
+  ashgrave: { pergunta: ['Aposte. O herege que cair paga a fogueira.'], provoca: ['Hesitação é o primeiro passo da heresia.'] },
+  morn: { pergunta: ['Aposte. As vozes gostam de risco.'], provoca: ['A coisa dentro de mim diz para você não pegar esse.'] },
+  grumm: { pergunta: ['Chefinho aposta tronos? Grumm aposta TUDO!'], provoca: ['Esse é o mais gostoso! Grumm acha!'], apostaAlta: ['UAU! Muito brilhante! Grumm gosta!'] },
+  kaela: { pergunta: ['Aposta? Prrr... eu adoro um risco.'], provoca: ['Hmm, esse cheira estranho.'], escolhe: ['Miau. Saúde.'] },
+  governador: { pergunta: ['Naturalmente, a aposta mínima para mim é generosa.'], apostaAlta: ['Finalmente, alguém à minha altura.'], semAposta: ['Beber sem apostar? Que coisa de plebeu.'] },
+};
+Object.keys(RT_BAR_FALAS_MAIS).forEach((id) => { const F = RT_BAR_FALAS[id] = RT_BAR_FALAS[id] || {}; Object.keys(RT_BAR_FALAS_MAIS[id]).forEach((c) => { F[c] = (F[c] || []).concat(RT_BAR_FALAS_MAIS[id][c]); }); });
+
+/* ---------- TAROT: mais falas e reações ao passar o mouse nas cartas ---------- */
+[['abre', ['O véu está fino hoje. Bom dia para ler o destino.', 'Você veio pela verdade ou pelo conforto? As cartas só dão uma delas.', 'Cinquenta tronos. O Imperador não aceita fiado.']],
+  ['embaralha', ['Pense numa pergunta... não diga.', 'Sinta qual delas chama por você.']],
+  ['toque', ['Meu olho não é decoração, sabia?', 'Navegadores não leem mãos. Só estrelas.', 'Sente-se direito. As cartas percebem.']],
+  ['hover', ['Essa está quente...', 'Hm. Essa treme quando você chega perto.', 'Tem certeza?', 'Essa carta sabe o seu nome.', 'Cuidado com essa...']],
+  ['ja', ['A carta que você tirou ainda está viva na sua ficha.']],
+].forEach(([c, L]) => { RT_TAROT_FALAS[c] = (RT_TAROT_FALAS[c] || []).concat(L); });
+RT_TAROT_FALAS_CAOS.hover = ['Todas mordem. Escolha a que morde mais.', 'Essa ri de você.', 'O olho gosta dessa.'];
+RT_TAROT_FALAS.boa = ['Uma boa carta. Aproveite antes que o destino mude de ideia.', 'O Imperador sorriu para você hoje.'];
+RT_TAROT_FALAS.ruim = ['Má sorte. Mas a sorte é só a opinião da Disformidade.', 'Não me olhe assim. Eu só viro as cartas.'];
+{
+  const f = rtTarotEscolhe;
+  rtTarotEscolhe = function (i) {
+    const r = f.apply(this, arguments);
+    try {
+      const c = RT_TAROT_BY[RT_TAROT_UI.mesa[i]];
+      if (c && RT_TAROT_UI.fase === 'revelada') setTimeout(() => {
+        if (RT_TAROT_UI.fase !== 'revelada' || !document.getElementById('rtTarot')) return;
+        rtTarotDiz(c.pol === '-' ? 'ruim' : 'boa'); RT_TAROT_UI.falaCat = 'carta'; rtTarotDesenha();
+      }, 6500);
+    } catch (e) {}
+    return r;
+  };
+}
+document.addEventListener('mouseover', (e) => {
+  const c = e.target.closest && e.target.closest('#rtTarot [data-tr-carta]:not([disabled])'); if (!c || c.__prov) return; c.__prov = 1;
+  if (RT_TAROT_UI.fase === 'escolha' && Math.random() < .35 && Date.now() - (RT_TAROT_UI.falaTs || 0) > 2500) { rtTarotDiz('hover'); RT_TAROT_UI.falaTs = Date.now(); rtTarotDesenha(); }
+});
+// a fala nova entra com um pulinho (Bar, Tarot e Banco)
+{
+  const f = rtTarotDiz;
+  rtTarotDiz = function () { const r = f.apply(this, arguments); RT_TAROT_UI.falaTs = Date.now(); return r; };
+}
+const rtFalaNova = (sel, ts) => { try { if (Date.now() - (ts || 0) < 500) document.querySelectorAll(sel).forEach((x) => { x.classList.remove('nova'); void x.offsetWidth; x.classList.add('nova'); }); } catch (e) {} };
+{
+  const f = rtTarotDesenha;
+  rtTarotDesenha = function () { const r = f.apply(this, arguments); rtFalaNova('#rtTarot .rt-bar-fala', RT_TAROT_UI.falaTs); return r; };
+}
+{
+  const f = rtBancoDesenha;
+  rtBancoDesenha = function () { const r = f.apply(this, arguments); rtFalaNova('#rtBanco .rt-fz-fala', RT_BANCO.falaTs); return r; };
+}
+// o Governador comenta sozinho de vez em quando (e Emanuela também)
+rtTique(() => {
+  try {
+    const bc = document.getElementById('rtBanco');
+    if (bc && !bc.contains(document.activeElement) && Date.now() - (RT_BANCO.falaTs || 0) > 25000) { rtBancoDiz(/fofocas|externas/.test(RT_BANCO.aba) ? 'fofoca' : RT_BANCO.aba === 'transf' ? 'transfAba' : 'conta'); rtBancoDesenha(); }
+    const tr = document.getElementById('rtTarot');
+    if (tr && RT_TAROT_UI.fase !== 'embaralhando' && RT_TAROT_UI.fase !== 'revelada' && Date.now() - (RT_TAROT_UI.falaTs || 0) > 25000) { rtTarotDiz(RT_TAROT_UI.fase === 'escolha' ? 'hover' : 'toque'); rtTarotDesenha(); }
+  } catch (e) {}
+}, 5000);
+
+/* ---------- menu LOJAS: cartões com quem atende, o que vende e (para o mestre) aberto/fechado ---------- */
+const RT_LJ_CARD = {
+  forjaBtn: { id: 'forja', ic: '⚒️', nm: 'FORJA', dono: 'bhaskara', ds: 'Armas, armaduras, granadas e aumentos', cor: '#e0603a' },
+  lojaBtn: { id: 'loja', ic: '👑', nm: 'LOJA', dono: 'ludwig', ds: 'Roupas, capas, acessórios e visual', cor: '#5aa0ff' },
+  temploBtn: { id: 'templo', ic: '⛪', nm: 'TEMPLO', dono: () => (typeof RT_TP !== 'undefined' && RT_TP.irma) || 'bertha', ds: 'Purificar a mente e a insanidade', cor: '#e0c050' },
+  hospitalBtn: { id: 'hospital', ic: '⚕️', nm: 'HOSPITAL', dono: 'donovan', ds: 'Vida, lesões e traumas', cor: '#4ad08a' },
+  barBtn: { id: 'bar', ic: '🍺', nm: 'BAR', dono: null, ds: 'Desafio de bebida e apostas', cor: '#e0903a' },
+  tarotBtn: { id: 'tarot', ic: '🔮', nm: 'TAROT', dono: 'emanuela', ds: 'Uma carta de destino para o combate', cor: '#b07ae0' },
+  bancoBtn: { id: 'banco', ic: '🏦', nm: 'BANCO', dono: 'governador', ds: 'Conta do grupo, transferências e fofocas', cor: '#ff7ac0' },
+};
+function rtLjDonoNome(id) { try { return rtCvNome(id).split(/[ ,]/)[0]; } catch (e) { return ''; } }
+function rtLjCartoes() {
+  if (!RT_GAV_LOJAS) return;
+  const menu = RT_GAV_LOJAS.querySelector('.rt-gav-menu'); if (!menu) return;
+  menu.classList.add('rt-lj-menu');
+  if (!menu.querySelector('.rt-lj-tit')) menu.insertAdjacentHTML('afterbegin', '<div class="rt-lj-tit">🛒 LOJAS DA COLMEIA<small>' + (currentRole === 'mestre' ? 'clique no selo para abrir ou fechar' : 'escolha onde gastar os seus tronos') + '</small></div>');
+  const tit = menu.querySelector('.rt-lj-tit small'); if (tit) tit.textContent = currentRole === 'mestre' ? 'clique no selo para abrir ou fechar' : 'escolha onde gastar os seus tronos';
+  const warp = rtWarpAtivo(), mestre = currentRole === 'mestre';
+  Object.keys(RT_LJ_CARD).forEach((bid) => {
+    const b = document.getElementById(bid), C = RT_LJ_CARD[bid]; if (!b) return;
+    const dono = typeof C.dono === 'function' ? C.dono() : C.dono;
+    let img = '';
+    try { if (dono) img = (warp && (rtComCorrompido(dono) || rtCvRetrato('nem:' + dono + '_caos'))) || rtCvRetrato(dono) || ''; } catch (e) {}
+    if (!img && C.id === 'bar') { try { img = (window.RT_IMG && window.RT_IMG.bar_fundo) || ''; } catch (e) {} }
+    const ab = typeof rtLojaAberta === 'function' ? rtLojaAberta(C.id) : true;
+    const k = [img.length, img.slice(-24), ab, mestre, warp, dono].join('|');
+    if (b.__lj === k) return; b.__lj = k;
+    b.classList.add('rt-lj-card'); b.style.setProperty('--lj', C.cor);
+    b.innerHTML = '<span class="rt-lj-ava' + (C.id === 'bar' ? ' rt-lj-ava-bar' : '') + '">' + (img ? '<img src="' + img + '" alt="">' : '<i>' + C.ic + '</i>') + '</span>'
+      + '<span class="rt-lj-txt"><b>' + C.ic + ' ' + C.nm + '</b><small>' + (dono ? rtEsc(rtLjDonoNome(dono)) + ' · ' : '') + C.ds + '</small></span>'
+      + (mestre ? '<span class="rt-lj-selo' + (ab ? ' on' : '') + '" data-lj-selo="' + C.id + '" title="Só o mestre vê: abre ou fecha esta loja para os jogadores">' + (ab ? 'ABERTA' : 'FECHADA') + '</span>' : '');
+  });
+}
+// o selo abre/fecha sem entrar na loja
+document.addEventListener('click', (e) => {
+  const s = e.target.closest && e.target.closest('[data-lj-selo]'); if (!s) return;
+  e.stopPropagation(); e.preventDefault();
+  try { rtLojaMuda(s.dataset.ljSelo, !rtLojaAberta(s.dataset.ljSelo)); } catch (er) {}
+  rtLjCartoes();
+}, true);
+rtTique(() => { try { rtLjCartoes(); } catch (e) {} }, 900);
+
+try {
+  RT_NOVIDADES.unshift(
+    ['🛒 Menu LOJAS novo', 'O menu LOJAS virou um painel de cartões com o retrato de quem atende (corrompido quando a WARP está no tabuleiro) e o que cada loja vende. O mestre abre e fecha cada loja direto no selo do cartão.'],
+    ['🍺 Bar: copos e apostas', 'Os copos agora chegam deslizando pelo balcão e crescem quando o mouse passa por cima. Antes de cada partida o bar pergunta se você quer apostar, com o campo do valor, botões rápidos e TUDO, e não deixa apostar mais tronos do que você tem.'],
+    ['🗣️ Falas nas lojas novas', 'Bar, Tarot e Banco ganharam mais falas: provocações ao passar o mouse nos copos e nas cartas, comentários sobre a aposta, e o Governador conta o que cada um da comitiva pensa de você quando você clica no retrato em FOFOCAS.'],
+    ['🏦 Fofocas consertadas', 'As barras de afinidade do Banco mexem na hora (o mestre também pode clicar direto na barra) e mostram um marcador entre ❤️ e 😈. Se as regras do Firebase bloquearem o lugar principal, o Banco grava num lugar reserva que todos já podem usar.']
+  );
+} catch (e) {}
+
+/* ---------- BAR: Lyraeth, Aun'fio, Aurelia, Krull e Nyx também bebem ---------- */
+Object.entries({
+  lyraeth: { pergunta: ['Aposte, mon-keigh. A sua dor vale mais que os seus tronos.'], provoca: ['Esse copo tem cheiro de medo. O seu.'], apostaAlta: ['Que ganância deliciosa.'] },
+  aun_fio: { pergunta: ['Uma aposta moderada atende ao Bem Maior.'], provoca: ['Recomendo cautela na escolha.'], semAposta: ['Sem aposta. Sábio.'] },
+  aurelia: { pergunta: ['Aposta registrada como variável. Prossiga.'], provoca: ['Calculando o seu erro... concluído.'], escolhe: ['Escolha subótima. Talvez.'] },
+  krull: { pergunta: ['APOSTA! A BIGORNA SÓ BEBE VALENDO!'], provoca: ['PEGA LOGO, NANICO!'], apostaAlta: ['HA! ISSO É APOSTA DE GOLIATH!'] },
+  nyx: { pergunta: ['Aposte, querido. Eu prometo não envenenar o seu copo. Muito.'], provoca: ['Esse? Hmm... eu não beberia esse.'], escolhe: ['Saúde. Ou o contrário.'] },
+}).forEach(([id, o]) => { const F = RT_BAR_FALAS[id] = RT_BAR_FALAS[id] || {}; Object.keys(o).forEach((c) => { F[c] = (F[c] || []).concat(o[c]); }); });
+try { RT_NOVIDADES.unshift(['🌐 Fofocas externas e mais gente no bar', 'O Banco ganhou a aba 🌐 FOFOCAS EXTERNAS (o que os personagens dos ESPECIAIS pensam de cada jogador). O mestre tem uma chave no topo de cada aba de fofocas para escondê-la dos jogadores e um olho 👁️ em cada retrato para esconder aquela pessoa. No bar, o mestre agora também pode liberar Lyraeth, Aun\'fio, Aurelia, Krull e Nyx.']); } catch (e) {}
+
+/* ---------- sem as barras de vida de chefe flutuando acima do tabuleiro ---------- */
+rtDecorateBossBars = function () { try { document.querySelectorAll('.rt-boss-bars').forEach((b) => b.remove()); } catch (e) {} };
+try { document.querySelectorAll('.rt-boss-bars').forEach((b) => b.remove()); } catch (e) {}
+{
+  const limpa = (t) => String(t).replace(/, barra de vida no topo e imune/g, ' e imune').replace(/barra de vida no topo, imunes?/g, (m) => (/imunes/.test(m) ? 'imunes' : 'imune'))
+    .replace(/; barra de vida destacada/g, '').replace(/, barra de vida no topo/g, '');
+  try { Object.keys(RT_PAPEL).forEach((k) => { const P = RT_PAPEL[k]; if (P && typeof P.desc === 'string') P.desc = limpa(P.desc); }); } catch (e) {}
+  try { Object.keys(RT_TRACOS).forEach((k) => { const T = RT_TRACOS[k]; if (Array.isArray(T) && typeof T[2] === 'string') T[2] = limpa(T[2]); }); } catch (e) {}
+}
+try { RT_NOVIDADES.unshift(['👑 Sem barras de chefe', 'As barras de vida dos chefes que ficavam flutuando acima do tabuleiro saíram. A vida deles continua na peça, no zoom e na fila de turnos.']); } catch (e) {}
 
 rtInit();
 recalc();
@@ -93809,6 +94136,93 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 @media (max-width:820px){ .rt-bc-com{ grid-template-columns:repeat(4, 1fr); } .rt-bc-barra{ grid-template-columns:100px 18px 1fr 18px 30px; } .rt-bc-mm{ grid-column:1 / -1; } .rt-tc-slot{ width:15%; } }
 
 .rt-tr-cena .rt-bar-pessoa{ width:27%; }
+/* v21.3: banco — barras de afinidade com marcador entre ❤️ e 😈 */
+.rt-bc-trilho{ position:relative; height:16px; border-radius:8px; overflow:visible; background:linear-gradient(90deg,#ff5a9a,#c03a9a 35%,#5a2a7a 65%,#2a0a12); border:1px solid #8a3a62; box-shadow:inset 0 1px 4px rgba(0,0,0,.6); }
+.rt-bc-trilho.mexe{ cursor:pointer; }
+.rt-bc-trilho.mexe:hover{ box-shadow:inset 0 1px 4px rgba(0,0,0,.6), 0 0 8px rgba(255,120,190,.6); }
+.rt-bc-trilho i{ position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 6px #fff; transition:left .45s cubic-bezier(.2,.8,.25,1); border-radius:2px; }
+.rt-bc-trilho em{ position:absolute; top:50%; transform:translate(-50%,-50%); font-style:normal; font-size:15px; line-height:1; filter:drop-shadow(0 0 3px rgba(0,0,0,.9)); transition:left .45s cubic-bezier(.2,.8,.25,1); pointer-events:none; }
+.rt-bc-barra{ padding:3px 4px; border-radius:6px; }
+.rt-bc-barra:hover{ background:rgba(255,120,190,.07); }
+.rt-bc-retrato{ cursor:pointer; }
+/* v21.3: menu LOJAS em cartões */
+.rt-gav-topo[data-gav="lojas"] .rt-gav-menu.rt-lj-menu{ width:540px; padding:10px 12px 14px 18px; }
+.rt-lj-tit{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:0 0 8px; padding-bottom:6px; border-bottom:1px solid rgba(201,162,74,.35);
+  font:800 13px Cinzel, Georgia, serif; letter-spacing:.18em; color:#f0d48a; text-shadow:0 0 10px rgba(240,200,110,.35); }
+.rt-lj-tit small{ font:italic 600 10px Georgia, serif; letter-spacing:.04em; color:#b49a6a; text-transform:none; text-shadow:none; }
+.rt-lj-menu .rt-gav-itens{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.toolbar .rt-gav-itens > button.rt-lj-card{ position:relative; display:flex; align-items:center; gap:10px; padding:7px 10px 7px 7px !important; min-height:62px; white-space:normal;
+  background:linear-gradient(100deg, color-mix(in srgb, var(--lj) 30%, #120d08) 0%, #15100a 55%, #0d0906 100%) !important;
+  border:1px solid color-mix(in srgb, var(--lj) 55%, #3a2a14) !important; border-left:4px solid var(--lj) !important; border-radius:9px !important;
+  color:#f3e6c8 !important; box-shadow:0 3px 10px rgba(0,0,0,.5) !important; transition:transform .18s, box-shadow .18s, border-color .18s; overflow:hidden; text-transform:none; }
+.toolbar .rt-gav-itens > button.rt-lj-card::before{ content:''; position:absolute; inset:0; background:radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--lj) 35%, transparent), transparent 55%); opacity:.55; pointer-events:none; transition:opacity .18s; }
+.toolbar .rt-gav-itens > button.rt-lj-card:hover{ transform:translateY(-2px); border-color:var(--lj) !important; box-shadow:0 6px 18px rgba(0,0,0,.6), 0 0 14px color-mix(in srgb, var(--lj) 55%, transparent) !important; }
+.toolbar .rt-gav-itens > button.rt-lj-card:hover::before{ opacity:1; }
+.rt-lj-ava{ position:relative; flex:none; width:46px; height:46px; border-radius:50%; overflow:hidden; border:2px solid var(--lj); box-shadow:0 0 10px color-mix(in srgb, var(--lj) 60%, transparent); background:#0a0704; display:grid; place-items:center; }
+.rt-lj-ava img{ width:100%; height:100%; object-fit:cover; object-position:50% 20%; }
+.rt-lj-ava-bar img{ object-position:50% 35%; transform:scale(1.6); }
+.rt-lj-ava i{ font-style:normal; font-size:22px; }
+.rt-lj-txt{ position:relative; display:flex; flex-direction:column; gap:2px; min-width:0; text-align:left; }
+.rt-lj-txt b{ font:800 13px Cinzel, Georgia, serif; letter-spacing:.14em; color:#fff1d0; text-shadow:0 0 8px color-mix(in srgb, var(--lj) 70%, transparent); }
+.rt-lj-txt small{ font:600 10px Georgia, serif; letter-spacing:.02em; line-height:1.25; color:#cdb896; text-transform:none; }
+.rt-lj-selo{ position:absolute; top:5px; right:6px; padding:1px 6px; border-radius:8px; font:800 8px Cinzel, Georgia, serif; letter-spacing:.1em; background:#3a0e0e; color:#ff9a8a; border:1px solid #a83a3a; cursor:pointer; z-index:2; }
+.rt-lj-selo.on{ background:#0e3a1e; color:#8dffb6; border-color:#3aa86a; }
+.rt-lj-selo:hover{ filter:brightness(1.3); }
+.toolbar .rt-gav-itens > button.rt-lj-card.rt-loja-fechada{ opacity:.6; filter:saturate(.5); }
+@media (max-width:760px){ .rt-gav-topo[data-gav="lojas"] .rt-gav-menu.rt-lj-menu{ width:min(540px, calc(100vw - 24px)); } .rt-lj-menu .rt-gav-itens{ grid-template-columns:1fr; } }
+
+/* v21.3: falas entram com um pulinho */
+@keyframes rtFalaNova{ 0%{ opacity:0; transform:translateY(-6px) scale(.96); } 60%{ opacity:1; transform:translateY(1px) scale(1.01); } 100%{ transform:none; } }
+.rt-bar-fala.nova, .rt-fz-fala.nova{ animation:rtFalaNova .4s cubic-bezier(.2,.8,.25,1) both; }
+
+/* v21.3: bar — copos deslizam pelo balcão, crescem no mouse */
+@keyframes rtCopoDesliza{
+  0%{ transform:translateX(1200%) rotate(4deg); opacity:0; }
+  10%{ opacity:1; }
+  78%{ transform:translateX(-10%) rotate(-2deg); }
+  90%{ transform:translateX(4%) rotate(1.5deg); }
+  100%{ transform:none; opacity:1; }
+}
+.rt-bar-desl{ display:block; width:100%; height:100%; animation:rtCopoDesliza .9s cubic-bezier(.18,.75,.3,1) both; }
+.rt-bar-copo{ transition:transform .2s cubic-bezier(.2,.8,.25,1), filter .2s; }
+.rt-bar-copo:not(:disabled):hover{ transform:scale(1.18) translateY(-3%); z-index:6; }
+.rt-bar-copo:not(:disabled):hover .rt-bar-vidro{ transform:none; }
+.rt-bar-copo.img{ width:10%; aspect-ratio:1; }
+.rt-bar-copo-img{ display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 6px 6px rgba(0,0,0,.6)); transition:filter .2s; }
+.rt-bar-copo:not(:disabled):hover .rt-bar-copo-img{ filter:drop-shadow(0 6px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(255,200,80,.85)); }
+.rt-bar-copo.eu .rt-bar-copo-img{ filter:drop-shadow(0 0 10px rgba(140,255,180,.9)); }
+.rt-bar-copo.ele .rt-bar-copo-img{ filter:drop-shadow(0 0 10px rgba(255,150,120,.9)); }
+.rt-bar-copo.eu, .rt-bar-copo.ele{ transform:translateY(-6%); }
+html.rt-sem-anim .rt-bar-desl{ animation:none; }
+/* bar — a pergunta da aposta */
+.rt-bar-modal{ position:absolute; inset:0; z-index:20; display:grid; place-items:center; background:rgba(8,4,2,.55); backdrop-filter:blur(2px); animation:rtFalaNova .3s both; }
+.rt-bar-mcx{ width:min(440px, 86%); padding:16px 18px 14px; border-radius:12px; background:linear-gradient(180deg,#2a170a,#160c05); border:1px solid #d08a3a; box-shadow:0 12px 40px rgba(0,0,0,.8), 0 0 24px rgba(220,140,60,.25);
+  display:flex; flex-direction:column; gap:9px; text-align:center; color:#ecd9b4; font:600 12px Georgia, serif; }
+.rt-bar-mtit{ font:800 16px Cinzel, Georgia, serif; letter-spacing:.16em; color:#ffd98a; text-shadow:0 0 12px rgba(255,200,90,.45); }
+.rt-bar-mcx p{ margin:0; line-height:1.5; } .rt-bar-mcx .mais{ color:#8dffb6; }
+.rt-bar-maviso{ padding:5px 8px; border-radius:6px; background:#3a0e0e; color:#ffb0a0; font:700 11px Cinzel, Georgia, serif; letter-spacing:.06em; }
+.rt-bar-mval{ display:flex; justify-content:center; align-items:center; gap:8px; }
+.rt-bar-mval label{ display:flex; align-items:center; gap:6px; font-size:18px; }
+.rt-bar-mval input{ width:120px; padding:6px 10px; text-align:center; background:#0e0703; color:#ffe36a; border:1px solid #d08a3a; border-radius:8px; font:800 20px 'Share Tech Mono', monospace; }
+.rt-bar-mchips{ display:flex; justify-content:center; flex-wrap:wrap; gap:6px; }
+.rt-bar-mchips .rt-btn{ padding:3px 10px; font-size:11px; }
+.rt-bar-mtem{ color:#b49a6a; } .rt-bar-mtem b{ color:#ffe36a; }
+.rt-bar-macoes{ display:flex; flex-direction:column; gap:6px; margin-top:2px; }
+.rt-bar-mok{ background:linear-gradient(#a8661e,#6a3a10) !important; border-color:#ffc06a !important; color:#fff1d0 !important; font-size:13px !important; padding:8px !important; }
+.rt-bar-mvolta{ opacity:.75; }
+.rt-bar-ap-val b{ color:#ffe36a; font-family:'Share Tech Mono', monospace; font-size:14px; }
+.rt-bar-desl > .rt-bar-vidro{ display:block; }
+/* v21.3: fofocas externas e o que o mestre esconde */
+.rt-bc-chave{ margin:2px 0 8px; }
+.rt-bc-pes{ position:relative; }
+.rt-bc-pes.oculto img{ filter:grayscale(1) brightness(.5); }
+.rt-bc-pes.oculto small{ opacity:.55; text-decoration:line-through; }
+.rt-bc-olho{ position:absolute; top:4px; right:4px; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; font-size:12px; background:rgba(58,14,14,.9); border:1px solid #a83a3a; cursor:pointer; z-index:2; }
+.rt-bc-olho.on{ background:rgba(14,58,30,.9); border-color:#3aa86a; }
+.rt-bc-olho:hover{ transform:scale(1.15); }
+.rt-fz-aba.rt-bc-aba-off{ opacity:.55; text-decoration:line-through; }
+.rt-bc .rt-fz-abas{ flex-wrap:wrap; }
+.rt-boss-bars{ display:none !important; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
