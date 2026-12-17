@@ -5727,10 +5727,10 @@ html.rt-arrastando, html.rt-arrastando *{ cursor:grabbing !important; user-selec
   
   <button class="flip-btn" id="flipBtn">↺ VER VERSO</button>
   <button class="flip-btn rt-wiki-btn" id="wikiBtn" title="Wiki: regras do tabuleiro, habilidades, talentos, armas e o resto, com busca">📖 WIKI</button>
-  <button class="flip-btn rt-forja-btn" id="forjaBtn" title="A Forja: compre armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos com Tronos">⚒️ A FORJA</button>
+  <button class="flip-btn rt-forja-btn" id="forjaBtn" title="A Forja: compre armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos com Tronos">⚒️ FORJA</button>
   <button class="flip-btn rt-hosp-btn" id="hospitalBtn" title="Hospital: trate lesões e traumas pagando em Tronos">⚕️ HOSPITAL</button>
-  <button class="flip-btn rt-loja-btn" id="lojaBtn" title="A Loja: Ludwig von Winterscale vende a aparência do personagem (cabelo, rosto, chapéus, capas, roupas e armaduras)">👑 A LOJA</button>
-  <button class="flip-btn rt-templo-btn" id="temploBtn" title="O Templo: as Irmãs rezam pela sua alma e tiram a insanidade (1 trono por ponto)">⛪ O TEMPLO</button>
+  <button class="flip-btn rt-loja-btn" id="lojaBtn" title="A Loja: Ludwig von Winterscale vende a aparência do personagem (cabelo, rosto, chapéus, capas, roupas e armaduras)">👑 LOJA</button>
+  <button class="flip-btn rt-templo-btn" id="temploBtn" title="O Templo: as Irmãs rezam pela sua alma e tiram a insanidade (1 trono por ponto)">⛪ TEMPLO</button>
   <button class="flip-btn rt-prefs-btn" id="rtPrefsBtn" title="Ajustes: volume dos sons, reduzir animações e o que há de novo">⚙️</button>
   <button class="cloud-btn" id="cloudSaveBtn">SALVAR</button>
   <button id="silenceBtn" class="mestre-only silence-btn" aria-pressed="false" title="Quando marcado, nada do que acontecer na ficha é enviado ao Discord nem entra no histórico compartilhado">🔊 SILENCIAR</button>
@@ -29286,7 +29286,7 @@ add(R, "impeto", "Ímpeto, Ato Heroico e Medida Desesperada", "A barra do grupo 
 add(R, "determinacao", "Determinação", "O que alimenta o Ímpeto", `<p>Determinação = bônus de Carisma (ou de Inteligência com Seja Esperto) + talentos e efeitos (Ar de Autoridade, Abençoado...). Alimenta o Ímpeto. Qualquer lesão dá −1.</p>`, "resolve determinacao carisma");
 add(R, "roda", "A roda de ações", "Como usar ataques e habilidades", `\n      <ul><li>Na sua vez, clique numa peça: <b>inimigo</b> abre ataques, granadas e poderes ofensivos; <b>aliado</b> abre apoio e Kit; <b>a sua peça</b> abre habilidades pessoais, estimulante e recarga.</li>\n      <li>Passe o mouse num círculo para ver chances, dano e custo. Círculo apagado mostra o motivo (sem PA, fora de alcance, em recarga...).</li>\n      <li>Todas as habilidades são automáticas: as ativas aparecem na roda (no alvo certo: inimigo, aliado ou a própria peça) e as passivas funcionam sozinhas.</li>\n      <li>Alguns efeitos novos: Sangramento e Toxina (dano no começo do turno), Imobilizado, Lento, Caído, Provocado (precisa atacar quem provocou), zonas do Grande Estrategista (quadro colorido com o nome da zona e os estratagemas ativos) e armadilhas (casas listradas).</li>\n      <li>Cada condição aparece desenhada na própria peça (fogo, gotas de sangue, bolhas de toxina, corrente girando quando imobilizado, estrelas quando atordoado, venda quando cego, auréola quando abençoado, escudo...). Provocação e Obstrução ligam as duas peças com uma corrente animada: o provocado só pode atacar quem o provocou.</li></ul>`, "roda menu circulo habilidade");
 add(R, "psiquico", "Poderes psíquicos e o Véu", "Fenômenos e Perigos da Disformidade", `\n      <ul><li>Nas fórmulas, o Nível Psíquico (NP) vale no mínimo 1. Cada poder pode ser usado 1 vez por rodada.</li>\n      <li>Cada disciplina tem 6 ou 7 poderes (lista completa na categoria Poderes psíquicos). O poder inicial vem da disciplina; os extras são 1 por NP, escolhidos na guia Habilidades.</li>\n      <li>Requisitos especiais: <b>Intervenção Profética</b> só em aliado caído e com NP 3+; <b>Espada da Fé</b> exige Ímpeto 175+; <b>Tempestade de Fogo</b> só contra alvo Queimando; <b>Sobrecarga Metabólica</b> e <b>Elo Mental</b> não podem ser usados em si mesmo.</li>\n      <li><b>Véu</b> (0–20, aparece no painel do turno): poder menor +1, maior +3. Baixa 1 a cada rodada sem uso de poderes.</li>\n      <li><b>Fenômeno Psíquico</b> (psíquico sancionado): menor 5 + 2×NP%; maior 10 + 2×NP%. Com Véu ≥ 15: menor 10 + 2×NP%; maior 10 + NP + Véu% e vira <b>Perigos da Disformidade</b>.</li></ul>\n      <h5>Fenômenos (1d6)</h5>` + rtWikiTab([ "Resultado", "Efeito" ], RT_FENOMENOS.map((f => [ E(f[0]), E(f[1]) ]))) + `<h5>Perigos da Disformidade (1d6)</h5>` + rtWikiTab([ "Resultado", "Efeito" ], RT_PERIGOS.map((f => [ E(f[0]), E(f[1]) ]))), "veu fenomeno perigos disformidade psiquico");
-add(R, "granadas", "Granadas e consumíveis", "Arremesso e área", `\n      <ul><li>Ficam no painel <b>Granadas e consumíveis</b> da aba Equipamento; só a ficha aberta usa os próprios itens, e a quantidade cai sozinha.</li>\n      <li>As duas primeiras linhas do painel são os <b>🪙 Tronos</b> (o dinheiro, com −10/−1/+1/+10) e o <b>🩹 Kit de primeiros socorros</b>; eles saíram do Inventário e ficam só aqui.</li>\n      <li><b>Aumentos cibernéticos</b>: comprados na ⚒️ A FORJA (guia Aumentos); o botão 🦾 da ficha abre a Forja. Instalado, o aumento é permanente.</li>\n      <li>Arremesso até 8 casas, sem teste de acerto; a área de 3×3 atinge <b>todos</b>, inclusive aliados; quem está na área esquiva com metade da chance.</li>\n      <li>Barreira 100% no caminho bloqueia o arremesso. Granadas não contam no limite de ataques.</li>\n      <li>Granadeiro: a 1ª granada do combate custa 0 PA. Custo-Benefício: granadas e kit −1 PA.</li></ul>`, "granada consumivel estimulante");
+add(R, "granadas", "Granadas e consumíveis", "Arremesso e área", `\n      <ul><li>Ficam no painel <b>Granadas e consumíveis</b> da aba Equipamento; só a ficha aberta usa os próprios itens, e a quantidade cai sozinha.</li>\n      <li>As duas primeiras linhas do painel são os <b>🪙 Tronos</b> (o dinheiro, com −10/−1/+1/+10) e o <b>🩹 Kit de primeiros socorros</b>; eles saíram do Inventário e ficam só aqui.</li>\n      <li><b>Aumentos cibernéticos</b>: comprados na ⚒️ FORJA (guia Aumentos); o botão 🦾 da ficha abre a Forja. Instalado, o aumento é permanente.</li>\n      <li>Arremesso até 8 casas, sem teste de acerto; a área de 3×3 atinge <b>todos</b>, inclusive aliados; quem está na área esquiva com metade da chance.</li>\n      <li>Barreira 100% no caminho bloqueia o arremesso. Granadas não contam no limite de ataques.</li>\n      <li>Granadeiro: a 1ª granada do combate custa 0 PA. Custo-Benefício: granadas e kit −1 PA.</li></ul>`, "granada consumivel estimulante");
 add(R, "kit", "Kit de primeiros socorros", "Cura no combate e lesões", `<p>1 PA, em você ou num aliado ao lado: cura <b>1d10 + Medicina/10</b>. Fora de combate trata 1 lesão antiga (painel Lesões e traumas).</p>`, "kit cura medicina");
 add(R, "lesoes", "Lesões e traumas", "Feridas que ficam depois do combate", `\n      <ul><li>Perder 60% dos ferimentos máximos numa rodada: <b>1 lesão</b>. Cair a 0: <b>1 trauma</b>.</li>\n      <li>Com qualquer lesão: −1 de Determinação. Qualquer cura durante o combate trata uma lesão fresca.</li>\n      <li>No fim do combate as frescas viram antigas; <b>4 antigas viram 1 trauma</b>. Fora de combate, 1 Kit trata 1 lesão antiga.</li>\n      <li>Traumas só saram na nave: o mestre cura pelo painel da ficha.</li></ul>` + rtWikiTab([ "Trauma", "Penalidade" ], Object.values(RT_TRAUMAS).map((t => [ E(t.pt), E(t.d) ]))), "lesao trauma ferido costelas braco perna cabeca");
 add(R, "fim", "Fim do combate e XP", "Quando acaba sozinho e o botão 🏁 do mestre", `\n      <p><b>Fim automático:</b> o combate no tabuleiro termina sozinho quando:</p>\n      <ol><li><b>todos os jogadores foram eliminados</b> (todos os personagens de jogador com a Vida zerada);</li>\n        <li><b>só restam inimigos no mapa</b> (nenhum jogador, aliado ou ficha aliada do mestre com vida);</li>\n        <li><b>todos os inimigos do mapa foram eliminados</b> (🏆). Inimigos 💤 que ainda não acordaram contam como vivos, então o combate não acaba enquanto houver algum escondido.</li></ol>\n      <p>O fim acontece 2 segundos depois (para dar tempo de uma cura) e só depois que todas as animações terminaram; o resumo abre normalmente. Inimigos nunca atacam quem já está com a Vida zerada.</p>\n      <p><b>Resumo para todos:</b> quando o combate acaba, o resumo abre também para os jogadores, só para ver (sem o XP extra para preencher). Quando o mestre concede XP extra, o valor aparece no resumo deles. Inimigos que não fizeram nada no combate (ficaram 💤 o tempo todo) não aparecem na lista.</p>\n      <p>No resumo final aparece <b>"SE ESTA É A VONTADE DO IMPERADOR..."</b> quando todos os jogadores caíram, ou <b>"HEREGES PURGADOS!!!"</b> quando todos os inimigos caíram.</p>\n      <p><b>⏸️ Pausa:</b> o último botão da linha em cima do tabuleiro (só o mestre) pausa a mesa. Enquanto pausada, a IA dos inimigos e reforços para e retoma do ponto em que estava, os jogadores não mexem no tabuleiro nem encerram a vez, e todos veem o aviso "MESA PAUSADA". Clique em ▶️ para continuar.</p>\n      <p><b>🚶 Movimento:</b> toda peça que muda de casa (andando sozinha, por habilidade, ou arrastada) desliza até a casa nova com som de passos: botas, passos pesados de armadura e máquinas, metal dos Necrons, zumbido dos drones. A IA anda casa a casa, devagar. A fumaça do "thumf" sai só no fim, na casa final, e só para quem enxerga a peça.</p>\n      <p><b>Aba em segundo plano:</b> a mesa continua rodando (IA, animações, fila) mesmo com a página do mestre ou do jogador minimizada ou em outra aba.</p>\n      <p><b>🔍 Zoom:</b> passar o mouse numa peça do tabuleiro mostra a imagem dela grande, um pouco à direita do mouse, com uma caixa ao lado: nome, facção e unidade, vida, defesas, armas, efeitos ativos e (para o mestre) se a peça está 💤 em espera ou ❗ em alerta.</p>\n      <p>O mestre também encerra quando quiser: botão 🏁 (ao lado da ampulheta) ou a aba <b>🏁 ENCERRAR COMBATE</b> no gerenciador do tabuleiro. Abre um resumo com dano causado e recebido, abates, críticos, curas, ataques e quem caiu, e os destaques do grupo.</p>\n      <p><b>XP por abate</b>: quando o HP de um inimigo zera, <b>cada jogador que causou dano ou aplicou algum efeito nele</b> durante o combate ganha na hora <b>15 × o nível do inimigo</b>; quem deu o <b>golpe final</b> ganha <b>1,5×</b> esse valor (aparece um aviso ⭐ no tabuleiro, no chat e no Discord). Vale para abates por ataque, poder, ataque de oportunidade ou queimadura, uma vez por inimigo. Errar o ataque não conta como contribuição.</p>\n      <p>No resumo do fim, a coluna "XP ganho" mostra o total de cada um. O campo "XP extra" serve para recompensas de missão: o mestre preenche e clica em ⭐ Conceder XP extra.</p>`, "fim combate resumo xp experiencia");
@@ -61716,7 +61716,7 @@ add(R, "sets", "Sets de armas e de armadura", "Guias na aba Equipamento e a Troc
 poeDepois(R, "maos", "sets");
 const au = R.itens.find((x => x.id === "aumentos"));
 if (au) au.html = `<p class="rt-wk-aviso">🔒 <b>Aumento instalado é permanente:</b> só é instalado pela ⚒️ A Forja e nunca mais sai. Os talentos de aumento só aparecem para escolha se o personagem tiver o aumento: <b>Determinação Calculada</b> exige a Inserção cortical, <b>Precisão Letal</b> exige a Inserção óptica e os demais exigem pelo menos um aumento instalado.</p>` + au.html;
-add(R, "forja", "⚒️ A Forja (loja) e os Tronos", "Comprar armas, armaduras, efeitos, granadas, consumíveis e aumentos", `<p>Botão <b>⚒️ A FORJA</b> no topo. A lista fica à esquerda e o item escolhido aparece à direita, com o preço. Tudo é pago em <b>🪙 Tronos</b> e o valor é debitado da ficha na hora, inclusive quando o mestre usa a Forja; sem Tronos suficientes, nada é gerado e nada é debitado (e a Forja xinga quem tentou). A Forja fecha durante o combate.</p>\n      <h5>Armas e armaduras</h5>\n      <ol><li>Escolha a <b>guia</b> (set) onde o item vai ficar, ou <b>＋ NOVA GUIA</b>.</li>\n        <li>Armas: escolha a <b>mão</b> (principal ou secundária).</li>\n        <li>Escolha um item novo da lista, ou <b>🔧 MELHORAR A ATUAL</b>. Um item novo descarta o que estava naquele lugar.</li>\n        <li>Coloque <b>efeitos especiais</b>: cada nível custa <b>+10</b> e soma 1 no nível do item.</li></ol>\n      <ul><li><b>Preço da arma:</b> começa em 10 (uma mão) ou 20 (duas mãos) e sobe +10 a cada posição dentro do grupo da lista. Ex.: Faca 10, Espada 20, Machado 30, Espada-Serra 40.</li>\n        <li><b>Preço da armadura:</b> leve 10, média 20, pesada 30, energizada 30, e +10 a cada posição dentro da classe.</li>\n        <li>Efeitos especiais só entram pela Forja (clicar num efeito na ficha abre a Forja naquele item). Arma e armadura novas só vêm da Forja: a ficha não escolhe mais da lista, nem na criação, nem pelo mestre. Tronos nunca ficam negativos.</li></ul>\n      <h5>Granadas e consumíveis</h5>\n      <ul><li>Granada <b>10</b>; kit de primeiros socorros e estimulante de combate <b>5</b>.</li>\n        <li>Na ficha ninguém (nem o mestre) muda a quantidade: ela sobe com a compra e cai sozinha quando o item é usado no tabuleiro.</li></ul>\n      <h5>Aumentos cibernéticos</h5>\n      <ul><li>Cada aumento custa <b>30</b> (<b>10</b> para quem vem de <b>Mundo Forja</b>). Instalado, é permanente.</li></ul>\n      <h5>Como ganhar Tronos</h5>\n      <ul><li>Toda ficha nova começa com <b>500 Tronos</b>.</li>\n        <li>Cada inimigo abatido rende Tronos <b>só para quem deu o golpe final</b>: <b>10 × o nível do inimigo</b> (ex.: nível 10 = 100 tronos). O chefe também dá o triplo de XP. <b>Demônios não deixam Tronos.</b></li>\n        <li>No resumo do fim do combate, o mestre pode dar <b>Tronos extras</b> (como o XP extra).</li>\n        <li>Os Tronos entram na ficha sozinhos (mesmo com o jogador desconectado) e aparecem na guia Granadas e consumíveis.</li></ul>`, "forja loja comprar tronos dinheiro preco efeito especial nivel granada kit estimulante aumento");
+add(R, "forja", "⚒️ A Forja (loja) e os Tronos", "Comprar armas, armaduras, efeitos, granadas, consumíveis e aumentos", `<p>Botão <b>⚒️ FORJA</b> no topo. A lista fica à esquerda e o item escolhido aparece à direita, com o preço. Tudo é pago em <b>🪙 Tronos</b> e o valor é debitado da ficha na hora, inclusive quando o mestre usa a Forja; sem Tronos suficientes, nada é gerado e nada é debitado (e a Forja xinga quem tentou). A Forja fecha durante o combate.</p>\n      <h5>Armas e armaduras</h5>\n      <ol><li>Escolha a <b>guia</b> (set) onde o item vai ficar, ou <b>＋ NOVA GUIA</b>.</li>\n        <li>Armas: escolha a <b>mão</b> (principal ou secundária).</li>\n        <li>Escolha um item novo da lista, ou <b>🔧 MELHORAR A ATUAL</b>. Um item novo descarta o que estava naquele lugar.</li>\n        <li>Coloque <b>efeitos especiais</b>: cada nível custa <b>+10</b> e soma 1 no nível do item.</li></ol>\n      <ul><li><b>Preço da arma:</b> começa em 10 (uma mão) ou 20 (duas mãos) e sobe +10 a cada posição dentro do grupo da lista. Ex.: Faca 10, Espada 20, Machado 30, Espada-Serra 40.</li>\n        <li><b>Preço da armadura:</b> leve 10, média 20, pesada 30, energizada 30, e +10 a cada posição dentro da classe.</li>\n        <li>Efeitos especiais só entram pela Forja (clicar num efeito na ficha abre a Forja naquele item). Arma e armadura novas só vêm da Forja: a ficha não escolhe mais da lista, nem na criação, nem pelo mestre. Tronos nunca ficam negativos.</li></ul>\n      <h5>Granadas e consumíveis</h5>\n      <ul><li>Granada <b>10</b>; kit de primeiros socorros e estimulante de combate <b>5</b>.</li>\n        <li>Na ficha ninguém (nem o mestre) muda a quantidade: ela sobe com a compra e cai sozinha quando o item é usado no tabuleiro.</li></ul>\n      <h5>Aumentos cibernéticos</h5>\n      <ul><li>Cada aumento custa <b>30</b> (<b>10</b> para quem vem de <b>Mundo Forja</b>). Instalado, é permanente.</li></ul>\n      <h5>Como ganhar Tronos</h5>\n      <ul><li>Toda ficha nova começa com <b>500 Tronos</b>.</li>\n        <li>Cada inimigo abatido rende Tronos <b>só para quem deu o golpe final</b>: <b>10 × o nível do inimigo</b> (ex.: nível 10 = 100 tronos). O chefe também dá o triplo de XP. <b>Demônios não deixam Tronos.</b></li>\n        <li>No resumo do fim do combate, o mestre pode dar <b>Tronos extras</b> (como o XP extra).</li>\n        <li>Os Tronos entram na ficha sozinhos (mesmo com o jogador desconectado) e aparecem na guia Granadas e consumíveis.</li></ul>`, "forja loja comprar tronos dinheiro preco efeito especial nivel granada kit estimulante aumento");
 poeDepois(R, "sets", "forja");
 {
 const gr = R.itens.find((x => x.id === "granadas"));
@@ -62336,7 +62336,7 @@ if (old) old.remove();
 const box = document.createElement("div");
 box.id = "rtForja";
 box.className = "rt-fz-veu";
-box.innerHTML = '<div class="rt-fz" role="dialog" aria-modal="true" aria-label="A Forja">' + '<div class="rt-fz-head"><b>⚒️ A FORJA</b><span class="rt-fz-saldo" data-fz-saldo></span><button type="button" class="rt-btn" data-fz-x title="Fechar">✕</button></div>' + '<div class="rt-fz-bloq" data-fz-bloq hidden></div>' + '<div class="rt-fz-abas" data-fz-abas></div>' + '<div class="rt-fz-corpo"><div class="rt-fz-esq" data-fz-esq></div><div class="rt-fz-dir" data-fz-dir></div></div></div>';
+box.innerHTML = '<div class="rt-fz" role="dialog" aria-modal="true" aria-label="Forja">' + '<div class="rt-fz-head"><b>⚒️ FORJA</b><span class="rt-fz-saldo" data-fz-saldo></span><button type="button" class="rt-btn" data-fz-x title="Fechar">✕</button></div>' + '<div class="rt-fz-bloq" data-fz-bloq hidden></div>' + '<div class="rt-fz-abas" data-fz-abas></div>' + '<div class="rt-fz-corpo"><div class="rt-fz-esq" data-fz-esq></div><div class="rt-fz-dir" data-fz-dir></div></div></div>';
 document.body.appendChild(box);
 rtFzDesenha();
 box.addEventListener("click", (e => {
@@ -62576,7 +62576,7 @@ rtForjaAbrir({
 aba: "aug"
 });
 };
-const RT_FZ_TIP = "Armas e armaduras novas só vêm da ⚒️ A FORJA.";
+const RT_FZ_TIP = "Armas e armaduras novas só vêm da ⚒️ FORJA.";
 function rtFzTravaFicha() {
 const mestre = currentRole === "mestre";
 const trava = true;
@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "20.6";
+const RT_VERSAO = "20.8";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "20.6";
+const RT_VERSAO_APP = "20.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72577,7 +72577,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "dd1ce8da46", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "7ed2533429"};
+const RT_IMG_VERS = {"cartas": "be0a7eb6da", "cena": "f94655b31b", "avatar": "8770790f81", "cenarios2": "185dc0c8a0", "tabuleiros": "ab9e02504a", "mapas": "4f1d71575c", "mapa_colmeia": "5a94256d17", "mapa_deserto": "659e8d84c0", "mapa_floresta": "e49a665e92", "mapa_montanha": "48da93349e", "mapa_nave": "3cb5f95b2f", "mapa_savana": "25043485dd", "mapa_tundra": "eff40fddc3", "hospital": "a7c9b8f239", "icones": "3348633793", "especiais": "90f2345eec", "templo": "a310b93f3e", "loja": "31106c1ed0", "avatar2": "7ed2533429"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -85221,8 +85221,8 @@ function rtLojaAbrir() {
   RT_LJ.sel = null; RT_LJ.prova = null;
   const box = document.createElement('div');
   box.id = 'rtLoja'; box.className = 'rt-fz-veu rt-lj-veu';
-  box.innerHTML = '<div class="rt-fz rt-lj" role="dialog" aria-modal="true" aria-label="A Loja">'
-    + '<div class="rt-fz-head"><b>👑 A LOJA</b><span class="rt-lj-sub">Ludwig von Winterscale · Casa Winterscale</span><span class="rt-fz-saldo" data-lj-saldo></span><button type="button" class="rt-btn" data-lj-x title="Fechar">✕</button></div>'
+  box.innerHTML = '<div class="rt-fz rt-lj" role="dialog" aria-modal="true" aria-label="Loja">'
+    + '<div class="rt-fz-head"><b>👑 LOJA</b><span class="rt-lj-sub">Ludwig von Winterscale · Casa Winterscale</span><span class="rt-fz-saldo" data-lj-saldo></span><button type="button" class="rt-btn" data-lj-x title="Fechar">✕</button></div>'
     + '<div class="rt-fz-bloq" data-lj-bloq hidden></div><div class="rt-fz-abas" data-lj-abas></div>'
     + '<div class="rt-fz-corpo"><div class="rt-fz-esq" data-lj-esq></div><div class="rt-fz-dir" data-lj-dir></div></div></div>';
   document.body.appendChild(box);
@@ -85274,7 +85274,7 @@ rtTique(() => {
     try {
       const C = cats.find((c) => /campanha|ficha|regras/i.test(c.t || c.titulo || '')) || cats[0];
       if (C && C.itens && !C.itens.some((x) => x.id === 'loja_winterscale')) C.itens.push({ id: 'loja_winterscale', t: '👑 A Loja (aparência)', tags: 'loja ludwig winterscale aparencia roupa capa chapeu cabelo rosto corpo nome', html:
-        '<p>Botão azul <b>👑 A LOJA</b> em Campanha. Ludwig von Winterscale vende a aparência do personagem. A guia Aparência saiu da ficha: tudo muda por aqui.</p>'
+        '<p>Botão azul <b>👑 LOJA</b> em Campanha. Ludwig von Winterscale vende a aparência do personagem. A guia Aparência saiu da ficha: tudo muda por aqui.</p>'
         + rtWikiTab(['Peça', 'Preço'], [['Cabelo', '100'], ['Rosto (inclui barbas)', '100'], ['Acessório do rosto', '150'], ['Chapéu ou elmo', '150'], ['Capa ou manto', '200'], ['Roupa ou armadura', '300'], ['Trocar o corpo e o nome', '1000']])
         + '<ul><li>A perícia <b>Comércio</b> dá desconto (até 25%), como na Forja.</li><li>O que foi escolhido na criação (corpo, rosto, cabelo e roupa) é seu de graça.</li><li>Depois de comprada, a peça é sua: vista e troque quando quiser, sem pagar de novo. Mudar a cor do que é seu é grátis.</li><li>A aparência não segue mais a armadura vestida: a roupa e a armadura que aparecem no boneco são escolhidas aqui.</li><li>Os rostos dependem do corpo: corpo feminino usa rostos femininos e corpo masculino, os masculinos.</li></ul>' });
     } catch (e) {}
@@ -85486,8 +85486,8 @@ function rtTemploAbrir() {
   RT_TP.doa = rtTpMaxDoa();
   const box = document.createElement('div');
   box.id = 'rtTemplo'; box.className = 'rt-fz-veu rt-tp-veu';
-  box.innerHTML = '<div class="rt-fz rt-tp" role="dialog" aria-modal="true" aria-label="O Templo">'
-    + '<div class="rt-fz-head"><b>⛪ O TEMPLO</b><span class="rt-tp-sub" data-tp-sub></span><span class="rt-fz-saldo" data-tp-saldo></span><button type="button" class="rt-btn" data-tp-x title="Fechar">✕</button></div>'
+  box.innerHTML = '<div class="rt-fz rt-tp" role="dialog" aria-modal="true" aria-label="Templo">'
+    + '<div class="rt-fz-head"><b>⛪ TEMPLO</b><span class="rt-tp-sub" data-tp-sub></span><span class="rt-fz-saldo" data-tp-saldo></span><button type="button" class="rt-btn" data-tp-x title="Fechar">✕</button></div>'
     + '<div class="rt-fz-bloq" data-tp-bloq hidden></div>'
     + '<div class="rt-fz-corpo"><div class="rt-fz-esq" data-tp-esq></div><div class="rt-fz-dir" data-tp-dir></div></div></div>';
   document.body.appendChild(box);
@@ -85550,7 +85550,7 @@ rtTique(() => {
     } catch (e) {}
   };
 }
-try { RT_NOVIDADES.unshift(['🌀 Insanidade e O Templo', 'Nova barra verde INSANIDADE embaixo da vida (0 a 100): +5 ao encarar cada demônio ou fuzileiro do Caos, +30 quando o Véu se rasga. Cada 10 pontos tiram 1 de Ferimentos máximos e a cada 25 vem uma ferida permanente. Em Campanha, ⛪ O TEMPLO: a Irmã Bertha ou a Irmã Bárbara rezam pela sua alma, 1 trono por ponto removido. A perícia Farra agora se chama Desprezo.']); } catch (e) {}
+try { RT_NOVIDADES.unshift(['🌀 Insanidade e O Templo', 'Nova barra verde INSANIDADE embaixo da vida (0 a 100): +5 ao encarar cada demônio ou fuzileiro do Caos, +30 quando o Véu se rasga. Cada 10 pontos tiram 1 de Ferimentos máximos e a cada 25 vem uma ferida permanente. Em Campanha, ⛪ TEMPLO: a Irmã Bertha ou a Irmã Bárbara rezam pela sua alma, 1 trono por ponto removido. A perícia Farra agora se chama Desprezo.']); } catch (e) {}
 
 /* ===== v17.3: duas armas no boneco (uma em cada mão) ===== */
 const RT_AV2_MAOS = {"m_neutra": [[368, 592], [659, 580]], "m_fuzil": [[481, 446], [712, 479]], "m_escudo": [[479, 441], [768, 360]], "m_duas": [[421, 341]], "m_golpe": [[367, 108], [713, 480]], "f_neutra": [[369, 594], [659, 583]], "f_fuzil": [[480, 445], [713, 480]], "f_escudo": [[478, 445], [817, 284]], "f_duas": [[454, 361]], "f_golpe": [[350, 117], [713, 480]]};
@@ -90571,6 +90571,455 @@ RT_FALAS.votann = {
 });
 try { RT_NOVIDADES.unshift(['⚒️ Liga dos Votann', 'Facção nova em Caos e Xenos: os Kin da LIGA DOS VOTANN (Liga de Thurian e Hegemonia de Kronus), baixos, largos e duros. Guerreiro Hearthkyn, Pioneiro Hernkyn, Hearthguard Einhyr, Berserk Cthoniano, Mestre-Ferreiro Brôkhyr (conserta os aliados), o psíquico Grimnyr, o Kâhl (Juramento do Kâhl: +10% de acerto e +15% de dano para os aliados), o Clã e o Sagitaur. Julgamento Ancestral: +10% de acerto e de dano contra o inimigo mais próximo; Couraça do Vazio: −10% de dano recebido.']); } catch (e) {}
 
+/* ===== v20.7: falas do BAR (ADEPTUS ALCOLICUS) — abre: aceita o convite · bebe: depois de cada gole · vence: ele ganhou · perde: ele perdeu ===== */
+const RT_BAR_FALAS = {
+  ludwig: { abre: ['Um brinde à Dinastia! Você paga a próxima, claro.', 'Bebida de colmeia? Que exótico. Sirva.'], bebe: ['Hm. Já bebi coisa melhor num cruzador xenos.', 'Ainda sóbrio como um contrato.'], vence: ['Hah! Um Winterscale nunca perde um negócio. Nem uma bebedeira.', 'Coloque na minha conta... ah, não, na SUA conta.'], perde: ['Isto... não sai daqui. É uma ordem... hic.', 'O navio está girando? Diga ao timoneiro... que pare.'] },
+  emanuela: { abre: ['Só um gole. Navegadores precisam da mente limpa.', 'Se eu cair, ninguém leva a nave para casa. Lembre disso.'], bebe: ['As estrelas estão... mais brilhantes.', 'Isso queima mais que a Disformidade.'], vence: ['Eu vi o futuro. Você no chão. Acertei.', 'O terceiro olho não se embriaga. Os outros dois, um pouco.'], perde: ['Por que há três de você? Ah, são as marés...', 'Alguém feche o meu olho. O do meio. Por favor.'] },
+  donovan: { abre: ['Álcool é antisséptico. Por dentro também.', 'Como médico, desaconselho. Como homem, sirva dois.'], bebe: ['Pulso acelerado. Normal. Continue.', 'Isto aqui tem mais solvente que o meu estoque.'], vence: ['Diagnóstico: você não aguenta nada. Repouso.', 'Já costurei gente mais resistente que você.'], perde: ['Doutor... preciso de um doutor... ah, sou eu.', 'Não vomite em mim. Não vomite em... ah, droga.'] },
+  bhaskara: { abre: ['Meus filtros hepáticos agradecem o desafio.', 'Etanol: combustível primitivo. Aceito.'], bebe: ['Processando... toxina neutralizada em 74%.', 'Sinais vitais: levemente acima do esperado.'], vence: ['Carne é fraca. Engrenagem é forte. Omnissiah seja louvado.', 'Teste concluído. Seu fígado precisa de um upgrade.'], perde: ['Erro... erro... reiniciando o equilíbrio...', 'Binário corrompido... zero... um... hic... zero...'] },
+  bertha: { abre: ['A penitência pede dor. Esta bebida serve.', 'BEBO EM NOME DO IMPERADOR!'], bebe: ['QUEIMA! COMO A FÉ!', 'MAIS UM! A CARNE É FRACA, MAS EU NÃO!'], vence: ['AJOELHE! O IMPERADOR VIU A SUA FRAQUEZA!', 'A Repentia não cai. Você caiu.'], perde: ['Eu... pequei... contra o meu próprio estômago...', 'Imperador... perdoe... a Bertha... zonza...'] },
+  barbara: { abre: ['Uma Irmã não deveria... mas a noite foi longa.', 'Um copo. Só para acompanhar você.'], bebe: ['Que o Imperador perdoe esta fraqueza.', 'É mais forte do que o vinho da capela.'], vence: ['A disciplina vence a sede, filho.', 'Sóbria pela graça do Trono. Você, nem tanto.'], perde: ['Isto... não vai para o relatório da Ordem.', 'Minhas orações estão... girando...'] },
+  valdrecht: { abre: ['Uma bebida, um estudo. Vamos ver quanto você aguenta.', 'Já bebi com um Kroot. Isto é fácil.'], bebe: ['Interessante. Destilado de fungo xenos, aposto.', 'Anotado: segundo copo, sem efeitos.'], vence: ['Hipótese confirmada: você é fraco.', 'Arquive isto, acólito. O seu limite foi atingido.'], perde: ['O monóculo... está embaçado... ou sou eu?', 'Isso não é uma derrota... é um experimento...'] },
+  ashgrave: { abre: ['Um brinde à fogueira. E ao herege que vai cair.', 'Bebo, mas fico de olho em você.'], bebe: ['Queima como um auto de fé.', 'Mais lenha nesse fogo!'], vence: ['Você caiu. Como todos os hereges caem.', 'Queimado por dentro. Que justo.'], perde: ['Por que o fogo... está dentro de mim?', 'Não conte para o Ordo... hic... Hereticus...'] },
+  morn: { abre: ['Bebo para calar as vozes. Hoje, ajuda.', 'Uma dose. Os nomes no livro também bebem.'], bebe: ['As correntes do livro estão mais leves.', 'Ainda ouço os sussurros. Mais um.'], vence: ['Já enfrentei demônios piores que este copo.', 'Você perdeu a guerra. Eu só perdi o gosto.'], perde: ['O livro... está aberto? Quem abriu o livro?', 'Silêncio... finalmente... silêncio...'] },
+  grumm: { abre: ['GRUMM GOSTA DE BEBER! GRUMM BEBE TUDO!', 'Chefinho chamou o Grumm? Grumm traz o copo grandão!'], bebe: ['Gostoso! Tem mais?', 'Grumm nem sentiu! Hehe!'], vence: ['GRUMM GANHOU! Grumm carrega você pra cama, tá?', 'Chefinho caiu! Grumm é o mais forte de bebida!'], perde: ['Grumm... vê... dois chefinhos... os dois bonitos...', 'O chão... tá pulando... Grumm vai... dormir aqui...'] },
+  kaela: { abre: ['Leite, de preferência. Não? Tá bom, sirva isso.', 'Se eu ronronar, a culpa é sua.'], bebe: ['Meus bigodes estão formigando!', 'Ugh, tem cheiro de óleo de motor.'], vence: ['Gatos sempre caem de pé. Você não.', 'Prrr... Ganhei! O Imperador protege as gatinhas!'], perde: ['O mundo está... rodando... como novelo...', 'Miau... quero dormir... no balcão... agora...'] },
+  governador: { abre: ['Exijo a garrafa mais cara deste... estabelecimento.', 'Beber com a plebe. Que tempos.'], bebe: ['Isto é uma afronta ao meu paladar.', 'Na minha residência, isso seria veneno.'], vence: ['Um governador governa até o próprio fígado.', 'Ajoelhe-se. Você perdeu para a autoridade planetária.'], perde: ['Chamem... a guarda pessoal... me carreguem...', 'Isto é... um golpe de Estado... no meu estômago...'] },
+  ludwig_caos: { abre: ['Bebo a sua alma, depois a bebida.', 'Slaanesh adora um excesso. Sirva tudo.'], bebe: ['Delicioso. Sinto o sabor do pecado.', 'Mais! O prazer não tem fundo.'], vence: ['Vendido! A sua dignidade agora é minha.', 'Mais uma alma no meu livro de contas.'], perde: ['Até a ruína... tem gosto doce...', 'Que êxtase... que tontura... que glória...'] },
+  emanuela_caos: { abre: ['Tzeentch já sabe quem vence. Quer saber?', 'Bebo. O olho bebe comigo.'], bebe: ['As cores... mudam de gosto.', 'O futuro se ramifica a cada gole.'], vence: ['Exatamente como foi planejado.', 'Eu vi você cair antes de você sentar.'], perde: ['Mudança... mudança... tudo gira...', 'O olho... vê demais... feche... feche...'] },
+  donovan_caos: { abre: ['O Avô abençoou esta bebida. Tem mosca? Tem.', 'Bebo qualquer coisa. Já tenho todas as doenças.'], bebe: ['Fermentado. Pútrido. Perfeito.', 'Nada me envenena mais.'], vence: ['O Avô cuida dos seus. Você não é um deles.', 'Diagnóstico: fraqueza terminal.'], perde: ['Até o Avô... acha que é demais...', 'Borbulha... aqui dentro... borbulha...'] },
+  bhaskara_caos: { abre: ['Meus filtros agora preferem veneno.', 'Iniciando protocolo de embriaguez herética.'], bebe: ['Combustível profano. Eficiência máxima.', 'Toxina absorvida. Poder aumentado.'], vence: ['O Mechanicum Negro venceu a carne.', 'Sua biologia é obsoleta.'], perde: ['Falha... no núcleo... sobrecarga...', 'Código... corrompido... mais ainda...'] },
+  bertha_caos: { abre: ['SANGUE NO COPO! SANGUE PARA O DEUS DO SANGUE!', 'BEBO E DEPOIS ARRANCO UMA CABEÇA!'], bebe: ['MAIS! MAIS!', 'QUEIMA COMO A FÚRIA!'], vence: ['CAIU! CRÂNIO PARA O TRONO DE CRÂNIOS!', 'FRACO! KHORNE DESPREZA OS FRACOS!'], perde: ['Sangue... no chão... é o meu?', 'Khorne... está... decepcionado...'] },
+  barbara_caos: { abre: ['A Ordem me proibia. Agora... tudo é permitido.', 'Um brinde aos excessos, querido.'], bebe: ['Doce... proibido... perfeito.', 'Sinto cada gota.'], vence: ['Você não aguenta o prazer. Eu aguento.', 'Ajoelhe. Mas desta vez, para mim.'], perde: ['Que sensação... deliciosa... e horrível...', 'O mundo... dança... comigo...'] },
+  valdrecht_caos: { abre: ['Conhecimento proibido, bebida proibida. Combinam.', 'Vamos estudar a sua ruína.'], bebe: ['Fascinante. Ainda sinto as runas.', 'Mais um dado para a pesquisa.'], vence: ['Como previsto pelos tomos.', 'Você é só mais uma anotação.'], perde: ['O tomo... virou de cabeça para baixo...', 'Hipótese... refutada... hic...'] },
+  ashgrave_caos: { abre: ['O fogo me pediu uma bebida. Eu obedeço.', 'Queimo por dentro desde sempre.'], bebe: ['A chama gostou.', 'Rosa e azul... tudo queima.'], vence: ['Queimei você de dentro para fora.', 'O fogo de Tzeentch nunca apaga.'], perde: ['O fogo... está falando... alto demais...', 'Apaguem... as chamas... da minha cabeça...'] },
+  morn_caos: { abre: ['NÓS bebemos. Ele e eu.', 'O demônio dentro de mim tem sede.'], bebe: ['Delicioso, diz a voz.', 'Mais. A coisa quer mais.'], vence: ['Nem um possuído você vence.', 'Nós dois rimos de você.'], perde: ['O demônio... dormiu... e eu também...', 'Quem está... no controle... agora?'] },
+  grumm_caos: { abre: ['Grumm bebe... e as moscas também!', 'Avô diz que Grumm pode beber tudo!'], bebe: ['Gosto de lama! Grumm adora!', 'Hehe... borbulha!'], vence: ['Grumm ganhou! Abraço do Avô pra você!', 'Chefinho caiu na lama! Hehe!'], perde: ['Grumm... inchou... demais...', 'Moscas... rodando... Grumm... dorme...'] },
+  kaela_caos: { abre: ['Agora eu bebo o que eu quiser. Prrr.', 'A voz disse que eu mereço. Sirva.'], bebe: ['Hmm... gostosinho.', 'Minhas garras estão formigando.'], vence: ['Arranhei a sua dignidade.', 'A gatinha ganhou. Ninguém me rejeita mais.'], perde: ['O novelo... virou o mundo...', 'Miau... quero colo... de alguém...'] },
+  lyraeth: { abre: ['Bebida de mon-keigh. Vou fingir que gosto.', 'Divirta-me. Ou eu me divirto com você.'], bebe: ['Grosseiro, mas interessante.', 'Já bebi sangue mais refinado.'], vence: ['Sua dor de cabeça amanhã vai me alimentar.', 'Patético. Ajoelhe e implore por água.'], perde: ['Isto... é... humilhante...', 'Commorragh nunca saberá disto.'] },
+  aun_fio: { abre: ['Pelo Bem Maior, aceito o costume local.', 'Uma diplomacia líquida. Que curioso.'], bebe: ['O Bem Maior não previa este sabor.', 'Interessante efeito neurológico.'], vence: ['Equilíbrio e moderação. O caminho dos T\'au.', 'Seu povo precisa aprender temperança.'], perde: ['O Bem Maior... está... girando...', 'Isso não... estava nos protocolos...'] },
+  uruk_dakka: { abre: ['BEBÊ DE HUMI! URUK BEBE O BARRIL!', 'Grog de verdade é de fungo! Mas serve!'], bebe: ['HAHA! ÁGUA COLORIDA!', 'MAIS! WAAAGH!'], vence: ['HUMI CAIU! URUK É O MAIS FORTE!', 'WAAAGH! URUK GANHA TUDO!'], perde: ['Uruk... vê... dois Uruk... dois chefe...', 'O mundo... tá... muito verde...'] },
+  aurelia: { abre: ['A carne precisa de lubrificante. Sirva.', 'Testando tolerância orgânica residual.'], bebe: ['Componentes orgânicos alterados.', 'Interessante. Quase gostoso.'], vence: ['Sua biologia falhou primeiro.', 'Protocolo concluído. Você perdeu.'], perde: ['Sistemas... instáveis...', 'A carne... venceu... a máquina...'] },
+  tirano_colmeia: { abre: ['*sibilo* A MENTE DA COLMEIA PROVA.', '*o Tirano inclina a cabeça para o copo*'], bebe: ['*engole o copo inteiro*', '*sibilo satisfeito*'], vence: ['PRESA ENFRAQUECIDA. CONSUMIR.', '*rugido que sacode as garrafas*'], perde: ['*a Sinapse falha por um momento*', '*o Tirano tomba sobre o balcão*'] },
+  thaloren: { abre: ['Bebo à palavra dos Deuses Verdadeiros.', 'Cada gole é uma oração aos Quatro.'], bebe: ['Os deuses aprovam.', 'Forte como a fé que perdeste.'], vence: ['Converta-se. Ou caia de novo.', 'Os Quatro riem de você.'], perde: ['A palavra... embaralhou...', 'Os deuses... estão girando...'] },
+  fulgrim_demonio: { abre: ['A perfeição exige a melhor bebida. Esta serve.', 'Sssirva. Quero sentir tudo.'], bebe: ['Exquisito... e insuficiente.', 'Mais, mais, mais!'], vence: ['Perfeito. Como eu.', 'Você é imperfeito até para cair.'], perde: ['Até a perfeição... tropeça...', 'Ssslaanesh... que delícia de ruína...'] },
+  fulgrim: { abre: ['Um brinde à perfeição.', 'Só aceito vencer. Sirva.'], bebe: ['Aceitável.', 'Ainda impecável.'], vence: ['A perfeição não perde.', 'Fênix vence. Sempre.'], perde: ['Isto... foi... imperfeito...', 'Ninguém... viu isto...'] },
+  trazyn: { abre: ['Um ritual orgânico! Que peça de museu.', 'Não tenho estômago, mas tenho curiosidade.'], bebe: ['Fascinante. Vou catalogar o copo.', 'Hm, não sinto nada. Excelente.'], vence: ['Você vai para a minha coleção. Pose de derrota.', 'Mais um espécime para a galeria.'], perde: ['Erro... no córtex... isso é possível?', 'Catalogue... isto... como... vergonha...'] },
+  angron: { abre: ['SANGUE! NÃO? ENTÃO ISSO!', 'BEBO E MATO! NESSA ORDEM!'], bebe: ['FRACO! MAIS FORTE!', 'OS PREGOS DOEM MENOS!'], vence: ['CAIU! KHORNE APROVA!', 'CRÂNIO PARA O TRONO!'], perde: ['Os pregos... estão... calmos...', 'Silêncio... finalmente... silêncio...'] },
+  mortarion: { abre: ['Já bebi veneno de Barbarus. Isto é água.', 'Sirva. O Avô também bebe.'], bebe: ['Fraco como a sua vontade.', 'Sinto nada. Como sempre.'], vence: ['Ninguém resiste mais que o Senhor da Morte.', 'Apodreça aí no chão.'], perde: ['Impossível... nem a praga... me derrubou...', 'O ar... está... limpo demais...'] },
+  celestine: { abre: ['Uma santa também tem sede.', 'Que o Imperador abençoe esta rodada.'], bebe: ['O Imperador protege.', 'Pela luz do Trono.'], vence: ['A fé sustenta mais que o vinho.', 'Levante-se, filho. O Imperador perdoa.'], perde: ['Minhas asas... pesam...', 'Até uma santa... pode... tropeçar...'] },
+  ithrael: { abre: ['Eu já sei quem vai cair. Ainda assim, sirva.', 'Um costume mon-keigh. As runas acham graça.'], bebe: ['As runas giram mais rápido.', 'O destino tem gosto amargo.'], vence: ['Exatamente como as runas disseram.', 'Seu fio do destino tropeçou.'], perde: ['As runas... mentiram...', 'Eu não vi... isto... chegando...'] },
+  governador_caos: { abre: ['A melhor bebida do planeta é minha. Como tudo.', 'Brindemos ao meu novo patrono.'], bebe: ['O culto paga a conta.', 'Delicioso. Profano.'], vence: ['O planeta é meu. A vitória também.', 'Ajoelhe-se diante do governador eterno.'], perde: ['O culto... vai ouvir falar disto...', 'Meu patrono... está... rindo...'] },
+  krull: { abre: ['BIGORNA BEBE! TRAZ O BARRIL!', 'Goliath bebe ferro derretido. Isso é suco.'], bebe: ['HA! FRACO!', 'Mais! Goliath não cai!'], vence: ['A Bigorna não cai. Você caiu.', 'Volta pra colmeia de baixo, nanico.'], perde: ['A Bigorna... caiu...', 'Não conta... pros Goliath...'] },
+  nyx: { abre: ['Cuidado. Eu bebo veneno no café da manhã.', 'Uma rodada, querido? Que fofo.'], bebe: ['Quase doce.', 'Já sinto o meu veneno sorrindo.'], vence: ['A Viúva Rubra sempre ganha.', 'Caído. Que adorável.'], perde: ['As lâminas... estão... dobradas...', 'Ninguém... conta... para as Escher...'] },
+};
+const RT_BAR_FALAS_GERAL = {
+  abre: ['Uma rodada. Vamos ver quem aguenta.', 'Sirva. E não aguado.'],
+  bebe: ['Ainda de pé.', 'Próximo copo.'],
+  vence: ['Ganhei. Pague.', 'Você caiu primeiro.'],
+  perde: ['Eu... preciso... sentar...', 'Você venceu... desta vez...'],
+};
+// quanto cada um aguenta (o mínimo é 10)
+const RT_BAR_LIM = {
+  ludwig: 13, emanuela: 10, donovan: 12, bhaskara: 11, bertha: 15, barbara: 10, valdrecht: 12, ashgrave: 12, morn: 13, grumm: 20, kaela: 10, governador: 14,
+  lyraeth: 11, aun_fio: 10, uruk_dakka: 22, aurelia: 11, tirano_colmeia: 18, thaloren: 14, fulgrim_demonio: 17, angron: 22, mortarion: 20, celestine: 12, trazyn: 15,
+  fulgrim: 16, fabius: 13, ithrael: 10, governador_caos: 15, krull: 19, nyx: 12, ludwig_caos: 15, emanuela_caos: 11, donovan_caos: 16, bhaskara_caos: 12,
+  bertha_caos: 18, barbara_caos: 13, valdrecht_caos: 13, ashgrave_caos: 13, morn_caos: 15, grumm_caos: 22, kaela_caos: 12,
+};
+// Fabius só tem falas gerais de cientista
+RT_BAR_FALAS.fabius = { abre: ['Um experimento etílico. Aceito.', 'Vou medir o seu fígado. Literalmente.'], bebe: ['Dosagem interessante.', 'Nada que um soro meu não resolva.'], vence: ['Espécime inferior. Descartado.', 'Anoto: humano comum, limite baixo.'], perde: ['A fórmula... falhou...', 'O Clonador... precisa de mim... sóbrio...'] };
+
+/* ===== v20.7: gaveta LOJAS (Forja, Loja, Templo, Hospital e Bar), o BAR "ADEPTUS ALCOLICUS" com o jogo dos copos
+   e a comitiva corrompida nas lojas enquanto a WARP estiver no tabuleiro ===== */
+
+/* ---------- WARP no tabuleiro ---------- */
+function rtWarpAtivo() {
+  try {
+    if (typeof liveBoardState !== 'undefined' && liveBoardState && liveBoardState.fogPlusColor === 'roxa') return true;
+    if (typeof boardFogPlusColor !== 'undefined' && boardFogPlusColor === 'roxa') return true;
+  } catch (e) {}
+  return false;
+}
+// o retrato corrompido de alguém da comitiva (ou null)
+function rtComCorrompido(id) {
+  try { if (RT_NEM && RT_NEM[id + '_caos']) return rtCvRetrato('nem:' + id + '_caos') || null; } catch (e) {}
+  return null;
+}
+const RT_LOJA_DONO = [['#rtLoja', 'ludwig'], ['#rtForja', 'bhaskara'], ['#rtHospital', 'donovan'], ['#rtTemplo', () => (typeof RT_TP !== 'undefined' && RT_TP.irma) || 'bertha']];
+function rtLojasWarp() {
+  const w = rtWarpAtivo();
+  RT_LOJA_DONO.forEach(([sel, dono]) => {
+    const box = document.querySelector(sel); if (!box) return;
+    const img = box.querySelector('.rt-fz-retrato img'); if (!img) return;
+    const id = typeof dono === 'function' ? dono() : dono;
+    if (w) {
+      const c = rtComCorrompido(id);
+      if (c && img.getAttribute('src') !== c) { if (!img.dataset.rtOrig) img.dataset.rtOrig = img.getAttribute('src') || ''; img.setAttribute('src', c); }
+      box.classList.toggle('rt-loja-warp', !!c);
+    } else if (img.dataset.rtOrig != null) {
+      img.setAttribute('src', img.dataset.rtOrig); delete img.dataset.rtOrig; box.classList.remove('rt-loja-warp');
+    }
+  });
+}
+['rtLjDesenha', 'rtTpDesenha', 'rtFzDesenha', 'rtHpDesenha'].forEach((n) => {
+  try {
+    const f = window[n]; if (typeof f !== 'function') return;
+    const g = function () { const r = f.apply(this, arguments); try { rtLojasWarp(); } catch (e) {} return r; };
+    if (n === 'rtLjDesenha') rtLjDesenha = g; else if (n === 'rtTpDesenha') rtTpDesenha = g; else if (n === 'rtFzDesenha') rtFzDesenha = g; else rtHpDesenha = g;
+  } catch (e) {}
+});
+rtTique(() => { try { rtLojasWarp(); } catch (e) {} }, 700);
+
+/* ---------- gaveta LOJAS, ao lado de CAMPANHA ---------- */
+const RT_LOJAS_IDS = ['forjaBtn', 'lojaBtn', 'temploBtn', 'hospitalBtn', 'barBtn'];
+let RT_GAV_LOJAS = null;
+function rtLojasMonta() {
+  const camp = document.getElementById('rtGavCampanhaBtn'); if (!camp) return false;
+  const wc = camp.closest('.rt-gav-topo'); if (!wc) return false;
+  if (!RT_GAV_LOJAS) {
+    RT_GAV_LOJAS = rtTopoGaveta('rtGavLojasBtn', '🛒 LOJAS', 'Forja, Loja, Templo, Hospital e Bar', 'lojas');
+    wc.insertAdjacentElement('afterend', RT_GAV_LOJAS);
+    RT_GAV_LOJAS.querySelector('.rt-gav-itens').addEventListener('click', (e) => { if (e.target.closest('button')) setTimeout(rtTopoGavFecha, 0); });
+  }
+  if (!document.getElementById('barBtn')) {
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'barBtn'; b.className = 'flip-btn rt-bar-btn';
+    b.title = 'Bar Adeptus Alcolicus: convide alguém da comitiva para um desafio de bebida (e uma aposta)'; b.textContent = '🍺 BAR';
+    RT_GAV_LOJAS.querySelector('.rt-gav-itens').appendChild(b);
+  }
+  const it = RT_GAV_LOJAS.querySelector('.rt-gav-itens');
+  RT_LOJAS_IDS.forEach((id, i) => {
+    const b = document.getElementById(id); if (!b) return;
+    const quer = it.children[i] === b && b.parentNode === it;
+    if (!quer) { const ref = RT_LOJAS_IDS.slice(0, i).map((x) => document.getElementById(x)).filter((x) => x && x.parentNode === it).pop(); if (ref) ref.insertAdjacentElement('afterend', b); else it.insertBefore(b, it.firstChild); }
+  });
+  // o VOX continua na CAMPANHA (só o mestre vê)
+  const vox = document.getElementById('comVoxBtn'), ic = wc.querySelector('.rt-gav-itens');
+  if (vox && ic && vox.parentNode !== ic) ic.appendChild(vox);
+  camp.title = 'Enredo, Mapa, Wiki e VOX (mestre)';
+  return true;
+}
+rtTique(() => { try { rtLojasMonta(); } catch (e) {} }, 800);
+
+/* ---------- BAR: quem pode ser convidado (o mestre liga e desliga) ---------- */
+let RT_BAR_LIG = {};
+let RT_BAR_FB = false;
+function rtBarFb() {
+  if (RT_BAR_FB) return;
+  try {
+    if (!fbReady || !fbDb) return;
+    RT_BAR_FB = true;
+    fbDb.ref('mesa40k/config/bar').on('value', (snap) => { RT_BAR_LIG = snap.val() || {}; try { rtBarDesenha(); } catch (e) {} }, (err) => console.warn('bar', err));
+  } catch (e) { RT_BAR_FB = false; }
+}
+rtTique(rtBarFb, 1500);
+const rtBarKey = (k) => String(k).replace(/[.#$\[\]\/]/g, '_');
+function rtBarLigaMuda(k, on) {
+  RT_BAR_LIG[rtBarKey(k)] = on ? true : undefined; if (!on) delete RT_BAR_LIG[rtBarKey(k)];
+  try { if (fbReady && currentRole === 'mestre') fbDb.ref('mesa40k/config/bar/' + rtBarKey(k)).set(on ? true : null).catch((e) => { console.warn('bar', e); rtFzAviso('NÃO FOI POSSÍVEL SALVAR NO FIREBASE.'); }); } catch (e) {}
+  rtBarDesenha();
+}
+const rtBarTodos = () => RT_ESP_ORDEM.slice().concat(RT_NEM_TODOS.filter((u) => RT_NEM[u]).map((u) => 'nem:' + u));
+const rtBarLigado = (k) => !!RT_BAR_LIG[rtBarKey(k)];
+const rtBarId = (k) => String(k).replace(/^nem:/, '');
+// com a WARP no tabuleiro, quem é da comitiva aparece corrompido
+function rtBarEfetivo(k) {
+  if (!k) return k;
+  if (rtWarpAtivo() && String(k).indexOf('nem:') !== 0 && RT_NEM[k + '_caos']) return 'nem:' + k + '_caos';
+  return k;
+}
+const rtBarLim = (k) => Math.max(10, RT_BAR_LIM[rtBarId(k)] || 12);
+const rtBarPremio = (k) => 10 + (rtBarLim(k) - 10) * 10;
+// limite do jogador: 10, +1% a cada 5 de Resistência
+function rtBarRes() {
+  try { const c = rtCompute(rtState, rtCurrentLevel); const v = c && c.ch && c.ch.TGH; if (v != null) return +v || 0; } catch (e) {}
+  return 0;
+}
+const rtBarLimEu = () => Math.round(10 * (1 + Math.floor(rtBarRes() / 5) / 100) * 10) / 10;
+function rtBarRetrato(k, fase) {
+  const id = rtBarId(k), R = (window.RT_IMG && window.RT_IMG.bar_ret) || {};
+  if (fase === 'venceu' && R[id + '_venceu']) return R[id + '_venceu'];
+  if (fase === 'perdeu' && R[id + '_perdeu']) return R[id + '_perdeu'];
+  try { return rtCvRetrato(k) || ''; } catch (e) { return ''; }
+}
+function rtBarFala(k, cat) {
+  const F = RT_BAR_FALAS[rtBarId(k)] || {}, L = (F[cat] && F[cat].length ? F[cat] : RT_BAR_FALAS_GERAL[cat]) || [];
+  return L.length ? L[Math.floor(Math.random() * L.length)] : '';
+}
+
+/* ---------- BAR: o jogo ---------- */
+const RT_BAR = { conv: null, lista: false, fase: 'convite', aposta: 0, travada: 0, eu: 0, ele: 0, copos: null, cheio: false, euCopo: null, eleCopo: null, fim: null, fala: '', falaCat: '', ocupado: false };
+function rtBarBloqueio(comAposta) {
+  if (typeof rtSetsEmCombate === 'function' && rtSetsEmCombate()) return 'O BAR NÃO ATENDE DURANTE O COMBATE.';
+  if (!comAposta) return '';
+  if (!rtReady) return 'A FICHA AINDA ESTÁ CARREGANDO.';
+  if (!rtCanEdit() || (typeof isFichaEditable === 'function' && !isFichaEditable())) return 'ABRA A SUA FICHA PARA APOSTAR.';
+  if (currentRole === 'mestre' && !(typeof rtAutoFichaMestre === 'function' && rtAutoFichaMestre())) return 'SÓ O DONO DA FICHA APOSTA.';
+  return '';
+}
+function rtBarDiz(cat) { const k = rtBarEfetivo(RT_BAR.conv); RT_BAR.falaCat = cat; RT_BAR.fala = k ? rtBarFala(k, cat) : ''; }
+function rtBarZera() { Object.assign(RT_BAR, { fase: 'aposta', travada: 0, eu: 0, ele: 0, copos: null, cheio: false, euCopo: null, eleCopo: null, fim: null }); }
+function rtBarConvida(k) {
+  if (RT_BAR.fase === 'jogo' && RT_BAR.travada) { rtFzAviso('TERMINE A RODADA ANTES DE CONVIDAR OUTRA PESSOA.'); return; }
+  RT_BAR.conv = k; RT_BAR.lista = false; rtBarZera(); rtBarDiz('abre');
+  try { rtSom('moedas', 0); } catch (e) {}
+  rtBarDesenha();
+}
+function rtBarComeca() {
+  if (!RT_BAR.conv) return;
+  let a = Math.max(0, Math.floor(+RT_BAR.aposta || 0));
+  const why = rtBarBloqueio(a > 0); if (why) { rtFzAviso(why); return; }
+  if (a > rtTronos()) { rtFzAviso('🪙 TRONOS INSUFICIENTES: VOCÊ TEM ' + rtTronos() + '.'); return; }
+  if (a > 0) {
+    RT_TR_MOTIVO = 'Bar: aposta de ' + a;
+    if (!rtTronosMuda(-a)) { rtFzAviso('A FICHA NÃO TEM A LINHA DE TRONOS NO INVENTÁRIO.'); return; }
+    rtBarSalva();
+  }
+  RT_BAR.travada = a; RT_BAR.fase = 'jogo'; RT_BAR.eu = 0; RT_BAR.ele = 0; RT_BAR.fim = null;
+  rtBarServe();
+}
+function rtBarServe() {
+  const v = [1, 2, 3];
+  for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
+  RT_BAR.copos = v; RT_BAR.cheio = false; RT_BAR.euCopo = null; RT_BAR.eleCopo = null; RT_BAR.ocupado = true;
+  rtBarDesenha();
+  setTimeout(() => { RT_BAR.cheio = true; RT_BAR.ocupado = false; rtBarDesenha(); }, 900);
+}
+function rtBarEscolhe(i) {
+  if (RT_BAR.fase !== 'jogo' || !RT_BAR.cheio || RT_BAR.ocupado || RT_BAR.euCopo != null) return;
+  RT_BAR.euCopo = i; RT_BAR.ocupado = true; rtBarDesenha();
+  setTimeout(() => {
+    const resto = [0, 1, 2].filter((x) => x !== i);
+    RT_BAR.eleCopo = resto[Math.floor(Math.random() * resto.length)];
+    rtBarDesenha();
+    setTimeout(() => {
+      RT_BAR.eu += RT_BAR.copos[RT_BAR.euCopo]; RT_BAR.ele += RT_BAR.copos[RT_BAR.eleCopo];
+      try { rtSom('cura', 0); } catch (e) {}
+      const le = rtBarLimEu(), lc = rtBarLim(rtBarEfetivo(RT_BAR.conv));
+      const caiEu = RT_BAR.eu >= le, caiEle = RT_BAR.ele >= lc;
+      if (caiEu || caiEle) {
+        let r;
+        if (caiEu && caiEle) { const a = RT_BAR.eu / le, b = RT_BAR.ele / lc; r = Math.abs(a - b) < 1e-9 ? 'empate' : (a > b ? 'perdeu' : 'venceu'); }
+        else r = caiEle ? 'venceu' : 'perdeu';
+        rtBarFim(r);
+      } else {
+        rtBarDiz('bebe'); RT_BAR.ocupado = false; rtBarDesenha();
+        setTimeout(() => { if (RT_BAR.fase === 'jogo' && !RT_BAR.fim) rtBarServe(); }, 1300);
+      }
+    }, 800);
+  }, 700);
+}
+function rtBarSalva() { try { if (typeof rtAutoPode === 'function' && rtAutoPode()) rtAutoSalvar(); } catch (e) {} }
+function rtBarFim(r) {
+  const k = rtBarEfetivo(RT_BAR.conv), nm = rtCvNome(k), a = RT_BAR.travada;
+  RT_BAR.fim = r; RT_BAR.fase = 'fim'; RT_BAR.ocupado = false;
+  let txt = '';
+  if (r === 'venceu') {
+    const ganho = Math.floor(a * rtBarPremio(k) / 100);
+    if (a > 0) { RT_TR_MOTIVO = 'Bar: aposta ganha contra ' + nm; rtTronosMuda(a + ganho); rtBarSalva(); }
+    rtBarDiz('perde');
+    txt = a > 0 ? ' e ganhou a aposta: +' + ganho + ' tronos (' + a + ' de volta e +' + rtBarPremio(k) + '%).' : '.';
+    try { postToDiscord('🍺 ADEPTUS ALCOLICUS: ' + rtFzNome() + ' deixou ' + nm + ' debaixo do balcão (' + RT_BAR.eu + ' × ' + RT_BAR.ele + ')' + txt, null); } catch (e) {}
+  } else if (r === 'perdeu') {
+    rtBarDiz('vence');
+    txt = a > 0 ? ' e perdeu os ' + a + ' tronos apostados.' : '.';
+    try { postToDiscord('🍺 ADEPTUS ALCOLICUS: ' + rtFzNome() + ' caiu de bêbado contra ' + nm + ' (' + RT_BAR.eu + ' × ' + RT_BAR.ele + ')' + txt, null); } catch (e) {}
+  } else {
+    if (a > 0) { RT_TR_MOTIVO = 'Bar: empate'; rtTronosMuda(a); rtBarSalva(); }
+    RT_BAR.falaCat = 'bebe'; RT_BAR.fala = 'Empate. Os dois no chão. Ninguém paga nada.';
+    try { postToDiscord('🍺 ADEPTUS ALCOLICUS: ' + rtFzNome() + ' e ' + nm + ' caíram juntos. Empate.', null); } catch (e) {}
+  }
+  RT_BAR.travada = 0;
+  rtBarDesenha();
+}
+
+/* ---------- BAR: a tela ---------- */
+function rtBarCopoHtml(i) {
+  const v = RT_BAR.copos, cls = ['rt-bar-copo'];
+  if (RT_BAR.cheio) cls.push('cheio');
+  if (RT_BAR.euCopo === i) cls.push('eu'); if (RT_BAR.eleCopo === i) cls.push('ele');
+  if ((RT_BAR.euCopo === i || RT_BAR.eleCopo === i) && RT_BAR.eleCopo != null) cls.push('bebido');
+  const pode = RT_BAR.fase === 'jogo' && RT_BAR.cheio && !RT_BAR.ocupado && RT_BAR.euCopo == null;
+  const quem = RT_BAR.euCopo === i ? 'VOCÊ' : RT_BAR.eleCopo === i ? rtEsc(rtCvNome(rtBarEfetivo(RT_BAR.conv)).split(/[ ,]/)[0]) : '';
+  return '<button type="button" class="' + cls.join(' ') + '" data-bar-copo="' + i + '"' + (pode ? '' : ' disabled') + ' title="' + (pode ? 'Beber este copo' : '') + '">'
+    + '<span class="rt-bar-vidro"><i class="rt-bar-liq"></i><i class="rt-bar-espuma"></i></span>' + (quem ? '<small>' + quem + '</small>' : '') + '</button>';
+}
+function rtBarMedidor(rot, v, lim, cls) {
+  const p = Math.min(100, v / lim * 100);
+  return '<div class="rt-bar-med ' + cls + '"><span>' + rot + '</span><div class="rt-bar-med-bar"><i style="width:' + p + '%"></i></div><b>' + v + ' / ' + String(lim).replace('.', ',') + '</b></div>';
+}
+function rtBarDesenha() {
+  const box = document.getElementById('rtBar'); if (!box) return;
+  const E = rtEsc, mestre = currentRole === 'mestre';
+  const k = rtBarEfetivo(RT_BAR.conv);
+  if (RT_BAR.conv && !rtBarLigado(RT_BAR.conv) && !mestre && RT_BAR.fase !== 'jogo') { RT_BAR.conv = null; RT_BAR.fase = 'convite'; }
+  box.querySelector('[data-bar-saldo]').innerHTML = '🪙 <b>' + rtTronos() + '</b> TRONOS';
+  box.classList.toggle('rt-bar-warp', rtWarpAtivo());
+  // aposta (topo)
+  const ap = box.querySelector('[data-bar-aposta]');
+  if (RT_BAR.conv) {
+    const trav = RT_BAR.fase === 'jogo';
+    ap.hidden = false;
+    ap.innerHTML = '<label>🪙 APOSTA <input type="number" min="0" step="10" data-bar-valor value="' + (trav ? RT_BAR.travada : (RT_BAR.aposta || 0)) + '"' + (trav ? ' disabled' : '') + '></label>'
+      + '<span class="rt-bar-premio">SE VENCER: <b>+' + rtBarPremio(k) + '%</b> · SE PERDER: TUDO</span>'
+      + (trav ? '<span class="rt-bar-trav">🔒 APOSTA NA MESA</span>' : RT_BAR.fase === 'fim' ? '' : '<button type="button" class="rt-btn rt-bar-servir" data-bar-comeca>🍺 SERVIR A RODADA</button>');
+  } else ap.hidden = true;
+  // cena
+  const cena = box.querySelector('[data-bar-cena]');
+  const fase = RT_BAR.fim === 'venceu' ? 'perdeu' : RT_BAR.fim === 'perdeu' ? 'venceu' : '';
+  const img = k ? rtBarRetrato(k, fase) : '';
+  const fundo = (window.RT_IMG && window.RT_IMG.bar_fundo) || '';
+  cena.style.setProperty('--rt-bar-fundo', fundo ? 'url(' + fundo + ')' : 'none');
+  cena.classList.toggle('rt-bar-sem-fundo', !fundo);
+  const estado = RT_BAR.fim === 'venceu' ? ' rt-bar-bebado' : RT_BAR.fim === 'perdeu' ? ' rt-bar-alegre' : '';
+  const R = (window.RT_IMG && window.RT_IMG.bar_ret) || {};
+  const temFase = fase && R[rtBarId(k) + '_' + fase];
+  cena.innerHTML = '<div class="rt-bar-parede"></div>'
+    + (k ? '<div class="rt-bar-pessoa' + (temFase ? '' : estado) + '"><img src="' + img + '" alt=""></div>' : '<div class="rt-bar-vazio">O BALCÃO ESTÁ VAZIO.<br><small>' + (mestre ? 'Ligue quem pode ser convidado na lista ao lado.' : 'Clique em CONVIDAR.') + '</small></div>')
+    + (k && RT_BAR.fala ? '<div class="rt-bar-fala' + (/vence|perde/.test(RT_BAR.falaCat) ? ' forte' : '') + '"><b>' + E(rtCvNome(k)) + '</b>“' + E(RT_BAR.fala.toUpperCase()) + '”</div>' : '')
+    + '<div class="rt-bar-balcao"></div>'
+    + (RT_BAR.copos && RT_BAR.fase !== 'fim' ? '<div class="rt-bar-copos">' + [0, 1, 2].map(rtBarCopoHtml).join('') + '</div>' : '')
+    + (RT_BAR.fim ? '<div class="rt-bar-res rt-bar-res-' + RT_BAR.fim + '">' + (RT_BAR.fim === 'venceu' ? '🏆 VOCÊ VENCEU' : RT_BAR.fim === 'perdeu' ? '🥴 VOCÊ CAIU' : '🤝 EMPATE') + '</div>' : '');
+  // medidores
+  const med = box.querySelector('[data-bar-med]');
+  med.innerHTML = k && RT_BAR.fase !== 'convite' ? rtBarMedidor('VOCÊ', RT_BAR.eu, rtBarLimEu(), 'eu') + rtBarMedidor(E(rtCvNome(k)), RT_BAR.ele, rtBarLim(k), 'ele')
+    + '<div class="rt-hint">Cada rodada, três copos com 1, 2 e 3 doses (em ordem secreta). Você escolhe um, ' + E(rtCvNome(k)) + ' bebe outro. Quem chegar primeiro ao limite cai. Seu limite: 10 + 1% a cada 5 de Resistência (' + rtBarRes() + ').</div>'
+    + (RT_BAR.fase === 'fim' ? '<div class="rt-bar-acoes"><button type="button" class="rt-btn" data-bar-revanche>🔁 REVANCHE</button><button type="button" class="rt-btn" data-bar-lista>🍻 CONVIDAR OUTRO</button></div>' : '')
+    : '';
+  // convidar (jogador) e lista do mestre
+  const lado = box.querySelector('[data-bar-lado]');
+  const lig = rtBarTodos().filter(rtBarLigado);
+  let h = '<button type="button" class="rt-btn rt-bar-convidar' + (RT_BAR.lista ? ' on' : '') + '" data-bar-lista>🍻 CONVIDAR</button>';
+  if (RT_BAR.lista || !RT_BAR.conv) {
+    h += '<div class="rt-bar-fotos">' + (lig.length ? lig.map((x) => { const e = rtBarEfetivo(x), r = rtBarRetrato(e);
+      return '<button type="button" class="rt-bar-foto' + (RT_BAR.conv === x ? ' on' : '') + '" data-bar-conv="' + E(x) + '" title="' + E(rtCvNome(e)) + ' · aguenta ' + rtBarLim(e) + ' · prêmio +' + rtBarPremio(e) + '%">' + (r ? '<img src="' + r + '" alt="">' : '<span>❔</span>') + '<small>' + E(rtCvNome(e)) + '</small></button>'; }).join('')
+      : '<div class="rt-hint">Ninguém está no bar agora. ' + (mestre ? 'Ligue alguém na lista abaixo.' : 'O mestre ainda não liberou ninguém.') + '</div>') + '</div>';
+  }
+  if (mestre) {
+    const lin = (x) => { const on = rtBarLigado(x); return '<label class="rt-bar-lig' + (on ? ' on' : '') + '"><span>' + E(rtCvNome(x)) + '</span><input type="checkbox" data-bar-lig="' + E(x) + '"' + (on ? ' checked' : '') + '><i>' + (on ? 'LIGADO' : 'DESLIGADO') + '</i></label>'; };
+    h += '<div class="rt-bar-mestre"><div class="rt-fz-tit">👑 QUEM PODE SER CONVIDADO <small>· só o mestre vê</small></div>'
+      + '<div class="rt-bar-grupo">COMITIVA</div>' + RT_ESP_ORDEM.map(lin).join('')
+      + '<div class="rt-bar-grupo">INIMIGOS ESPECIAIS</div>' + RT_NEM_TODOS.filter((u) => RT_NEM[u]).map((u) => lin('nem:' + u)).join('') + '</div>';
+  }
+  const sc = lado.scrollTop; lado.innerHTML = h; lado.scrollTop = sc;
+  const bl = box.querySelector('[data-bar-bloq]'); const why = rtBarBloqueio(false); bl.textContent = why ? '🔒 ' + why : ''; bl.hidden = !why;
+}
+function rtBarAbrir() {
+  const old = document.getElementById('rtBar'); if (old) old.remove();
+  try { rtBarFb(); } catch (e) {}
+  try { if (typeof rtImgCarrega === 'function') rtImgCarrega('bar'); } catch (e) {}
+  if (RT_BAR.fase !== 'jogo') { if (RT_BAR.conv && rtBarLigado(RT_BAR.conv)) { rtBarZera(); rtBarDiz('abre'); } else { RT_BAR.conv = null; RT_BAR.fase = 'convite'; RT_BAR.fala = ''; } }
+  RT_BAR.lista = !RT_BAR.conv;
+  const box = document.createElement('div');
+  box.id = 'rtBar'; box.className = 'rt-fz-veu rt-bar-veu';
+  box.innerHTML = '<div class="rt-fz rt-bar" role="dialog" aria-modal="true" aria-label="Bar">'
+    + '<div class="rt-fz-head"><b>🍺 ADEPTUS ALCOLICUS</b><span class="rt-hp-sub">Bar · nível de cima da colmeia</span><span class="rt-fz-saldo" data-bar-saldo></span><button type="button" class="rt-btn" data-bar-x title="Fechar">✕</button></div>'
+    + '<div class="rt-fz-bloq" data-bar-bloq hidden></div><div class="rt-bar-aposta" data-bar-aposta hidden></div>'
+    + '<div class="rt-bar-corpo"><div class="rt-bar-esq"><div class="rt-bar-cena" data-bar-cena></div><div class="rt-bar-meds" data-bar-med></div></div><div class="rt-bar-lado" data-bar-lado></div></div></div>';
+  document.body.appendChild(box);
+  rtBarDesenha();
+  box.addEventListener('click', (e) => {
+    const t = e.target; let b;
+    if (t === box || t.closest('[data-bar-x]')) { if (RT_BAR.fase === 'jogo' && RT_BAR.travada) { rtFzAviso('A APOSTA ESTÁ NA MESA: TERMINE A RODADA.'); return; } box.remove(); return; }
+    if ((b = t.closest('[data-bar-conv]'))) { rtBarConvida(b.dataset.barConv); return; }
+    if (t.closest('[data-bar-lista]')) { if (RT_BAR.fase === 'jogo' && RT_BAR.travada) { rtFzAviso('TERMINE A RODADA ANTES.'); return; } RT_BAR.lista = !RT_BAR.lista || RT_BAR.fase === 'fim'; rtBarDesenha(); return; }
+    if (t.closest('[data-bar-comeca]')) { rtBarComeca(); return; }
+    if (t.closest('[data-bar-revanche]')) { rtBarZera(); rtBarDiz('abre'); rtBarDesenha(); return; }
+    if ((b = t.closest('[data-bar-copo]'))) { rtBarEscolhe(+b.dataset.barCopo); return; }
+    if (t.closest('.rt-bar-pessoa') && RT_BAR.conv && RT_BAR.fase !== 'jogo') { rtBarDiz('bebe'); rtBarDesenha(); }
+  });
+  box.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.matches('[data-bar-lig]')) { rtBarLigaMuda(t.dataset.barLig, t.checked); return; }
+    if (t.matches('[data-bar-valor]')) { RT_BAR.aposta = Math.max(0, Math.floor(+t.value || 0)); }
+  });
+  box.addEventListener('input', (e) => { if (e.target.matches('[data-bar-valor]')) RT_BAR.aposta = Math.max(0, Math.floor(+e.target.value || 0)); });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#barBtn'); if (!b) return; e.preventDefault(); rtBarAbrir(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const b = document.getElementById('rtBar'); if (b && !(RT_BAR.fase === 'jogo' && RT_BAR.travada)) b.remove(); } });
+rtTique(() => {
+  try {
+    const box = document.getElementById('rtBar'); if (!box) return;
+    const k = rtTronos() + '|' + rtWarpAtivo() + '|' + !!(window.RT_IMG && window.RT_IMG.bar_fundo) + '|' + currentRole;
+    if (box.__k !== k) { const prim = box.__k === undefined; box.__k = k; if (!prim && !box.contains(document.activeElement)) rtBarDesenha(); }
+  } catch (e) {}
+}, 900);
+
+/* ---------- wiki e novidades ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const C = cats[0];
+      if (C && C.itens && !C.itens.some((x) => x.id === 'bar_alcolicus')) C.itens.push({ id: 'bar_alcolicus', t: '🍺 Bar Adeptus Alcolicus', tags: 'bar bebida aposta copos lojas convidar comitiva', html:
+        '<p>Na gaveta <b>🛒 LOJAS</b> (ao lado de CAMPANHA), junto da Forja, da Loja, do Templo e do Hospital. O mestre liga quem pode ser convidado (comitiva e inimigos especiais, todos começam desligados). O jogador clica em <b>CONVIDAR</b>, escolhe quem senta do outro lado do balcão e, se quiser, aposta tronos no campo do topo.</p>'
+        + '<ul><li>Cada rodada, três copos com 1, 2 e 3 doses aparecem em ordem secreta. Você escolhe um e o convidado bebe outro.</li><li>Quem chegar primeiro ao limite cai. O seu limite é 10, +1% a cada 5 de Resistência; cada convidado tem o seu (mínimo 10).</li><li>Venceu: recebe a aposta de volta e mais a porcentagem do convidado (quem bebe mais paga mais). Perdeu: perde tudo o que apostou. Empate devolve a aposta.</li><li>Com a WARP no tabuleiro, a comitiva aparece corrompida no bar e nas lojas.</li></ul>' });
+    } catch (e) {}
+  };
+}
+try {
+  RT_NOVIDADES.unshift(['🍺 LOJAS e o Bar', 'A FORJA, A LOJA e O TEMPLO viraram FORJA, LOJA e TEMPLO e saíram da CAMPANHA: agora ficam na gaveta 🛒 LOJAS, ao lado, com o Hospital e o novo 🍺 BAR (Adeptus Alcolicus). No bar, convide alguém que o mestre liberou, aposte tronos e escolha um copo por rodada (1, 2 ou 3 doses, em segredo): quem passar do limite primeiro cai. Com a WARP no tabuleiro, quem atende nas lojas aparece corrompido. O VOX continua na CAMPANHA, só para o mestre.']);
+} catch (e) {}
+
+/* ---------- ABERTO / FECHADO: o mestre abre e fecha cada loja (fechada, o botão some para os jogadores) ---------- */
+const RT_LOJAS_DEF = [
+  ['forja', 'forjaBtn', '#rtForja'], ['loja', 'lojaBtn', '#rtLoja'], ['templo', 'temploBtn', '#rtTemplo'],
+  ['hospital', 'hospitalBtn', '#rtHospital'], ['bar', 'barBtn', '#rtBar'],
+];
+let RT_LOJA_FECHADA = {};
+let RT_LOJA_FB = false;
+function rtLojaFb() {
+  if (RT_LOJA_FB) return;
+  try {
+    if (!fbReady || !fbDb) return;
+    RT_LOJA_FB = true;
+    fbDb.ref('mesa40k/config/lojasFechadas').on('value', (snap) => { RT_LOJA_FECHADA = snap.val() || {}; rtLojasChaves(); }, (err) => console.warn('lojas', err));
+  } catch (e) { RT_LOJA_FB = false; }
+}
+const rtLojaAberta = (id) => !RT_LOJA_FECHADA[id];
+function rtLojaMuda(id, aberta) {
+  if (currentRole !== 'mestre') return;
+  if (aberta) delete RT_LOJA_FECHADA[id]; else RT_LOJA_FECHADA[id] = true;
+  try { fbDb.ref('mesa40k/config/lojasFechadas/' + id).set(aberta ? null : true).catch((e) => { console.warn('lojas', e); rtFzAviso('NÃO FOI POSSÍVEL SALVAR NO FIREBASE.'); }); } catch (e) {}
+  try { postToDiscord((aberta ? '🔓 ' : '🔒 ') + (id === 'bar' ? 'O BAR' : id.toUpperCase()) + (aberta ? ' ABRIU.' : ' FECHOU.'), null); } catch (e) {}
+  rtLojasChaves();
+}
+function rtLojasChaves() {
+  const mestre = currentRole === 'mestre';
+  let visiveis = 0;
+  RT_LOJAS_DEF.forEach(([id, bid, sel]) => {
+    const ab = rtLojaAberta(id);
+    const b = document.getElementById(bid);
+    if (b) {
+      const d = ab || mestre ? '' : 'none';
+      if (b.style.display !== d) b.style.display = d;
+      b.classList.toggle('rt-loja-fechada', !ab);
+      if (d === '') visiveis++;
+    }
+    const box = document.querySelector(sel);
+    if (!box) return;
+    if (!ab && !mestre) {
+      if (id === 'bar' && RT_BAR.fase === 'jogo' && RT_BAR.travada) return;      // não fecha no meio de uma aposta
+      box.remove(); rtFzAviso('🔒 ' + (id === 'bar' ? 'O BAR' : id.toUpperCase()) + ' FECHOU.'); return;
+    }
+    const head = box.querySelector('.rt-fz-head');
+    let ch = head && head.querySelector('.rt-loja-chave');
+    if (!mestre) { if (ch) ch.remove(); return; }
+    if (head && !ch) {
+      ch = document.createElement('label'); ch.className = 'rt-loja-chave'; ch.title = 'Só o mestre vê: fechada, a loja some do menu dos jogadores';
+      ch.innerHTML = '<input type="checkbox" data-loja-chave="' + id + '"><i></i><span></span>';
+      const t = head.querySelector('b'); if (t) t.insertAdjacentElement('afterend', ch); else head.insertBefore(ch, head.firstChild);
+    }
+    if (ch) { const inp = ch.querySelector('input'); if (inp.checked !== ab) inp.checked = ab; ch.classList.toggle('on', ab); ch.querySelector('span').textContent = ab ? 'ABERTO' : 'FECHADO'; }
+  });
+  // sem nenhuma loja aberta, a gaveta some para o jogador
+  try { if (RT_GAV_LOJAS) { const d = mestre || visiveis ? '' : 'none'; if (RT_GAV_LOJAS.style.display !== d) RT_GAV_LOJAS.style.display = d; } } catch (e) {}
+}
+document.addEventListener('change', (e) => { const t = e.target; if (t && t.matches && t.matches('[data-loja-chave]')) { e.stopPropagation(); rtLojaMuda(t.dataset.lojaChave, t.checked); } }, true);
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.rt-loja-chave')) e.stopPropagation(); }, true);
+rtTique(() => { try { rtLojaFb(); rtLojasChaves(); } catch (e) {} }, 600);
+try { RT_NOVIDADES.unshift(['🔒 Lojas abertas e fechadas', 'O mestre tem uma chave ABERTO/FECHADO no topo de cada loja (Forja, Loja, Templo, Hospital e Bar). Fechada, a loja some do menu LOJAS dos jogadores (e quem estava dentro é posto para fora).']); } catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -92468,6 +92917,91 @@ body.rt-wiz-on #rtTip, body.rt-wiz-on #rtTip *{ text-transform:none !important; 
 .rt-sub-mae{ color:#b99a5a; font-size:.8em; }
 .rt-best-tab.rt-best-tab-mae span::after{ content:' ›'; opacity:.55; }
 .rt-aleat-vazio{ margin:30px auto; max-width:440px; text-align:center; color:#b9a57d; font:600 14px/1.5 Roboto, Arial, sans-serif; padding:24px; border:1px dashed #5c4626; border-radius:10px; }
+
+/* ===== v20.7: LOJAS, chave ABERTO/FECHADO, BAR Adeptus Alcolicus ===== */
+.rt-bar-btn{ background:linear-gradient(#6a3a10,#3a1e08) !important; border-color:#d08a3a !important; color:#ffd9a0 !important; }
+.rt-loja-fechada{ opacity:.55; }
+.rt-loja-fechada::after{ content:' 🔒'; }
+.rt-loja-chave{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; padding:3px 9px 3px 4px; border-radius:999px; border:1px solid #8a3a2a; background:#2a0c08; font:800 11px Cinzel, Georgia, serif; letter-spacing:.12em; color:#ff8a7a; }
+.rt-loja-chave input{ position:absolute; opacity:0; pointer-events:none; }
+.rt-loja-chave i{ width:30px; height:16px; border-radius:999px; background:#5a1a14; position:relative; transition:background .2s; }
+.rt-loja-chave i::after{ content:''; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#ffb0a0; transition:left .2s, background .2s; }
+.rt-loja-chave.on{ border-color:#2f9e5a; background:#0a2a16; color:#8dffb6; }
+.rt-loja-chave.on i{ background:#1f6e3a; }
+.rt-loja-chave.on i::after{ left:16px; background:#bfffd6; }
+.rt-loja-warp .rt-fz-retrato img{ filter:drop-shadow(0 0 12px rgba(190,60,255,.7)); animation:rt-loja-warp 2.4s ease-in-out infinite; }
+@keyframes rt-loja-warp{ 50%{ filter:drop-shadow(0 0 22px rgba(220,80,255,.95)) hue-rotate(-12deg); } }
+
+.rt-bar .rt-fz-head{ background:linear-gradient(90deg,#5a2a08,#2a1406 60%,#1a0e06); border-bottom-color:#d08a3a; }
+.rt-bar .rt-fz-head > b{ color:#ffcf7a; text-shadow:0 0 12px rgba(255,170,60,.6); letter-spacing:.18em; }
+.rt-bar-aposta{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:8px 14px; background:#1a0f07; border-bottom:1px solid rgba(208,138,58,.45); font:700 12px Cinzel, Georgia, serif; letter-spacing:.08em; color:#ecd9b4; }
+.rt-bar-aposta input{ width:110px; margin-left:6px; background:#0c0704; color:#ffd9a0; border:1px solid #8a5a2a; border-radius:6px; padding:4px 8px; font:700 14px 'Share Tech Mono', monospace; }
+.rt-bar-premio b{ color:#8dffb6; }
+.rt-bar-trav{ color:#ffcf7a; }
+.rt-bar-servir{ margin-left:auto; }
+.rt-bar-corpo{ flex:1; min-height:0; display:grid; grid-template-columns:1fr 300px; }
+.rt-bar-esq{ display:flex; flex-direction:column; min-height:0; overflow:auto; }
+.rt-bar-lado{ border-left:1px solid rgba(208,138,58,.45); overflow:auto; padding:10px; background:#120b06; }
+.rt-bar-cena{ position:relative; aspect-ratio:16/9; width:100%; max-height:62vh; overflow:hidden; background:#140a05; flex:none; }
+.rt-bar-parede, .rt-bar-balcao{ position:absolute; inset:0; background-image:var(--rt-bar-fundo); background-size:cover; background-position:center; }
+.rt-bar-balcao{ clip-path:inset(62% 0 0 0); z-index:3; }
+.rt-bar-sem-fundo .rt-bar-parede{ background:radial-gradient(ellipse at 50% 30%, #4a2a12 0%, #1c0f07 55%, #0a0503 100%), repeating-linear-gradient(90deg, transparent 0 60px, rgba(0,0,0,.25) 60px 62px); }
+.rt-bar-sem-fundo .rt-bar-parede::before{ content:''; position:absolute; left:8%; right:8%; top:14%; height:28%; background:repeating-linear-gradient(90deg, rgba(120,70,20,.5) 0 14px, rgba(60,120,60,.45) 14px 26px, rgba(130,40,30,.5) 26px 40px, transparent 40px 52px); -webkit-mask:linear-gradient(transparent 0 30%, #000 30% 34%, transparent 34% 62%, #000 62% 66%, transparent 66%); mask:linear-gradient(transparent 0 30%, #000 30% 34%, transparent 34% 62%, #000 62% 66%, transparent 66%); opacity:.8; }
+.rt-bar-sem-fundo .rt-bar-balcao{ background:linear-gradient(#7a4a1e 0 3%, #4a2a10 3% 9%, #2a170a 9% 100%); clip-path:inset(62% 0 0 0); box-shadow:inset 0 2px 0 #c08a4a; }
+.rt-bar-pessoa{ position:absolute; left:50%; bottom:38%; transform:translateX(-50%); width:46%; aspect-ratio:1; z-index:2; display:flex; align-items:flex-end; justify-content:center; }
+.rt-bar-pessoa img{ width:100%; height:100%; object-fit:cover; object-position:center 20%; -webkit-mask:radial-gradient(ellipse 62% 70% at 50% 45%, #000 55%, transparent 78%); mask:radial-gradient(ellipse 62% 70% at 50% 45%, #000 55%, transparent 78%); transform:translateY(14%); }
+.rt-bar-alegre img{ filter:saturate(1.25) sepia(.15) brightness(1.08); animation:rt-bar-balanca 3s ease-in-out infinite; }
+.rt-bar-bebado img{ filter:blur(.6px) saturate(.7) sepia(.35) hue-rotate(-15deg) brightness(.85); animation:rt-bar-gira 2.2s ease-in-out infinite; }
+@keyframes rt-bar-balanca{ 50%{ transform:translateY(14%) rotate(2deg); } }
+@keyframes rt-bar-gira{ 25%{ transform:translateY(16%) rotate(-5deg) translateX(-3%); } 75%{ transform:translateY(18%) rotate(6deg) translateX(3%); } }
+.rt-bar-warp .rt-bar-pessoa img{ filter:drop-shadow(0 0 14px rgba(200,70,255,.8)); }
+.rt-bar-vazio{ position:absolute; left:0; right:0; top:28%; z-index:2; text-align:center; font:800 18px Cinzel, Georgia, serif; letter-spacing:.14em; color:#c9a57a; text-shadow:0 2px 8px #000; }
+.rt-bar-vazio small{ font:600 12px Georgia, serif; letter-spacing:.04em; color:#a88a6a; }
+.rt-bar-fala{ position:absolute; left:3%; top:5%; z-index:4; max-width:36%; padding:8px 12px; background:rgba(20,10,5,.88); border:1px solid #d08a3a; border-radius:10px; font:700 12px Georgia, serif; color:#ffe3b8; box-shadow:0 4px 14px rgba(0,0,0,.6); }
+.rt-bar-fala b{ display:block; font:800 10px Cinzel, Georgia, serif; letter-spacing:.14em; color:#ffb35c; margin-bottom:3px; }
+.rt-bar-fala.forte{ border-color:#ffcf7a; box-shadow:0 0 18px rgba(255,180,60,.45); }
+.rt-bar-copos{ position:absolute; left:0; right:0; top:46%; z-index:5; display:flex; justify-content:center; gap:7%; }
+.rt-bar-copo{ position:relative; width:7%; aspect-ratio:3/5; background:none; border:none; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; }
+.rt-bar-copo:disabled{ cursor:default; }
+.rt-bar-vidro{ position:relative; width:100%; height:100%; border:2px solid rgba(230,240,255,.55); border-top:none; border-radius:4px 4px 12px 12px; background:linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.03) 40%, rgba(255,255,255,.14)); overflow:hidden; box-shadow:0 6px 10px rgba(0,0,0,.6); }
+.rt-bar-liq{ position:absolute; left:0; right:0; bottom:0; height:0; background:linear-gradient(#e8a032, #9a5a12); transition:height .8s ease-out; }
+.rt-bar-espuma{ position:absolute; left:0; right:0; bottom:0; height:0; background:#fff3d8; opacity:0; transition:bottom .8s ease-out, opacity .3s; }
+.rt-bar-copo.cheio .rt-bar-liq{ height:78%; }
+.rt-bar-copo.cheio .rt-bar-espuma{ bottom:78%; height:7%; opacity:.9; }
+.rt-bar-copo.bebido .rt-bar-liq{ height:4%; transition:height .7s ease-in; }
+.rt-bar-copo.bebido .rt-bar-espuma{ bottom:4%; opacity:0; }
+.rt-bar-copo:not(:disabled):hover .rt-bar-vidro{ border-color:#ffe08a; box-shadow:0 0 16px rgba(255,200,80,.7); transform:translateY(-4%); }
+.rt-bar-copo.eu .rt-bar-vidro{ border-color:#8dffb6; }
+.rt-bar-copo.ele .rt-bar-vidro{ border-color:#ff9a7a; }
+.rt-bar-copo small{ position:absolute; top:104%; white-space:nowrap; font:800 10px Cinzel, Georgia, serif; letter-spacing:.1em; color:#ffe3b8; text-shadow:0 1px 4px #000; }
+.rt-bar-res{ position:absolute; left:50%; top:50%; z-index:6; transform:translate(-50%,-50%); padding:10px 22px; border-radius:10px; font:800 24px Cinzel, Georgia, serif; letter-spacing:.16em; background:rgba(10,5,2,.88); border:2px solid #d08a3a; color:#ffcf7a; text-shadow:0 0 12px rgba(255,170,60,.7); animation:rt-bar-res .5s ease-out; }
+.rt-bar-res-venceu{ border-color:#2f9e5a; color:#8dffb6; }
+.rt-bar-res-perdeu{ border-color:#b0302a; color:#ff9a8a; }
+@keyframes rt-bar-res{ from{ transform:translate(-50%,-50%) scale(.6); opacity:0; } }
+.rt-bar-meds{ padding:10px 14px; display:flex; flex-direction:column; gap:8px; }
+.rt-bar-med{ display:grid; grid-template-columns:140px 1fr 90px; align-items:center; gap:10px; font:800 12px Cinzel, Georgia, serif; letter-spacing:.08em; }
+.rt-bar-med span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rt-bar-med b{ text-align:right; font:700 14px 'Share Tech Mono', monospace; }
+.rt-bar-med-bar{ height:14px; border-radius:7px; background:#0c0704; border:1px solid #5a3a1a; overflow:hidden; }
+.rt-bar-med-bar i{ display:block; height:100%; transition:width .6s; background:linear-gradient(90deg,#3a8a4a,#e0b030 60%,#c03020); }
+.rt-bar-med.eu span{ color:#8dffb6; } .rt-bar-med.ele span{ color:#ff9a7a; }
+.rt-bar-acoes{ display:flex; gap:10px; }
+.rt-bar-convidar{ width:100%; font-size:14px; letter-spacing:.14em; }
+.rt-bar-convidar.on{ box-shadow:0 0 12px rgba(255,180,60,.5); }
+.rt-bar-fotos{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:10px 0; }
+.rt-bar-foto{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px; background:#1c1108; border:1px solid #5a3a1a; border-radius:8px; cursor:pointer; color:#ecd9b4; }
+.rt-bar-foto img, .rt-bar-foto > span{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:26px; background:#0c0704; }
+.rt-bar-foto small{ font:700 9px Georgia, serif; line-height:1.15; text-align:center; max-height:2.3em; overflow:hidden; }
+.rt-bar-foto:hover, .rt-bar-foto.on{ border-color:#ffcf7a; box-shadow:0 0 10px rgba(255,180,60,.5); }
+.rt-bar-mestre{ margin-top:12px; }
+.rt-bar-grupo{ margin:10px 0 4px; font:800 11px Cinzel, Georgia, serif; letter-spacing:.14em; color:#ffb35c; border-bottom:1px solid rgba(208,138,58,.4); padding-bottom:3px; }
+.rt-bar-lig{ display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:6px; cursor:pointer; font:600 12px Georgia, serif; }
+.rt-bar-lig:hover{ background:#1c1108; }
+.rt-bar-lig span{ flex:1; }
+.rt-bar-lig input{ accent-color:#2f9e5a; }
+.rt-bar-lig i{ font:800 9px Cinzel, Georgia, serif; letter-spacing:.1em; color:#a06a5a; width:66px; text-align:right; font-style:normal; }
+.rt-bar-lig.on i{ color:#8dffb6; }
+@media (max-width:820px){ .rt-bar-corpo{ grid-template-columns:1fr; } .rt-bar-lado{ border-left:none; border-top:1px solid rgba(208,138,58,.45); } .rt-bar-med{ grid-template-columns:90px 1fr 70px; } }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
