@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "21.5";
+const RT_VERSAO = "21.6";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "21.5";
+const RT_VERSAO_APP = "21.6";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -84745,7 +84745,8 @@ function rtAv2Tela(av, o) {
   if (RT_AV2_BARBA[caraId]) poe('b:' + caraId, rtAv2Tinge('b:' + caraId, cab, 'cab'));
   const cabId = (RT_AV.cab[av.cab] || ['curto'])[0];
   const tapa = RT_AV2_TAPA.has(ch) || ac === 'coif';
-  if (cabId === 'cabos') { if (!tapa) poe('a:cabos'); }
+  if (o.semCabelo) {}
+  else if (cabId === 'cabos') { if (!tapa) poe('a:cabos'); }
   else {
     const ck = cabId in RT_AV2_CAB ? RT_AV2_CAB[cabId] : cabId;
     if (ck && !tapa && A.off['c:' + ck]) poe('c:' + ck, rtAv2Tinge('c:' + ck, cab, 'cab'));
@@ -89081,11 +89082,11 @@ function rtAv2Caixa(cv) {
   return x1 < 0 ? null : { x0, y0, x1, y1 };
 }
 function rtAv2Medida(av, g, roupa, aug) {
-  const ck = JSON.stringify([av, g, roupa, aug]);
+  const ck = JSON.stringify(['sc', Object.assign({}, av, { cab: 0, cabCor: 0 }), g, roupa, aug]);
   if (RT_AV2_MEDIDA.has(ck)) return RT_AV2_MEDIDA.get(ck);
   let m = null;
   try {
-    const corpo = rtAv2Caixa(rtAv2Tela(Object.assign({}, av, { chapeu: 0 }), { g, pose: 'neutra', roupa, aug, semChapeu: true, semCapa: true }));
+    const corpo = rtAv2Caixa(rtAv2Tela(Object.assign({}, av, { chapeu: 0 }), { g, pose: 'neutra', roupa, aug, semChapeu: true, semCapa: true, semCabelo: true }));   // o cabelo não muda a régua
     const todo = rtAv2Caixa(rtAv2Tela(av, { g, pose: 'neutra', roupa, aug }));
     if (corpo) m = Object.assign({}, corpo, { yTopo: todo ? Math.min(todo.y0, corpo.y0) : corpo.y0 });
   } catch (e) { m = null; }
@@ -89103,7 +89104,8 @@ function rtAv2Moldura(cv, m) {
   // recorte manual (a origem pode sair da tela de montagem)
   const sx = Math.max(0, esq), sy = Math.max(0, topo), ex = Math.min(cv.width, esq + L), ey = Math.min(cv.height, topo + L);
   if (ex > sx && ey > sy) cx.drawImage(cv, sx, sy, ex - sx, ey - sy, sx - esq, sy - topo, ex - sx, ey - sy);
-  const q = { t: (m.y0 - topo) / L, t0: Math.max(0, (m.yTopo - topo) / L), b: (m.y1 + 1 - topo) / L, l: (m.x0 - esq) / L, r: (m.x1 + 1 - esq) / L, jog: 1 };
+  const q = { t: (m.y0 - topo) / L, t0: (m.y0 - topo) / L,   // a altura é sempre a do corpo (cabelo e chapéu podem passar)
+    b: (m.y1 + 1 - topo) / L, l: (m.x0 - esq) / L, r: (m.x1 + 1 - esq) / L, jog: 1 };
   return { cv: o, q };
 }
 // só a cena e a peça do tabuleiro usam o quadro fixo; o guarda-roupa, a loja e a ficha continuam com a figura justa
@@ -90714,6 +90716,28 @@ function rtLojasMonta() {
 }
 rtTique(() => { try { rtLojasMonta(); } catch (e) {} }, 800);
 
+/* ---------- ouvir o Firebase em tempo real: só depois do login, e volta a ouvir sozinho se cair ---------- */
+const RT_OUV = [];
+function rtFbOuve(path, cb, opt) { const o = { path, cb, opt: opt || {}, ref: null, uid: null }; RT_OUV.push(o); try { rtFbOuveTique(); } catch (e) {} return o; }
+function rtFbOuveTique() {
+  let ok = false; try { ok = !!(fbReady && fbDb && currentUser && currentUser.uid); } catch (e) {}
+  if (!ok) return;
+  const uid = currentUser.uid, agora = Date.now();
+  RT_OUV.forEach((o) => {
+    const q = () => { let r = fbDb.ref(o.path); if (o.opt.ultimos) r = r.limitToLast(o.opt.ultimos); return r; };
+    if (!o.ref || o.uid !== uid) {
+      if (o.espera && agora < o.espera) return;
+      try { if (o.ref) o.ref.off('value', o.h); } catch (e) {}
+      const ref = q(); o.uid = uid; o.ref = ref;
+      o.h = (snap) => { try { o.cb(snap.val()); } catch (e) { console.warn('firebase', o.path, e); } };
+      ref.on('value', o.h, (err) => { console.warn('firebase: parou de ouvir', o.path, err && err.code); if (o.ref === ref) { o.ref = null; o.espera = Date.now() + 4000; } });
+    }
+    // reserva: relê de tempos em tempos (se o ouvinte cair calado, a tela não fica parada)
+    if (agora - (o.lido || 0) > (o.opt.poll || 8000)) { o.lido = agora; q().once('value').then((snap) => { try { o.cb(snap.val()); } catch (e) {} }).catch(() => {}); }
+  });
+}
+rtTique(rtFbOuveTique, 1000);
+
 /* ---------- BAR: quem pode ser convidado (o mestre liga e desliga) ---------- */
 let RT_BAR_LIG = {};
 let RT_BAR_FB = false;
@@ -90722,7 +90746,7 @@ function rtBarFb() {
   try {
     if (!fbReady || !fbDb) return;
     RT_BAR_FB = true;
-    fbDb.ref('mesa40k/config/bar').on('value', (snap) => { RT_BAR_LIG = snap.val() || {}; try { rtBarDesenha(); } catch (e) {} }, (err) => console.warn('bar', err));
+    rtFbOuve('mesa40k/config/bar', (v) => { const n = JSON.stringify(v || {}); if (n === JSON.stringify(RT_BAR_LIG)) return; RT_BAR_LIG = v || {}; try { rtBarDesenha(); } catch (e) {} });
   } catch (e) { RT_BAR_FB = false; }
 }
 rtTique(rtBarFb, 1500);
@@ -90930,7 +90954,7 @@ function rtBarDesenha() {
     ap.innerHTML = (trav ? '<span class="rt-bar-ap-val">🪙 APOSTA <b>' + RT_BAR.travada + '</b></span>' : '')
       + '<span class="rt-bar-dif" title="Dificuldade">' + rtBarCaveiras(k) + ' <b>' + rtBarDif(k).n + '</b></span>'
       + '<span class="rt-bar-premio">SE VENCER: <b>+' + rtBarPremio(k) + '%</b> · SE PERDER: TUDO</span>'
-      + (trav ? '<span class="rt-bar-trav">🔒 ' + (RT_BAR.travada > 0 ? 'APOSTA NA MESA' : 'SEM APOSTA') + '</span>' : RT_BAR.fase === 'fim' ? '' : '<button type="button" class="rt-btn rt-bar-servir" data-bar-pergunta>🍺 SERVIR A RODADA</button>');
+      + (trav ? '<span class="rt-bar-trav">🔒 ' + (RT_BAR.travada > 0 ? 'APOSTA NA MESA' : 'SEM APOSTA') + '</span>' : '');
   } else ap.hidden = true;
   // cena
   const cena = box.querySelector('[data-bar-cena]');
@@ -90951,7 +90975,7 @@ function rtBarDesenha() {
     + (RT_BAR.fim ? '<div class="rt-bar-res rt-bar-res-' + RT_BAR.fim + '">' + (RT_BAR.fim === 'venceu' ? '🏆 VOCÊ VENCEU' : RT_BAR.fim === 'perdeu' ? '🥴 VOCÊ CAIU' : '🤝 EMPATE') + '</div>' : '');
   // medidores
   const med = box.querySelector('[data-bar-med]');
-  med.innerHTML = k && RT_BAR.fase !== 'convite' ? rtBarMedidor('VOCÊ', RT_BAR.eu, rtBarLimEu(), 'eu') + rtBarMedidor(E(rtCvNome(k)), RT_BAR.ele, rtBarLim(k), 'ele')
+  med.innerHTML = k && RT_BAR.fase !== 'convite' ? (RT_BAR.fase === 'aposta' && !RT_BAR.pergunta ? '<button type="button" class="rt-btn rt-bar-servir rt-bar-servir-g" data-bar-pergunta>🍺 SERVIR A RODADA</button>' : '') + rtBarMedidor('VOCÊ', RT_BAR.eu, rtBarLimEu(), 'eu') + rtBarMedidor(E(rtCvNome(k)), RT_BAR.ele, rtBarLim(k), 'ele')
     + '<div class="rt-hint">Cada rodada, três copos com 1, 2 e 3 doses (em ordem secreta). Você escolhe um, ' + E(rtCvNome(k)) + ' bebe outro. Quem chegar primeiro ao limite cai. Seu limite: 10 + 1% a cada 5 de Resistência (' + rtBarRes() + '). Dificuldade ' + rtBarDif(k).n + ': quanto mais difícil, mais ele aguenta, mais ele acerta o copo mais fraco e mais a aposta paga.</div>'
     + (RT_BAR.fase === 'fim' ? '<div class="rt-bar-acoes"><button type="button" class="rt-btn" data-bar-revanche>🔁 REVANCHE</button><button type="button" class="rt-btn" data-bar-lista>🍻 CONVIDAR OUTRO</button></div>' : '')
     : '';
@@ -90982,7 +91006,7 @@ function rtBarAbrir() {
   const box = document.createElement('div');
   box.id = 'rtBar'; box.className = 'rt-fz-veu rt-bar-veu';
   box.innerHTML = '<div class="rt-fz rt-bar" role="dialog" aria-modal="true" aria-label="Bar">'
-    + '<div class="rt-fz-head"><b>🍺 ADEPTUS ALCOLICUS</b><span class="rt-hp-sub">Bar · nível de cima da colmeia</span><span class="rt-fz-saldo" data-bar-saldo></span><button type="button" class="rt-btn" data-bar-x title="Fechar">✕</button></div>'
+    + '<div class="rt-fz-head"><b>🍺 ADEPTUS ALCOLICUS</b><span class="rt-fz-saldo" data-bar-saldo></span><button type="button" class="rt-btn" data-bar-x title="Fechar">✕</button></div>'
     + '<div class="rt-fz-bloq" data-bar-bloq hidden></div><div class="rt-bar-aposta" data-bar-aposta hidden></div>'
     + '<div class="rt-bar-corpo"><div class="rt-bar-esq"><div class="rt-bar-cena" data-bar-cena></div><div class="rt-bar-meds" data-bar-med></div></div><div class="rt-bar-lado" data-bar-lado></div></div></div>';
   document.body.appendChild(box);
@@ -91056,7 +91080,7 @@ function rtLojaFb() {
   try {
     if (!fbReady || !fbDb) return;
     RT_LOJA_FB = true;
-    fbDb.ref('mesa40k/config/lojasFechadas').on('value', (snap) => { RT_LOJA_FECHADA = snap.val() || {}; rtLojasChaves(); }, (err) => console.warn('lojas', err));
+    rtFbOuve('mesa40k/config/lojasFechadas', (v) => { RT_LOJA_FECHADA = v || {}; rtLojasChaves(); }, { poll: 5000 });
   } catch (e) { RT_LOJA_FB = false; }
 }
 const rtLojaAberta = (id) => !RT_LOJA_FECHADA[id];
@@ -91064,7 +91088,6 @@ function rtLojaMuda(id, aberta) {
   if (currentRole !== 'mestre') return;
   if (aberta) delete RT_LOJA_FECHADA[id]; else RT_LOJA_FECHADA[id] = true;
   try { fbDb.ref('mesa40k/config/lojasFechadas/' + id).set(aberta ? null : true).catch((e) => { console.warn('lojas', e); rtFzAviso('NÃO FOI POSSÍVEL SALVAR NO FIREBASE.'); }); } catch (e) {}
-  try { postToDiscord((aberta ? '🔓 ' : '🔒 ') + (id === 'bar' ? 'O BAR' : id.toUpperCase()) + (aberta ? ' ABRIU.' : ' FECHOU.'), null); } catch (e) {}
   rtLojasChaves();
 }
 function rtLojasChaves() {
@@ -91431,7 +91454,10 @@ function rtBcJunta() {
   const A = {}, norm = (x) => (x && typeof x === 'object' ? { v: +x.v || 0, ts: +x.ts || 0 } : { v: +x || 0, ts: 0 });
   ['p', 'a'].forEach((b) => { const S = RT_BC[b].afin || {}; Object.keys(S).forEach((pp) => { const Q = S[pp] || {}; A[pp] = A[pp] || {};
     Object.keys(Q).forEach((fid) => { const n = norm(Q[fid]); if (!A[pp][fid] || n.ts >= A[pp][fid].ts) A[pp][fid] = n; }); }); });
-  Object.keys(RT_BANCO.otim || {}).forEach((key) => { const [pp, fid] = key.split('|'), o = RT_BANCO.otim[key]; if (Date.now() - o.t > 8000) { delete RT_BANCO.otim[key]; return; } A[pp] = A[pp] || {}; A[pp][fid] = { v: o.v, ts: Infinity }; });
+  Object.keys(RT_BANCO.otim || {}).forEach((key) => { const [pp, fid] = key.split('|'), o = RT_BANCO.otim[key];
+    const srv = A[pp] && A[pp][fid];
+    if (Date.now() - o.t > 20000 || (o.ok && srv && Math.round(srv.v) === o.v)) { delete RT_BANCO.otim[key]; return; }
+    A[pp] = A[pp] || {}; A[pp][fid] = { v: o.v, ts: Infinity }; });
   RT_BANCO.afin = A;
   RT_BANCO.nomes = Object.assign({}, RT_BC.a.nomes, RT_BC.p.nomes);
   rtBancoListaJunta();
@@ -91441,17 +91467,20 @@ function rtBancoFb() {
   try {
     if (!fbReady || !fbDb) return;
     RT_BANCO.fb = true;
+    let t = null;
+    const redesenha = () => { if (t) return; t = setTimeout(() => { t = null; rtBcJunta(); rtBancoDesenha(); }, 60); };
     ['p', 'a'].forEach((b) => {
-      const ok = (campo, f) => (s) => { RT_BC[b][campo] = f(s.val()); rtBcJunta(); rtBancoDesenha(); };
-      const falha = (e) => { if (b === 'p') console.warn('banco (principal):', e && e.code); };
-      rtBcRef(b, 'banco/conta/saldo').on('value', ok('saldo', (v) => +v || 0), falha);
-      rtBcRef(b, 'banco/log').limitToLast(30).on('value', ok('log', (v) => v || {}), falha);
-      rtBcRef(b, 'afinidade').on('value', ok('afin', (v) => v || {}), falha);
-      rtBcRef(b, 'banco/nomes').on('value', ok('nomes', (v) => v || {}), falha);
-      rtBcRef(b, 'config/fofocas').on('value', (s) => { RT_FOF_CFG[b] = s.val(); rtFofCfgJunta(); rtBancoDesenha(); }, falha);
+      const base = RT_BC_BASES[b] + '/';
+      rtFbOuve(base + 'banco/conta/saldo', (v) => { RT_BC[b].saldo = +v || 0; redesenha(); }, { poll: 6000 });
+      rtFbOuve(base + 'banco/log', (v) => { RT_BC[b].log = v || {}; redesenha(); }, { ultimos: 30, poll: 10000 });
+      rtFbOuve(base + 'afinidade', (v) => { RT_BC[b].afin = v || {}; redesenha(); }, { poll: 5000 });
+      rtFbOuve(base + 'banco/nomes', (v) => { RT_BC[b].nomes = v || {}; redesenha(); }, { poll: 15000 });
+      rtFbOuve(base + 'config/fofocas', (v) => { RT_FOF_CFG[b] = v; rtFofCfgJunta(); redesenha(); }, { poll: 5000 });
     });
   } catch (e) { RT_BANCO.fb = false; }
 }
+// o banco começa a ouvir logo que a página carrega (as barras e o saldo ficam certos para todos)
+rtTique(() => { try { rtBancoFb(); } catch (e) {} }, 1500);
 // quem tem ficha: as fichas salvas (quando dá para ler) + quem já passou pelo banco
 RT_BANCO.fichasArq = []; RT_BANCO.nomes = {}; RT_BANCO.otim = {};
 function rtBancoListaJunta() {
@@ -91500,7 +91529,7 @@ function rtBancoDeposita() {
   RT_TR_MOTIVO = 'Banco: depósito na conta compartilhada';
   if (!rtTronosMuda(-v)) return;
   rtBancoSalva();
-  rtBcGrava((b) => rtBcRef(b, 'banco/conta/saldo').transaction((s) => (+s || 0) + v)).then(() => {
+  rtBcGrava((b) => rtBcRef(b, 'banco/conta/saldo').transaction((s) => (+s || 0) + v).then((r) => { if (!r || !r.committed) throw new Error('NÃO GRAVOU'); RT_BC[b].saldo = +r.snapshot.val() || 0; rtBcJunta(); return r; })).then(() => {
     rtBancoLog('deposito', v); rtBancoDiz(v >= 500 ? 'depositoAlto' : 'deposito'); rtBancoDesenha();
     try { postToDiscord('🏦 BANCO: ' + rtFzNome() + ' depositou ' + v + ' tronos na conta compartilhada.', null); } catch (e) {}
   }).catch((e) => { console.warn(e); RT_TR_MOTIVO = 'Banco: depósito devolvido'; rtTronosMuda(v); rtBancoSalva(); rtBcAviso('O BANCO NÃO RESPONDEU. O DEPÓSITO FOI DEVOLVIDO'); });
@@ -91509,6 +91538,7 @@ function rtBancoDeposita() {
 async function rtBcTira(b, v) {
   let ok = false;
   const r = await rtBcRef(b, 'banco/conta/saldo').transaction((s) => { s = +s || 0; if (s < v) { ok = false; return; } ok = true; return s - v; });
+  if (r && r.snapshot) { RT_BC[b].saldo = +r.snapshot.val() || 0; rtBcJunta(); }
   return !!(r && r.committed && ok);
 }
 async function rtBancoSaca() {
@@ -91551,7 +91581,7 @@ function rtAfinPoe(p, fid, v) {
   v = Math.max(0, Math.min(100, Math.round(v)));
   RT_BANCO.otim[p + '|' + fid] = { v, t: Date.now() }; rtBcJunta(); rtBancoDesenha();      // mexe na hora, sem esperar o servidor
   return rtBcGrava((b) => rtBcRef(b, 'afinidade/' + p + '/' + fid).set({ v, ts: firebase.database.ServerValue.TIMESTAMP }))
-    .then(() => { setTimeout(() => { delete RT_BANCO.otim[p + '|' + fid]; rtBcJunta(); rtBancoDesenha(); }, 1500); })
+    .then(() => { const o = RT_BANCO.otim[p + '|' + fid]; if (o) o.ok = 1; })
     .catch((e) => { delete RT_BANCO.otim[p + '|' + fid]; rtBcJunta(); rtBancoDesenha(); throw e; });
 }
 const rtAfinMuda = (p, fid, d) => rtAfinPoe(p, fid, rtAfin(p, fid) + d);
@@ -91648,11 +91678,11 @@ function rtBancoDesenha() {
       const minha = rtBancoMinha(), r = rtBancoComRet(p), pr = rtAfinPreco();
       h += '<div class="rt-bc-alvo">' + (r ? '<img src="' + r + '" alt="">' : '') + '<div><b>' + E(rtFofNome(p).toUpperCase()) + '</b>'
         + (minha && !mestre ? '<div class="rt-bc-lin"><label>PONTOS <input type="number" min="1" max="100" value="' + Math.max(1, Math.floor(+RT_BANCO.presente || 1)) + '" data-bc-pres></label><button type="button" class="rt-btn" data-bc-dar>🎁 DOAR PRESENTE · ' + pr + ' 🪙 / PONTO</button></div>' : '')
-        + '<div class="rt-hint">❤️ 100 = adora · 😈 0 = odeia. Todo mundo começa em ' + RT_AFIN_BASE + '. ' + (mestre ? 'Como mestre, clique na barra ou use os botões para mudar livremente.' : 'Cada ponto custa ' + pr + ' tronos (com Comércio).') + '</div></div></div>'
+        + '<div class="rt-hint">😈 0 = odeia · ❤️ 100 = adora. Todo mundo começa em ' + RT_AFIN_BASE + '. ' + (mestre ? 'Como mestre, clique na barra ou use os botões para mudar livremente.' : 'Cada ponto custa ' + pr + ' tronos (com Comércio).') + '</div></div></div>'
         + '<div class="rt-bc-barras">' + (RT_BANCO.fichas.length ? RT_BANCO.fichas.map((f) => { const v = rtAfin(p, f.fid), hum = v >= 80 ? '😍' : v >= 60 ? '🙂' : v >= 40 ? '😐' : v >= 20 ? '😒' : '😠';
-          return '<div class="rt-bc-barra' + (f.fid === minha ? ' eu' : '') + '"><span class="rt-bc-nm" title="' + E(f.nome) + '">' + E(f.nome.toUpperCase()) + '</span><span class="rt-bc-cor">❤️</span>'
-            + '<div class="rt-bc-trilho' + (mestre ? ' mexe' : '') + '" data-bc-trilho="' + E(f.fid) + '" title="' + v + ' / 100' + (mestre ? ' · clique para mudar' : '') + '"><i style="left:' + (100 - v) + '%"></i><em style="left:' + (100 - v) + '%">' + hum + '</em></div>'
-            + '<span class="rt-bc-cor">😈</span><b>' + v + '</b>'
+          return '<div class="rt-bc-barra' + (f.fid === minha ? ' eu' : '') + '"><span class="rt-bc-nm" title="' + E(f.nome) + '">' + E(f.nome.toUpperCase()) + '</span><span class="rt-bc-cor">😈</span>'
+            + '<div class="rt-bc-trilho' + (mestre ? ' mexe' : '') + '" data-bc-trilho="' + E(f.fid) + '" title="' + v + ' / 100' + (mestre ? ' · clique para mudar' : '') + '"><i style="left:' + v + '%"></i><em style="left:' + v + '%">' + hum + '</em></div>'
+            + '<span class="rt-bc-cor">❤️</span><b>' + v + '</b>'
             + (mestre ? '<span class="rt-bc-mm">' + [-10, -1, 1, 10].map((d) => '<button type="button" class="rt-btn" data-bc-af="' + E(f.fid) + '" data-d="' + d + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</button>').join('') + '</span>' : '') + '</div>'; }).join('')
           : '<div class="rt-hint">' + (RT_BANCO.carregando ? 'Carregando as fichas...' : 'Nenhuma ficha ainda. Cada jogador aparece aqui quando abre o Banco com a ficha dele.') + '</div>') + '</div>';
     } else h += '<div class="rt-hint">Clique num retrato para ver o que essa pessoa pensa de cada jogador.</div>';
@@ -91683,7 +91713,7 @@ function rtBancoAbrir() {
     if ((b = t.closest('[data-bc-olho]'))) { const id = b.dataset.bcOlho; rtFofCfgMuda((v) => { v.oculto[id] = !v.oculto[id]; }); return; }
     if ((b = t.closest('[data-bc-fof]'))) { const p = b.dataset.bcFof, m = rtBancoMinha(); RT_BANCO.fofoca = p; rtBancoDiz('fofoca', m && currentRole !== 'mestre' ? rtBancoFofoca(p, rtAfin(p, m)) : ''); rtBancoDesenha(); return; }
     if ((b = t.closest('[data-bc-trilho]')) && currentRole === 'mestre' && RT_BANCO.fofoca) {
-      const r = b.getBoundingClientRect(), v = Math.round(100 - ((e.clientX - r.left) / r.width) * 100);
+      const r = b.getBoundingClientRect(), v = Math.round(((e.clientX - r.left) / r.width) * 100);
       rtAfinPoe(RT_BANCO.fofoca, b.dataset.bcTrilho, v).catch(() => rtBcAviso('NÃO FOI POSSÍVEL SALVAR'));
       return;
     }
@@ -92080,6 +92110,37 @@ try { document.querySelectorAll('.rt-boss-bars').forEach((b) => b.remove()); } c
 }
 try { RT_NOVIDADES.unshift(['👑 Sem barras de chefe', 'As barras de vida dos chefes que ficavam flutuando acima do tabuleiro saíram. A vida deles continua na peça, no zoom e na fila de turnos.']); } catch (e) {}
 try { RT_NOVIDADES.unshift(['🎴 Arte nova no Bar e no Tarot', 'O bar ganhou o balcão novo (mais Warhammer 40k), os três copos pintados (caneca de latão, taça de cristal e caneca da Guarda, que esvaziam quando alguém bebe), as cartas pintadas do Tarô do Imperador com o verso, a comitiva corrompida no bar e Lyraeth, Aun\'fio, Aurelia, Krull e Nyx vencendo e perdendo.']); } catch (e) {}
+
+/* ---------- avatar: o tamanho do personagem não muda com o cabelo (a régua é o corpo, da cabeça raspada aos pés) ---------- */
+{
+  const prev = rtAv2Sprite;
+  rtAv2Sprite = function (rc, pose) {
+    if (RT_AV2_MOLD) return prev.apply(this, arguments);
+    try {
+      const av = rc.av; const g = (RT_AV.corpo[av.corpo] || ['m'])[0].startsWith('f') ? 'f' : 'm';
+      const sem = pose === 'idleSem' || pose === 'atkSem';
+      const P = sem ? null : rtAv2Plano(rc, g);
+      const p = P ? P.pose : 'neutra';
+      const roupa = rtAv2Roupa(rc, av, false);
+      const aug = ((rc && rc.aug) || []).map((x) => (x && x.id) || x);
+      const ck = JSON.stringify(['j3', av, g, p, P && P.arma, P && P.arma2, roupa, aug]);
+      if (RT_AV2_CACHE.has(ck)) return RT_AV2_CACHE.get(ck);
+      const m = rtAv2Medida(av, g, roupa, aug);
+      if (!m) return prev.apply(this, arguments);
+      const cv = rtAv2Realce((() => { const c = rtAv2Tela(av, { g, pose: p, arma: P && P.arma, roupa, aug }); if (P && P.arma2) { try { rtAv2SegundaArma(c, g, p, P.arma2); } catch (e) {} } return c; })());
+      // quadro fixo: o corpo ocupa ~88% da altura, de pé no chão; o que passar para cima (cabelo alto, chapéu) é cortado
+      const hC = m.y1 - m.y0 + 1, L = Math.round(hC * 1.14), base = m.y1 + 2, topo = base - L, esq = Math.round((m.x0 + m.x1) / 2 - L / 2);
+      const o = document.createElement('canvas'); o.width = o.height = L;
+      const sx = Math.max(0, esq), sy = Math.max(0, topo), ex = Math.min(cv.width, esq + L), ey = Math.min(cv.height, topo + L);
+      if (ex > sx && ey > sy) o.getContext('2d').drawImage(cv, sx, sy, ex - sx, ey - sy, sx - esq, sy - topo, ex - sx, ey - sy);
+      const url = o.toDataURL('image/png');
+      if (RT_AV2_CACHE.size > 300) RT_AV2_CACHE.clear();
+      RT_AV2_CACHE.set(ck, url); return url;
+    } catch (e) { return prev.apply(this, arguments); }
+  };
+}
+try { RT_AV2_CACHE.clear(); RT_SPR_CACHE.clear(); } catch (e) {}
+try { RT_NOVIDADES.unshift(['⚡ Lojas em tempo real', 'Abrir e fechar lojas (e ligar/desligar gente no bar e nas fofocas) aparece na hora para todos, sem recarregar a página, e não vai mais para o log. A barra de afinidade agora vai de 😈 (esquerda) a ❤️ (direita) e muda para todos na hora. O saldo do Banco aparece certo depois do depósito. No bar: o botão SERVIR A RODADA fica embaixo da imagem, os nomes nos copos ficam num balão dourado e o medidor brilha com bolhas. O cabelo não muda mais o tamanho do personagem.']); } catch (e) {}
 
 rtInit();
 recalc();
@@ -94225,6 +94286,23 @@ html.rt-sem-anim .rt-bar-desl{ animation:none; }
 .rt-bc .rt-fz-abas{ flex-wrap:wrap; }
 .rt-boss-bars{ display:none !important; }
 .rt-bar-copos:has(.rt-bar-copo.img){ top:49%; }
+/* v21.6: afinidade invertida (😈 à esquerda, ❤️ à direita) */
+.rt-bc-trilho{ background:linear-gradient(90deg,#2a0a12,#5a2a7a 35%,#c03a9a 65%,#ff5a9a); }
+/* v21.6: bar — botão de servir embaixo da imagem, nomes nos copos em balão dourado, medidor com bolhas */
+.rt-bar-servir-g{ display:block; width:100%; margin:0 0 10px; padding:10px !important; font:800 14px Cinzel, Georgia, serif !important; letter-spacing:.18em;
+  background:linear-gradient(#a8661e,#5a3010) !important; border:1px solid #ffc06a !important; color:#fff1d0 !important; box-shadow:0 0 14px rgba(255,180,80,.35); }
+.rt-bar-servir-g:hover{ box-shadow:0 0 22px rgba(255,190,90,.7); filter:brightness(1.1); }
+.rt-bar-copo:disabled{ opacity:1; }
+.rt-bar-copo small{ top:102%; padding:2px 9px; border-radius:10px; background:#000; border:1px solid #d4a63a; color:#ffd76a !important; opacity:1 !important;
+  font:800 10px Cinzel, Georgia, serif; letter-spacing:.12em; text-shadow:0 0 6px rgba(255,200,90,.6); box-shadow:0 2px 8px rgba(0,0,0,.8), 0 0 8px rgba(212,166,58,.35); }
+.rt-bar-med-bar{ position:relative; }
+.rt-bar-med-bar i{ position:relative; overflow:hidden; box-shadow:0 0 10px rgba(255,190,60,.75), 0 0 2px #fff inset; animation:rtMedBrilho 1.6s ease-in-out infinite; }
+.rt-bar-med-bar i::after{ content:''; position:absolute; inset:0;
+  background-image:radial-gradient(circle at 50% 50%, rgba(255,255,255,.85) 0 1.6px, transparent 2.4px), radial-gradient(circle at 50% 50%, rgba(255,255,255,.6) 0 1px, transparent 1.8px), radial-gradient(circle at 50% 50%, rgba(255,250,220,.7) 0 2.2px, transparent 3px);
+  background-size:22px 14px, 15px 14px, 37px 14px; background-position:0 2px, 7px 8px, 3px 5px; animation:rtMedBolhas 1.4s linear infinite; mix-blend-mode:screen; }
+@keyframes rtMedBolhas{ from{ background-position:0 2px, 7px 8px, 3px 5px; } to{ background-position:22px 2px, 22px 8px, 40px 5px; } }
+@keyframes rtMedBrilho{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.25); } }
+html.rt-sem-anim .rt-bar-med-bar i, html.rt-sem-anim .rt-bar-med-bar i::after{ animation:none; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
