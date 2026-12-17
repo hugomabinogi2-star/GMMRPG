@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "21.8";
+const RT_VERSAO = "21.9";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "21.8";
+const RT_VERSAO_APP = "21.9";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -91373,8 +91373,8 @@ function rtTarotAbrir() {
   const why = rtTarotBloqueio(); rtTarotDiz(/COMBATE/.test(why) ? 'fecha' : rtDestino() ? 'ja' : 'abre');
   const box = document.createElement('div');
   box.id = 'rtTarot'; box.className = 'rt-fz-veu rt-tr-veu';
-  box.innerHTML = '<div class="rt-fz rt-tr" role="dialog" aria-modal="true" aria-label="Tarot">'
-    + '<div class="rt-fz-head"><b>🔮 TAROT</b><span class="rt-hp-sub">Emanuela Orsellio · o Tarô do Imperador</span><span class="rt-fz-saldo" data-tr-saldo></span><button type="button" class="rt-btn" data-tr-x title="Fechar">✕</button></div>'
+  box.innerHTML = '<div class="rt-fz rt-tr" role="dialog" aria-modal="true" aria-label="O Olho do Culto">'
+    + '<div class="rt-fz-head"><b>🔮 O OLHO DO CULTO</b><span class="rt-hp-sub">Emanuela Orsellio · o Tarô do Imperador</span><span class="rt-fz-saldo" data-tr-saldo></span><button type="button" class="rt-btn" data-tr-x title="Fechar">✕</button></div>'
     + '<div class="rt-fz-bloq" data-tr-bloq hidden></div>'
     + '<div class="rt-tr-corpo"><div class="rt-bar-cena rt-tr-cena" data-tr-cena></div><div class="rt-tr-pe" data-tr-pe></div></div></div>';
   document.body.appendChild(box);
@@ -92656,6 +92656,113 @@ try {
     ['⭐ Favoritos nos Reforços', 'Na loja REFORÇOS, clique na ☆ de uma unidade para favoritar: ela fica fixa embaixo, na parte FAVORITOS, para recomprar sempre que quiser (no seu nível atual). São no máximo 6 favoritos; tire a ★ de um para favoritar outro.'],
     ['🎖️ Loja REFORÇOS (Kaela)', 'Loja nova em LOJAS: a Irmã Kaela mostra 6 unidades do Imperium no seu nível (mudam toda vez que você entra; a mais barata custa 150 e as mais fortes custam mais). Comprar dá um token (no máximo 3) que aparece na ficha, junto dos consumíveis, e no combate (clique na sua peça, 1 PA) chama a unidade para lutar ao seu lado. O token guarda o nível em que foi comprado. Na aba TREINAMENTO, cada trono vira 10 de experiência (mais com Comércio).'],
     ['🏦 Banco consertado', 'A conta compartilhada, as transferências entre fichas e a afinidade agora funcionam para todos. Quando as regras do Firebase não deixam o jogador gravar direto, o pedido vai para o mestre, que confirma sozinho (o jogador vê o aviso de que está esperando). As transferências chegam mesmo com o dono da outra ficha fora da mesa.']
+  );
+} catch (e) {}
+
+/* ===== v21.9: estrelinhas nas cartas do tarô; na criação, DESCRIÇÃO e STATUS separados (com chave) e textos novos ===== */
+
+/* ---------- tarô: estrelinhas roxas, azuis, rosas e brancas piscando nas cartas ---------- */
+const RT_TC_CORES = ['#c77dff', '#6ab8ff', '#ff7ac8', '#ffffff', '#9a6aff', '#8ae0ff'];
+let RT_TC_N = 0;
+const rtTcRnd = (a) => { const x = Math.sin(a * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+function rtTcBrilhos(sem) {
+  let h = '';
+  for (let i = 0; i < 11; i++) {
+    const r1 = rtTcRnd(sem * 7.1 + i * 1.37), r2 = rtTcRnd(sem * 3.3 + i * 2.91 + 5), r3 = rtTcRnd(sem * 1.7 + i * 4.13 + 9);
+    h += '<i style="left:' + (6 + r1 * 88).toFixed(1) + '%;top:' + (5 + r2 * 90).toFixed(1) + '%;--c:' + RT_TC_CORES[(i + sem) % RT_TC_CORES.length]
+      + ';--t:' + (1.4 + r3 * 1.8).toFixed(2) + 's;--a:' + (-r1 * 3).toFixed(2) + 's;--s:' + (0.6 + r2 * 0.8).toFixed(2) + '"></i>';
+  }
+  return '<span class="rt-tc-brilho" aria-hidden="true">' + h + '</span>';
+}
+{
+  const f = rtTarotDesenha;
+  rtTarotDesenha = function () { RT_TC_N = 0; return f.apply(this, arguments); };
+}
+{
+  const f = rtTarotCartaHtml;
+  rtTarotCartaHtml = function (c, cls) {
+    const h = f.apply(this, arguments);
+    try {
+      let sem = 7 + (RT_TC_N++) * 13; const k = (c && c.id) || 'verso'; for (let i = 0; i < k.length; i++) sem = (sem * 31 + k.charCodeAt(i)) % 997;
+      const i = h.lastIndexOf('</div>'); if (i < 0) return h;
+      return h.slice(0, i) + rtTcBrilhos(sem) + h.slice(i);
+    } catch (e) { return h; }
+  };
+}
+
+/* ---------- criação: textos novos de Mundo Natal e Origem ---------- */
+Object.assign(RT_LORE.hw, {
+  death_world: 'Planetas onde tudo tenta matar quem vive neles: selvas que digerem os incautos, feras do tamanho de tanques, tempestades que arrancam a carne dos ossos. Não há escolas nem templos que durem; há só a próxima refeição e o próximo amanhecer. Quem cresce num Mundo da Morte aprende a sobreviver por instinto, confia no próprio corpo antes de qualquer livro e olha para as cidades do Imperium com a desconfiança de um predador fora do seu território.',
+  voidborn: 'Gerações inteiras que nunca pisaram num planeta: nascidas e criadas nos corredores de naves de guerra, cargueiros e estações perdidas entre as estrelas. Pálidos, magros e de olhar distante, os Nascidos no Vazio parecem estranhos aos "terranos" — falam com as máquinas, rezam aos espíritos dos motores e carregam superstições para cada coisa que pode dar errado no vácuo. E, de algum jeito, as coisas raramente dão errado para eles.',
+  hive_world: 'Cidades-colmeia que furam as nuvens e afundam quilômetros no chão, com bilhões de almas empilhadas em camadas: a nobreza perfumada no pináculo, os operários no meio e as gangues no subsolo, onde a luz do sol nunca chegou. Quem vem de uma colmeia aprendeu a abrir caminho na multidão, a farejar perigo num beco e a conseguir qualquer coisa — por bem ou por mal — de quem estiver por perto.',
+  forge_world: 'Planetas inteiros transformados em fábricas pelo Adeptus Mechanicus: céus vermelhos de fumaça, rios de metal derretido e o canto binário dos sacerdotes do Omnissiah ecoando sem parar. Ali a carne é fraca e a máquina é sagrada. Quem nasce num Mundo Forja cresce entre servidores e tecnossacerdotes, ganha o primeiro implante antes de aprender a ler e passa a ver o mundo como um problema a ser resolvido com lógica fria.',
+  imperial_world: 'Os incontáveis mundos "comuns" do Imperium: planetas agrícolas que alimentam as colmeias, cidades-catedral iluminadas por velas e sociedades inteiras organizadas em torno da fé no Imperador e do dízimo ao Adeptus Terra. Quem vem de um Mundo Imperial é o cidadão modelo da humanidade — sem os extremos dos outros mundos, mas moldado pela disciplina, pela devoção e pelo talento que escolheu cultivar.',
+  fortress_world: 'Planetas-fortaleza na linha de frente das guerras sem fim do Imperium, onde cada cidade é um bastião e cada cidadão é um soldado. As crianças aprendem a desmontar um fuzil laser antes de aprender a escrever, e os hinos que cantam falam de trincheiras e de mortos gloriosos. Quem nasce num Mundo Fortaleza carrega a disciplina no sangue e mantém a mão firme quando tudo em volta está pegando fogo.',
+});
+Object.assign(RT_LORE.og, {
+  astra_militarum_commander: 'Um oficial da Guarda Imperial que já comandou regimentos inteiros em campanhas que duraram anos. Conhece o cheiro das trincheiras, o peso das ordens que mandam homens para a morte e o valor de um soldado que obedece sem pensar. Para ele, a guerra é matemática: posição, munição e fogo concentrado no ponto certo.',
+  commissar: 'Um oficial político do Officio Prefectus, a mão de ferro que mantém a fé e a lealdade das tropas. Seu casaco negro e seu quepe com a caveira são reconhecidos em qualquer frente de batalha — e temidos tanto pelos inimigos quanto pelos covardes do próprio lado. O Comissário não negocia com o medo: ele o executa, e transforma o terror em coragem a tiros de pistola.',
+  crime_lord: 'Um chefe do submundo que ergueu um império de contrabando, chantagem e favores devidos. Fala manso, sorri pouco e sempre tem um plano — e um segundo plano escondido no bolso. Prefere que os outros sujem as mãos por ele; no dia em que ele mesmo precisa agir, é porque a armadilha já está montada.',
+  ministorum_priest: 'Um sacerdote da Eclesiarquia, pregador do culto ao Deus-Imperador. Sua voz enche catedrais e trincheiras do mesmo jeito: inflamando os fiéis, condenando os hereges e prometendo salvação a quem morrer de pé. No campo de batalha, ele não se esconde atrás de ninguém — avança entoando hinos, com o livro numa mão e a arma na outra.',
+  navy_officer: 'Um oficial da Marinha Imperial, criado nas pontes de comando de cruzadores de quilômetros de comprimento. Entende de navegação, de artilharia e da hierarquia rígida que mantém milhares de tripulantes vivos no vazio. Quando os alarmes tocam e as anteparas começam a ceder, é a voz calma dele que todos escutam.',
+  noble: 'Herdeiro de uma família nobre, criado entre salões dourados, intrigas de corte e criados que baixam a cabeça. Aprendeu cedo que poder é fazer os outros agirem por você: uma palavra no ouvido certo, um sorriso calculado, uma promessa de ouro. Nunca precisou se sujar — mas sabe exatamente quem mandar fazer isso.',
+  sanctioned_psyker: 'Um psíquico que sobreviveu aos horrores dos Navios Negros e ao julgamento do Adeptus Astra Telepathica, onde a maioria dos seus iguais foi queimada ou entregue ao Trono Dourado. Agora carrega a marca da sanção imperial e canaliza a Disformidade através da própria mente — sabendo que basta um descuido para que algo do outro lado atravesse a porta.',
+  arbitrator: 'Um agente do Adeptus Arbites, a lei inflexível do Imperium entre as estrelas. Não responde a governadores nem a nobres: persegue criminosos, traidores e hereges onde quer que se escondam e aplica a Lex Imperialis sem piedade. Trabalha ao lado de um mastim ciberético fiel e escolhe a forma de impor a ordem — caçando, punindo ou esmagando.',
+});
+Object.assign(RT_LORE.sub, {
+  vigilant: 'Vigilante: o caçador de fugitivos do Arbites. Paciente e implacável, marca o alvo, fecha as saídas e espera o momento exato para disparar.',
+  castigator: 'Castigador: o executor das sentenças. Sua presença basta para quebrar a vontade dos culpados; cada ordem que dá soa como um veredito.',
+  subductor: 'Subjugador: a tropa de choque do Arbites. Escudo erguido e cassetete em punho, avança contra multidões e rebeldes até que a ordem seja restaurada.',
+});
+
+/* ---------- criação: DESCRIÇÃO primeiro, chave para o STATUS ---------- */
+const RT_CRI = { hw: 'desc', og: 'desc' };
+function rtCriVista(box, kind) {
+  if (!box) return;
+  const st = rtState || {};
+  const id = kind === 'hw' ? st.hw : st.og;
+  box.classList.add('rt-cri-box');
+  if (!id) { box.classList.remove('ver-status'); return; }
+  const marca = kind + ':' + id + ':' + (st.sub || '') + ':' + (st.psy || '');
+  if (box.querySelector(':scope > .rt-cri-chave') && box.__cri === marca && box.__criHtml === box.__rtHtml) { box.classList.toggle('ver-status', RT_CRI[kind] === 'status'); return; }
+  // separa: as escolhas (rótulos e seletores) ficam sempre à vista; o resto é status
+  const antigos = Array.from(box.childNodes).filter((n) => !(n.classList && (n.classList.contains('rt-cri-chave') || n.classList.contains('rt-cri-desc') || n.classList.contains('rt-cri-status') || n.classList.contains('rt-cri-esc'))));
+  const status = document.createElement('div'); status.className = 'rt-cri-status';
+  const esc = document.createElement('div'); esc.className = 'rt-cri-esc';
+  antigos.forEach((n) => { if (n.nodeType === 1 && (n.matches('label.rt-lbl') || n.matches('select') || n.matches('.rt-pick-btn'))) esc.appendChild(n); else status.appendChild(n); });
+  const E = rtEsc;
+  let d = '';
+  if (kind === 'hw') { const h = RT_HW_BY[id]; d = '<b>' + E(h ? h.pt : id) + '</b><p>' + E(RT_LORE.hw[id] || '') + '</p>'; }
+  else {
+    const o = RT_OG_BY[id]; d = '<b>' + E(o ? o.pt : id) + '</b><p>' + E(RT_LORE.og[id] || '') + '</p>';
+    if (st.sub && RT_LORE.sub[st.sub]) d += '<p class="rt-cri-sub">' + E(RT_LORE.sub[st.sub]) + '</p>';
+    if (st.psy && RT_LORE.psy && RT_LORE.psy[st.psy]) d += '<p class="rt-cri-sub">' + E(RT_LORE.psy[st.psy]) + '</p>';
+  }
+  const chave = document.createElement('div'); chave.className = 'rt-cri-chave';
+  chave.innerHTML = '<button type="button" data-cri-v="desc" data-cri-k="' + kind + '">📜 DESCRIÇÃO</button><button type="button" data-cri-v="status" data-cri-k="' + kind + '">📊 STATUS</button>';
+  const desc = document.createElement('div'); desc.className = 'rt-cri-desc'; desc.innerHTML = d;
+  box.innerHTML = ''; box.appendChild(chave); box.appendChild(desc); box.appendChild(status); if (esc.childNodes.length) box.appendChild(esc);
+  box.__cri = marca; box.__criHtml = box.__rtHtml;
+  box.classList.toggle('ver-status', RT_CRI[kind] === 'status');
+  chave.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.criV === RT_CRI[kind]));
+}
+function rtCriAplica() { try { rtCriVista(rtEl('rtHwInfo'), 'hw'); rtCriVista(rtEl('rtOgInfo'), 'og'); } catch (e) { console.warn('criação', e); } }
+{
+  const f = rtRenderCreation;
+  rtRenderCreation = function () { const r = f.apply(this, arguments); rtCriAplica(); return r; };
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-cri-v]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const k = b.dataset.criK; RT_CRI[k] = b.dataset.criV;
+  const box = rtEl(k === 'hw' ? 'rtHwInfo' : 'rtOgInfo'); if (!box) return;
+  box.classList.toggle('ver-status', RT_CRI[k] === 'status');
+  box.querySelectorAll('[data-cri-v]').forEach((x) => x.classList.toggle('on', x.dataset.criV === RT_CRI[k]));
+}, true);
+try {
+  RT_NOVIDADES.unshift(
+    ['📜 Criação mais clara', 'Na criação, Mundo Natal e Origem mostram primeiro só a DESCRIÇÃO (a história do lugar e do personagem, com textos novos). A chave 📊 STATUS em cima da caixa troca para características, perícias e talentos. As caixas ficaram com fundo mais escuro.'],
+    ['✨ O Olho do Culto', 'A tela do tarô da Emanuela agora se chama O OLHO DO CULTO, e as cartas brilham com estrelinhas roxas, azuis, rosas e brancas.']
   );
 } catch (e) {}
 
@@ -94857,6 +94964,34 @@ html.rt-sem-anim .rt-bar-med-bar i, html.rt-sem-anim .rt-bar-med-bar i::after{ a
 .rt-rf-estrela.on{ color:#ffd23a; border-color:#ffd23a; text-shadow:0 0 8px rgba(255,210,60,.8); box-shadow:0 0 8px rgba(255,210,60,.4); }
 .rt-rf-favtit{ border-top:1px solid rgba(255,210,60,.3); padding-top:10px; }
 .rt-rf-favs .rt-rf-card{ border-color:#d0a83a; background:linear-gradient(180deg,#2a220c,#0c0a06); }
+/* v21.9: estrelinhas nas cartas do tarô */
+.rt-tc{ position:relative; }
+.rt-tc-brilho{ position:absolute; inset:0; pointer-events:none; z-index:3; }
+.rt-tc-brilho i{ position:absolute; font-style:normal; font-size:calc(11px * var(--s)); line-height:1; color:var(--c); text-shadow:0 0 4px var(--c), 0 0 9px var(--c);
+  transform:translate(-50%,-50%) scale(0); opacity:0; animation:rtTcBrilha var(--t) ease-in-out var(--a) infinite; }
+@keyframes rtTcBrilha{ 0%,100%{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(0deg); } 45%{ opacity:1; transform:translate(-50%,-50%) scale(1.15) rotate(45deg); } 60%{ opacity:.85; transform:translate(-50%,-50%) scale(.9) rotate(60deg); } }
+html.rt-sem-anim .rt-tc-brilho{ display:none; }
+/* v21.9: criação — descrição e status separados, caixas escuras */
+#rtHwInfo.rt-cri-box, #rtOgInfo.rt-cri-box{ margin-top:8px; padding:10px 12px 12px; border-radius:8px; background:#0b0805; border:1px solid rgba(201,162,74,.45); box-shadow:inset 0 2px 10px rgba(0,0,0,.7); color:#e9dcc0; }
+.rt-cri-chave{ display:flex; gap:4px; margin:0 0 8px; padding:3px; border-radius:999px; background:#1a130a; border:1px solid rgba(201,162,74,.4); width:max-content; }
+.rt-cri-chave button{ padding:3px 12px; border-radius:999px; border:none; background:transparent; color:#b8a27a; font:800 10px Cinzel, Georgia, serif; letter-spacing:.12em; cursor:pointer; }
+.rt-cri-chave button.on{ background:linear-gradient(#c9a24a,#8a6a2e); color:#1a1005; box-shadow:0 0 8px rgba(233,185,73,.45); }
+.rt-cri-desc b{ display:block; font:800 14px Cinzel, Georgia, serif; letter-spacing:.08em; color:#f0c96a; margin-bottom:4px; }
+.rt-cri-desc p{ margin:0 0 6px; font:15px/1.55 Georgia, serif; color:#e9dcc0; }
+.rt-cri-desc .rt-cri-sub{ font-style:italic; color:#cdb98e; border-left:2px solid #8a6a2e; padding-left:8px; }
+.rt-cri-box .rt-cri-status{ display:none; }
+.rt-cri-box.ver-status .rt-cri-status{ display:block; }
+.rt-cri-box.ver-status .rt-cri-desc{ display:none; }
+.rt-cri-box .rt-card{ background:#17110a; border-color:rgba(201,162,74,.35); color:#e2d4b4; }
+.rt-cri-box .rt-card b{ color:#f0c96a; } .rt-cri-box .rt-card .rt-en{ color:#b49a6a; }
+.rt-cri-box .rt-hint{ color:#bba98a; }
+.rt-cri-box .rt-mods-line{ color:#f0c96a; }
+.rt-cri-esc{ margin-top:8px; padding-top:8px; border-top:1px dashed rgba(201,162,74,.3); }
+.rt-tc-brilho i{ width:calc(16px * var(--s)); height:calc(16px * var(--s)); font-size:0; text-shadow:none;
+  background:radial-gradient(circle, #fff 0 9%, var(--c) 20%, transparent 55%); border-radius:50%; filter:drop-shadow(0 0 3px var(--c)); }
+.rt-tc-brilho i::before, .rt-tc-brilho i::after{ content:''; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:linear-gradient(90deg, transparent, #fff 45%, var(--c) 50%, #fff 55%, transparent); }
+.rt-tc-brilho i::before{ width:100%; height:1.5px; }
+.rt-tc-brilho i::after{ width:1.5px; height:100%; background:linear-gradient(180deg, transparent, #fff 45%, var(--c) 50%, #fff 55%, transparent); }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
