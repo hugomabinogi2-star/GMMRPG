@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "21.6";
+const RT_VERSAO = "21.7";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "21.6";
+const RT_VERSAO_APP = "21.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -91654,7 +91654,7 @@ function rtBancoDesenha() {
       + '<div class="rt-bc-lin"><label>VALOR <input type="number" min="1" step="10" value="' + rtBancoValor() + '" data-bc-valor></label>'
       + '<button type="button" class="rt-btn" data-bc-dep>⬆️ DEPOSITAR</button><button type="button" class="rt-btn" data-bc-saq>⬇️ SACAR</button></div>'
       + '<div class="rt-hint">Qualquer jogador deposita e saca da mesma conta. Tudo fica registrado abaixo e no Discord.</div>'
-      + '<div class="rt-fz-tit">📜 EXTRATO</div><div class="rt-bc-log">' + (RT_BANCO.log.length ? RT_BANCO.log.map((x) => '<div><span>' + E(x.nome || '?') + '</span><i>' + (x.tipo === 'deposito' ? 'depositou' : x.tipo === 'saque' ? 'sacou' : 'transferiu para ' + E(x.extra || '')) + '</i><b class="' + (x.d > 0 ? 'mais' : 'menos') + '">' + (x.d > 0 ? '+' : '') + x.d + '</b></div>').join('') : '<div class="rt-hint">Nada ainda.</div>') + '</div>';
+      + '<div class="rt-fz-tit">📜 EXTRATO</div><div class="rt-bc-log">' + (RT_BANCO.log.length ? RT_BANCO.log.map((x) => '<div><span>' + E(x.nome || '?') + '</span><i>' + (x.tipo === 'deposito' ? 'depositou' : x.tipo === 'saque' ? 'sacou' : x.tipo === 'ajuste' ? 'ajustou o saldo' : x.tipo === 'negado' ? 'pediu ' + E(x.extra || '') : 'transferiu para ' + E(x.extra || '')) + '</i><b class="' + (x.d > 0 ? 'mais' : 'menos') + '">' + (x.d > 0 ? '+' : '') + x.d + '</b></div>').join('') : '<div class="rt-hint">Nada ainda.</div>') + '</div>';
   } else if (RT_BANCO.aba === 'transf') {
     const minha = rtBancoMinha();
     h += '<div class="rt-fz-tit">💸 TRANSFERIR TRONOS PARA OUTRA FICHA</div>'
@@ -92141,6 +92141,485 @@ try { RT_NOVIDADES.unshift(['🎴 Arte nova no Bar e no Tarot', 'O bar ganhou o 
 }
 try { RT_AV2_CACHE.clear(); RT_SPR_CACHE.clear(); } catch (e) {}
 try { RT_NOVIDADES.unshift(['⚡ Lojas em tempo real', 'Abrir e fechar lojas (e ligar/desligar gente no bar e nas fofocas) aparece na hora para todos, sem recarregar a página, e não vai mais para o log. A barra de afinidade agora vai de 😈 (esquerda) a ❤️ (direita) e muda para todos na hora. O saldo do Banco aparece certo depois do depósito. No bar: o botão SERVIR A RODADA fica embaixo da imagem, os nomes nos copos ficam num balão dourado e o medidor brilha com bolhas. O cabelo não muda mais o tamanho do personagem.']); } catch (e) {}
+
+/* ===== v21.7: BANCO que funciona sempre (o mestre confirma o que as regras do Firebase não deixarem o jogador gravar),
+   transferências que chegam, e a loja REFORÇOS da Kaela (unidades do Imperium como token e treinamento) ===== */
+
+/* ---------- BANCO: tudo mora em mesa40k/config/banco (o mestre já grava em config) ---------- */
+const RT_BC2 = 'mesa40k/config/banco';
+const RT_BC_REQ = '§RTBC§';
+const RT_BC_PEND = [];
+const rtBcR = (p) => fbDb.ref(RT_BC2 + (p ? '/' + p : ''));
+const rtBcNovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+rtBancoFb = function () {
+  if (RT_BANCO.fb) return;
+  try {
+    if (!fbReady || !fbDb) return;
+    RT_BANCO.fb = true;
+    let t = null;
+    const red = () => { if (t) return; t = setTimeout(() => { t = null; rtBcJunta(); rtBancoDesenha(); }, 60); };
+    RT_BC.a = { saldo: 0, log: {}, afin: {}, nomes: {} };
+    rtFbOuve(RT_BC2 + '/saldo', (v) => { RT_BC.p.saldo = +v || 0; red(); }, { poll: 5000 });
+    rtFbOuve(RT_BC2 + '/log', (v) => { RT_BC.p.log = v || {}; red(); }, { ultimos: 30, poll: 10000 });
+    rtFbOuve(RT_BC2 + '/afin', (v) => { RT_BC.p.afin = v || {}; red(); }, { poll: 4000 });
+    rtFbOuve(RT_BC2 + '/nomes', (v) => { RT_BC.p.nomes = v || {}; red(); }, { poll: 15000 });
+    rtFbOuve(RT_BC2 + '/proc', (v) => { const P = v || {}; for (let i = RT_BC_PEND.length - 1; i >= 0; i--) if (P[RT_BC_PEND[i].id]) RT_BC_PEND.splice(i, 1); red(); }, { ultimos: 60, poll: 6000 });
+    rtFbOuve('mesa40k/config/fofocas', (v) => { RT_FOF_CFG.p = v; rtFofCfgJunta(); red(); }, { poll: 5000 });
+  } catch (e) { RT_BANCO.fb = false; }
+};
+// o caminho da ficha salva (para o mestre creditar mesmo com o dono longe)
+const rtBcMeuNo = () => { try { const l = loadedFichaPath ? fbStoreLocate(loadedFichaPath) : null; return l && l.kind === 'file' ? l.node : ''; } catch (e) { return ''; } };
+// a lista de fichas guarda o caminho de cada uma
+{
+  const f = rtBancoListaJunta;
+  rtBancoListaJunta = function () {
+    f.apply(this, arguments);
+    try {
+      RT_BANCO.fichas.forEach((F) => {
+        const n = (RT_BANCO.nomes || {})[F.fid];
+        F.node = F.node || (RT_BANCO.fichasArq.find((x) => x.fid === F.fid) ? FB_STORE_ROOT + '/fichas/' + F.k : (n && n.node) || '');
+        if (!F.uid && n && n.uid) F.uid = n.uid;
+      });
+    } catch (e) {}
+  };
+}
+// gravações diretas no banco
+async function rtBcSaldoMais(d) {
+  let ok = false;
+  const r = await rtBcR('saldo').transaction((s) => { s = +s || 0; if (s + d < 0) { ok = false; return; } ok = true; return s + d; });
+  if (r && r.snapshot) { RT_BC.p.saldo = +r.snapshot.val() || 0; rtBcJunta(); rtBancoDesenha(); }
+  return !!(r && r.committed && ok);
+}
+const rtBcLogPush = (tipo, d, extra, nome) => rtBcR('log').push({ ts: firebase.database.ServerValue.TIMESTAMP, nome: nome || rtFzNome(), tipo, d, extra: extra || '' });
+// pedido ao mestre: vai pelo chat (que todos já podem gravar) e não aparece na conversa
+function rtBcPede(req) {
+  req.id = req.id || rtBcNovoId(); req.uid = (currentUser && currentUser.uid) || ''; req.nome = req.nome || rtFzNome();
+  RT_BC_PEND.push({ id: req.id, op: req.op, v: req.v || 0, t: Date.now() });
+  return fbDb.ref('mesa40k/chat').push({ kind: 'texto', nome: String(rtFzNome() || 'JOGADOR').toUpperCase(), role: currentRole, uid: req.uid,
+    texto: RT_BC_REQ + JSON.stringify(req), ts: firebase.database.ServerValue.TIMESTAMP });
+}
+// tronos que chegam numa ficha: pelo aviso ao dono (na hora, se a ficha estiver aberta) e direto na ficha salva
+async function rtBcDireto(node, d, gid, mot) {
+  if (!node) return false;
+  try {
+    await fbDb.ref(node).transaction((rec) => {
+      if (!rec || !rec.json) return rec;
+      let j; try { j = JSON.parse(rec.json); } catch (e) { return rec; }
+      const lista = Array.isArray(j.xpGrantsAplicados) ? j.xpGrantsAplicados : [];
+      if (lista.includes(gid)) return rec;
+      j.inventory = Array.isArray(j.inventory) ? j.inventory : [];
+      let it = j.inventory.find((x) => x && String(x.nome || '').trim().toUpperCase() === 'TRONOS');
+      if (!it) { it = { nome: 'TRONOS', qtd: '0', desc: '' }; j.inventory.unshift(it); }
+      it.qtd = String(Math.max(0, (parseFloat(it.qtd) || 0) + d));
+      try { j.rt = j.rt || {}; const L = Array.isArray(j.rt.trLog) ? j.rt.trLog : []; L.push({ ts: Date.now(), d, s: parseFloat(it.qtd) || 0, m: mot || 'Banco' }); j.rt.trLog = L.slice(-120); } catch (e) {}
+      j.xpGrantsAplicados = lista.concat([gid]).slice(-80);
+      return Object.assign({}, rec, { json: JSON.stringify(j, null, 2), sha: fbStoreNewSha(), porUid: currentUser.uid, ts: Date.now() });
+    });
+    return true;
+  } catch (e) { console.warn('banco: ficha direta', e); return false; }
+}
+function rtBcAvisoDono(uid, v, fichaId, mot, gid) {
+  const ref = gid ? fbDb.ref('mesa40k/xpGrants/' + uid + '/' + gid) : fbDb.ref('mesa40k/xpGrants/' + uid).push();
+  gid = gid || ref.key;
+  return ref.set({ delta: 0, trAdj: v, mot: mot || 'Banco', nome: 'Banco', from: (currentUser && currentUser.uid) || null, ts: firebase.database.ServerValue.TIMESTAMP, gid, fichaId: fichaId || null }).then(() => gid);
+}
+async function rtBcCredita(uid, node, v, fichaId, mot) {
+  const gid = fbDb.ref('mesa40k/xpGrants/' + (uid || 'x')).push().key;
+  if (uid) { try { await rtBcAvisoDono(uid, v, fichaId, mot, gid); } catch (e) { console.warn(e); } }
+  if (node) await rtBcDireto(node, v, gid, mot);
+}
+// o mestre atende os pedidos (só um navegador de mestre pega cada um)
+async function rtBcAtende(key, m) {
+  let req; try { req = JSON.parse(String(m.texto).slice(RT_BC_REQ.length)); } catch (e) { return; }
+  const tira = () => { try { fbDb.ref('mesa40k/chat/' + key).remove(); } catch (e) {} };
+  if (!req || !req.id) { tira(); return; }
+  let meu = false;
+  try { const r = await rtBcR('proc/' + req.id).transaction((c) => { if (c) return; meu = true; return Date.now(); }); if (!r || !r.committed || !meu) { tira(); return; } }
+  catch (e) { console.warn('banco: atender', e); return; }
+  const v = Math.max(0, Math.floor(+req.v || 0)), nome = req.nome || 'Jogador';
+  try {
+    if (req.op === 'dep') { await rtBcSaldoMais(v); await rtBcLogPush('deposito', v, '', nome); }
+    else if (req.op === 'saq') {
+      if (await rtBcSaldoMais(-v)) { await rtBcCredita(req.uid, req.node, v, req.fidOrig, 'Banco: saque da conta compartilhada'); await rtBcLogPush('saque', -v, '', nome); }
+      else { await rtBcLogPush('negado', 0, 'saque de ' + v + ' (saldo insuficiente)', nome); }
+    } else if (req.op === 'transf') { await rtBcCredita(req.para, req.node, v, req.fidOrig, req.mot || 'Transferência de ' + nome); await rtBcLogPush('transf', -v, req.paraNome || '', nome); }
+    else if (req.op === 'tdir') { await rtBcDireto(req.node, v, req.gid, req.mot || 'Transferência de ' + nome); }
+    else if (req.op === 'afin') {
+      const s = await rtBcR('afin/' + req.p + '/' + req.fid).once('value'); const x = s.val();
+      const atual = x == null ? RT_AFIN_BASE : (typeof x === 'object' ? +x.v || 0 : +x || 0);
+      await rtBcR('afin/' + req.p + '/' + req.fid).set({ v: Math.max(0, Math.min(100, Math.round(atual + (+req.n || 0)))), ts: firebase.database.ServerValue.TIMESTAMP });
+    } else if (req.op === 'nome') { await rtBcR('nomes/' + req.fid).set({ nome: req.nomeFicha || nome, uid: req.uid, fidOrig: req.fidOrig || null, node: req.node || '', ts: firebase.database.ServerValue.TIMESTAMP }); }
+    else if (req.op === 'log') { await rtBcLogPush(req.tipo, +req.d || 0, req.extra || '', nome); }
+  } catch (e) { console.warn('banco: pedido', req.op, e); }
+  tira();
+}
+{
+  const f = appendChatMessage;
+  appendChatMessage = function (snap) {
+    try {
+      const m = snap && snap.val ? snap.val() : null;
+      if (m && typeof m.texto === 'string' && m.texto.indexOf(RT_BC_REQ) === 0) { if (currentRole === 'mestre') rtBcAtende(snap.key, m); return; }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// operações do jogador: tenta gravar direto; se as regras não deixarem, pede ao mestre
+rtBancoLog = function (tipo, d, extra) { rtBcLogPush(tipo, d, extra).catch(() => { try { rtBcPede({ op: 'log', tipo, d, extra: extra || '' }); } catch (e) {} }); };
+const rtBcEspera = (msg) => { rtFzAviso('⏳ ' + msg + (rtMestreFora() ? ' O MESTRE ESTÁ FORA: COMPLETA QUANDO ELE VOLTAR.' : '')); };
+rtBancoDeposita = async function () {
+  const why = rtBancoBloqueio(); if (why) { rtFzAviso(why); return; }
+  const v = rtBancoValor(); if (!v) return;
+  if (v > rtTronos()) { rtFzAviso('🪙 VOCÊ SÓ TEM ' + rtTronos() + ' TRONOS.'); rtBancoDiz('falta'); rtBancoDesenha(); return; }
+  RT_TR_MOTIVO = 'Banco: depósito na conta compartilhada';
+  if (!rtTronosMuda(-v)) return;
+  rtBancoSalva();
+  let direto = false;
+  try { direto = await rtBcSaldoMais(v); } catch (e) { direto = false; }
+  if (direto) rtBancoLog('deposito', v);
+  else {
+    try { await rtBcPede({ op: 'dep', v }); rtBcEspera('DEPÓSITO DE ' + v + ' ENVIADO AO BANCO: ENTRA NA CONTA QUANDO O MESTRE CONFIRMAR.'); }
+    catch (e) { RT_TR_MOTIVO = 'Banco: depósito devolvido'; rtTronosMuda(v); rtBancoSalva(); rtFzAviso('O BANCO NÃO RESPONDEU. O DEPÓSITO FOI DEVOLVIDO.'); return; }
+  }
+  rtBancoDiz(v >= 500 ? 'depositoAlto' : 'deposito'); rtBancoDesenha();
+  try { postToDiscord('🏦 BANCO: ' + rtFzNome() + ' depositou ' + v + ' tronos na conta compartilhada.', null); } catch (e) {}
+};
+rtBancoSaca = async function () {
+  const why = rtBancoBloqueio(); if (why) { rtFzAviso(why); return; }
+  const v = rtBancoValor(); if (!v) return;
+  if (v > (+RT_BANCO.conta.saldo || 0)) { rtFzAviso('🏦 A CONTA SÓ TEM ' + (+RT_BANCO.conta.saldo || 0) + ' TRONOS.'); rtBancoDiz('falta'); rtBancoDesenha(); return; }
+  let ok = null;
+  try { ok = await rtBcSaldoMais(-v); } catch (e) { ok = null; }
+  if (ok === false) { rtFzAviso('🏦 A CONTA SÓ TEM ' + (+RT_BANCO.conta.saldo || 0) + ' TRONOS.'); return; }
+  if (ok === null) {
+    try { await rtBcPede({ op: 'saq', v, node: rtBcMeuNo(), fidOrig: currentFichaId || null }); rtBcEspera('SAQUE DE ' + v + ' PEDIDO: OS TRONOS CHEGAM NA SUA FICHA QUANDO O MESTRE CONFIRMAR.'); }
+    catch (e) { rtFzAviso('O BANCO NÃO RESPONDEU.'); }
+    rtBancoDiz('saque'); rtBancoDesenha(); return;
+  }
+  RT_TR_MOTIVO = 'Banco: saque da conta compartilhada'; rtTronosMuda(v); rtBancoSalva();
+  rtBancoLog('saque', -v); rtBancoDiz('saque'); rtBancoDesenha();
+  try { postToDiscord('🏦 BANCO: ' + rtFzNome() + ' sacou ' + v + ' tronos da conta compartilhada.', null); } catch (e) {}
+};
+rtBancoTransfere = async function () {
+  const why = rtBancoBloqueio(); if (why) { rtFzAviso(why); return; }
+  const v = rtBancoValor(), F = RT_BANCO.fichas.find((x) => x.fid === RT_BANCO.para);
+  if (!F) { rtFzAviso('ESCOLHA PARA QUEM VAI A TRANSFERÊNCIA.'); return; }
+  if (!v) return;
+  if (F.fid === rtBancoMinha()) { rtFzAviso('NÃO DÁ PARA TRANSFERIR PARA A PRÓPRIA FICHA.'); return; }
+  if (v > rtTronos()) { rtFzAviso('🪙 VOCÊ SÓ TEM ' + rtTronos() + ' TRONOS.'); rtBancoDiz('falta'); rtBancoDesenha(); return; }
+  if (!F.uid && !F.node) { rtFzAviso('ESSA FICHA NÃO TEM DONO.'); return; }
+  RT_TR_MOTIVO = 'Banco: transferência para ' + F.nome;
+  if (!rtTronosMuda(-v)) return;
+  rtBancoSalva();
+  const mot = 'Transferência de ' + rtFzNome();
+  try {
+    if (currentRole === 'mestre') { await rtBcCredita(F.uid, F.node, v, F.fidOrig, mot); rtBancoLog('transf', -v, F.nome); }
+    else {
+      let gid = null;
+      try { if (F.uid) gid = await rtBcAvisoDono(F.uid, v, F.fidOrig, mot); } catch (e) { gid = null; }
+      if (gid) { if (F.node) rtBcPede({ op: 'tdir', node: F.node, v, gid, mot }).catch(() => {}); rtBancoLog('transf', -v, F.nome); }
+      else { await rtBcPede({ op: 'transf', para: F.uid, paraNome: F.nome, node: F.node, v, fidOrig: F.fidOrig, mot }); rtBcEspera('TRANSFERÊNCIA ENVIADA: CHEGA QUANDO O MESTRE CONFIRMAR.'); }
+    }
+  } catch (e) { RT_TR_MOTIVO = 'Banco: transferência devolvida'; rtTronosMuda(v); rtBancoSalva(); rtFzAviso('A TRANSFERÊNCIA FALHOU E FOI DEVOLVIDA.'); return; }
+  rtBancoDiz('transf'); rtBancoDesenha();
+  try { postToDiscord('🏦 BANCO: ' + rtFzNome() + ' transferiu ' + v + ' tronos para ' + F.nome + '.', null); } catch (e) {}
+};
+// afinidade: o mestre grava direto; o presente do jogador tenta direto e, se não der, pede ao mestre
+rtAfinPoe = function (p, fid, v) {
+  v = Math.max(0, Math.min(100, Math.round(v)));
+  const key = p + '|' + fid;
+  RT_BANCO.otim[key] = { v, t: Date.now() }; rtBcJunta(); rtBancoDesenha();
+  return rtBcR('afin/' + p + '/' + fid).set({ v, ts: firebase.database.ServerValue.TIMESTAMP })
+    .then(() => { const o = RT_BANCO.otim[key]; if (o) o.ok = 1; })
+    .catch((e) => {
+      if (currentRole === 'mestre') { delete RT_BANCO.otim[key]; rtBcJunta(); rtBancoDesenha(); throw e; }
+      const atual = rtAfin(p, fid);
+      return rtBcPede({ op: 'afin', p, fid, n: v - (((RT_BC.p.afin || {})[p] || {})[fid] ? +((RT_BC.p.afin[p][fid]).v || 0) : RT_AFIN_BASE) }).then(() => { const o = RT_BANCO.otim[key]; if (o) { o.ok = 1; o.t = Date.now() + 40000; } rtBcEspera('PRESENTE ENVIADO: A AFINIDADE SOBE QUANDO O MESTRE CONFIRMAR.'); return atual; });
+    });
+};
+// cada jogador se registra (assim todos veem as barras dele e o mestre sabe onde fica a ficha)
+let RT_BC_REG = '';
+rtBancoRegistra = function () {
+  try {
+    const fid = rtBancoMinha(); if (!fid || !rtReady || currentRole === 'mestre') return;
+    const nome = rtFzNome(); if (!nome) return;
+    const uid = (typeof loadedFichaOwnerUid !== 'undefined' && loadedFichaOwnerUid) || (currentUser && currentUser.uid) || '';
+    const node = rtBcMeuNo();
+    const n = RT_BANCO.nomes[fid]; if (n && n.nome === nome && n.uid === uid && (n.node || '') === node) return;
+    const k = fid + '|' + nome + '|' + node; if (RT_BC_REG === k) return; RT_BC_REG = k;
+    rtBcR('nomes/' + fid).set({ nome, uid, fidOrig: currentFichaId || null, node, ts: firebase.database.ServerValue.TIMESTAMP })
+      .catch(() => rtBcPede({ op: 'nome', fid, nomeFicha: nome, fidOrig: currentFichaId || null, node }).catch(() => {}));
+  } catch (e) {}
+};
+// o mestre ajusta o saldo da conta à mão; e mostra o que está esperando
+{
+  const f = rtBancoDesenha;
+  rtBancoDesenha = function () {
+    const r = f.apply(this, arguments);
+    try {
+      const box = document.getElementById('rtBanco'); if (!box || RT_BANCO.aba !== 'conta') return r;
+      const cofre = box.querySelector('.rt-bc-cofre'); if (!cofre) return r;
+      let h = '';
+      if (currentRole === 'mestre') h += '<div class="rt-bc-lin rt-bc-mestre-aj"><span>👑 AJUSTAR O SALDO</span>' + [-100, -10, 10, 100].map((d) => '<button type="button" class="rt-btn" data-bc-aj="' + d + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</button>').join('') + '</div>';
+      const pend = RT_BC_PEND.filter((x) => Date.now() - x.t < 30 * 60000);
+      if (pend.length) h += '<div class="rt-bc-pend">⏳ ' + pend.length + ' operação(ões) esperando o mestre confirmar' + (rtMestreFora() ? ' — o mestre está fora agora' : '') + '.</div>';
+      if (h) cofre.insertAdjacentHTML('afterend', h);
+    } catch (e) {}
+    return r;
+  };
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('#rtBanco [data-bc-aj]'); if (!b || currentRole !== 'mestre') return;
+  const d = +b.dataset.bcAj;
+  rtBcSaldoMais(d).then((ok) => { if (ok) rtBcLogPush('ajuste', d, 'ajuste do mestre', 'Mestre'); else rtFzAviso('O SALDO NÃO PODE FICAR NEGATIVO.'); }).catch(() => rtFzAviso('NÃO FOI POSSÍVEL SALVAR.'));
+});
+/* ---------- tronos que chegam (transferência, saque, mestre): se a ficha não estava pronta na hora, tenta de novo ---------- */
+let RT_XPG_T = 0;
+rtTique(() => {
+  try {
+    if (!fbReady || !fbDb || !currentUser || !rtReady || !currentFichaId || currentRole === 'mestre') return;
+    if (Date.now() - RT_XPG_T < 8000) return; RT_XPG_T = Date.now();
+    fbDb.ref('mesa40k/xpGrants/' + currentUser.uid).once('value').then((s) => {
+      s.forEach((ch) => { const g = ch.val(); if (g && g.trAdj && (!g.fichaId || g.fichaId === currentFichaId) && !RT_ASAVE.aplicados.has(g.gid || ch.key)) { try { handleXpGrant(ch); } catch (e) {} } });
+    }).catch(() => {});
+  } catch (e) {}
+}, 3000);
+
+/* ---------- REFORÇOS (Kaela): unidades do Imperium como token, e treinamento ---------- */
+const RT_RF_FACS = () => Object.keys(RT_AFAC).filter((f) => f !== 'civis' && f !== 'escoria');
+const RT_RF_MAX = 3, RT_RF_BASE = 150, RT_RF_XP = 10;
+const RT_RF = { aba: 'unid', ofertas: [], fala: '', falaTs: 0, treino: 10 };
+const RT_RF_FALAS = {
+  abre: ['Reforços frescos do Departmento Munitorum! Escolhe com carinho. Miau.', 'Precisa de mais armas do seu lado? Eu tenho uma lista inteirinha.', 'Seis opções hoje. Amanhã? Nem o Imperador sabe.'],
+  compra: ['Assinado, carimbado e abençoado. Ele é seu.', 'Boa escolha! Cuida bem dele, tá?', 'Mais um para a causa. Prrr.'],
+  cheio: ['Três tokens já é o limite. Use um antes, chefinho.', 'Não cabe mais na sua bolsa. Regras do Munitorum.'],
+  falta: ['Sem tronos, sem soldados. O Munitorum não aceita fiado.', 'Hmm... volta quando tiver mais tronos.'],
+  treino: ['Treino puxado! Sem dor, sem glória.', 'Cada trono vira suor. E o suor vira experiência.', 'Mais uma volta na pista! Vai, vai, vai!'],
+  toque: ['Ei! As orelhas não!', 'Miau? Quer alguma coisa?', 'Não me distrai, estou contando os papéis.'],
+};
+const RT_RF_FALAS_CAOS = { abre: ['Os reforços agora servem a outro mestre. Prrr...'], compra: ['Ele é seu. A alma dele é de outro.'], cheio: ['Até a ganância tem limite.'], falta: ['Sem tronos? Há outras moedas.'], treino: ['Sangue e suor. Mais sangue.'], toque: ['Cuidado. Eu arranho.'] };
+function rtRfDiz(cat, txt) { const F = rtWarpAtivo() ? RT_RF_FALAS_CAOS : RT_RF_FALAS, L = F[cat] || RT_RF_FALAS[cat] || []; RT_RF.fala = txt || (L.length ? L[Math.floor(Math.random() * L.length)] : ''); RT_RF.falaTs = Date.now(); }
+const rtRfNivel = () => { try { return Math.max(1, Math.min(100, parseInt(rtCurrentLevel, 10) || 1)); } catch (e) { return 1; } };
+const rtRfLista = () => { try { return Array.isArray(rtState.reforcos) ? rtState.reforcos : (rtState.reforcos = []); } catch (e) { return []; } };
+function rtRfSalva() {
+  try { const b = RT_ASAVE.base; if (b) { b.rt = b.rt || {}; b.rt.reforcos = rtRfLista().slice(); } } catch (e) {}
+  try { rtCommit(); } catch (e) {}
+  try { if (typeof rtAutoPode === 'function' && rtAutoPode()) { clearTimeout(RT_ASAVE.t); RT_ASAVE.t = setTimeout(rtAutoSalvar, 900); } } catch (e) {}
+}
+// força da unidade (vida e armadura × dano da melhor arma): quanto mais forte, mais cara
+function rtRfForca(sp) {
+  const W = (sp.armas || []).filter((w) => w && typeof w === 'object').map((w) => ((+w.min || 0) + (+w.max || 0)) / 2 * (1 + (+w.pen || 0) / 100) * ((+w.cad || 1) > 1 ? 1.3 : 1));
+  const dano = Math.max(1, ...(W.length ? W : [1]));
+  const vida = (+sp.fer || 10) * (1 + (+sp.arm || 0) / 100) * (1 + (+sp.esq || 0) / 200);
+  return Math.sqrt(vida * dano);
+}
+function rtRfSorteia() {
+  const N = rtRfNivel(), pool = [];
+  RT_RF_FACS().forEach((f) => {
+    const F = RT_AFAC[f]; if (!F || !F.uni || !F.vert) return;
+    Object.keys(F.vert).forEach((v) => {
+      const so = F.vert[v] && F.vert[v].so;
+      Object.keys(F.uni).forEach((u) => {
+        const U = F.uni[u]; if (!U || u === 'spawnwarp' || (so && !so.includes(u))) return;
+        if (!['tropa', 'elite', 'chefe', 'patrulha'].includes(U.papel) || (U.size || 1) > 1) return;
+        pool.push({ f, v, u });
+      });
+    });
+  });
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const out = [], vistos = new Set();
+  for (const x of pool) {
+    if (out.length >= 6) break;
+    const k = x.f + ':' + x.u; if (vistos.has(k)) continue; vistos.add(k);
+    try { const sp = rtBestSpec(x.f, x.v, x.u, N, null); if (sp) out.push(Object.assign({}, x, { sp, forca: rtRfForca(sp), nivel: N })); } catch (e) {}
+  }
+  const min = Math.min(...out.map((o) => o.forca));
+  out.forEach((o) => { o.preco = Math.max(RT_RF_BASE, Math.round(RT_RF_BASE * o.forca / min / 10) * 10); o.id = rtBcNovoId(); });
+  out.sort((a, b) => a.preco - b.preco);
+  return out;
+}
+function rtRfImg(o) {
+  try { const t = rtBestToken(o.sp, 0); return rtBestPortrait(t) || ''; } catch (e) { return ''; }
+}
+function rtRfBloqueio() {
+  if (!rtReady) return 'A FICHA AINDA ESTÁ CARREGANDO.';
+  if (!rtCanEdit() || (typeof isFichaEditable === 'function' && !isFichaEditable())) return 'ABRA A SUA FICHA PARA COMPRAR.';
+  if (currentRole === 'mestre' && !(typeof rtAutoFichaMestre === 'function' && rtAutoFichaMestre())) return 'SÓ O DONO DA FICHA COMPRA.';
+  if (typeof rtSetsEmCombate === 'function' && rtSetsEmCombate()) return 'A KAELA NÃO ATENDE DURANTE O COMBATE.';
+  return '';
+}
+function rtRfCompra(i) {
+  const why = rtRfBloqueio(); if (why) { rtFzAviso(why); return; }
+  const o = RT_RF.ofertas[i]; if (!o || o.vendido) return;
+  if (rtRfLista().length >= RT_RF_MAX) { rtFzAviso('🎖️ VOCÊ JÁ CARREGA ' + RT_RF_MAX + ' TOKENS. USE UM ANTES DE COMPRAR OUTRO.'); rtRfDiz('cheio'); rtRfDesenha(); return; }
+  if (rtTronos() < o.preco) { rtFzAviso('🪙 TRONOS INSUFICIENTES: ESSE CUSTA ' + o.preco + '.'); rtRfDiz('falta'); rtRfDesenha(); return; }
+  RT_TR_MOTIVO = 'Reforços: ' + o.sp.nome;
+  if (!rtTronosMuda(-o.preco)) { rtFzAviso('A FICHA NÃO TEM A LINHA DE TRONOS NO INVENTÁRIO.'); return; }
+  rtRfLista().push({ id: o.id, f: o.f, v: o.v, u: o.u, nivel: o.nivel, nome: o.sp.nome, emoji: o.sp.emoji || '🎖️', preco: o.preco, ts: Date.now() });
+  o.vendido = 1; rtRfSalva(); rtRfDiz('compra'); rtRfDesenha();
+  try { postToDiscord('🎖️ REFORÇOS: ' + rtFzNome() + ' comprou um token de ' + String(o.sp.nome).toUpperCase() + ' (nível ' + o.nivel + ') por ' + o.preco + ' tronos.', null); } catch (e) {}
+}
+const rtRfXpPorTrono = () => Math.round(RT_RF_XP * 1000 / Math.max(1, rtFzComDesc(1000)) * 100) / 100;
+function rtRfTreina() {
+  const why = rtRfBloqueio(); if (why) { rtFzAviso(why); return; }
+  const t = Math.max(0, Math.floor(+RT_RF.treino || 0)); if (!t) return;
+  if (t > rtTronos()) { rtFzAviso('🪙 VOCÊ SÓ TEM ' + rtTronos() + ' TRONOS.'); rtRfDiz('falta'); rtRfDesenha(); return; }
+  const xp = Math.floor(t * rtRfXpPorTrono());
+  RT_TR_MOTIVO = 'Reforços: treinamento (' + xp + ' XP)';
+  if (!rtTronosMuda(-t)) return;
+  try { xpStep(xp); } catch (e) { console.warn(e); }
+  try { if (typeof rtAutoPode === 'function' && rtAutoPode()) { clearTimeout(RT_ASAVE.t); RT_ASAVE.t = setTimeout(rtAutoSalvar, 900); } } catch (e) {}
+  rtRfDiz('treino'); rtRfDesenha();
+  try { postToDiscord('📚 TREINAMENTO: ' + rtFzNome() + ' treinou com a Kaela e ganhou ' + xp + ' XP (' + t + ' tronos).', null); } catch (e) {}
+}
+function rtRfDesenha() {
+  const box = document.getElementById('rtReforcos'); if (!box) return;
+  const E = rtEsc, caos = rtWarpAtivo();
+  box.classList.toggle('rt-loja-warp', caos);
+  box.querySelector('[data-rf-saldo]').innerHTML = '🪙 <b>' + rtTronos() + '</b> TRONOS';
+  const bl = box.querySelector('[data-rf-bloq]'); const why = rtRfBloqueio(); bl.textContent = why ? '🔒 ' + why : ''; bl.hidden = !why;
+  box.querySelectorAll('[data-rf-aba]').forEach((b) => b.classList.toggle('on', b.dataset.rfAba === RT_RF.aba));
+  const img = (caos ? (rtComCorrompido('kaela') || '') : '') || rtCvRetrato('kaela') || '';
+  box.querySelector('[data-rf-dir]').innerHTML = '<div class="rt-fz-retrato rt-rf-retrato">' + (img ? '<img src="' + img + '" alt="">' : '') + '<div class="rt-fz-fala' + (Date.now() - RT_RF.falaTs < 500 ? ' nova' : '') + '">' + (RT_RF.fala ? '“' + E(RT_RF.fala.toUpperCase()) + '”' : '') + '</div></div>'
+    + '<div class="rt-fz-item-box"><b class="rt-fz-nome">' + (caos ? 'KAELA, A GATA PERDIDA' : 'IRMÃ KAELA') + '</b><div class="rt-hint">Reforços do Departmento Munitorum: cada token chama uma unidade do Imperium para lutar ao seu lado no tabuleiro, no nível em que foi comprado. E, no treinamento, tronos viram experiência.</div></div>';
+  const esq = box.querySelector('[data-rf-esq]'), sc = esq.scrollTop; let h = '';
+  const L = rtRfLista();
+  if (RT_RF.aba === 'unid') {
+    h += '<div class="rt-fz-tit">🎖️ REFORÇOS DE HOJE <small>· nível ' + rtRfNivel() + ' · mudam toda vez que você entra</small></div><div class="rt-rf-grade">'
+      + RT_RF.ofertas.map((o, i) => { const im = rtRfImg(o), F = RT_AFAC[o.f] || {}, sp = o.sp, w = (sp.armas || []).filter((x) => x && x.nome).slice(0, 2).map((x) => x.nome).join(' · ');
+        return '<div class="rt-rf-card' + (o.vendido ? ' vendido' : '') + '" style="--fc:' + (F.cor || '#6a8a3a') + '"><div class="rt-rf-img">' + (im ? '<img src="' + im + '" alt="">' : '<i>' + (sp.emoji || '🎖️') + '</i>') + '</div>'
+          + '<b>' + E(String(sp.nome).toUpperCase()) + '</b><small>' + E(F.pt || o.f) + ' · ' + E((RT_PAPEL[sp.papel] || {}).pt || sp.papel || '') + ' · nível ' + o.nivel + '</small>'
+          + '<div class="rt-rf-st">❤️ ' + (sp.fer || 0) + ' · 🛡️ ' + (sp.arm || 0) + '%</div><div class="rt-rf-arm">' + E(w) + '</div>'
+          + '<button type="button" class="rt-btn rt-rf-comprar" data-rf-compra="' + i + '"' + (o.vendido ? ' disabled' : '') + '>' + (o.vendido ? '✔ COMPRADO' : '🪙 ' + o.preco) + '</button></div>'; }).join('') + '</div>'
+      + '<div class="rt-fz-tit">🎒 SEUS TOKENS <small>· ' + L.length + ' / ' + RT_RF_MAX + '</small></div>'
+      + (L.length ? '<div class="rt-rf-tokens">' + L.map((t) => '<span class="rt-rf-token">' + (t.emoji || '🎖️') + ' ' + E(String(t.nome).toUpperCase()) + ' <small>nv ' + t.nivel + '</small></span>').join('') + '</div>' : '<div class="rt-hint">Nenhum token ainda.</div>')
+      + '<div class="rt-hint">No combate, clique na sua própria peça: o token aparece junto dos consumíveis (1 PA) e chama a unidade ao seu lado, como um pet. Ele some depois de usado. No máximo ' + RT_RF_MAX + ' tokens ao mesmo tempo.</div>';
+  } else {
+    const xpt = rtRfXpPorTrono(), t = Math.max(0, Math.floor(+RT_RF.treino || 0));
+    h += '<div class="rt-fz-tit">📚 TREINAMENTO <small>· tronos viram experiência</small></div>'
+      + '<div class="rt-rf-treino"><div class="rt-rf-taxa">1 🪙 = <b>' + String(xpt).replace('.', ',') + '</b> XP <small>(' + RT_RF_XP + ' XP + Comércio)</small></div>'
+      + '<div class="rt-bc-lin"><label>TRONOS <input type="number" min="1" step="10" value="' + t + '" data-rf-treino></label>'
+      + [10, 50, 100, 500].map((n) => '<button type="button" class="rt-btn" data-rf-tpoe="' + n + '">' + n + '</button>').join('') + '</div>'
+      + '<div class="rt-rf-ganho">= <b data-rf-ganho>' + Math.floor(t * xpt) + '</b> XP</div>'
+      + '<button type="button" class="rt-btn rt-rf-treinar" data-rf-treinar>🏋️ TREINAR</button></div>'
+      + '<div class="rt-hint">Cada trono compra ' + RT_RF_XP + ' de experiência; o nível de Comércio aumenta quanto cada trono rende. A experiência entra na sua ficha na hora.</div>';
+  }
+  esq.innerHTML = h; esq.scrollTop = sc;
+}
+function rtRfAbrir() {
+  const old = document.getElementById('rtReforcos'); if (old) old.remove();
+  RT_RF.ofertas = rtRfSorteia(); rtRfDiz('abre');
+  const box = document.createElement('div');
+  box.id = 'rtReforcos'; box.className = 'rt-fz-veu rt-rf-veu';
+  box.innerHTML = '<div class="rt-fz rt-rf" role="dialog" aria-modal="true" aria-label="Reforços">'
+    + '<div class="rt-fz-head"><b>🎖️ REFORÇOS</b><span class="rt-hp-sub">Irmã Kaela · Departmento Munitorum</span><span class="rt-fz-saldo" data-rf-saldo></span><button type="button" class="rt-btn" data-rf-x title="Fechar">✕</button></div>'
+    + '<div class="rt-fz-bloq" data-rf-bloq hidden></div>'
+    + '<div class="rt-fz-abas"><button type="button" class="rt-fz-aba" data-rf-aba="unid">🎖️ REFORÇOS</button><button type="button" class="rt-fz-aba" data-rf-aba="treino">📚 TREINAMENTO</button></div>'
+    + '<div class="rt-fz-corpo"><div class="rt-fz-esq" data-rf-esq></div><div class="rt-fz-dir" data-rf-dir></div></div></div>';
+  document.body.appendChild(box);
+  rtRfDesenha();
+  box.addEventListener('click', (e) => {
+    const t = e.target; let b;
+    if (t === box || t.closest('[data-rf-x]')) { box.remove(); return; }
+    if ((b = t.closest('[data-rf-aba]'))) { RT_RF.aba = b.dataset.rfAba; if (RT_RF.aba === 'treino') rtRfDiz('treino'); rtRfDesenha(); return; }
+    if ((b = t.closest('[data-rf-compra]'))) { rtRfCompra(+b.dataset.rfCompra); return; }
+    if ((b = t.closest('[data-rf-tpoe]'))) { RT_RF.treino = Math.min(+b.dataset.rfTpoe, rtTronos()); rtRfDesenha(); return; }
+    if (t.closest('[data-rf-treinar]')) { rtRfTreina(); return; }
+    if (t.closest('.rt-rf-retrato')) { rtRfDiz('toque'); rtRfDesenha(); }
+  });
+  box.addEventListener('input', (e) => {
+    if (!e.target.matches('[data-rf-treino]')) return;
+    let v = Math.max(0, Math.floor(+e.target.value || 0)); if (v > rtTronos()) { v = rtTronos(); e.target.value = v; }
+    RT_RF.treino = v; const g = box.querySelector('[data-rf-ganho]'); if (g) g.textContent = Math.floor(v * rtRfXpPorTrono());
+  });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#reforcosBtn'); if (!b) return; e.preventDefault(); rtRfAbrir(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const b = document.getElementById('rtReforcos'); if (b) b.remove(); } });
+rtTique(() => {
+  try {
+    if (!document.getElementById('reforcosBtn') && document.getElementById('bancoBtn')) {
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'reforcosBtn'; b.className = 'flip-btn rt-reforcos-btn';
+      b.title = 'Reforços: a Kaela vende tokens de unidades do Imperium e treinamento'; b.textContent = '🎖️ REFORÇOS';
+      document.getElementById('bancoBtn').insertAdjacentElement('afterend', b);
+    }
+    const box = document.getElementById('rtReforcos'); if (!box) return;
+    const k = rtTronos() + '|' + rtWarpAtivo() + '|' + rtRfBloqueio() + '|' + rtRfLista().length;
+    if (box.__k !== k) { const prim = box.__k === undefined; box.__k = k; if (!prim && !box.contains(document.activeElement)) rtRfDesenha(); }
+  } catch (e) {}
+}, 800);
+try {
+  RT_LOJAS_IDS.push('reforcosBtn');
+  RT_LOJAS_DEF.push(['reforcos', 'reforcosBtn', '#rtReforcos']);
+  RT_LJ_CARD.reforcosBtn = { id: 'reforcos', ic: '🎖️', nm: 'REFORÇOS', dono: 'kaela', ds: 'Unidades do Imperium e treinamento', cor: '#8ab04a' };
+  RT_LOJA_DONO.push(['#rtReforcos', 'kaela']);
+} catch (e) {}
+
+/* ---------- o token na ficha (junto dos consumíveis) e no combate ---------- */
+{
+  const f = rtRenderCons;
+  rtRenderCons = function () {
+    let h = f.apply(this, arguments);
+    try {
+      const L = rtRfLista();
+      h += '<div class="rt-lbl" style="margin-top:8px">🎖️ Reforços (' + L.length + ' / ' + RT_RF_MAX + ')</div>'
+        + (L.length ? L.map((t, i) => '<div class="rt-cons-row rt-rf-row" title="Token de reforço: no combate, clique na sua peça para chamar esta unidade (1 PA)."><span class="rt-cons-ico">' + (t.emoji || '🎖️') + '</span><span class="rt-cons-name"><b>' + rtEsc(t.nome) + '</b><small>Token de reforço · nível ' + t.nivel + ' · 1 PA · luta ao seu lado como um pet</small></span>'
+          + (rtCanEdit() ? '<span class="rt-cons-qty"><button type="button" class="rt-btn" data-rt-rf-tira="' + i + '" title="Jogar fora este token">✕</button></span>' : '') + '</div>').join('')
+          : '<div class="rt-hint">Nenhum token. Compre na loja 🎖️ REFORÇOS (Kaela).</div>');
+    } catch (e) {}
+    return h;
+  };
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-rt-rf-tira]'); if (!b || !rtCanEdit()) return;
+  const L = rtRfLista(), i = +b.dataset.rtRfTira; if (!L[i]) return;
+  if (!confirm('Jogar fora o token de ' + L[i].nome + '? Os tronos não voltam.')) return;
+  L.splice(i, 1); rtRfSalva();
+});
+function rtRfReason(att) {
+  if (!turnState.active || !isBoardRevealedForFicha()) return 'Fora de combate.';
+  if (!canActAsBoardAttacker(att)) return 'Não é a sua vez.';
+  if ((turnState.apRemaining || 0) < 1) return 'Pontos de Ação insuficientes.';
+  return '';
+}
+async function rtRfUsa(att, id) {
+  const L = rtRfLista(), i = L.findIndex((x) => x.id === id), T = L[i];
+  if (!T) return;
+  const why = rtRfReason(att); if (why) { postToDiscord('⛔ ' + why, null); return; }
+  const sp = rtBestSpec(T.f, T.v, T.u, T.nivel, null);
+  if (!sp) { rtFzAviso('ESSA UNIDADE NÃO EXISTE MAIS.'); return; }
+  const cel = rtSpawnCelulaTam(att, 1);
+  if (!cel) { rtFzAviso('NÃO HÁ ESPAÇO LIVRE PERTO PARA CHAMAR O REFORÇO.'); return; }
+  const entry = currentTurnEntry();
+  const nt = rtBestToken(sp, 0);
+  nt.rtInvPor = att.id; nt.rtReforcoDe = att.id;
+  try { rtInvTime(nt, att); } catch (e) {}
+  try { nt.portrait = rtBestPortrait(nt); } catch (e) {}
+  L.splice(i, 1); rtRfSalva();
+  rtSpendAp(1);
+  rtSpawnToken(nt, cel.r, cel.c);
+  try { if (currentRole === 'mestre') renderBoardCell(cel.r, cel.c); } catch (e) {}
+  try { rtBestAddToOrder(nt); pushTurnState(); } catch (e) {}
+  try { await rtPlayAndBroadcast(att, nt, { rt: 1, kind: 'buff', icon: '🎖️', vfx: 'sanct_area', txt: 'REFORÇO', label: 'Reforço', spawn: 1, deidade: '' }); } catch (e) {}
+  try { postToDiscord('🎖️ ' + rtNm(att) + ' chama reforços: ' + String(nt.name).toUpperCase() + ' (nível ' + T.nivel + ') entra no combate ao lado dele!', null); } catch (e) {}
+  try { rtAfterAction(entry, rtNm(att)); } catch (e) {}
+}
+{
+  const f = rtWheelPsyCons;
+  rtWheelPsyCons = function (att, tgt, category, same, circles) {
+    const r = f.apply(this, arguments);
+    try {
+      if (same && rtKitAvailableFor(att)) rtRfLista().forEach((T) => {
+        circles.push(rtMakeCircle(T.emoji || '🎖️', 'Reforço: ' + T.nome, ['1 PA', 'Nível ' + T.nivel, 'Chama a unidade ao seu lado (luta com você, como um pet)', 'O token some depois de usado'], rtRfReason(att), () => rtRfUsa(att, T.id)));
+      });
+    } catch (e) {}
+    return r;
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['🎖️ Loja REFORÇOS (Kaela)', 'Loja nova em LOJAS: a Irmã Kaela mostra 6 unidades do Imperium no seu nível (mudam toda vez que você entra; a mais barata custa 150 e as mais fortes custam mais). Comprar dá um token (no máximo 3) que aparece na ficha, junto dos consumíveis, e no combate (clique na sua peça, 1 PA) chama a unidade para lutar ao seu lado. O token guarda o nível em que foi comprado. Na aba TREINAMENTO, cada trono vira 10 de experiência (mais com Comércio).'],
+    ['🏦 Banco consertado', 'A conta compartilhada, as transferências entre fichas e a afinidade agora funcionam para todos. Quando as regras do Firebase não deixam o jogador gravar direto, o pedido vai para o mestre, que confirma sozinho (o jogador vê o aviso de que está esperando). As transferências chegam mesmo com o dono da outra ficha fora da mesa.']
+  );
+} catch (e) {}
 
 rtInit();
 recalc();
@@ -94303,6 +94782,37 @@ html.rt-sem-anim .rt-bar-desl{ animation:none; }
 @keyframes rtMedBolhas{ from{ background-position:0 2px, 7px 8px, 3px 5px; } to{ background-position:22px 2px, 22px 8px, 40px 5px; } }
 @keyframes rtMedBrilho{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.25); } }
 html.rt-sem-anim .rt-bar-med-bar i, html.rt-sem-anim .rt-bar-med-bar i::after{ animation:none; }
+/* v21.7: REFORÇOS (Kaela) */
+.rt-reforcos-btn{ background:linear-gradient(#5a7a2a,#2a3a12) !important; border-color:#b0d06a !important; color:#eaffd0 !important; }
+.rt-rf .rt-fz-head{ background:linear-gradient(90deg,#4a6a1e,#243410 60%,#121a08); border-bottom-color:#b0d06a; }
+.rt-rf .rt-fz-head > b{ color:#e4ffb8; text-shadow:0 0 12px rgba(170,230,90,.6); letter-spacing:.2em; }
+.rt-rf{ border-color:#8ab04a; box-shadow:0 0 40px rgba(140,200,70,.22), 0 10px 40px rgba(0,0,0,.8); }
+.rt-rf .rt-fz-fala{ border-color:rgba(176,208,106,.7); color:#eaffd0; background:rgba(8,14,4,.86); }
+.rt-rf-retrato{ cursor:pointer; }
+.rt-rf-grade{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:8px 0 14px; }
+.rt-rf-card{ position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 8px 8px; border-radius:10px; text-align:center;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--fc) 22%, #121008), #0c0a06); border:1px solid color-mix(in srgb, var(--fc) 60%, #2a2414); box-shadow:0 4px 12px rgba(0,0,0,.5); transition:transform .18s, box-shadow .18s; }
+.rt-rf-card:hover{ transform:translateY(-2px); box-shadow:0 8px 18px rgba(0,0,0,.6), 0 0 12px color-mix(in srgb, var(--fc) 50%, transparent); }
+.rt-rf-card.vendido{ opacity:.5; filter:grayscale(.6); }
+.rt-rf-img{ width:84px; height:84px; border-radius:50%; overflow:hidden; border:2px solid var(--fc); background:#0a0804; display:grid; place-items:center; box-shadow:0 0 10px color-mix(in srgb, var(--fc) 50%, transparent); }
+.rt-rf-img img{ width:100%; height:100%; object-fit:cover; object-position:50% 20%; }
+.rt-rf-img i{ font-style:normal; font-size:36px; }
+.rt-rf-card b{ font:800 11px Cinzel, Georgia, serif; letter-spacing:.08em; color:#f3ecd0; line-height:1.2; }
+.rt-rf-card small{ font:600 10px Georgia, serif; color:#bfb48e; }
+.rt-rf-st{ font:700 11px 'Share Tech Mono', monospace; color:#e8dcb0; }
+.rt-rf-arm{ font:italic 600 10px Georgia, serif; color:#a89c78; min-height:1.2em; }
+.rt-rf-comprar{ margin-top:4px; width:100%; font:800 13px 'Share Tech Mono', monospace !important; background:linear-gradient(#5a7a2a,#2e4212) !important; border-color:#b0d06a !important; color:#ffe36a !important; }
+.rt-rf-tokens{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.rt-rf-token{ padding:4px 10px; border-radius:999px; background:#16200c; border:1px solid #8ab04a; font:700 11px Cinzel, Georgia, serif; color:#eaffd0; }
+.rt-rf-token small{ color:#b0c890; }
+.rt-rf-treino{ display:flex; flex-direction:column; gap:10px; align-items:flex-start; padding:14px; margin:8px 0; border:1px solid #8ab04a; border-radius:10px; background:linear-gradient(90deg,#1a2a0c,#0c1206); }
+.rt-rf-taxa{ font:800 16px Cinzel, Georgia, serif; color:#e4ffb8; } .rt-rf-taxa b{ color:#ffe36a; font-family:'Share Tech Mono', monospace; font-size:20px; } .rt-rf-taxa small{ font:600 11px Georgia, serif; color:#a8b890; }
+.rt-rf-ganho{ font:800 15px Cinzel, Georgia, serif; color:#eaffd0; } .rt-rf-ganho b{ color:#8dffb6; font-family:'Share Tech Mono', monospace; font-size:22px; }
+.rt-rf-treinar{ padding:8px 20px !important; font:800 13px Cinzel, Georgia, serif !important; letter-spacing:.14em; background:linear-gradient(#6a8a2a,#34481a) !important; border-color:#c0e070 !important; color:#fff !important; }
+.rt-rf-treino input{ width:100px; margin-left:6px; background:#0c1206; color:#ffe36a; border:1px solid #8ab04a; border-radius:6px; padding:4px 8px; font:700 14px 'Share Tech Mono', monospace; }
+@media (max-width:820px){ .rt-rf-grade{ grid-template-columns:repeat(2, 1fr); } }
+.rt-bc-mestre-aj{ font:800 11px Cinzel, Georgia, serif; color:#ffe36a; }
+.rt-bc-pend{ margin:6px 0; padding:6px 10px; border-radius:8px; background:#2a1a08; border:1px solid #d0a03a; color:#ffe3a0; font:700 11px Georgia, serif; }
 
 /* ===== v10.1: Forja vermelha, Hospital verde ===== */
 .rt-forja-btn{ background:linear-gradient(#7a1414,#330808) !important; border-color:#ff4a3a !important; color:#ffd3cc !important; box-shadow:0 0 8px rgba(255,60,40,.25); }
