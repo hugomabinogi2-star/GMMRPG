@@ -65704,7 +65704,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "22.7";
+const RT_VERSAO = "22.8";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65751,7 +65751,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "22.7";
+const RT_VERSAO_APP = "22.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72626,7 +72626,7 @@ window.rtImgChegou = function (nome) {
 // v22.7: fila com prioridade (o tabuleiro primeiro, lojas por último), no máximo 2 downloads ao mesmo tempo,
 // e cópia guardada no navegador (Cache API): só baixa de novo quando o arquivo muda de versão.
 const RT_IMG_TAM = {"cartas": 1473, "cena": 9720, "retratos": 10472, "avatar": 1229, "cenarios2": 2991, "mapaico": 2317, "tabuleiros": 3558, "mapas": 264, "mapa_colmeia": 3090, "mapa_deserto": 4410, "mapa_floresta": 5409, "mapa_montanha": 3699, "mapa_nave": 2961, "mapa_savana": 4206, "mapa_tundra": 4222, "hospital": 63, "icones": 1003, "especiais": 250, "templo": 182, "loja": 81, "bar": 2658, "avatar2": 5020};
-const RT_IMG_PRIO = ['cena', 'especiais', 'icones', 'avatar2', 'avatar', 'retratos', 'cartas', 'tabuleiros', 'mapas', 'mapaico', 'cenarios2', 'loja', 'templo', 'hospital', 'bar'];
+const RT_IMG_PRIO = ['avatar2', 'cena', 'especiais', 'avatar', 'icones', 'retratos', 'cartas', 'tabuleiros', 'mapas', 'mapaico', 'cenarios2', 'loja', 'templo', 'hospital', 'bar'];
 const RT_IMG_PEDIDO = {};
 const RT_IMG_FILA = [];
 let RT_IMG_ATIVOS = 0;
@@ -84676,6 +84676,11 @@ let RT_AV2 = (window.RT_IMG && window.RT_IMG.av2) || null;
 const RT_AV2_IM = new Map();
 let RT_AV2_OK = false;
 const RT_AV2_CACHE = new Map(), RT_AV2_TINT = new Map();
+let RT_AV2_FALHA = false;
+// miniatura quebrada (quase toda branca): não guarda, tenta de novo depois
+function rtAv2Branco(c) {
+  try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let o = 0, w = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 100) { o++; if (d[i] > 228 && d[i + 1] > 228 && d[i + 2] > 228) w++; } return !o || w / o > .4; } catch (e) { return false; }
+}
 function rtAv2Carrega() {
   if (!RT_AV2 || RT_AV2_IM.size) return;
   const ks = Object.keys(RT_AV2.img); let falta = ks.length;
@@ -84776,7 +84781,7 @@ function rtAv2Tinge(k, cor, modo) {
   const ck = k + '|' + cor + '|' + modo; if (RT_AV2_TINT.has(ck)) return RT_AV2_TINT.get(ck);
   const im = RT_AV2_IM.get(k); if (!im || !im.naturalWidth) return null;
   const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
-  const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
   const D = x.getImageData(0, 0, c.width, c.height), p = D.data; const t = rtAv2Hex(cor);
   for (let i = 0; i < p.length; i += 4) {
     if (!p[i + 3]) continue;
@@ -84787,8 +84792,9 @@ function rtAv2Tinge(k, cor, modo) {
 }
 // monta a figura numa tela do tamanho da camada (W × H); devolve o canvas
 function rtAv2Tela(av, o) {
-  const A = RT_AV2; const cv = document.createElement('canvas'); cv.width = A.W; cv.height = A.H; const cx = cv.getContext('2d');
-  const poe = (k, src) => { const im = src || RT_AV2_IM.get(k); if (!im || !A.off[k]) return; cx.drawImage(im, A.off[k][0], A.off[k][1]); };
+  const A = RT_AV2; const cv = document.createElement('canvas'); cv.width = A.W; cv.height = A.H; const cx = cv.getContext('2d', { willReadFrequently: true });
+  // (camada pintada que falhou não entra crua: ficava branca)
+  const poe = (k, src) => { if (src === null) { RT_AV2_FALHA = true; return; } const im = src || RT_AV2_IM.get(k); if (!im || !A.off[k] || (im.naturalWidth === 0)) return; cx.drawImage(im, A.off[k][0], A.off[k][1]); };
   const pele = (RT_AV.pele[av.pele] || RT_AV.pele[0])[0], cab = (RT_AV.cabCor[av.cabCor] || RT_AV.cabCor[0])[0];
   const g = o.g, pose = o.pose;
   // corpo/roupa (a pele das mãos e braços é pintada)
@@ -85094,6 +85100,7 @@ const rtLjMestreLivre = () => currentRole === 'mestre' && !(typeof rtAutoFichaMe
 /* ---------- miniaturas ---------- */
 const RT_LJ_MINI = new Map();
 const RT_LJ_CABECA = new Set(['cab', 'cara', 'caraAc', 'chapeu']);
+let RT_LJ_MINI_FALHOU = 0;
 function rtLjMini(av, k, i) {
   if (!RT_AV2_OK) return '';
   const o = Object.assign({}, av, { [k]: i });
@@ -85102,7 +85109,8 @@ function rtLjMini(av, k, i) {
   const g = rtLjFem(o) ? 'f' : 'm';
   let u = '';
   try {
-    const c = document.createElement('canvas'); c.width = c.height = 96; const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high';
+    RT_AV2_FALHA = false;
+    const c = document.createElement('canvas'); c.width = c.height = 96; const cx = c.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high';
     if (RT_LJ_CABECA.has(k)) {
       const t = rtAv2Tela(Object.assign({}, o, k === 'chapeu' ? {} : { chapeu: 0 }), { g, pose: 'neutra', roupa: 'simples', semCapa: true, semChapeu: k !== 'chapeu' });
       const T = RT_AV2.T; cx.drawImage(t, 70, T - 22, 112, 112, 0, 0, 96, 96);
@@ -85110,6 +85118,7 @@ function rtLjMini(av, k, i) {
       const q = rtAv2Quadrado(rtAv2Tela(Object.assign({}, o, { chapeu: 0 }), { g, pose: 'neutra', roupa: (RT_AV.roupa[o.roupa || 0] || ['simples'])[0], semChapeu: true, semCapa: k !== 'capa' }));
       cx.drawImage(q, 0, 0, 96, 96);
     }
+    if (RT_AV2_FALHA || rtAv2Branco(c)) { RT_AV2_TINT.clear(); RT_LJ_MINI_FALHOU = Date.now(); throw new Error('mini incompleta'); }
     u = c.toDataURL('image/png');
   } catch (e) { u = ''; }
   if (RT_LJ_MINI.size > 900) RT_LJ_MINI.clear();
@@ -93597,7 +93606,42 @@ try {
     ['📱 Lojas no celular', 'Todas as lojas têm o mesmo cabeçalho e o mesmo retrato. No celular, a janela ocupa a tela inteira, as abas rolam para o lado e o conteúdo rola junto com o retrato (nada fica escondido atrás dele).'],
     ['🆕 Novidades', 'Esta janela agora mostra só o que é novo para você. O botão VER TODAS abre a lista completa.']
   );
+  RT_NOVIDADES.unshift(['🧑 Miniaturas da aparência', 'Na criação do personagem e na Loja, as miniaturas de corpo, rosto e cabelo não ficam mais brancas: se uma sair incompleta (camadas do avatar ainda carregando), ela é refeita sozinha. As camadas do avatar agora são as primeiras imagens a carregar.']);
 } catch (e) {}
+
+/* ---------- aparência: miniaturas só depois que as camadas do avatar terminarem de carregar ---------- */
+// (antes, se a tela abria no meio do carregamento, algumas miniaturas ficavam brancas e presas no cache)
+{
+  const f = rtAvwMini;
+  rtAvwMini = function (A, av, i) {
+    if (A && A.id !== 'capa' && !RT_AV2_OK) { try { rtImgCarrega('avatar2'); } catch (e) {} return '<i class="rt-avw-nada rt-av-espera" title="Carregando...">⏳</i>'; }
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtWizAparencia;
+  rtWizAparencia = function () { try { rtImgCarrega('avatar2'); } catch (e) {} return f.apply(this, arguments); };
+}
+let RT_AV2_VISTO = false;
+rtTique(() => {
+  if (RT_AV2_VISTO || !RT_AV2_OK) return;
+  RT_AV2_VISTO = true;
+  try { RT_AVW_MINI.clear(); RT_LJ_MINI.clear(); } catch (e) {}
+  try { rtWizAparAtualiza(); } catch (e) {}
+  try { if (document.getElementById('rtLoja')) rtLjDesenha(); } catch (e) {}
+  try { rtAvwDesenha(); } catch (e) {}
+}, 400);
+// miniatura que saiu incompleta não fica no cache: redesenha a criação / a loja logo depois (até 6 tentativas)
+let RT_LJ_TENTA = 0;
+rtTique(() => {
+  if (!RT_LJ_MINI_FALHOU) return;
+  if (RT_LJ_TENTA >= 6) { RT_LJ_MINI_FALHOU = 0; return; }
+  if (Date.now() - RT_LJ_MINI_FALHOU < 700) return;
+  RT_LJ_MINI_FALHOU = 0; RT_LJ_TENTA++;
+  try { rtWizAparAtualiza(); } catch (e) {}
+  try { if (document.getElementById('rtLoja')) rtLjDesenha(); } catch (e) {}
+  setTimeout(() => { if (!RT_LJ_MINI_FALHOU) RT_LJ_TENTA = 0; }, 3000);
+}, 300);
 
 rtInit();
 recalc();
@@ -96006,6 +96050,10 @@ html.rt-sem-anim .rt-fz-veu, html.rt-sem-anim .rt-fz-veu > .rt-fz, html.rt-sem-a
   .rt-tr-pe{ flex-direction:column; align-items:stretch; gap:8px; padding:10px 12px; }
   .rt-tr-pe > button, .rt-tr-pe > .rt-btn{ align-self:center; }
 }
+
+/* aparência: miniatura esperando as camadas do avatar */
+.rt-av-espera{ display:inline-block; font-size:18px; opacity:.7; animation:rtAvEspera 1.2s ease-in-out infinite; }
+@keyframes rtAvEspera{ 0%,100%{ opacity:.35; } 50%{ opacity:.9; } }
 
 </style>
 </body>
