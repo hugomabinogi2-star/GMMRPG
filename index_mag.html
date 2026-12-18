@@ -65675,7 +65675,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "22.5";
+const RT_VERSAO = "22.6";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65722,7 +65722,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "22.5";
+const RT_VERSAO_APP = "22.6";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -92418,36 +92418,44 @@ function rtRfForca(sp) {
   const vida = (+sp.fer || 10) * (1 + (+sp.arm || 0) / 100) * (1 + (+sp.esq || 0) / 200);
   return Math.sqrt(vida * dano);
 }
-function rtRfSorteia() {
-  const N = rtRfNivel(), pool = [];
-  RT_RF_FACS().forEach((f) => {
-    const F = RT_AFAC[f]; if (!F || !F.uni || !F.vert) return;
+// RARIDADE: grupos do mais comum ao mais raro (peso = chance relativa de cada vaga)
+const RT_RF_RARO = [
+  { id: 'escoria', nome: 'Escória da Colmeia', facs: ['escoria'], peso: 34 },
+  { id: 'astra', nome: 'Astra Militarum', facs: ['imperio', 'krieg'], peso: 26 },
+  { id: 'ministorum', nome: 'Adeptus Ministorum', facs: ['sororitas', 'assassinorum', 'mechanicus', 'arbites'], peso: 18 },
+  { id: 'votann', nome: 'Liga dos Votann', facs: ['votann'], peso: 11 },
+  { id: 'astartes', nome: 'Adeptus Astartes', facs: ['astartes', 'custodes', 'cinzentos'], peso: 8 },
+  { id: 'perdidos', nome: 'Perdidos na Warp', facs: ['perdidos'], peso: 3 },
+];
+function rtRfPoolGrupo(g) {
+  const pool = [];
+  g.facs.forEach((f) => {
+    const F = (typeof RT_AFAC !== 'undefined' && RT_AFAC[f]) || (typeof RT_BFAC !== 'undefined' && RT_BFAC[f]);
+    if (!F || !F.uni || !F.vert) return;
     Object.keys(F.vert).forEach((v) => {
       const so = F.vert[v] && F.vert[v].so;
       Object.keys(F.uni).forEach((u) => {
         const U = F.uni[u]; if (!U || u === 'spawnwarp' || (so && !so.includes(u))) return;
-        if (!['tropa', 'elite', 'chefe', 'patrulha'].includes(U.papel) || (U.size || 1) > 1) return;
+        if (f !== 'perdidos' && (!['tropa', 'elite', 'chefe', 'patrulha'].includes(U.papel) || (U.size || 1) > 1)) return;
         pool.push({ f, v, u });
       });
     });
   });
-  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const out = [], vistos = new Set();
-  for (const x of pool) {
-    if (out.length >= 6) break;
-    const k = x.f + ':' + x.u; if (vistos.has(k)) continue; vistos.add(k);
-    try { const sp = rtBestSpec(x.f, x.v, x.u, N, null); if (sp) out.push(Object.assign({}, x, { sp, forca: rtRfForca(sp), nivel: N })); } catch (e) {}
+  return pool;
+}
+function rtRfSorteia() {
+  const N = rtRfNivel(), out = [], vistos = new Set();
+  const grupos = RT_RF_RARO.map((g) => Object.assign({}, g, { pool: rtRfPoolGrupo(g) })).filter((g) => g.pool.length);
+  for (let tent = 0; out.length < 6 && tent < 80 && grupos.length; tent++) {
+    const tot = grupos.reduce((t, g) => t + g.peso, 0); let r = Math.random() * tot, g = grupos[0];
+    for (const x of grupos) { r -= x.peso; if (r <= 0) { g = x; break; } }
+    const livres = g.pool.filter((x) => !vistos.has(x.f + ':' + x.u));
+    if (!livres.length) { grupos.splice(grupos.indexOf(g), 1); continue; }
+    const x = livres[Math.floor(Math.random() * livres.length)]; vistos.add(x.f + ':' + x.u);
+    try { const sp = rtBestSpec(x.f, x.v, x.u, N, null); if (sp) out.push(Object.assign({}, x, { sp, forca: rtRfForca(sp), nivel: N, raro: g.id }, x.f === 'perdidos' ? { perdido: 1 } : {})); } catch (e) {}
   }
-  // às vezes uma alma Perdida na Warp aparece entre os reforços (só entra no lugar de um, e a régua de preço é a dos outros)
-  try {
-    const P = RT_BFAC.perdidos;
-    if (P && P.uni && out.length && Math.random() < RT_RF_PERDIDO) {
-      const us = Object.keys(P.uni), u = us[Math.floor(Math.random() * us.length)], v = Object.keys(P.vert)[0];
-      const sp = rtBestSpec('perdidos', v, u, N, null);
-      if (sp) out[Math.floor(Math.random() * out.length)] = { f: 'perdidos', v, u, sp, forca: rtRfForca(sp), nivel: N, perdido: 1 };
-    }
-  } catch (e) {}
-  const min = Math.min(...out.filter((o) => !o.perdido).map((o) => o.forca)); RT_RF.minForca = min;
+  const base = out.filter((o) => !o.perdido).length ? out.filter((o) => !o.perdido) : out;
+  RT_RF.minForca = Math.min(...base.map((o) => o.forca));
   out.forEach((o) => { o.preco = rtRfPreco(o.forca); o.id = rtBcNovoId(); });
   out.sort((a, b) => a.preco - b.preco);
   return out;
