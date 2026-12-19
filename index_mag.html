@@ -65704,7 +65704,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "24.2";
+const RT_VERSAO = "24.3";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65751,7 +65751,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "24.2";
+const RT_VERSAO_APP = "24.3";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -94820,6 +94820,440 @@ try {
     return n;
   };
 }
+
+/* ===== v24.3: personagens dão cobertura 50% + arquétipo Zelote (Procissão dos Condenados) ===== */
+
+/* ---------- 1) peças no caminho contam como barreira 50% para tiros ---------- */
+// rtCasaObst é usada só pela linha de tiro (v10.7). Uma peça viva no caminho vira cobertura parcial:
+// não bloqueia nada, só dá os 50% (corpo a corpo e jato de chamas já ignoram a parcial).
+{
+  const f = rtCasaObst;
+  rtCasaObst = function (r, c) {
+    const o = f.apply(this, arguments);
+    if (o) return o;
+    try {
+      const t = rtTokenPool()[rtBoardKeyOf(r, c)];
+      if (t && !isBlockKind(t.kind) && rtIsCombatToken(t) && !rtIsDown(t)) return { id: t.id, kind: 'barreira_meia', peca: true };
+    } catch (e) {}
+    return null;
+  };
+}
+
+/* ---------- 2) armas de contusão novas ---------- */
+const RT_ZL_ARMAS = [
+  { id: 'maca_zelote', pt: 'Maça do Zelote', grp: 'Corpo a corpo (uma mão)', tipo: 'cac', fam: 'primitiva', arma: 'maca', maos: 1, min: 6, max: 9, pen: 5, modos: ['golpe'] },
+  { id: 'mangual_consagrado', pt: 'Mangual Consagrado', grp: 'Corpo a corpo (uma mão)', tipo: 'cac', fam: 'primitiva', arma: 'maca', maos: 1, min: 5, max: 11, pen: 0, modos: ['golpe'] },
+  { id: 'martelo_guerra', pt: 'Martelo de Guerra', grp: 'Corpo a corpo (duas mãos)', tipo: 'cac', fam: 'primitiva', arma: 'martelo', maos: 2, min: 11, max: 15, pen: 10, modos: ['golpe', 'varredura'] }
+];
+try {
+  RT_ZL_ARMAS.forEach((w) => { if (!RT_WEAPON_BY[w.id]) { RT_WEAPONS.push(w); RT_WEAPON_BY[w.id] = w; } });
+} catch (e) { console.warn('armas do zelote', e); }
+
+/* ---------- 3) dados do arquétipo ---------- */
+const RT_ZL_INC = 'Adaptado para a mesa a partir da expansão Procissão dos Condenados (números do Ato Heroico/Medida Desesperada não confirmados nas fontes).';
+try {
+  RT.arch.zealot = {
+    id: 'zealot', tier: 1, en: '', pt: 'Zelote', dlc: 'Procissão dos Condenados',
+    role: 'Fanático da linha de frente com maças, martelos e manguais: cada golpe de contusão ecoa nas casas vizinhas, a arma é arremessada e volta para a mão, e os inimigos são arrastados para o julgamento. Habilidades marcadas "exige arma de contusão" precisam de maça, martelo ou cajado.',
+    cp: ['WS', 'STR', 'TGH', 'WP'],
+    sp: ['athletics', 'carouse', 'coercion', 'lore_imperium', 'awareness'],
+    prog: {
+      1: ['auto:thunderous_echo', 'auto:zealous_throw'], 2: ['skill'], 3: ['auto:ardour'], 4: ['ult', 'aTal'], 5: ['char', 'cTal'],
+      6: ['skill', 'abil'], 7: ['char', 'aTal'], 8: ['skill', 'cTal'], 9: ['upg'], 10: ['char', 'aTal'],
+      11: ['aTal', 'abil'], 12: ['char', 'skill'], 13: ['skill', 'cTal'], 14: ['char', 'aTal'], 15: ['upg']
+    },
+    ab: [
+      { id: 'thunderous_echo', en: '', pt: 'Eco Trovejante', k: 'keystone passiva', ap: null, alc: 'Casas ao lado do alvo', cd: '—', dur: null,
+        d: 'Passiva. Todo golpe corpo a corpo que acerta com arma de contusão ecoa nas casas ao lado do alvo (em cruz): cada criatura ali (aliados também) leva (FOR ÷ 5)% do dano do golpe + 5 com arma de uma mão, ou (FOR ÷ 3)% + 10 com arma de duas mãos. Contra alvos Caídos o eco causa o dobro.', inc: '' },
+      { id: 'zealous_throw', en: '', pt: 'Arremesso Zeloso', k: 'keystone', ap: 1, alc: 'Bônus de FOR em casas (mín. 2)', cd: '—', dur: null,
+        d: 'Arremessa a arma de contusão num inimigo à distância (alcance = bônus de FOR casas). O golpe dispara o Eco Trovejante em volta do alvo e a arma volta para a mão. Não conta no limite de ataques. Recupera 1 PM por criatura atingida. Exige arma de contusão.', inc: '' },
+      { id: 'ardour', en: '', pt: 'Ardor', k: 'keystone', ap: 1, alc: 'Pessoal', cd: '1 rodada', dur: '1 rodada',
+        d: 'Por 1 rodada, todo inimigo que o Zelote ferir fica Provocado e precisa atacá-lo. Para cada inimigo assim, o Zelote ganha +(Folia ÷ 10)% de armadura até o fim do Ardor.', inc: '' },
+      { id: 'come_and_be_judged', en: '', pt: 'Venha e Seja Julgado!', k: 'ability', ap: 1, alc: 'Raio = bônus de VON', cd: '1 rodada', dur: null,
+        d: 'Todo inimigo a até (bônus de VON) casas faz um teste de Vontade com −(nível do Zelote); quem falha é arrastado para a casa livre mais próxima do Zelote. Demônios falham sempre.', inc: '' },
+      { id: 'chain_sweep', en: '', pt: 'Varredura de Corrente', k: 'ability', ap: 1, alc: 'Cone de 90° com 3 casas', cd: '1 rodada', dur: null,
+        d: 'Gira a arma num cone de 90° (3 casas) na direção do inimigo escolhido. Cada inimigo no cone leva (Atletismo ÷ 10 + bônus de FOR) de dano e faz um teste de Agilidade com −(nível do Zelote): quem falha fica Caído. Não conta no limite de ataques. Exige arma de contusão.', inc: '' },
+      { id: 'shockwave', en: '', pt: 'Onda de Choque', k: 'ability', ap: 1, alc: 'Inimigo ao lado', cd: '1 rodada', dur: null,
+        d: 'Golpeia um inimigo ao lado com metade do dano da arma e manda o eco em linha reta para trás dele: cada criatura nas 3 casas seguintes leva o dano do Eco Trovejante. Exige arma de contusão.', inc: '' },
+      { id: 'shattering', en: '', pt: 'Estilhaçar', k: 'ability', ap: 2, alc: 'Inimigo ao lado', cd: '1 rodada', dur: null,
+        d: 'Golpe que estilhaça em cadeia: depois de acertar, o Eco Trovejante salta de criatura em criatura encostada (até bônus de VON saltos), atingindo cada uma uma vez. Exige arma de contusão.', inc: '' },
+      { id: 'focused_throw', en: '', pt: 'Arremesso Concentrado', k: 'ability', ap: 1, alc: 'Pessoal', cd: '1 rodada', dur: null,
+        d: 'O próximo Arremesso Zeloso causa +(2 × bônus de HA) de dano, ganha +2 casas de alcance e atinge também a primeira criatura atrás do alvo.', inc: '' }
+    ],
+    ult: {
+      id: 'unchained_punishment', en: '', pt: 'Punição Desacorrentada',
+      ha: 'Ganha acúmulos iguais ao bônus de VON e remove Imobilizado. Até o fim do turno, mover-se não provoca ataques de oportunidade e, cada vez que entra numa casa ao lado de inimigos, gasta 1 acúmulo e golpeia todos os inimigos ao lado (com arma de duas mãos, cada golpe causa +bônus de HA de dano).',
+      dm: 'Mesmo efeito com metade dos acúmulos (mínimo 2). Penalidade: −2 PM do fim do turno até o fim do combate.',
+      alc: 'Pessoal', lim: '1x por combate'
+    },
+    upg: [
+      { id: 'zl_up1', en: '', pt: 'Punição Desacorrentada — Aprimoramento I', d: '+2% de aparar por casa andada durante a Punição, até o fim do combate.' },
+      { id: 'zl_up2', en: '', pt: 'Punição Desacorrentada — Aprimoramento II', d: 'Os golpes da Punição causam +25% de dano (+50% com arma de duas mãos).' },
+      { id: 'zl_up3', en: '', pt: 'Punição Desacorrentada — Aprimoramento III', d: 'Os golpes da Punição causam +bônus de FOR de dano e empurram o alvo 1 casa.' },
+      { id: 'zl_up4', en: '', pt: 'Punição Desacorrentada — Aprimoramento IV', d: 'O Eco Trovejante deixa de atingir aliados até o fim do combate.' }
+    ],
+    tal: ['pervasive_echo', 'hunt_the_heretic', 'grand_sweep', 'tempered_thunder', 'twofold_zeal', 'blessed_ardour', 'the_hammer_protects', 'let_them_come',
+      'none_escape_judgement', 'thunderstruck', 'long_chain', 'shattered_guard', 'brute_force', 'sundering_throw', 'faith_over_reason', 'wear_them_down'],
+    adv: ['vanguard', 'arch_militant', 'master_tactician', 'executioner']
+  };
+  ['vanguard', 'arch_militant', 'master_tactician', 'executioner'].forEach((id) => { const a = RT.arch[id]; if (a && Array.isArray(a.req) && !a.req.includes('zealot')) a.req.push('zealot'); });
+  const T = (id, pt, d) => { RT.tal[id] = { en: '', pt, d, req: {}, cats: ['arq:zealot'] }; };
+  T('pervasive_echo', 'Eco Penetrante', 'O Eco Trovejante também atinge as casas na diagonal do alvo.');
+  T('hunt_the_heretic', 'Caça ao Herege', 'O Arremesso Zeloso recupera 3 PM (em vez de 1) por criatura atingida.');
+  T('grand_sweep', 'Grande Varredura', 'A Varredura de Corrente vira um cone de 180°.');
+  T('tempered_thunder', 'Trovão Temperado', 'O Eco Trovejante causa metade do dano em aliados.');
+  T('twofold_zeal', 'Zelo Dobrado', 'Com uma arma de contusão em cada mão, o Arremesso Zeloso arremessa as duas (dois golpes no alvo).');
+  T('blessed_ardour', 'Ardor Abençoado', 'O Ardor dá o dobro de armadura por inimigo provocado.');
+  T('the_hammer_protects', 'O Martelo Protege', '+(bônus de HA)% de aparar com arma de contusão; o dobro com uma em cada mão.');
+  T('let_them_come', 'Que Venham!', 'Durante o Ardor, +3% de armadura a mais por inimigo provocado.');
+  T('none_escape_judgement', 'Ninguém Escapa ao Julgamento', 'O primeiro inimigo arrastado por Venha e Seja Julgado! não pode esquivar nem aparar o próximo ataque do Zelote.');
+  T('thunderstruck', 'Atingido pelo Trovão', '+10% de chance de crítico contra inimigos atingidos pelo Eco Trovejante nesta rodada.');
+  T('long_chain', 'Corrente Longa', '+2 casas de alcance no Arremesso Zeloso.');
+  T('shattered_guard', 'Guarda Estilhaçada', 'Quem é atingido pelo Estilhaçar perde 10% de armadura e 1 de deflexão até o fim do combate.');
+  T('brute_force', 'Força Bruta', 'A Onda de Choque empurra o alvo 1 casa e causa +50% de dano contra Caídos.');
+  T('sundering_throw', 'Arremesso Fendente', 'O alvo do Arremesso Zeloso perde (FOR ÷ 3)% de armadura até o fim do combate (não acumula).');
+  T('faith_over_reason', 'Fé Acima da Razão', 'Os testes de Saber usam Vontade em vez de Inteligência (aplique no teste; não automático no tabuleiro).');
+  T('wear_them_down', 'Desgastá-los', 'Quem passa no teste da Varredura de Corrente fica Lento por 1 rodada.');
+  RT_ULT_TARGET.zealot = 'si';
+  RT_ULT2_TARGET.zealot = 'si';
+  RT_UPG_ID.zealot = ['zl_up1', 'zl_up2', 'zl_up3', 'zl_up4'];
+} catch (e) { console.error('zelote', e); }
+
+/* ---------- 4) utilidades ---------- */
+const rtZlContusao = (w) => !!w && w.tipo === 'cac' && (['maca', 'martelo', 'cajado'].includes(w.arma) || w.fam === 'impacto');
+const rtZlArmas = (a) => ['dir', 'esq'].map((l) => rtArmaMao(a, l)).filter(rtZlContusao).filter((w, i, l) => l.findIndex((x) => rtMesmaArma(x, w)) === i);
+const rtZlArma = (a) => rtZlArmas(a)[0] || null;
+const rtZlEh = (a) => { try { return rtHasAbility(a, 'zealot/thunderous_echo'); } catch (e) { return false; } };
+function rtZlPecaEm(r, c) {
+  const t = rtTokenPool()[rtBoardKeyOf(r, c)];
+  return t && !isBlockKind(t.kind) && rtIsCombatToken(t) && !rtIsDown(t) ? t : null;
+}
+// valor do eco a partir do dano do golpe
+function rtZlEcoValor(att, w, dano, alvo) {
+  const S = rtEffective(att).ch.STR || 0, duas = (+w.maos || 1) >= 2;
+  let v = Math.round((dano || 0) * (duas ? S / 3 : S / 5) / 100) + (duas ? 10 : 5);
+  if (alvo && rtHasEffect(alvo, 'prone')) v *= 2;
+  return Math.max(1, v);
+}
+// aplica o eco em volta de um alvo; devolve quantas criaturas atingiu
+function rtZlEco(att, alvo, w, dano, cels, motivo) {
+  if (!att || !alvo) return 0;
+  const p = rtPosOf(alvo); if (!p) return 0;
+  const n = +alvo.size || 1;
+  if (!cels) {
+    cels = [];
+    const diag = rtTal(att, 'pervasive_echo');
+    for (let r = p.r - 1; r <= p.r + n; r++) for (let c = p.c - 1; c <= p.c + n; c++) {
+      const dentro = r >= p.r && r < p.r + n && c >= p.c && c < p.c + n; if (dentro) continue;
+      const lado = (r >= p.r && r < p.r + n) || (c >= p.c && c < p.c + n);
+      if (lado || diag) cels.push([r, c]);
+    }
+  }
+  const vistos = new Set([alvo.id, att.id]);
+  const semAliados = rtHasEffect(att, 'zlUp4');
+  let feitos = 0;
+  const txt = [];
+  cels.forEach(([r, c]) => {
+    const t = rtZlPecaEm(r, c); if (!t || vistos.has(t.id)) return; vistos.add(t.id);
+    const amigo = rtSideOf(t) === rtSideOf(att);
+    if (amigo && semAliados) return;
+    let v = rtZlEcoValor(att, w, dano, t);
+    if (amigo && rtTal(att, 'tempered_thunder')) v = Math.max(1, Math.round(v / 2));
+    const d = rtDanoDireto(att, t, v, motivo || 'Eco Trovejante');
+    if (!d) return;
+    feitos++;
+    if (!amigo) rtAddEffect(t, { t: 'zlEcoHit', exp: rtExpTurn(1), ic: '🔔', nm: 'Eco Trovejante', ds: 'atingido pelo eco nesta rodada' });
+    txt.push(rtNm(t) + ' −' + d + (rtIsDown(t) ? ' (FORA DE COMBATE)' : ''));
+    try { rtPlayAndBroadcast(att, t, { rt: 1, kind: 'buff', icon: '🔔', vfx: 'impacto', txt: '−' + d, deidade: '' }); } catch (e) {}
+  });
+  if (txt.length) setTimeout(() => postToDiscord('🔔 ' + (motivo || 'Eco Trovejante') + ' de ' + rtNm(att) + ': ' + txt.join('; ') + '.', null), 650);
+  return feitos;
+}
+
+/* ---------- 5) Eco Trovejante (passiva) + Ardor + talentos nos golpes ---------- */
+let RT_ZL_ULTIMO_ECO = 0, RT_ZL_SEM_ECO = 0;
+{
+  const f = rtTalRun;
+  rtTalRun = function (tok, hook, a, b, c, d, e) {
+    try {
+      if (hook === 'hit' && tok && rtZlEh(tok) && !RT_ZL_SEM_ECO) {
+        const t = a, res = b, w = c;
+        if (t && res && res.outcome === 'acerto' && rtZlContusao(w)) RT_ZL_ULTIMO_ECO += rtZlEco(tok, t, w, res.dano);
+      }
+      if (hook === 'dealt' && tok && a && rtHasEffect(tok, 'zlArdor') && rtSideOf(a) !== rtSideOf(tok) && !rtIsDown(a)) {
+        const E = rtEff(tok, 'zlArdor');
+        const ids = E.ids || [];
+        rtAddEffect(a, { t: 'taunt', by: tok.id, exp: rtExpTurn(1), ic: '🔥', nm: 'Ardor', ds: 'precisa atacar ' + rtNm(tok) });
+        if (!ids.includes(a.id)) {
+          ids.push(a.id);
+          const por = Math.max(1, Math.floor(rtSk(tok, 'carouse') / 10)) * (rtTal(tok, 'blessed_ardour') ? 2 : 1) + (rtTal(tok, 'let_them_come') ? 3 : 0);
+          rtAddEffect(tok, Object.assign({}, E, { ids, st: { arm: por * ids.length }, ds: `${ids.length} provocado(s): +${por * ids.length}% de armadura` }));
+        }
+      }
+      if (hook === 'atk' && tok && a && rtTal(tok, 'thunderstruck') && rtHasEffect(a, 'zlEcoHit')) { const M = d; if (M) M.crit = (M.crit || 0) + 10; }
+      if (hook === 'atk' && tok && a && rtTal(tok, 'brute_force') && d && rtHasEffect(tok, 'zlShock') && rtHasEffect(a, 'prone')) d.pct = (d.pct || 0) + 50;
+    } catch (err) { console.error('zelote', err); }
+    return f.apply(this, arguments);
+  };
+}
+// O Martelo Protege: aparar fixo enquanto empunha contusão (efeito estático renovado no início do turno)
+function rtZlMartelo(tok) {
+  if (!tok || !rtTal(tok, 'the_hammer_protects')) return;
+  const n = rtZlArmas(tok).length;
+  const v = n ? rtB(tok, 'WS') * (n >= 2 ? 2 : 1) : 0;
+  const e = rtEff(tok, 'zlMartelo');
+  if (!v) { if (e) rtRemoveEffects(tok, ['zlMartelo']); return; }
+  if (!e || (e.st || {}).apa !== v) rtAddEffect(tok, { t: 'zlMartelo', st: { apa: v }, ic: '🔨', nm: 'O Martelo Protege', ds: `+${v}% de aparar` });
+}
+
+/* ---------- 6) habilidades ---------- */
+const rtZlSemArma = (a) => (rtZlArma(a) ? '' : 'Exige arma de contusão (maça, martelo ou cajado).');
+const rtZlAlcThrow = (a) => Math.max(2, rtB(a, 'STR')) + (rtTal(a, 'long_chain') ? 2 : 0) + (rtHasEffect(a, 'zlFoco') ? 2 : 0);
+const rtZlVsRes = (a) => rtLvl(a);
+A2('zealot/zealous_throw', {
+  alvo: 'inimigo', icon: '🔨',
+  why: (a, t) => {
+    const s = rtZlSemArma(a); if (s) return s;
+    const d = rtDistTok(a, t), alc = rtZlAlcThrow(a);
+    if (d > alc) return `Fora de alcance (${d} casas; alcance ${alc}).`;
+    if (rtCoverFor(a, t).bloqueada) return 'Sem linha de arremesso: há uma barreira de cobertura total no caminho.';
+    return '';
+  },
+  run: (a, t) => {
+    const armas = rtTal(a, 'twofold_zeal') && rtZlArmas(a).length >= 2 ? rtZlArmas(a).slice(0, 2) : [rtZlArma(a)];
+    const foco = rtHasEffect(a, 'zlFoco');
+    const extra = foco ? 2 * rtB(a, 'WS') : 0;
+    if (foco) rtRemoveEffects(a, ['zlFoco']);
+    RT_ZL_ULTIMO_ECO = 0;
+    let acertos = 0;
+    let p = Promise.resolve();
+    armas.forEach((w) => {
+      p = p.then(() => rtIsDown(t) ? null : rtFreeStrike(a, t, w, Object.assign({ skipRange: true }, extra ? { flatAdd: extra } : {}), 'Arremesso Zeloso').then((res) => { if (res && res.outcome === 'acerto') acertos++; }));
+    });
+    // Arremesso Concentrado: atravessa e acerta também a primeira criatura atrás do alvo
+    if (foco) p = p.then(() => {
+      const pa = rtPosOf(a), pt = rtPosOf(t); if (!pa || !pt) return;
+      const dr = Math.sign(pt.r - pa.r), dc = Math.sign(pt.c - pa.c);
+      for (let i = 1; i <= 3; i++) {
+        const x = rtZlPecaEm(pt.r + dr * i * 1, pt.c + dc * i * 1);
+        if (x && x.id !== t.id && x.id !== a.id) return rtFreeStrike(a, x, armas[0], { skipRange: true, flatAdd: extra }, 'Arremesso Concentrado').then((res) => { if (res && res.outcome === 'acerto') acertos++; });
+      }
+    });
+    return p.then(() => {
+      const n = acertos + RT_ZL_ULTIMO_ECO;
+      const pm = n * (rtTal(a, 'hunt_the_heretic') ? 3 : 1);
+      if (pm) { const r = rtTurnRt(); r.mp = (r.mp || 0) + pm; r.mpMax = Math.max(r.mpMax || 0, r.mp); }
+      if (rtTal(a, 'sundering_throw') && acertos && !rtIsDown(t)) {
+        const v = Math.floor((rtEffective(a).ch.STR || 0) / 3);
+        rtAddEffect(t, { t: 'zlFende', st: { arm: -v }, ic: '🪓', nm: 'Arremesso Fendente', ds: `−${v}% de armadura` });
+      }
+      return `a arma volta para a mão${n ? `; ${n} criatura(s) atingida(s): +${pm} PM` : ''}.`;
+    });
+  }
+});
+A2('zealot/ardour', {
+  alvo: 'si', icon: '🔥',
+  run: (a) => {
+    rtAddEffect(a, { t: 'zlArdor', ids: [], exp: rtExpTurn(1), ic: '🔥', nm: 'Ardor', ds: 'quem você ferir fica provocado' });
+    return `até o próximo turno, todo inimigo ferido por ${rtNm(a)} fica Provocado, e cada um dá +${Math.max(1, Math.floor(rtSk(a, 'carouse') / 10)) * (rtTal(a, 'blessed_ardour') ? 2 : 1) + (rtTal(a, 'let_them_come') ? 3 : 0)}% de armadura.`;
+  }
+});
+A2('zealot/come_and_be_judged', {
+  alvo: 'si', icon: '⚖️',
+  run: (a) => {
+    const raio = Math.max(1, rtB(a, 'WP'));
+    const pen = rtZlVsRes(a);
+    const alvos = rtInRadius(a, raio, rtFoesOf(a)).filter((t) => !rtIsDown(t)).sort((x, y) => rtDistTok(a, x) - rtDistTok(a, y));
+    const out = []; let primeiro = null;
+    alvos.forEach((t) => {
+      const dem = rtEhDemonio(t);
+      const te = dem ? null : rtTestCh(t, 'WP', -pen);
+      if (te && te.ok) { out.push(rtTestTxt(rtNm(t), te, 'WP') + ' (resiste)'); return; }
+      if ((+t.size || 1) > 1 || rtHasEffect(t, 'noForced')) { out.push(rtNm(t) + ' não pode ser arrastado'); return; }
+      const cel = rtDistTok(a, t) > 1 ? rtBestCellNear(a, null, t) : null;
+      if (cel) rtMoveToken(t, cel.r, cel.c);
+      if (!primeiro) primeiro = t;
+      out.push((dem ? rtNm(t) + ' (demônio: falha sempre)' : rtTestTxt(rtNm(t), te, 'WP')) + ' — ARRASTADO');
+    });
+    if (primeiro && rtTal(a, 'none_escape_judgement')) nx(a, 'nx_bloodOath', { when: 'any', vsId: primeiro.id, noDef: true }, '⚖️', 'Ninguém Escapa', `${rtNm(primeiro)} não esquiva nem apara o próximo ataque`);
+    return out.length ? out.join('; ') + '.' : `nenhum inimigo a até ${raio} casas.`;
+  }
+});
+function rtZlCone(a, t, raio, meio) {
+  const pa = rtPosOf(a), pt = rtPosOf(t); if (!pa || !pt) return [];
+  const ang0 = Math.atan2(pt.r - pa.r, pt.c - pa.c);
+  return rtFoesOf(a).filter((x) => {
+    if (rtIsDown(x)) return false;
+    const d = rtDistTok(a, x); if (d < 1 || d > raio) return false;
+    const px = rtPosOf(x); if (!px) return false;
+    let da = Math.abs(Math.atan2(px.r - pa.r, px.c - pa.c) - ang0); if (da > Math.PI) da = 2 * Math.PI - da;
+    return da <= meio + 1e-6 && !rtCoverFor(a, x).bloqueada;
+  });
+}
+A2('zealot/chain_sweep', {
+  alvo: 'inimigo', alc: 3, icon: '⛓️',
+  why: (a) => rtZlSemArma(a),
+  run: (a, t) => {
+    const meio = rtTal(a, 'grand_sweep') ? Math.PI / 2 : Math.PI / 4;
+    const v = Math.max(1, Math.floor(rtSk(a, 'athletics') / 10) + rtB(a, 'STR'));
+    const pen = rtZlVsRes(a);
+    const out = rtZlCone(a, t, 3, meio).map((x) => {
+      const d = rtDanoDireto(a, x, v, 'Varredura de Corrente');
+      try { rtPlayAndBroadcast(a, x, { rt: 1, kind: 'buff', icon: '⛓️', vfx: 'impacto', txt: '−' + d, deidade: '' }); } catch (e) {}
+      if (rtIsDown(x)) return rtNm(x) + ' −' + d + ' (FORA DE COMBATE)';
+      const te = rtTestCh(x, 'AGI', -pen);
+      if (!te.ok) rtAddEffect(x, { t: 'prone', ic: '🛌', nm: 'Caído', ds: '−20% de esquiva e metade dos PM no próximo turno' });
+      else if (rtTal(a, 'wear_them_down')) rtAddEffect(x, { t: 'slow', exp: rtExpTurn(1), ic: '🐌', nm: 'Desgastado', ds: 'Lento' });
+      return rtNm(x) + ' −' + d + ', ' + rtTestTxt('', te, 'AGI').trim() + (te.ok ? '' : ' — CAÍDO');
+    });
+    return out.length ? out.join('; ') + '.' : 'ninguém no cone.';
+  }
+});
+A2('zealot/shockwave', {
+  alvo: 'inimigo', alc: 1, icon: '🌊',
+  why: (a) => rtZlSemArma(a),
+  run: (a, t) => {
+    const w = rtZlArma(a);
+    const pa = rtPosOf(a), pt = rtPosOf(t);
+    const dr = Math.sign(pt.r - pa.r), dc = Math.sign(pt.c - pa.c);
+    rtAddEffect(a, { t: 'zlShock', exp: rtExpTurn(0), ic: '🌊', nm: 'Onda de Choque', ds: '' });
+    RT_ZL_SEM_ECO++;
+    return rtFreeStrike(a, t, w, { skipRange: true, mult: 0.5 }, 'Onda de Choque').then((res) => {
+      RT_ZL_SEM_ECO--;
+      rtRemoveEffects(a, ['zlShock']);
+      const dano = res && res.outcome === 'acerto' ? res.dano * 2 : (w.min + w.max);
+      const cels = [1, 2, 3].map((i) => [pt.r + dr * i, pt.c + dc * i]);
+      const n = rtZlEco(a, t, w, dano, cels, 'Onda de Choque');
+      if (rtTal(a, 'brute_force') && res && res.outcome === 'acerto' && !rtIsDown(t)) { try { rtPush(t, a, 1); } catch (e) {} }
+      return `a onda atravessa ${n} criatura(s) atrás de ${rtNm(t)}.`;
+    }, (e) => { RT_ZL_SEM_ECO--; throw e; });
+  }
+});
+A2('zealot/shattering', {
+  alvo: 'inimigo', alc: 1, icon: '💥',
+  why: (a) => rtZlSemArma(a),
+  run: (a, t) => {
+    const w = rtZlArma(a);
+    RT_ZL_SEM_ECO++;
+    return rtFreeStrike(a, t, w, { skipRange: true }, 'Estilhaçar').then((res) => {
+      RT_ZL_SEM_ECO--;
+      if (!res || res.outcome !== 'acerto') return 'o golpe não acertou: nada estilhaça.';
+      const max = Math.max(1, rtB(a, 'WP'));
+      const vistos = new Set([a.id, t.id]);
+      let fila = [t], saltos = 0;
+      const txt = [];
+      const guarda = (x) => { if (rtTal(a, 'shattered_guard') && !rtIsDown(x) && rtSideOf(x) !== rtSideOf(a)) rtAddEffect(x, { t: 'zlGuarda', st: { arm: -10, defl: -1 }, ic: '💥', nm: 'Guarda Estilhaçada', ds: '−10% de armadura e −1 de deflexão' }); };
+      guarda(t);
+      while (fila.length && saltos < max) {
+        const cur = fila.shift(); const p = rtPosOf(cur); if (!p) continue;
+        for (let r = p.r - 1; r <= p.r + (+cur.size || 1) && saltos < max; r++) for (let c = p.c - 1; c <= p.c + (+cur.size || 1) && saltos < max; c++) {
+          const x = rtZlPecaEm(r, c); if (!x || vistos.has(x.id)) continue;
+          vistos.add(x.id);
+          if (rtSideOf(x) === rtSideOf(a) && rtHasEffect(a, 'zlUp4')) continue;
+          const d = rtDanoDireto(a, x, rtZlEcoValor(a, w, res.dano, x), 'Estilhaçar');
+          saltos++; guarda(x);
+          try { rtPlayAndBroadcast(cur, x, { rt: 1, kind: 'buff', icon: '💥', vfx: 'impacto', txt: '−' + d, deidade: '' }); } catch (e) {}
+          txt.push(rtNm(x) + ' −' + d + (rtIsDown(x) ? ' (FORA DE COMBATE)' : ''));
+          fila.push(x);
+        }
+      }
+      return txt.length ? 'o eco salta em cadeia: ' + txt.join('; ') + '.' : 'ninguém encostado para o eco saltar.';
+    }, (e) => { RT_ZL_SEM_ECO--; throw e; });
+  }
+});
+A2('zealot/focused_throw', {
+  alvo: 'si', icon: '🎯',
+  why: (a) => rtZlSemArma(a) || (rtHasEffect(a, 'zlFoco') ? 'Já está ativo.' : ''),
+  run: (a) => {
+    rtAddEffect(a, { t: 'zlFoco', ic: '🎯', nm: 'Arremesso Concentrado', ds: `próximo Arremesso Zeloso: +${2 * rtB(a, 'WS')} de dano, +2 casas e atravessa` });
+    return `o próximo Arremesso Zeloso causa +${2 * rtB(a, 'WS')} de dano, ganha +2 casas de alcance e atinge também quem estiver atrás do alvo.`;
+  }
+});
+try { Object.assign(RT_VFX_AB2, { 'zealot/zealous_throw': 'impacto', 'zealot/ardour': 'furia', 'zealot/come_and_be_judged': 'furia', 'zealot/chain_sweep': 'impacto', 'zealot/shockwave': 'impacto', 'zealot/shattering': 'impacto', 'zealot/focused_throw': 'buff' }); } catch (e) {}
+
+/* ---------- 7) Ato Heroico / Medida Desesperada: Punição Desacorrentada ---------- */
+{
+  const f = rtUseUlt2;
+  rtUseUlt2 = function (att, archId, modo, tgt, fxP, fim) {
+    if (archId !== 'zealot') return f.apply(this, arguments);
+    const dm = modo === 'dm';
+    const B = Math.max(1, rtB(att, 'WP'));
+    const n = dm ? Math.max(2, Math.floor(B / 2)) : B;
+    rtRemoveEffects(att, ['immob']);
+    rtAddEffect(att, { t: 'zlPunicao', n, exp: rtExpTurn(0), ic: '⛓️', nm: 'Punição Desacorrentada', ds: `${n} acúmulo(s): golpeia ao entrar ao lado de inimigos` });
+    rtAddEffect(att, { t: 'noAoo', exp: rtExpTurn(0), ic: '⛓️', nm: 'Desacorrentado', ds: 'ignora ataques de oportunidade' });
+    if (rtUpg(att, 'zealot', 4)) rtAddEffect(att, { t: 'zlUp4', ic: '🔔', nm: 'Eco Seletivo', ds: 'o eco não atinge aliados' });
+    if (dm) rtAddEffect(att, { t: 'zlPenPm', from: (turnState.round || 1) + 1, ic: '☠️', nm: 'Punição cobrada', ds: '−2 PM até o fim do combate' });
+    return fxP(att).then(() => fim(`${n} acúmulo(s): até o fim do turno, mover-se não provoca ataques de oportunidade e cada casa ao lado de inimigos dispara um golpe em todos eles` + (dm ? '. Penalidade: −2 PM a partir da próxima rodada, até o fim do combate.' : '.')));
+  };
+}
+// penalidade de PM da Medida Desesperada
+{
+  const f = rtTurnStart0;
+  rtTurnStart0 = function (entry) {
+    const o = f.apply(this, arguments);
+    try {
+      const tok = findTurnEntryToken(entry);
+      const e = tok && rtEff(tok, 'zlPenPm');
+      if (e && (turnState.round || 1) >= (e.from || 0)) { const r = rtTurnRt(); r.mp = Math.max(0, (r.mp || 0) - 2); r.mpMax = Math.max(0, (r.mpMax || 0) - 2); }
+      if (tok) rtZlMartelo(tok);
+    } catch (err) { console.error(err); }
+    return o;
+  };
+}
+// cada passo durante a Punição
+{
+  const f = rtOnMove2;
+  rtOnMove2 = function (mover, de, para) {
+    const o = f.apply(this, arguments);
+    try {
+      const E = mover && rtEff(mover, 'zlPunicao');
+      if (E && para && (E.n || 0) > 0 && !rtIsDown(mover)) {
+        if (rtUpg(mover, 'zealot', 1)) {
+          const k = rtStackFx(mover, 'zlUp1', 1, 99, { ic: '🛡️', nm: 'Punição I', ds: '' });
+          const e1 = rtEff(mover, 'zlUp1'); if (e1) { e1.st = { apa: 2 * k }; e1.ds = `+${2 * k}% de aparar`; rtAddEffect(mover, e1); }
+        }
+        const viz = rtFoesOf(mover).filter((x) => !rtIsDown(x) && rtDistTok(mover, x) <= 1);
+        const w = rtZlArma(mover) || rtMeleeWeaponOf(mover);
+        if (viz.length && w) {
+          E.n -= 1; rtAddEffect(mover, E);
+          const duas = (+w.maos || 1) >= 2;
+          let flat = duas ? rtB(mover, 'WS') : 0;
+          if (rtUpg(mover, 'zealot', 3)) flat += rtB(mover, 'STR');
+          const pct = rtUpg(mover, 'zealot', 2) ? (duas ? 50 : 25) : 0;
+          let p = Promise.resolve();
+          viz.forEach((x) => {
+            p = p.then(() => rtIsDown(x) || rtIsDown(mover) ? null : rtFreeStrike(mover, x, w, Object.assign({ skipRange: true }, flat ? { flatAdd: flat } : {}, pct ? { dmgPct: pct } : {}), 'Punição Desacorrentada').then((res) => {
+              if (res && res.outcome === 'acerto' && rtUpg(mover, 'zealot', 3) && !rtIsDown(x)) { try { rtPush(x, mover, 1); } catch (e) {} }
+            }));
+          });
+          setTimeout(() => postToDiscord(`⛓️ Punição Desacorrentada: ${rtNm(mover)} golpeia ${viz.length} inimigo(s) ao lado (${E.n} acúmulo(s) restando).`, null), 300);
+        }
+      }
+    } catch (err) { console.error(err); }
+    return o;
+  };
+}
+
+/* ---------- 8) wiki e novidades ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      cats.forEach((C) => (C.itens || []).forEach((it) => {
+        if (!it || it.id !== 'cobertura' || typeof it.html !== 'string' || it.html.indexOf('Personagens no caminho') >= 0) return;
+        it.html += '<p><b>Personagens no caminho:</b> qualquer peça viva (aliada ou inimiga) entre quem atira e o alvo conta como <b>barreira 50%</b> para armas de fogo: cada tiro que acerta tem 50% de chance de parar nela. A peça colada em quem atira não atrapalha (ele atira por cima do ombro). Corpo a corpo e jato de chamas ignoram essa cobertura, e peças caídas não contam.</p>';
+      }));
+    } catch (e) {}
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['🛡️ Personagens dão cobertura', 'Toda peça viva entre quem atira e o alvo conta como barreira 50% para armas de fogo (cada tiro que acerta tem 50% de chance de parar nela). A peça colada em quem atira não conta; corpo a corpo e jato de chamas ignoram.'],
+    ['🔨 Novo arquétipo: Zelote', 'Da expansão Procissão dos Condenados: arquétipo inicial (Grau I) de maças, martelos e manguais. Eco Trovejante (todo golpe de contusão espirra nas casas vizinhas, aliados inclusive), Arremesso Zeloso (a arma vai e volta, +PM por criatura atingida), Ardor, Venha e Seja Julgado!, Varredura de Corrente, Onda de Choque, Estilhaçar, Arremesso Concentrado e o Ato Heroico Punição Desacorrentada, com 16 talentos. Avança para Vanguarda, Arquimilitante, Mestre Tático ou Executor. Novas armas: Maça do Zelote, Mangual Consagrado e Martelo de Guerra.']
+  );
+} catch (e) {}
 
 rtInit();
 recalc();
