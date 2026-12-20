@@ -12670,7 +12670,15 @@ totals: t.totals || null,
 rtc: t.rtc || null,
 rtFx: t.rtFx || null,
 famOf: t.famOf || null,
-bst: t.bst || null
+bst: t.bst || null,
+cx: t.cx || null,
+atnT: t.atnT || null,
+atnV: t.atnV || null,
+matoT: t.matoT || null,
+matoV: t.matoV || null,
+matoTodos: t.matoTodos || null,
+logT: t.logT || null,
+timeC: t.timeC || null
 };
 }));
 return tokensOut;
@@ -65724,7 +65732,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "24.7";
+const RT_VERSAO = "24.8";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65771,7 +65779,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "24.7";
+const RT_VERSAO_APP = "24.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -95404,6 +95412,613 @@ function rtRfArteCarta(T) {
   };
 }
 
+/* ===== v24.8: Injetor Lázaro, explosivos, portas/rochas/gelo, armadilhas ocultas, arbustos, caixa de suprimentos,
+   liga/desliga do Discord e direção automática depois de mover ===== */
+
+/* ---------- utilidades ---------- */
+const RT_OBJ_SK_CH = { awareness: 'PER', logic: 'INT', demolition: 'STR', medicae: 'INT' };
+const RT_OBJ_SK_PT = { awareness: 'Atenção', logic: 'Lógica', demolition: 'Demolição', medicae: 'Medicina' };
+function rtObjTeste(tok, sk, mod) {
+  let base = 0;
+  try { base = rtSk(tok, sk) || 0; } catch (e) {}
+  if (!base) { try { base = rtEffective(tok).ch[RT_OBJ_SK_CH[sk] || 'PER'] || 30; } catch (e) { base = 30; } }
+  const v = Math.max(1, Math.min(99, Math.round(base + (mod || 0))));
+  const r = rtD100();
+  return { ok: r <= v, r, v };
+}
+const rtObTxt = (tok, sk, t) => `${rtNm(tok)} testa ${RT_OBJ_SK_PT[sk] || sk} ${t.r}/${t.v} → ${t.ok ? 'PASSOU' : 'FALHOU'}`;
+const rtObjD10 = () => 1 + Math.floor(Math.random() * 10);
+const rtObjCasa = (o) => ({ r: o.anchorR, c: o.anchorC });
+function rtObjDist(a, o) {
+  try { return rtDistRect(rtFp(a, a.anchorR, a.anchorC), rtFp(o, o.anchorR, o.anchorC)); } catch (e) { return 99; }
+}
+function rtObjPorId(id) {
+  const pool = rtTokenPool();
+  for (const k in pool) { const t = pool[k]; if (t && t.id === id) return t; }
+  return null;
+}
+// quem age agora: em combate, a peça da vez (se for sua); fora de combate, o seu personagem
+function rtObjAtor() {
+  if (turnState.active && isBoardRevealedForFicha()) {
+    const a = resolveAttackerToken();
+    return a && canActAsBoardAttacker(a) && !rtIsDown(a) ? a : null;
+  }
+  if (currentRole === 'mestre') return null;
+  const pool = liveBoardState.tokens || {};
+  for (const k in pool) { const t = pool[k]; if (t && isMyLiveToken(t) && !rtIsDown(t)) return t; }
+  return null;
+}
+const rtObjEmCombate = () => !!(turnState.active && isBoardRevealedForFicha());
+function rtObjPaFalta(n) { return rtObjEmCombate() && (turnState.apRemaining || 0) < n ? 'Pontos de Ação insuficientes (precisa de ' + n + ' PA).' : ''; }
+function rtObjGasta(att, n) {
+  if (!rtObjEmCombate()) return;
+  rtSpendAp(n);
+  try { rtAfterAction(currentTurnEntry(), rtNm(att)); } catch (e) {}
+}
+// remove um objeto do tabuleiro (o mestre faz; o jogador pede)
+function rtObjTiraDireto(id) {
+  if (currentRole !== 'mestre') return;
+  const cels = [];
+  Object.keys(boardTokens).forEach((k) => { const t = boardTokens[k]; if (t && t.id === id) { delete boardTokens[k]; cels.push(k.split('_').map(Number)); } });
+  cels.forEach(([r, c]) => { try { renderBoardCell(r, c); } catch (e) {} });
+  if (cels.length) { try { scheduleBoardTokensPush(); } catch (e) {} }
+}
+function rtObjTira(id) {
+  if (currentRole === 'mestre') return rtObjTiraDireto(id);
+  try { rtBcPede({ op: 'objTira', id }); } catch (e) {}
+  // some na hora da tela do jogador (o mestre confirma em seguida)
+  try { Object.keys(liveBoardState.tokens || {}).forEach((k) => { const t = liveBoardState.tokens[k]; if (t && t.id === id) delete liveBoardState.tokens[k]; }); renderLiveBoardMini(); } catch (e) {}
+}
+function rtObjMarcaDireto(id, campo, heroi, val) {
+  const t = rtObjPorId(id); if (!t) return;
+  t[campo] = Object.assign({}, t[campo] || {}, { [heroi]: val });
+  if (currentRole === 'mestre') { try { renderBoardCell(t.anchorR, t.anchorC); scheduleBoardTokensPush(); } catch (e) {} }
+}
+function rtObjMarca(id, campo, heroi, val) {
+  rtObjMarcaDireto(id, campo, heroi, val);
+  if (currentRole !== 'mestre') { try { rtBcPede({ op: 'objMarca', id, campo, heroi, val }); } catch (e) {} }
+}
+try {
+  RT_BC_OPS.objTira = (req) => rtObjTiraDireto(req.id);
+  RT_BC_OPS.objMarca = (req) => rtObjMarcaDireto(req.id, String(req.campo || '').replace(/[^a-zA-Z]/g, ''), String(req.heroi || ''), req.val);
+  RT_BC_OPS.caixaAbre = (req) => rtCaixaResolve(req);
+} catch (e) {}
+// explosão animada no tabuleiro (para todos), na casa do objeto
+function rtObjExplode(att, o, rotulo, alvos) {
+  const p = rtObjCasa(o);
+  const multi = (alvos && alvos.length ? alvos : [{ r: p.r, c: p.c, txt: '💥', out: 'nada' }]).map((m) => Object.assign({ out: m.out || 'nada' }, m));
+  try {
+    return rtPlayAndBroadcast(att || o, att || o, { rt: 1, kind: 'multi', icon: '💥', vfx: 'granada_frag', label: rotulo || 'Explosão', cr: p.r, cc: p.c, multi, deidade: '' });
+  } catch (e) { return Promise.resolve(); }
+}
+
+/* ---------- 1) consumíveis novos: Injetor Lázaro e Carga de Demolição ---------- */
+const RT_OBJ_CONS = [
+  { id: 'injetor_lazaro', pt: 'Injetor Lázaro', icon: '🫀', tipo: 'reviver', pa: 2, obj: 1,
+    d: 'Ampola do Adeptus Medicae com adrenalina sagrada e estimulantes de combate. Num aliado ou jogador caído (0 de vida) ao seu lado: ele se levanta com 1d10 + Medicina ÷ 4 ferimentos.' },
+  { id: 'carga_demolicao', pt: 'Carga de Demolição', icon: '🧱', tipo: 'explosivo', pa: 1, obj: 1,
+    d: 'Explosivo de demolição do Astra Militarum. Ao lado de uma porta, rocha, pedra de gelo ou armadilha: teste de Demolição; cada teste gasta uma carga e, se passar, o obstáculo explode e some.' }
+];
+try {
+  RT_OBJ_CONS.forEach((c) => { if (!RT_CONS_BY[c.id]) { RT_CONS.push(c); RT_CONS_BY[c.id] = c; } });
+  const RT_OBJ_PRECO = { injetor_lazaro: [70, 50], carga_demolicao: [40, 30] };   // [preço base, mínimo]
+  const f = rtFzPrecoCons;
+  rtFzPrecoCons = function (id) {
+    const P = RT_OBJ_PRECO[id];
+    if (P) return Math.max(P[1], rtFzComDesc(P[0]));
+    return f.apply(this, arguments);
+  };
+} catch (e) { console.warn('consumíveis novos', e); }
+// a roda genérica de consumíveis não mostra os dois (eles têm a roda/menu próprios)
+{
+  const f = rtWheelPsyCons;
+  rtWheelPsyCons = function (att, tgt, category, same, circles) {
+    const tira = RT_CONS.filter((k) => k.obj);
+    tira.forEach((k) => RT_CONS.splice(RT_CONS.indexOf(k), 1));
+    let r;
+    try { r = f.apply(this, arguments); } finally { tira.forEach((k) => RT_CONS.push(k)); }
+    try {
+      if (category === 'defensiva' && tgt && att && tgt.id !== att.id && rtIsDown(tgt) && rtConsQty('injetor_lazaro') > 0) {
+        const c = RT_CONS_BY.injetor_lazaro;
+        circles.push(rtMakeCircle(c.icon, c.pt, [rtObjEmCombate() ? c.pa + ' PA' : 'Fora de combate: sem custo', 'Aliado ou jogador caído ao seu lado', 'Cura 1d10 + Medicina ÷ 4', 'Sobrando: ' + rtConsQty(c.id)], rtLazaroPorque(att, tgt), () => rtLazaroUsa(att, tgt), 'gen:kit'));
+      }
+    } catch (e) { console.error(e); }
+    return r;
+  };
+}
+function rtLazaroPorque(att, tgt) {
+  if (!att) return 'Nenhuma ficha na vez agora.';
+  if (rtObjEmCombate() && !canActAsBoardAttacker(att)) return 'Não é a sua vez.';
+  if (rtConsQty('injetor_lazaro') <= 0) return 'Você não tem Injetor Lázaro.';
+  if (!tgt || !rtIsDown(tgt)) return 'Só funciona em quem está caído (0 de vida).';
+  if (rtSideOf(tgt) !== rtSideOf(att)) return 'Só em aliados ou jogadores.';
+  if (rtDistTok(att, tgt) > 1) return 'Precisa estar ao lado de quem caiu.';
+  return rtObjPaFalta(2);
+}
+function rtLazaroUsa(att, tgt) {
+  const why = rtLazaroPorque(att, tgt);
+  if (why) { postToDiscord('⛔ ' + why, null); return Promise.resolve(); }
+  rtState.eq.cons.injetor_lazaro = rtConsQty('injetor_lazaro') - 1;
+  const med = (() => { try { return rtSk(att, 'medicae') || 0; } catch (e) { return 0; } })();
+  const d = rtObjD10();
+  const hp = rtHpInfo(tgt);
+  const v = Math.max(1, Math.min(hp.max || 999, d + Math.floor(med / 4)));
+  applyCombatVitalDelta(tgt, 'vida', v);
+  try { rtStat(att, 'cu', v); } catch (e) {}
+  rtObjGasta(att, 2);
+  try { rtCommit(); } catch (e) {}
+  try { if (currentRole === 'mestre') renderBoardCell(tgt.anchorR, tgt.anchorC); else renderLiveBoardMini(); } catch (e) {}
+  return rtPlayAndBroadcast(att, tgt, { rt: 1, kind: 'buff', icon: '🫀', vfx: 'cura', txt: '+' + v, deidade: '' }).then(() => {
+    postToDiscord(`🫀 ${rtNm(att)} aplica um INJETOR LÁZARO em ${rtNm(tgt)}: 1d10 (${d}) + Medicina ÷ 4 (${Math.floor(med / 4)}) → ${rtNm(tgt)} SE LEVANTA com ${v} ferimentos! (restam ${rtConsQty('injetor_lazaro')})`, null);
+  });
+}
+
+/* ---------- 2) menu de objetos (portas, rochas, gelo, armadilhas, caixas) ---------- */
+const RT_OBJ_REMOVIVEL = { porta: 'Porta', rocha: 'Rocha', pedra_gelo: 'Pedra de Gelo', armadilha: 'Armadilha' };
+function rtObjPorqueBase(att, o, pa) {
+  if (!att) return rtObjEmCombate() ? 'Não é a sua vez.' : 'Coloque o seu personagem no tabuleiro.';
+  if (rtObjDist(att, o) > 1) return 'Fique ao lado para interagir.';
+  return rtObjPaFalta(pa);
+}
+function rtObjLogicaPorque(att, o) {
+  const b = rtObjPorqueBase(att, o, 1); if (b) return b;
+  if ((o.logT || {})[att.id] || RT_OBJ_LOCAL.has(o.id + '|L|' + att.id)) return 'Este personagem já tentou a Lógica nesta porta (só uma vez).';
+  return '';
+}
+function rtObjExplosivoPorque(att, o) {
+  const b = rtObjPorqueBase(att, o, 1); if (b) return b;
+  if (rtConsQty('carga_demolicao') <= 0) return 'Você não tem Carga de Demolição (compre na Forja).';
+  return '';
+}
+const RT_OBJ_LOCAL = new Set();
+function rtObjLogica(att, o) {
+  const why = rtObjLogicaPorque(att, o); if (why) { postToDiscord('⛔ ' + why, null); return; }
+  RT_OBJ_LOCAL.add(o.id + '|L|' + att.id);
+  rtObjMarca(o.id, 'logT', att.id, 1);
+  const t = rtObjTeste(att, 'logic', 0);
+  rtObjGasta(att, 1);
+  postToDiscord(`🔐 ${rtObTxt(att, 'logic', t)} para destravar a porta` + (t.ok ? ': o mecanismo cede e A PORTA SE ABRE!' : ': a trava resiste (não dá para tentar de novo pela Lógica).'), null);
+  if (t.ok) {
+    try { rtPlayAndBroadcast(att, att, { rt: 1, kind: 'buff', icon: '🔓', vfx: 'buff', txt: 'PORTA ABERTA', deidade: '' }); } catch (e) {}
+    rtObjTira(o.id);
+  }
+}
+function rtObjExplosivo(att, o) {
+  const why = rtObjExplosivoPorque(att, o); if (why) { postToDiscord('⛔ ' + why, null); return; }
+  rtState.eq.cons.carga_demolicao = rtConsQty('carga_demolicao') - 1;
+  try { rtCommit(); } catch (e) {}
+  const t = rtObjTeste(att, 'demolition', 0);
+  rtObjGasta(att, 1);
+  const nome = RT_OBJ_REMOVIVEL[o.kind] || 'obstáculo';
+  postToDiscord(`🧱 ${rtNm(att)} arma uma Carga de Demolição na ${nome.toUpperCase()}: ${rtObTxt(att, 'demolition', t)}` + (t.ok ? ' — BUM! O caminho está livre.' : ' — a carga falha e se perde.') + ` (restam ${rtConsQty('carga_demolicao')})`, null);
+  if (t.ok) { rtObjExplode(att, o, 'Carga de Demolição'); setTimeout(() => rtObjTira(o.id), 350); }
+}
+function rtObjCircles(o) {
+  const att = rtObjAtor();
+  const out = [];
+  const pa = (n) => (rtObjEmCombate() ? n + ' PA' : 'Fora de combate: sem custo');
+  if (o.kind === 'porta') {
+    out.push(rtMakeCircle('🔐', 'Destravar a porta (Lógica)', [pa(1), 'Teste de Lógica', 'Só uma tentativa por personagem nesta porta', 'Se passar, a porta some'], rtObjLogicaPorque(att, o), () => rtObjLogica(att, o), 'hab:operative/analyse_enemies'));
+  }
+  if (RT_OBJ_REMOVIVEL[o.kind]) {
+    out.push(rtMakeCircle('🧱', 'Explodir (Demolição)', [pa(1), 'Gasta 1 Carga de Demolição por teste', 'Teste de Demolição', 'Se passar, explode e some', 'Você tem: ' + rtConsQty('carga_demolicao')], rtObjExplosivoPorque(att, o), () => rtObjExplosivo(att, o), 'cons:granada_krak'));
+  }
+  if (o.kind === 'caixa_suprimentos') {
+    out.push(rtMakeCircle('📦', 'Abrir a caixa de suprimentos', [pa(1), 'Fique ao lado', 'LOOT: tronos direto na ficha', 'ARMADILHA: explode em quem estiver ao redor'], rtObjPorqueBase(att, o, 1), () => rtCaixaAbre(att, o), 'gen:outras'));
+  }
+  return out;
+}
+function rtObjAbreMenu(o, el) {
+  const circles = rtObjCircles(o); if (!circles.length) return;
+  try { closeBoardActionMenu(); } catch (e) {}
+  boardActionMenuEl = document.createElement('div');
+  boardActionMenuEl.className = 'board-ability-wheel';
+  circles.forEach((c) => boardActionMenuEl.appendChild(c));
+  document.body.appendChild(boardActionMenuEl);
+  positionBoardAbilityWheel(el, circles);
+  setTimeout(() => { document.addEventListener('mousedown', boardActionMenuOutsideClick, true); document.addEventListener('keydown', boardActionMenuEscape, true); }, 0);
+}
+document.addEventListener('click', (e) => {
+  try {
+    const el = e.target && e.target.closest && e.target.closest('#liveBoardGrid .board-token[data-token-id]');
+    if (!el || (typeof rtPincelAtivo === 'function' && rtPincelAtivo())) return;
+    const o = rtObjPorId(el.dataset.tokenId); if (!o) return;
+    if (o.kind === 'caixa_suprimentos' && currentRole === 'mestre' && !(turnState.active && e.shiftKey)) { e.stopPropagation(); e.preventDefault(); rtCaixaConfig(o); return; }
+    if (o.kind === 'armadilha' && currentRole !== 'mestre') return;
+    if (currentRole === 'mestre' && !rtObjEmCombate()) return;   // o mestre fora de combate só arruma o cenário
+    if (!RT_OBJ_REMOVIVEL[o.kind] && o.kind !== 'caixa_suprimentos') return;
+    e.stopPropagation(); e.preventDefault();
+    rtObjAbreMenu(o, el);
+  } catch (err) { console.error('objeto', err); }
+}, true);
+
+/* ---------- 3) caixa de suprimentos: LOOT ou ARMADILHA ---------- */
+function rtCaixaConfig(o, nova) {
+  let m = document.getElementById('rtCaixaCfg'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'rtCaixaCfg'; m.className = 'rt-caixa-cfg';
+  const cx = o.cx || {};
+  m.innerHTML = '<div class="rt-caixa-cx"><b>📦 CAIXA DE SUPRIMENTOS</b><p>O que tem dentro? Os jogadores só descobrem passando num teste de Atenção ao ver a caixa (uma vez por personagem) ou abrindo.</p>'
+    + '<div class="rt-caixa-ops"><button type="button" data-cx="loot" class="' + (cx.t === 'loot' ? 'on' : '') + '">💰 LOOT</button><button type="button" data-cx="trap" class="' + (cx.t === 'trap' ? 'on' : '') + '">💥 ARMADILHA</button></div>'
+    + '<label class="rt-caixa-v">Tronos do LOOT <input type="number" min="1" max="99999" value="' + (+cx.v || 50) + '"></label>'
+    + '<div class="rt-caixa-pe"><button type="button" data-cx-ok>SALVAR</button>' + (nova ? '' : '<button type="button" data-cx-fecha>FECHAR</button>') + '</div></div>';
+  document.body.appendChild(m);
+  let tipo = cx.t || '';
+  const val = m.querySelector('input');
+  const atualiza = () => { m.querySelectorAll('[data-cx]').forEach((b) => b.classList.toggle('on', b.dataset.cx === tipo)); m.querySelector('.rt-caixa-v').style.display = tipo === 'trap' ? 'none' : ''; };
+  atualiza();
+  m.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cx]'); if (b) { tipo = b.dataset.cx; atualiza(); return; }
+    if (e.target.closest('[data-cx-fecha]')) { m.remove(); return; }
+    if (e.target.closest('[data-cx-ok]')) {
+      if (!tipo) { try { rtFzAviso('ESCOLHA LOOT OU ARMADILHA.'); } catch (er) {} return; }
+      const t = rtObjPorId(o.id) || o;
+      t.cx = tipo === 'loot' ? { t: 'loot', v: Math.max(1, Math.floor(+val.value || 0)) } : { t: 'trap' };
+      try { renderBoardCell(t.anchorR, t.anchorC); scheduleBoardTokensPush(); } catch (er) {}
+      m.remove();
+    }
+  });
+}
+// a caixa nova pede a configuração assim que entra no tabuleiro
+{
+  const f = placeToken;
+  placeToken = function (r, c, token) {
+    const o = f.apply(this, arguments);
+    try {
+      if (currentRole === 'mestre' && token && token.kind === 'caixa_suprimentos' && !token.cx && !RT_OBJ_CARREGANDO) setTimeout(() => { const t = rtObjPorId(token.id); if (t && !t.cx) rtCaixaConfig(t, true); }, 80);
+    } catch (e) {}
+    return o;
+  };
+}
+let RT_OBJ_CARREGANDO = 0;
+{
+  const f = applyBoardData;
+  applyBoardData = function () { RT_OBJ_CARREGANDO++; try { return f.apply(this, arguments); } finally { RT_OBJ_CARREGANDO--; } };
+}
+function rtCaixaAbre(att, o) {
+  const why = rtObjPorqueBase(att, o, 1); if (why) { postToDiscord('⛔ ' + why, null); return; }
+  rtObjGasta(att, 1);
+  const req = { op: 'caixaAbre', id: o.id, heroi: att.id, uid: att.ownerUid || ((currentUser && currentUser.uid) || ''), node: (() => { try { return rtBcMeuNo(); } catch (e) { return ''; } })(), fidOrig: (typeof currentFichaId !== 'undefined' && currentFichaId) || null };
+  if (currentRole === 'mestre') rtCaixaResolve(req);
+  else { try { rtBcPede(req); } catch (e) {} postToDiscord(`📦 ${rtNm(att)} abre a caixa de suprimentos...`, null); }
+}
+async function rtCaixaResolve(req) {
+  if (currentRole !== 'mestre') return;
+  const o = rtObjPorId(req.id), att = rtTokenById(req.heroi);
+  if (!o) return;
+  const cx = o.cx || { t: 'loot', v: 0 };
+  if (cx.t === 'trap') {
+    const p = rtObjCasa(o), alvos = [], txt = [];
+    rtAllTokens().forEach((t) => {
+      if (!t || isBlockKind(t.kind) || !rtIsCombatToken(t) || rtIsDown(t)) return;
+      if (rtObjDist(t, o) > 1) return;
+      const d = rtObjD10() + rtObjD10();
+      const info = rtApplyDamage(t, d); try { rtStat(t, 'dr', d); } catch (e) {}
+      alvos.push({ r: t.anchorR, c: t.anchorC, txt: '-' + d, out: 'acerto' });
+      txt.push(rtNm(t) + ' −' + d + (info && info.vidaDepois <= 0 ? ' (FORA DE COMBATE)' : ''));
+    });
+    rtObjTiraDireto(o.id);
+    await rtObjExplode(att || o, o, 'Caixa armadilhada', alvos.length ? alvos : null);
+    postToDiscord(`💥 A CAIXA DE SUPRIMENTOS ERA UMA ARMADILHA! Ela explode: ${txt.length ? txt.join('; ') : 'ninguém por perto'}.`, null);
+    return;
+  }
+  const v = Math.max(0, Math.floor(+cx.v || 0));
+  rtObjTiraDireto(o.id);
+  try { rtPlayAndBroadcast(att || o, att || o, { rt: 1, kind: 'buff', icon: '💰', vfx: 'buff', txt: '+' + v + ' TRONOS', deidade: '' }); } catch (e) {}
+  if (v > 0) { try { await rtBcCredita(req.uid || (att && att.ownerUid) || '', req.node || '', v, req.fidOrig || null, 'Caixa de suprimentos'); } catch (e) { console.warn('caixa: crédito', e); } }
+  postToDiscord(`💰 ${att ? rtNm(att) : 'Alguém'} abre a caixa de suprimentos e encontra ${v} TRONOS!`, null);
+}
+
+/* ---------- 4) testes de Atenção (o mestre roda; uma vez por personagem) ---------- */
+function rtObjVisao(h) {
+  const bak = liveBoardState;
+  try {
+    liveBoardState = Object.assign({}, bak, { rows: BOARD_ROWS, cols: BOARD_COLS, tokens: boardTokens, marks: boardMarks });
+    return rtVisaoDe(h);
+  } catch (e) { return new Set(); } finally { liveBoardState = bak; }
+}
+const rtMatoMapa = () => {
+  const m = currentRole === 'mestre' ? boardMarks : (liveBoardState && liveBoardState.marks) || {};
+  const d = m && m.__mato; return d && typeof d === 'object' ? d : {};
+};
+function rtObjAtencao(h, motivo) {
+  const t = rtObjTeste(h, 'awareness', 0);
+  return t;
+}
+let RT_OBJ_TICK_OCUP = false;
+function rtObjTick() {
+  if (currentRole !== 'mestre' || RT_OBJ_TICK_OCUP) return;
+  RT_OBJ_TICK_OCUP = true;
+  try {
+    // arbustos colocados como peça viram marca (assim cabe uma unidade na mesma casa)
+    let mudou = false;
+    Object.keys(boardTokens).forEach((k) => {
+      const t = boardTokens[k]; if (!t || t.kind !== 'arbusto' || k !== boardKey(t.anchorR, t.anchorC)) return;
+      Object.keys(boardTokens).forEach((kk) => { if (boardTokens[kk] && boardTokens[kk].id === t.id) delete boardTokens[kk]; });
+      if (!boardMarks.__mato || typeof boardMarks.__mato !== 'object') boardMarks.__mato = {};
+      boardMarks.__mato[k] = 1; mudou = true;
+      try { renderBoardCell(t.anchorR, t.anchorC); } catch (e) {}
+    });
+    if (mudou) { try { scheduleBoardTokensPush(); scheduleBoardMarksPush(); } catch (e) {} }
+    if (!boardRevealMode) return;
+    const vistos = new Set();
+    const herois = Object.values(boardTokens).filter((t) => t && t.kind === 'hero' && !vistos.has(t.id) && vistos.add(t.id) && !rtIsDown(t));
+    if (!herois.length) return;
+    let push = false;
+    // armadilhas: na mesma casa ou ao redor
+    const vt = new Set();
+    Object.values(boardTokens).forEach((T) => {
+      if (!T || T.kind !== 'armadilha' || vt.has(T.id)) return; vt.add(T.id);
+      const h = herois.find((x) => rtObjDist(x, T) <= 1); if (!h) return;
+      const t = rtObjAtencao(h);
+      rtObjTiraDireto(T.id); push = true;
+      if (t.ok) {
+        try { rtPlayAndBroadcast(h, h, { rt: 1, kind: 'buff', icon: '🪤', vfx: 'buff', txt: 'ARMADILHA!', deidade: '' }); } catch (e) {}
+        postToDiscord(`🪤 ${rtObTxt(h, 'awareness', t)}: percebe uma ARMADILHA a tempo e a desarma.`, null);
+      } else {
+        const d = rtObjD10();
+        const info = rtApplyDamage(h, d); try { rtStat(h, 'dr', d); } catch (e) {}
+        rtObjExplode(h, T, 'Armadilha', [{ r: h.anchorR, c: h.anchorC, txt: '-' + d, out: 'acerto' }]);
+        postToDiscord(`🪤 ${rtObTxt(h, 'awareness', t)}: não vê a ARMADILHA, que dispara! ${rtNm(h)} sofre ${d} de dano` + (info && info.vidaDepois <= 0 ? ' — FORA DE COMBATE!' : '.'), null);
+      }
+    });
+    // visão de cada herói (só se houver algo para testar)
+    const mato = rtMatoMapa();
+    const caixas = []; const vc = new Set();
+    Object.values(boardTokens).forEach((T) => { if (T && T.kind === 'caixa_suprimentos' && T.cx && !vc.has(T.id)) { vc.add(T.id); caixas.push(T); } });
+    const escondidos = Object.keys(mato).map((k) => boardTokens[k]).filter((u) => u && !isBlockKind(u.kind) && u.kind !== 'hero' && rtIsCombatToken(u) && !rtIsDown(u) && rtSideOf(u) !== 'jogador');
+    const precisa = caixas.some((T) => herois.some((h) => !(T.atnT || {})[h.id])) || escondidos.some((u) => herois.some((h) => !(u.matoT || {})[h.id]));
+    if (precisa) {
+      const V = new Map(herois.map((h) => [h.id, rtObjVisao(h)]));
+      const uniao = new Set(); V.forEach((s) => s.forEach((k) => uniao.add(k)));
+      // arbustos: quando a casa entra na visão (própria ou compartilhada), todos testam uma vez
+      escondidos.forEach((u) => {
+        const k = boardKey(u.anchorR, u.anchorC); if (!uniao.has(k)) return;
+        herois.forEach((h) => {
+          if ((u.matoT || {})[h.id]) return;
+          const t = rtObjAtencao(h);
+          u.matoT = Object.assign({}, u.matoT || {}, { [h.id]: 1 });
+          if (t.ok) { u.matoV = Object.assign({}, u.matoV || {}, { [h.id]: 1 }); postToDiscord(`🌿 ${rtObTxt(h, 'awareness', t)}: percebe ${rtNm(u)} escondido no arbusto!`, null); }
+          push = true;
+        });
+      });
+      // caixas: quando a caixa entra na visão do personagem
+      caixas.forEach((T) => {
+        const k = boardKey(T.anchorR, T.anchorC);
+        herois.forEach((h) => {
+          if ((T.atnT || {})[h.id] || !V.get(h.id).has(k)) return;
+          const t = rtObjAtencao(h);
+          T.atnT = Object.assign({}, T.atnT || {}, { [h.id]: 1 });
+          if (t.ok) T.atnV = Object.assign({}, T.atnV || {}, { [h.id]: 1 });
+          postToDiscord(`🔍 ${rtObTxt(h, 'awareness', t)} ao examinar uma caixa de suprimentos` + (t.ok ? ' (o jogador agora sabe o que tem nela).' : '.'), null);
+          try { renderBoardCell(T.anchorR, T.anchorC); } catch (e) {}
+          push = true;
+        });
+      });
+    }
+    if (push) { try { scheduleBoardTokensPush(); } catch (e) {} }
+  } catch (e) { console.error('objetos', e); } finally { RT_OBJ_TICK_OCUP = false; }
+}
+rtTique(rtObjTick, 900);
+// quem ataca de dentro do arbusto se revela para todos
+{
+  const f = rtPlayAndBroadcast;
+  rtPlayAndBroadcast = function (att, tgt) {
+    try {
+      if (currentRole === 'mestre' && att && att.anchorR != null && rtMatoMapa()[boardKey(att.anchorR, att.anchorC)] && tgt && att.id !== tgt.id && !att.matoTodos) {
+        const t = rtObjPorId(att.id); if (t) { t.matoTodos = 1; scheduleBoardTokensPush(); }
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- 5) desenho: arbustos, unidades escondidas, armadilhas e caixas ---------- */
+function rtObjMeusHerois() {
+  const out = new Set(); const pool = liveBoardState.tokens || {};
+  for (const k in pool) { const t = pool[k]; if (t && isMyLiveToken(t)) out.add(t.id); }
+  return out;
+}
+function rtObjDesenha() {
+  try {
+    const g = document.getElementById('liveBoardGrid'); if (!g) return;
+    const mestre = currentRole === 'mestre';
+    const pool = mestre ? boardTokens : (liveBoardState.tokens || {});
+    const cols = mestre ? BOARD_COLS : (liveBoardState.cols || 8);
+    const mato = rtMatoMapa();
+    const meus = mestre ? null : rtObjMeusHerois();
+    const sig = [Object.keys(mato).sort().join(','), Object.keys(pool).length, g.children.length, mestre ? '' : [...meus].join(','),
+      Object.values(pool).filter((t) => t && (t.matoV || t.matoTodos || t.atnV || t.cx)).map((t) => t.id + JSON.stringify([t.matoV, t.matoTodos, t.atnV, t.cx])).join('|')].join('#');
+    const vistoAgora = g.__rtObjSig === sig && g.firstElementChild && g.firstElementChild.__rtObjOk;
+    if (vistoAgora) return;
+    Array.prototype.forEach.call(g.children, (cel, i) => {
+      const r = Math.floor(i / cols), c = i % cols, k = r + '_' + c;
+      const emMato = !!mato[k];
+      cel.classList.toggle('rt-mato', emMato);
+      const t = pool[k];
+      let esconde = false;
+      if (!mestre && emMato && t && !isBlockKind(t.kind) && t.kind !== 'hero' && !isMyLiveToken(t) && boardActionSide(t) !== 'jogador') {
+        const v = t.matoV || {};
+        esconde = !(t.matoTodos || [...meus].some((id) => v[id]));
+      }
+      if (!mestre && t && t.kind === 'armadilha') esconde = true;   // armadilha: invisível para os jogadores
+      cel.classList.toggle('rt-mato-esconde', esconde);
+      cel.classList.toggle('rt-mato-tem', mestre && emMato && !!t && !isBlockKind(t.kind));
+      let badge = '';
+      if (t && t.kind === 'caixa_suprimentos' && t.cx && k === r + '_' + c && t.anchorR === r && t.anchorC === c) {
+        if (mestre || [...meus].some((id) => (t.atnV || {})[id])) badge = t.cx.t === 'trap' ? '💥' : '💰';
+      }
+      let b = cel.querySelector(':scope > .rt-caixa-badge');
+      if (badge) { if (!b) { b = document.createElement('span'); b.className = 'rt-caixa-badge'; cel.appendChild(b); } if (b.textContent !== badge) b.textContent = badge; b.title = badge === '💥' ? 'ARMADILHA' : 'LOOT' + (mestre && t.cx.v ? ': ' + t.cx.v + ' tronos' : ''); }
+      else if (b) b.remove();
+    });
+    g.__rtObjSig = sig; if (g.firstElementChild) g.firstElementChild.__rtObjOk = 1;
+  } catch (e) {}
+}
+rtTique(rtObjDesenha, 600);
+{
+  const f = renderLiveBoardMini;
+  renderLiveBoardMini = function () { const r = f.apply(this, arguments); try { const g = document.getElementById('liveBoardGrid'); if (g) g.__rtObjSig = ''; rtObjDesenha(); } catch (e) {} return r; };
+}
+{
+  const f = renderBoardCell;
+  renderBoardCell = function () { const r = f.apply(this, arguments); try { const g = document.getElementById('liveBoardGrid'); if (g) g.__rtObjSig = ''; } catch (e) {} return r; };
+}
+
+/* ---------- 6) pincel de arbusto ---------- */
+{
+  const f = rtPincelCasa;
+  rtPincelCasa = function (r, c) {
+    if (RT_PINCEL !== 'arbusto') return f.apply(this, arguments);
+    if (r == null || c == null || isNaN(r) || isNaN(c)) return;
+    const k = boardKey(r, c);
+    if (!boardMarks.__mato || typeof boardMarks.__mato !== 'object') boardMarks.__mato = {};
+    const D = boardMarks.__mato;
+    if (RT_PINCEL_OP === 'pinta') { if (D[k]) return; D[k] = 1; }
+    else if (RT_PINCEL_OP === 'apaga') { if (!D[k]) return; delete D[k]; }
+    else return;
+    RT_DANO_MUDOU = true;   // o mouseup do v24.1 grava as marcas
+    const g = document.getElementById('liveBoardGrid'); if (g) g.__rtObjSig = '';
+    rtObjDesenha();
+  };
+}
+{
+  const f = rtPincelSel;
+  rtPincelSel = function () {
+    const o = f.apply(this, arguments);
+    const a = document.getElementById('rtPincelAviso');
+    if (a && RT_PINCEL === 'arbusto') a.innerHTML = '🖌️ <b>ARBUSTO</b> · botão direito pinta · botão esquerdo apaga · <u>Esc ou clique aqui para sair</u>';
+    return o;
+  };
+}
+(function rtMatoBotao() {
+  const bts = document.querySelector('#rtPincelBox .rt-pincel-bts');
+  if (!bts || bts.querySelector('[data-pincel="arbusto"]')) return;
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.pincel = 'arbusto';
+  b.innerHTML = '<i class="rt-pc-mato"></i>ARBUSTO<small>esconde quem está dentro</small>';
+  bts.appendChild(b);
+})();
+// a base do mapa guarda os arbustos também
+{
+  const f = rtMbColeta;
+  rtMbColeta = function () {
+    const out = f.apply(this, arguments);
+    try { Object.keys(rtMatoMapa()).forEach((k) => { const [r, c] = k.split('_').map(Number); if (!isNaN(r)) out.push({ r, c, mato: 1 }); }); } catch (e) {}
+    return out;
+  };
+}
+{
+  const f = rtMbCarrega;
+  rtMbCarrega = function (id, aviso) {
+    let n = 0;
+    try {
+      const B = RT_MB[id];
+      if (B && Array.isArray(B.el) && currentRole === 'mestre') B.el.forEach((e) => {
+        if (!e || !e.mato) return;
+        if (!boardMarks.__mato || typeof boardMarks.__mato !== 'object') boardMarks.__mato = {};
+        const k = boardKey(e.r, e.c); if (!boardMarks.__mato[k]) { boardMarks.__mato[k] = 1; n++; }
+      });
+      if (n) scheduleBoardMarksPush();
+    } catch (e) {}
+    return f.apply(this, arguments) + n;
+  };
+}
+
+/* ---------- 7) Discord: liga/desliga os webhooks (o chat da mesa continua) ---------- */
+let RT_DISCORD_OFF = false;
+{
+  const f = sendToDiscordWebhook;
+  sendToDiscordWebhook = function () { if (RT_DISCORD_OFF) return Promise.resolve('desligado'); return f.apply(this, arguments); };
+}
+function rtDiscordBtn() {
+  const b = document.getElementById('rtDiscordBtn'); if (!b) return;
+  b.textContent = RT_DISCORD_OFF ? '📡 DISCORD: DESLIGADO' : '📡 DISCORD: LIGADO';
+  b.classList.toggle('active', RT_DISCORD_OFF);
+  b.setAttribute('aria-pressed', String(RT_DISCORD_OFF));
+}
+(function rtDiscordMonta() {
+  if (document.getElementById('rtDiscordBtn')) return;
+  const ref = document.getElementById('webhookConfigBtn');
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'rtDiscordBtn'; b.className = 'mestre-only rt-discord-btn';
+  b.title = 'Liga ou desliga o envio das mensagens para o Discord (para todos). O chat da mesa continua funcionando.';
+  if (ref && ref.parentNode) ref.parentNode.insertBefore(b, ref.nextSibling); else (document.querySelector('.toolbar') || document.body).appendChild(b);
+  b.addEventListener('click', () => {
+    if (currentRole !== 'mestre') return;
+    RT_DISCORD_OFF = !RT_DISCORD_OFF; rtDiscordBtn();
+    try { fbDb.ref('mesa40k/config/discordOff').set(RT_DISCORD_OFF); } catch (e) {}
+    try { rtFzAviso(RT_DISCORD_OFF ? '📡 DISCORD DESLIGADO: AS MENSAGENS FICAM SÓ NO CHAT DA MESA.' : '📡 DISCORD LIGADO.'); } catch (e) {}
+  });
+  rtDiscordBtn();
+})();
+let RT_DISCORD_OUVE = false;
+rtTique(() => {
+  try {
+    if (RT_DISCORD_OUVE || typeof fbReady === 'undefined' || !fbReady || !fbDb) return;
+    RT_DISCORD_OUVE = true;
+    rtFbOuve('mesa40k/config/discordOff', (v) => { RT_DISCORD_OFF = !!v; rtDiscordBtn(); }, { poll: 8000 });
+  } catch (e) { RT_DISCORD_OUVE = false; }
+}, 1500);
+
+/* ---------- 8) sem roda de direção: a peça olha para onde andou por último ---------- */
+const RT_OBJ_POS = new Map();
+rtTique(() => {
+  try { const pool = rtTokenPool(); for (const k in pool) { const t = pool[k]; if (t && t.id && k === t.anchorR + '_' + t.anchorC) RT_OBJ_POS.set(t.id, { r: t.anchorR, c: t.anchorC }); } } catch (e) {}
+}, 250);
+function rtObjDirecao(id, de) {
+  setTimeout(() => {
+    try {
+      const t = rtObjPorId(id); if (!t) return;
+      let dr = 0, dc = 0;
+      const cam = (() => { try { return rtMovCaminhoDe(id, t.anchorR, t.anchorC); } catch (e) { return null; } })();
+      if (cam && cam.length > 1) { const a = cam[cam.length - 2], b = cam[cam.length - 1]; dr = b.r - a.r; dc = b.c - a.c; }
+      else if (de) { dr = t.anchorR - de.r; dc = t.anchorC - de.c; }
+      const dir = closestFacingDirection(dr, dc) || t.facing || null;
+      if (!dir) return;
+      if (currentRole === 'mestre') chooseBoardFacing(t, dir); else chooseLiveBoardFacing(t, dir);
+      RT_OBJ_POS.set(id, { r: t.anchorR, c: t.anchorC });
+    } catch (e) { console.warn('direção', e); }
+  }, 60);
+}
+[['pendingFacingTokenIds'], ['pendingBoardFacingTokenIds']].forEach(([nome]) => {
+  try {
+    const S = nome === 'pendingFacingTokenIds' ? pendingFacingTokenIds : pendingBoardFacingTokenIds;
+    S.add = function (id) {
+      const atual = (() => { try { const t = rtObjPorId(id); return t ? { r: t.anchorR, c: t.anchorC } : null; } catch (e) { return null; } })();
+      rtObjDirecao(id, RT_OBJ_POS.get(id) || atual);
+      return this;
+    };
+  } catch (e) {}
+});
+
+/* ---------- 9) wiki e novidades ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const K = cats.find((c) => c.id === 'regras'); if (!K || !K.itens || K.itens.some((x) => x.id === 'objetos_v248')) return;
+      const html = '<p><b>🫀 Injetor Lázaro</b> (Forja, 70 tronos com desconto de Comércio, nunca menos de 50): num aliado ou jogador <b>caído</b> (0 de vida, a caveirinha) ao seu lado, pela roda de ações. Ele se levanta com <b>1d10 + Medicina ÷ 4</b> ferimentos. Em combate custa 2 PA.</p>'
+        + '<p><b>🧱 Carga de Demolição</b> (Forja, 40 tronos com desconto, nunca menos de 30): ao lado de uma porta, rocha, pedra de gelo ou armadilha, clique nela e escolha <b>Explodir</b>. Cada teste de <b>Demolição</b> gasta uma carga; dá para tentar quantas vezes tiver cargas. Se passar, o obstáculo explode (animação para todos) e some.</p>'
+        + '<p><b>🔐 Portas:</b> além de explodir, dá para <b>destravar pela Lógica</b>: um teste só por personagem em cada porta. Se passar, a porta some. Em combate, cada tentativa custa 1 PA.</p>'
+        + '<p><b>🪤 Armadilhas:</b> ficam <b>invisíveis</b> para os jogadores. Quando um personagem fica na mesma casa ou numa casa ao redor, ele testa <b>Atenção</b> uma vez: se passar, percebe e desarma; se falhar, ela dispara e causa <b>1d10</b> de dano. Nos dois casos a armadilha some.</p>'
+        + '<p><b>🌿 Arbustos:</b> o mestre pinta com o pincel ARBUSTO (ou arrasta o arbusto). Uma unidade pode ficar dentro: o arbusto aparece, mas quem está nele fica <b>invisível</b> para os jogadores. Quando a casa entra no campo de visão (próprio ou compartilhado), todos os personagens testam <b>Atenção</b> uma vez; quem passa passa a ver a unidade. Quem ataca de dentro do arbusto se revela para todos.</p>'
+        + '<p><b>📦 Caixa de suprimentos:</b> ao colocar, o mestre escolhe <b>LOOT</b> (com o valor em tronos) ou <b>ARMADILHA</b> (clique na caixa de novo para mudar). O jogador ao lado clica e abre: o LOOT vai direto para a ficha dele em tronos; a ARMADILHA explode em quem estiver ao redor (2d10). Quando a caixa entra no campo de visão de um personagem, ele testa <b>Atenção</b> uma vez; se passar, vê 💰 ou 💥 em cima dela.</p>'
+        + '<p>Todos os testes de Atenção acontecem <b>uma vez só</b> por personagem.</p>'
+        + '<p><b>🧭 Direção:</b> não existe mais a roda de setas depois de andar; a peça fica olhando para a última direção em que se moveu.</p>'
+        + '<p><b>📡 Discord:</b> em OPÇÕES, o mestre liga ou desliga o envio das mensagens para o Discord (vale para todos). O chat da mesa continua normalmente.</p>';
+      K.itens.push({ id: 'objetos_v248', titulo: '🧱 Portas, explosivos, armadilhas, arbustos e caixas', sub: 'Tabuleiro', html, busca: rtWikiNorm('porta rocha gelo explosivo carga demolicao logica armadilha arbusto esconder caixa suprimentos loot atencao injetor lazaro reviver caido discord webhook direcao ' + html.replace(/<[^>]+>/g, ' ')) });
+    } catch (e) { console.warn('wiki v24.8', e); }
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['🫀 Injetor Lázaro', 'Item novo na Forja (70 tronos, com desconto de Comércio até o mínimo de 50): levanta um aliado ou jogador caído ao seu lado com 1d10 + Medicina ÷ 4 ferimentos. Fica na roda de ações quando você clica na caveirinha.'],
+    ['🧱 Explosivos, portas e obstáculos', 'Carga de Demolição na Forja (40 tronos, mínimo 30): explode portas, rochas, pedras de gelo e armadilhas com teste de Demolição (cada teste gasta uma carga), com explosão animada. Portas também abrem com um teste de Lógica (uma vez por personagem). Clique no objeto estando ao lado.'],
+    ['🪤 Armadilhas, arbustos e caixas', 'Armadilhas ficam invisíveis até alguém chegar perto (teste de Atenção: desarma ou leva 1d10). Arbustos escondem quem está dentro até passarem na Atenção. Caixas de suprimentos podem ser LOOT (tronos direto na ficha) ou ARMADILHA (explode). Cada teste de Atenção acontece uma vez só.'],
+    ['🧭 Sem roda de direção', 'Depois de andar, a peça já fica virada para a última direção em que se moveu.'],
+    ['📡 Liga/desliga do Discord', 'Em OPÇÕES, o mestre desliga ou religa o envio das mensagens para o Discord. O chat da mesa continua.']
+  );
+} catch (e) {}
+
 rtInit();
 recalc();
 })();
@@ -97884,6 +98499,27 @@ html.rt-sem-anim .rt-fz-veu, html.rt-sem-anim .rt-fz-veu > .rt-fz, html.rt-sem-a
 @keyframes rtLiqBolhas2{ from{ transform:translateY(0); } to{ transform:translateY(-40px); } }
 /* v24.7 carta de reforço com retrato */
 .rt-carta-arte.rt-carta-retrato img{ object-fit:cover; object-position:50% 18%; }
+/* v24.8 objetos: arbustos, caixas, Discord */
+#liveBoardGrid .board-cell.rt-mato::after{ content:''; position:absolute; inset:-6%; z-index:4; pointer-events:none;
+  background:url("https://raw.githubusercontent.com/hugomabinogi2-star/GMMRPG/main/40K/assets/arbusto.webp") center/contain no-repeat,
+             radial-gradient(circle at 50% 55%, rgba(46,92,38,.95) 0 38%, rgba(30,64,26,.85) 52%, transparent 70%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+#liveBoardGrid .board-cell.rt-mato.rt-mato-tem::after{ opacity:.55; }
+#liveBoardGrid .board-cell.rt-mato-esconde > :not(.rt-caixa-badge){ visibility:hidden !important; pointer-events:none !important; }
+.rt-caixa-badge{ position:absolute; right:-4px; top:-6px; z-index:6; font-size:16px; line-height:1; pointer-events:auto; filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 2px #000); }
+.rt-pc-mato{ background:#2e5c26 radial-gradient(circle at 35% 40%, #5fae4a 0 25%, transparent 26%), radial-gradient(circle at 65% 55%, #4a8f3a 0 28%, transparent 29%); }
+.rt-pincel-bts{ grid-template-columns:1fr 1fr !important; }
+.rt-caixa-cfg{ position:fixed; inset:0; z-index:100004; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; }
+.rt-caixa-cx{ width:min(360px, 92vw); padding:16px; border-radius:10px; background:linear-gradient(180deg,#1f1810,#120d08); border:1px solid #c9a24a; color:#ecd9b4; font:600 13px 'EB Garamond', serif; box-shadow:0 10px 30px rgba(0,0,0,.7); }
+.rt-caixa-cx b{ font:900 15px Cinzel, Georgia, serif; color:#ffd27a; letter-spacing:.08em; }
+.rt-caixa-cx p{ margin:8px 0 10px; color:#cdb994; }
+.rt-caixa-ops{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.rt-caixa-ops button, .rt-caixa-pe button{ padding:9px 6px; cursor:pointer; border-radius:6px; border:1px solid #4a3a20; background:#17110b; color:#e9d8b0; font:800 12px Cinzel, Georgia, serif; letter-spacing:.06em; }
+.rt-caixa-ops button.on{ border-color:#ffd36b; background:#3a2a12; color:#ffe7a8; box-shadow:0 0 10px rgba(255,211,107,.35); }
+.rt-caixa-v{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+.rt-caixa-v input{ width:110px; padding:6px 8px; background:#0d0905; color:#ffe7a8; border:1px solid #6b5426; border-radius:5px; font:700 13px Roboto, Arial, sans-serif; }
+.rt-caixa-pe{ display:flex; gap:8px; justify-content:flex-end; }
+.rt-discord-btn.active{ border-color:#c0392b !important; color:#ffb3a8 !important; }
 
 </style>
 </body>
