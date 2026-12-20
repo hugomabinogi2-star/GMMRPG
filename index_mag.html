@@ -65732,7 +65732,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "25.1";
+const RT_VERSAO = "25.3";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65779,7 +65779,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "25.1";
+const RT_VERSAO_APP = "25.3";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -66855,7 +66855,7 @@ if (b && b.dataset.panel) RT_MM_ULT[rtMmCatDe(b)] = b.dataset.panel;
 }
 tabs.querySelectorAll(".board-menu-tab").forEach((b => {
 const k = rtMmChave(b);
-b.dataset.mmCat = rtMmCatDe(b);
+{ const __mc = rtMmCatDe(b); if (b.dataset.mmCat !== __mc) b.dataset.mmCat = __mc; }
 if (RT_MM_NOMES[k] && !b.dataset.mmNome) {
 b.dataset.mmNome = "1";
 b.textContent = RT_MM_NOMES[k];
@@ -82512,7 +82512,7 @@ function rtWikiRevisa(cats) {
   };
 }
 try { RT_NOVIDADES.unshift(['📖 Wiki revisada', 'A wiki foi conferida com tudo o que mudou: criação e níveis pelo Liber Personae (com o passo de Aparência e retrato), as cores novas do avatar, os efeitos em pixel art e os selos, as falas nas cenas, a comitiva dentro de REFORÇOS e o Reflexo Penitente da Bertha. Condições ganhou Regeneração, Alma em Chamas, Maldição, Apatia e Vigília, e as cenas da wiki mostram os estados com a mesma arte do tabuleiro. A janela de novidades volta a abrir sozinha quando sai uma versão nova.']); } catch (e) {}
-try { rtWiki = rtWikiBuild(); } catch (e) {}
+rtWiki = null;   // v25.3: a wiki é montada só quando abre
 
 /* ===== v14.2: falas por tipo de adversário (quem fala × contra quem) — Império ===== */
 // formato: RT_FALAS3[voz][tipo do adversário] = [falas de ataque, falas de resposta], cada lista separada por "|"
@@ -83206,7 +83206,7 @@ document.addEventListener('change', (e) => {
     return r;
   };
 }
-try { rtWiki = rtWikiBuild(); } catch (e) {}
+rtWiki = null;   // v25.3: a wiki é montada só quando abre
 try {
   RT_NOVIDADES.unshift(['💬 Falas para cada adversário', 'Mais de 700 falas novas, escolhidas por quem fala e contra quem: um Ultramarine fala uma coisa para um Fuzileiro Traidor, outra para um cultista, um demônio, um ork, um Necron, um T\'au, um tiranídeo ou um drukhari. Cultistas, traidores e demônios do Caos agora falam diferente entre si e conforme o alvo (Guarda, Irmãs, Astartes, Mechanicus, civis ou a comitiva).']);
   RT_NOVIDADES.unshift(['🧍 Figuras da cena', 'As figuras da cena ficaram maiores e com o porte de cada uma: Astartes, traidores, orks grandes e trajes de batalha mais altos que humanos; grots e drones menores; demônios maiores e monstros, os maiores. Cajados e lanças acima da cabeça não encolhem mais a figura. O zoom foca da cintura para cima. Os efeitos de impacto na cena ficaram menores para não cobrir as figuras, e os nomes das habilidades no tabuleiro não se empilham mais.']);
@@ -83687,7 +83687,7 @@ rtTique(() => {
     return r;
   };
 }
-try { rtWiki = rtWikiBuild(); } catch (e) {}
+rtWiki = null;   // v25.3: a wiki é montada só quando abre
 try { RT_NOVIDADES.unshift(['⚔️ Tropas: TIME A e TIME B', 'Bestiário e Reforços viraram um menu só, ⚔️ TROPAS, ainda dividido por facção. No alto da janela escolha o TIME A (aliados: entram pela esquerda, verdes como os jogadores, jogam no turno dos aliados) ou o TIME B (inimigos: entram pela direita, vermelhos, jogam no turno dos inimigos). Vale para qualquer unidade: um Krieg no TIME B é inimigo. Na vez de cada peça, a luz atrás dela é verde para o grupo e vermelha para os inimigos.']); } catch (e) {}
 
 /* ===== v14.5: arte nova — civis mulheres, Demônio Maior de Slaanesh e retratos das outras facções ===== */
@@ -83733,6 +83733,9 @@ function rtInvTime(nt, dono) {
   } else if (dono.pvp) {
     nt.pvp = dono.pvp;                                       // dono em PvP: o pet joga do lado dele
   }
+  // v25.2: TIME C também passa para quem convocou / converteu
+  if (dono.timeC) { nt.timeC = 1; if (nt.kind === 'aliado_ficha') { nt.kind = 'inimigo_ficha'; nt.id = String(nt.id).replace(/^aliado_ficha:/, 'inimigo_ficha:'); } }
+  else if (nt.timeC) delete nt.timeC;
 }
 {
   const f = rtSpawnToken;
@@ -83788,7 +83791,7 @@ function rtInvArruma() {
     const ladoD = dono.pvp ? 'inimigo' : boardActionSide(dono), ladoT = t.pvp ? 'inimigo' : boardActionSide(t);
     if (!ladoD || ladoD === ladoT) return;
     const novo = Object.assign({}, t); rtInvTime(novo, dono);
-    if (novo.id === t.id && novo.kind === t.kind && novo.pvp === t.pvp) return;
+    if (novo.id === t.id && novo.kind === t.kind && novo.pvp === t.pvp && !novo.timeC === !t.timeC) return;
     const r = t.anchorR, c = t.anchorC;
     try {
       removeTokenAt(r, c); placeToken(r, c, novo); renderBoardCell(r, c);
@@ -84632,7 +84635,7 @@ try {
     return r;
   };
 }
-try { rtWiki = rtWikiBuild(); } catch (e) {}
+rtWiki = null;   // v25.3: a wiki é montada só quando abre
 try { RT_NOVIDADES.unshift(['💠 Nova facção: Aeldari', 'Os eldar dos Mundos-Navio chegaram, em quatro vertentes: Biel-Tan (Guerreiros de Aspecto), Ulthwé (videntes e Guardiões Negros ocultos), Saim-Hann (cavaleiros em motos a jato) e os Arlequins de Cegorach (Arlequim, Bobo da Morte, Vidente da Sombra e Mestre da Trupe). Unidades: Guardião, Ranger, Vingador Implacável, Banshee Uivante, Dragão de Fogo, Vidente, Guarda Espectral, Senhor Espectral (2×2), Autarca, Portal da Teia e o tanque Falcão. Habilidades novas: Ruína, Tempestade Eldritch, Grito da Banshee, Estratégia do Autarca, Véu de Lágrimas, Dança da Trupe e o Canhão Prisma. Eles têm falas próprias e todas as outras unidades sabem o que dizer contra eles.']); } catch (e) {}
 
 /* ===== v16.0: falas dos Aeldari e dos Arlequins, e de todos contra eles ===== */
@@ -90216,7 +90219,7 @@ try { RT_NOVIDADES.unshift(['👹 Helbrutes dos deuses', 'Cada deus do Caos tem 
    que o alvo principal sofreu (depois da armadura dele). Talentos e efeitos que mexem só no dano em área
    (Matança em Massa, Concentração, Queima-Roupa, Lâminas do Véu...) se aplicam em cima desses 60%.
    Se o alvo principal não sofrer dano (errou, esquivou), a área também não sofre. */
-const RT_A60_PCT = 0.6;
+const RT_A60_PCT = 0.5;   // v25.2: metade (era 60%)
 let RT_A60 = null; // { att, tgt, prim } durante a parte síncrona de um ataque em área
 const RT_A60_PSY = new Set(['feixe_derretido', 'ataque_psiquico', 'tempestade_fogo']);
 const RT_A60_EAB = new Set(['olhar_disforme', 'tempestade_eldritch']);
@@ -96104,7 +96107,7 @@ let RT_SW_ATUAL = null;
 Object.assign(RT_TRACOS, {
   raiva_eterna: ['🤬', 'Raiva Eterna', 'Vivem furiosos com TUDO: +10% de dano corpo a corpo e +5 de acerto. Xingam inimigos, aliados e até quem os ajuda (menos o Comissário).'],
   riff_guerra: ['🎸', 'Riff de Guerra', 'Não ataca. Os aliados a até 3 casas dele ganham +10 de acerto e +15% de dano enquanto ele estiver de pé.'],
-  canhao_furioso: ['💥', 'Canhão de Fuzileiros', 'Não ataca: a cada 3 turnos dispara um Angry Marine, que cai do céu longe do tanque, perto do inimigo mais próximo. No máximo 6 lançados vivos.'],
+  canhao_furioso: ['💥', 'Canhão de Fuzileiros', 'Um veículo (não é um portal: demônios não o tomam). Não ataca: a cada 3 turnos dispara um Angry Marine, que cai do céu longe do tanque, ao lado do inimigo mais próximo, com uma explosão igual à de uma granada de fragmentação. No máximo 6 lançados vivos.'],
   mare_vermelha: ['🦈', 'Maré Vermelha', 'Não fala, não recua, não para: só anda e ataca. +15% de dano em alvos abaixo de metade da Vida e recupera 10% da Vida a cada inimigo que derruba.'],
 });
 Object.assign(RT_EAB, {
@@ -96178,7 +96181,7 @@ const RT_AM = {
       armas: [CW('Punho de Energia "PORRA!"', 'cac', 18, 28, 45, { arma: 'martelo', fam: 'energizada' })], tr: ['furia_sangue'] },
     comissario: { pt: 'Comissário Jhon Fucklore', emoji: '🎸', papel: 'chefe', ch: RT_AM_CH({ WS: 20, BS: 20, STR: 55, TGH: 55, AGI: 45, INT: 40, WP: 70, FEL: 75 }), fer: 40, arm: 15, defl: 2, esq: 25, apa: 10,
       armas: [], eab: ['solo_furioso'], tr: ['riff_guerra', 'sem_medo'] },
-    tanque: rtVei('Canhão Furioso "OVER 9000"', '💥', [], { fer: 60, arm: 62, tr: ['veiculo', 'maquina', 'portal', 'canhao_furioso'] }),
+    tanque: rtVei('Canhão Furioso "OVER 9000"', '💥', [], { fer: 60, arm: 62, tr: ['veiculo', 'maquina', 'canhao_furioso'] }),
   },
 };
 RT_ALE6.angry_marines = RT_AM;
@@ -96304,7 +96307,7 @@ function rtAmCelula(tok) {
     const dt = Math.max(0, Math.max(Math.abs(r - p.r), Math.abs(c - p.c)) - ((tok.size || 1) - 1));
     if (dt < 3 || dt > 24) continue;
     let sc;
-    if (alvo) { const df = rtDistTokCell(alvo, r, c); if (df < 1) continue; sc = Math.abs(df - 2) * 10 + Math.random() * 3; }
+    if (alvo) { const df = rtDistTokCell(alvo, r, c); if (df < 1) continue; sc = Math.abs(df - 1) * 10 + Math.random() * 3; }
     else sc = Math.abs(dt - 5) * 10 + Math.random() * 3;
     if (sc < best) { best = sc; melhor = { r, c }; }
   }
@@ -96330,15 +96333,19 @@ async function rtAmLanca(id) {
   const iguais = rtAllTokens().filter((t) => t.bst && t.bst.f === 'angry_marines' && t.bst.u === u).length;
   const nt = rtBestToken(sp, iguais + 1);
   nt.rtInvPor = tok.id;
-  if (tok.kind === 'aliado_ficha') { nt.id = nt.id.replace(/^inimigo_ficha:/, 'aliado_ficha:'); nt.kind = 'aliado_ficha'; }
+  try { rtInvTime(nt, tok); } catch (e) {}
   rtSyncToken(tok, { amLanca: rd });
-  try { await rtPlayAndBroadcast(tok, tok, { rt: 1, kind: 'multi', icon: '💥', vfx: 'granada_expl', label: 'OVER 9000!', cr: cel.r, cc: cel.c, multi: [{ r: cel.r, c: cel.c, txt: '🤬', out: 'nada' }], deidade: '' }); } catch (e) {}
+  // o fuzileiro cai como uma granada de fragmentação: quem está perto do ponto de queda leva o dano
+  let txtExp = '', multi = [];
+  try { const E = rtAmExplode(tok, cel); txtExp = E.txt; multi = E.multi; } catch (e) { console.error('over 9000: explosão', e); }
+  try { await rtPlayAndBroadcast(tok, tok, { rt: 1, kind: 'multi', icon: '💥', vfx: 'granada_frag', label: 'OVER 9000!', cr: cel.r, cc: cel.c, multi: multi.length ? multi : [{ r: cel.r, c: cel.c, txt: '🤬', out: 'nada' }], deidade: '' }); } catch (e) {}
   if (!rtCellFree(cel.r, cel.c)) return;
   if (currentRole === 'mestre') nt.portrait = rtBestPortrait(nt);
   rtSpawnToken(nt, cel.r, cel.c);
   try { renderBoardCell(cel.r, cel.c); } catch (e) {}
   rtBestAddToOrder(nt);
   try { rtAiMarcaAlerta(nt); } catch (e) {}
+  if (txtExp) postToDiscord(`💥 A queda explode como uma granada: ${txtExp}`, null);
   RT_POST_LIVRE = true;
   try { postToDiscord(`💥🤬 ${rtNm(tok)} DISPARA! Um ${String(nt.name).toUpperCase()} cai do céu numa cratera, já xingando: "${rtSorteia(RT_AM_XING)}"`, null); } finally { RT_POST_LIVRE = false; }
   pushTurnState();
@@ -96349,7 +96356,6 @@ async function rtAmLanca(id) {
   const f = rtSpawnTurno;
   rtSpawnTurno = async function (id) {
     const tok = rtTokenById(id);
-    if (tok && tok.bst && rtTrait(tok, 'canhao_furioso')) return rtAmLanca(id);
     const ant = RT_SW_ATUAL;
     try { RT_SW_ATUAL = tok && tok.bst ? (rtSwNome(tok.bst.f, tok.bst.v) || null) : null; if (RT_SW_ATUAL) RT_SW_ATUAL = RT_SW_ATUAL.toUpperCase(); } catch (e) {}
     try { return await f.apply(this, arguments); } finally { RT_SW_ATUAL = ant; }
@@ -96362,6 +96368,46 @@ async function rtAmLanca(id) {
     try { if (tok && tok.rtInvPor) { const d = rtTokenById(tok.rtInvPor); if (d && d.id !== tok.id && rtTrait(d, 'canhao_furioso')) return f.call(this, d); } } catch (e) {}
     return f.apply(this, arguments);
   };
+}
+
+// a explosão da queda: igual à da granada de fragmentação (o inimigo mais perto da queda leva o dano cheio, os outros a metade)
+function rtAmExplode(tok, cel) {
+  const g = (typeof RT_CONS_BY !== 'undefined' && RT_CONS_BY.granada_frag) || { min: 8, max: 14, pen: 0, raio: 1 };
+  const w = { nome: 'Queda do Fuzileiro', tipo: 'distancia', min: g.min || 0, max: g.max || 0, pen: g.pen || 0, alc: 99, redEsq: 0, acerto: 0, crit: 0 };
+  const raio = g.raio || 1;
+  const vistos = new Set();
+  const area = rtAllTokens().filter((t) => { if (!t || vistos.has(t.id)) return false; vistos.add(t.id); return t.id !== tok.id && rtIsCombatToken(t) && !rtIsDown(t) && !rtHasEffect(t, 'voando') && rtDistTokCell(t, cel.r, cel.c) <= raio; });
+  if (!area.length) return { txt: '', multi: [] };
+  const inimigos = new Set(rtFoesOf(tok).map((t) => t.id));
+  area.sort((a, b) => (inimigos.has(b.id) - inimigos.has(a.id)) || (rtDistTokCell(a, cel.r, cel.c) - rtDistTokCell(b, cel.r, cel.c)));
+  const prim = area[0], partes = [], multi = [];
+  rtA60Ativo(tok, prim, () => {
+    area.forEach((t) => {
+      const res = rtResolveStrike(tok, t, w, { semAcerto: true, esqMult: .5, cover: 0, area: true });
+      rtApplyStrike(tok, t, res);
+      partes.push(`${rtNm(t)} ${res.outcome === 'acerto' ? '−' + res.dano : rtOutcomeTxt(res)}` + (res.abate ? ' (FORA DE COMBATE!)' : ''));
+      multi.push({ r: t.anchorR, c: t.anchorC, out: res.outcome, txt: res.outcome === 'acerto' ? '-' + res.dano : rtOutcomeTxt(res) });
+    });
+  });
+  try { if (currentRole === 'mestre') area.forEach((t) => { if (t.anchorR != null) renderBoardCell(t.anchorR, t.anchorC); }); } catch (e) {}
+  return { txt: partes.join('; '), multi };
+}
+// o tanque não é portal: tem a vez própria (sempre ligado), não anda com a equipe e demônio nenhum o toma
+{
+  const f = rtAiTurno;
+  rtAiTurno = function (id) {
+    const tok = rtTokenById(id);
+    if (tok && tok.bst && rtTrait(tok, 'canhao_furioso') && !rtIsDown(tok)) return rtVezAi(id, () => rtAmLanca(id));
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtAiDormindo;
+  rtAiDormindo = function (tok) { if (tok && rtTrait(tok, 'canhao_furioso') && rtAiLigado(tok) && !rtIsDown(tok)) return false; return f.apply(this, arguments); };
+}
+{
+  const f = rtEqPlaneja;
+  rtEqPlaneja = function (t) { if (t && rtTrait(t, 'canhao_furioso')) return null; return f.apply(this, arguments); };
 }
 
 /* ---------- 4) lenda: TYBEROS, O DESPERTAR VERMELHO ---------- */
@@ -96445,6 +96491,369 @@ try {
   );
 } catch (e) {}
 try { RT_NOVIDADES.unshift(['🦈 Arte do Tyberos', 'Tyberos, o Despertar Vermelho, ganhou miniatura em pixel art e retrato pintado, com as duas garras vermelhas.']); } catch (e) {}
+
+/* ===================================================================================
+   v25.2 — dano em área revisado, portal tomado muda de time e o Canhão Furioso não é portal
+   =================================================================================== */
+// tanques OVER 9000 que já estavam no tabuleiro (com o traço antigo de portal) também deixam de ser portal
+{
+  const f = rtTrait;
+  rtTrait = function (t, id) { if (id === 'portal' && t && t.bst && t.bst.f === 'angry_marines' && t.bst.u === 'tanque') return false; return f.apply(this, arguments); };
+}
+
+/* ---------- portal tomado por um demônio: passa para o time do demônio ---------- */
+const rtSwLado = (t) => (t && t.timeC ? 'C' : t && t.pvp ? 'P' + t.pvp : boardActionSide(t));
+function rtSwConverte(att, t, mudaV) {
+  const tk = rtTokenById(t.id) || t;
+  const patch = { rtInvPor: att.id };
+  if (mudaV && tk.bst && att.bst && att.bst.v) { patch.bst = Object.assign({}, tk.bst, { v: att.bst.v }); try { if (currentRole === 'mestre') patch.portrait = rtBestPortrait(Object.assign({}, tk, { bst: patch.bst })); } catch (e) {} }
+  try { const B = patch.bst || tk.bst; if (B && B.u === 'spawnwarp') { const n = B.f === 'aeldari' ? null : rtSwNome(B.f, B.v); if (n) patch.name = n.toUpperCase(); } } catch (e) {}
+  try { rtSyncToken(tk, patch); } catch (e) { Object.assign(tk, patch); }
+  setTimeout(() => { try { rtInvArruma(); } catch (e) {} }, 300);
+}
+{
+  const f = rtPortalToma;
+  rtPortalToma = function (att, t) {
+    const r = f.apply(this, arguments);
+    try { if (r && att && t) rtSwConverte(att, t); } catch (e) { console.error('portal tomado: time', e); }
+    return r;
+  };
+}
+// mesmo portal da facção do demônio, mas no outro time: o demônio também o toma
+{
+  const f = rtApplyStrike;
+  rtApplyStrike = function (att, tgt, res) {
+    try {
+      if (res && att && tgt && att.bst && tgt.bst && att.id !== tgt.id && rtEhDemonio(att) && rtEhPortal(tgt) && !rtIsDown(tgt)
+        && att.bst.f === tgt.bst.f && rtSwLado(att) !== rtSwLado(tgt)) {
+        res.dano = 0; res.crit = false;
+        rtSwConverte(att, tgt, true);
+        setTimeout(() => {
+          try { rtPlayAndBroadcast(att, tgt, { rt: 1, kind: 'buff', icon: '🌀', vfx: 'tele_escuro', txt: 'PORTAL TOMADO', deidade: '' }); } catch (e) {}
+          RT_POST_LIVRE = true;
+          try { postToDiscord(`🌀😈 ${String(rtNm(att)).toUpperCase()} TOMA ${String(rtNm(tgt)).toUpperCase()}: O PORTAL AGORA LUTA NO TIME DELE!`, null); } catch (e) {} finally { RT_POST_LIVRE = false; }
+        }, 60);
+      }
+    } catch (e) { console.error('portal tomado (mesma facção)', e); }
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- dano em área: o alvo principal leva o dano cheio, os outros a metade do que ele levou ---------- */
+// varredura e descarga em arco entram na mesma regra das armas em área (jato de chamas, rede, sobrecarga em área)
+const RT_A50_MODOS = new Set(['varredura', 'arco']);
+{
+  const f = rtPlanStrikes;
+  rtPlanStrikes = function (att, tgt, w, modo) {
+    const plano = f.apply(this, arguments);
+    try {
+      if (Array.isArray(plano) && tgt && modo && RT_A50_MODOS.has(modo.id))
+        plano.forEach((p) => { if (p && p.tgt && p.tgt.id !== tgt.id) p.o = Object.assign({}, p.o, { area: true }); });
+    } catch (e) {}
+    return plano;
+  };
+}
+{
+  const f = rtDoWeaponAttack;
+  rtDoWeaponAttack = function (att, tgt, w, opts) {
+    let area = false;
+    try { const m = rtModeOf(w, (opts || {}).modo); area = !!(m && RT_A50_MODOS.has(m.id)); } catch (e) {}
+    return area && tgt ? rtA60Ativo(att, tgt, () => f.apply(this, arguments)) : f.apply(this, arguments);
+  };
+}
+// Arco Tesla (inimigos): o salto leva a metade do dano do alvo
+try { RT_A60_EAB.add('arco_tesla'); } catch (e) {}
+// textos
+try {
+  const troca = (s) => typeof s === 'string' ? s.replace(/60% do dano do alvo/g, 'metade do dano do alvo').replace(/\(os de volta, 70%\)/g, '(os de volta, metade do dano do alvo)') : s;
+  Object.keys(RT_EAB).forEach((k) => { if (RT_EAB[k] && RT_EAB[k].d) RT_EAB[k].d = troca(RT_EAB[k].d); });
+  Object.keys(RT_VEI_AREA).forEach((k) => { if (RT_VEI_AREA[k] && RT_VEI_AREA[k].d) RT_VEI_AREA[k].d = troca(RT_VEI_AREA[k].d); });
+  if (RT_EAB.arco_tesla) RT_EAB.arco_tesla.d = 'Raio que acerta o alvo e salta para até 2 inimigos a até 2 casas dele: (6 + nível/2) a (12 + nível) de dano no alvo; os outros levam a metade do dano que o alvo levou.';
+  if (RT_EAB.olhar_disforme) RT_EAB.olhar_disforme.d = RT_EAB.olhar_disforme.d.replace('o alvo e todos os inimigos a até 2 casas dele sofrem', 'o alvo sofre').replace(/(de dano psíquico[^.]*)\./, '$1; os inimigos a até 2 casas dele levam a metade do dano que o alvo levou.');
+  if (RT_EAB.tempestade_eldritch) RT_EAB.tempestade_eldritch.d += ' Os de volta levam a metade do dano que o alvo levou.';
+  const P = { feixe_derretido: ' Quem está ao lado leva a metade do dano que o alvo levou.', ataque_psiquico: ' Os de volta levam a metade do dano que o alvo levou.', tempestade_fogo: ' Os de volta levam a metade do dano que o alvo levou.' };
+  Object.keys(P).forEach((k) => { if (RT_PSY[k] && RT_PSY[k].d && RT_PSY[k].d.indexOf('metade do dano que o alvo') < 0) RT_PSY[k].d += P[k]; });
+  const M = RT_SG_MANUAL;
+  if (M['modo:chama']) M['modo:chama'].d = 'Sem teste de acerto: atinge o alvo e quem estiver ao lado dele (os do lado levam a metade do dano que o alvo levou); esquiva pela metade; ignora cobertura parcial.';
+  if (M['modo:arco']) M['modo:arco'].d = 'Acerta o alvo e salta para até 2 inimigos a 2 casas, que levam a metade do dano que o alvo levou.';
+  if (M['modo:rede']) M['modo:rede'].d = 'Lança-Teias: atinge o alvo e os inimigos ao lado dele (3×3), sem teste de acerto; os do lado levam a metade do dano que o alvo levou. Quem falhar em Agilidade fica Preso na Teia.';
+  if (M['modo:sobrecarga_area']) M['modo:sobrecarga_area'].d = 'Plasma: o alvo recebe o tiro normal e os inimigos a 1 casa dele levam a metade do dano que o alvo levou. A arma esfria por 1 rodada.';
+  if (M['arma:varredura']) M['arma:varredura'].d = 'Atinge o alvo e todos os inimigos ao seu lado de uma vez (machados e armas de duas mãos): o alvo leva o dano cheio e os outros a metade do dano que ele levou.';
+} catch (e) { console.warn('textos v25.2', e); }
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const K = cats.find((c) => c.id === 'regras'); if (!K || !K.itens || K.itens.some((x) => x.id === 'area_v252')) return;
+      const html = '<p>Todo ataque que pega o alvo e quem está perto dele segue a mesma regra: <b>o alvo principal leva o dano cheio</b> e <b>todos os outros na área levam a metade do dano que o alvo levou</b> (depois da armadura dele). Se o alvo principal não levar dano (errou, esquivou), a área também não leva.</p><ul>'
+        + '<li><b>Armas:</b> jato de chamas, rede de teia, sobrecarga em área (plasma), varredura e descarga em arco.</li>'
+        + '<li><b>Granadas</b> (fragmentação, incendiária...) e a <b>queda dos fuzileiros do OVER 9000</b> (igual a uma granada de fragmentação).</li>'
+        + '<li><b>Poderes psíquicos:</b> Feixe Derretido, Ataque Psíquico e Tempestade de Fogo.</li>'
+        + '<li><b>Inimigos:</b> Olhar da Disformidade, Tempestade Eldritch, Arco Tesla, Auto de Fé e as explosões dos veículos.</li></ul>'
+        + '<p>Não entram na regra: as salvas de mísseis (cada míssil cai num lugar e acerta quem pegar), as auras e explosões em volta de quem usa (não têm alvo principal: todos levam o dano cheio) e as habilidades com fórmula própria (como o Eco Trovejante do Zelote).</p>'
+        + '<p><b>Portal tomado:</b> quando um demônio ataca um portal de outra facção (ou da mesma facção, mas do outro time), o portal passa para a facção e para o <b>time</b> do demônio. Civis possuídos também viram demônios do time de quem os possuiu (inclusive o TIME C).</p>';
+      K.itens.push({ id: 'area_v252', titulo: '💥 Dano em área e portais tomados', sub: 'Combate', html, busca: rtWikiNorm('dano em area metade alvo principal granada chama rede sobrecarga varredura arco psiquico explosao veiculo portal tomado demonio time civil possuido ' + html.replace(/<[^>]+>/g, ' ')) });
+    } catch (e) { console.warn('wiki v25.2', e); }
+  };
+}
+try {
+  RT_NOVIDADES.unshift(
+    ['💥 Dano em área: metade', 'Em todo ataque em área com alvo (granadas, chamas, rede, sobrecarga, varredura, arco, poderes psíquicos e explosões), o alvo principal leva o dano cheio e os outros na área levam a METADE do dano que ele levou (antes eram 60%). Varredura, Descarga em Arco e o Arco Tesla entraram na regra.'],
+    ['🌀 Portal tomado muda de time', 'Quando um demônio toma um portal, o portal passa também para o time do demônio (A, B ou C). Um demônio também toma o portal da própria facção se ele estiver no outro time. Civis possuídos seguem o time do demônio, inclusive o TIME C.'],
+    ['💥 OVER 9000 é veículo', 'O Canhão Furioso "OVER 9000" não é mais um portal (demônios não o tomam). O fuzileiro que ele dispara cai ao lado do inimigo mais perto com uma explosão igual à de uma granada de fragmentação.']
+  );
+} catch (e) {}
+
+// =====================================================================================
+// v25.3 — revisão da wiki, das falas do tabuleiro, do porte das figuras na cena e desempenho
+// =====================================================================================
+
+/* ---------- 1) desempenho ---------- */
+// a wiki só é montada quando alguém abre (antes era montada 6 vezes ao carregar a página: ~1 s)
+{
+  const f = rtWikiDesenha;
+  rtWikiDesenha = function () { if (!rtWiki) { try { rtWiki = rtWikiBuild(); } catch (e) { console.error(e); return; } } return f.apply(this, arguments); };
+}
+// escrever o mesmo valor de novo num atributo não muda nada, mas acorda os observadores e o recálculo de estilo:
+// os laços da mesa reescrevem títulos, classes, "hidden", "disabled" e aria-* várias vezes por segundo
+(function () {
+  try {
+    const P = Element.prototype, sa = P.setAttribute;
+    const seguro = (n) => n === 'title' || n === 'class' || n === 'hidden' || n === 'disabled' || n === 'role' || /^aria-|^data-/.test(n);
+    P.setAttribute = function (n, v) {
+      try { if (seguro(n) && this.getAttribute(n) === String(v)) return; } catch (e) {}
+      return sa.apply(this, arguments);
+    };
+    const guarda = (proto, prop, norm) => {
+      const d = proto && Object.getOwnPropertyDescriptor(proto, prop); if (!d || !d.set || !d.get) return;
+      Object.defineProperty(proto, prop, { configurable: true, enumerable: d.enumerable, get: d.get,
+        set(v) { try { if (d.get.call(this) === norm(v)) return; } catch (e) {} d.set.call(this, v); } });
+    };
+    guarda(HTMLElement.prototype, 'title', (v) => (v == null ? '' : String(v)));
+    guarda(HTMLElement.prototype, 'hidden', (v) => !!v);
+    guarda(Element.prototype, 'className', (v) => (v == null ? '' : String(v)));
+    guarda(HTMLButtonElement.prototype, 'disabled', (v) => !!v);
+    guarda(HTMLInputElement.prototype, 'disabled', (v) => !!v);
+    guarda(HTMLSelectElement.prototype, 'disabled', (v) => !!v);
+    // classList.add/remove/toggle reescrevem o atributo class mesmo quando nada muda
+    const TL = DOMTokenList.prototype, ad = TL.add, rm = TL.remove, tg = TL.toggle;
+    TL.add = function () { for (let i = 0; i < arguments.length; i++) if (!this.contains(arguments[i])) return ad.apply(this, arguments); };
+    TL.remove = function () { for (let i = 0; i < arguments.length; i++) if (this.contains(arguments[i])) return rm.apply(this, arguments); };
+    TL.toggle = function (t, force) { if (force !== undefined && this.contains(t) === !!force) return !!force; return tg.apply(this, arguments); };
+    // textContent igual em nós pequenos (contadores, dicas, ícones)
+    const tc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+    if (tc && tc.set && tc.get) Object.defineProperty(Node.prototype, 'textContent', { configurable: true, enumerable: tc.enumerable, get: tc.get,
+      set(v) { try { if (this.nodeType === 1 && this.childNodes.length <= 1 && tc.get.call(this) === (v == null ? '' : String(v))) return; } catch (e) {} tc.set.call(this, v); } });
+  } catch (e) { console.warn('guarda de atributos', e); }
+})();
+// as figuras das peças: cada camada (base, porte, avatar) reescrevia a altura e a seguinte corrigia de novo;
+// agora as camadas conversam entre si e só o valor final vai para a tela (e só se mudou)
+{
+  const f = rtPecasDecora;
+  rtPecasDecora = function () {
+    const ims = []; const pend = new Map();
+    try {
+      document.querySelectorAll('.board-token > .rt-boneco-img').forEach((im) => {
+        const s = im.style; ims.push(im);
+        Object.defineProperty(s, 'height', { configurable: true,
+          get() { return pend.has(im) ? pend.get(im) : s.getPropertyValue('height'); },
+          set(v) { pend.set(im, v == null ? '' : String(v)); } });
+      });
+    } catch (e) {}
+    try { return f.apply(this, arguments); } finally {
+      ims.forEach((im) => {
+        try {
+          const s = im.style; delete s.height;
+          if (pend.has(im)) { const v = pend.get(im); if (s.getPropertyValue('height') !== v) { if (v) s.setProperty('height', v); else s.removeProperty('height'); } }
+        } catch (e) {}
+      });
+    }
+  };
+}
+// tabuleiro ao vivo: em vez de reenviar TODAS as peças (e todas as casas das peças grandes) a cada mudança,
+// manda só as casas que mudaram. A cada 12 envios (e se algo falhar) manda tudo de novo, para nunca desencontrar.
+const RT_DIFF_PATHS = new Set(['mesa40k/liveBoard/tokens', 'mesa40k/liveBoard/marks']);
+const RT_DIFF_ULT = {}, RT_DIFF_N = {};
+function rtDiffSet(ref, path, set, val) {
+  const n = (RT_DIFF_N[path] = (RT_DIFF_N[path] || 0) + 1);
+  if (!val || typeof val !== 'object' || Array.isArray(val)) { delete RT_DIFF_ULT[path]; return set.call(ref, val); }
+  const cur = {};
+  Object.keys(val).forEach((k) => { cur[k] = JSON.stringify(val[k]); });
+  const prev = RT_DIFF_ULT[path];
+  const tudo = () => { RT_DIFF_ULT[path] = cur; return set.call(ref, val).catch((e) => { delete RT_DIFF_ULT[path]; throw e; }); };
+  if (!prev || n % 12 === 0) return tudo();
+  const patch = {}; let nk = 0;
+  Object.keys(cur).forEach((k) => { if (prev[k] !== cur[k]) { patch[k] = val[k]; nk++; } });
+  Object.keys(prev).forEach((k) => { if (!(k in cur)) { patch[k] = null; nk++; } });
+  if (!nk) return Promise.resolve();
+  if (nk > Math.max(6, Object.keys(cur).length * 0.6)) return tudo();
+  RT_DIFF_ULT[path] = cur;
+  return ref.update(patch).catch(() => tudo());
+}
+rtTique(() => {
+  try {
+    if (typeof fbDb === 'undefined' || !fbDb || fbDb.__rtDiff || typeof fbDb.ref !== 'function') return;
+    const ref0 = fbDb.ref;
+    fbDb.ref = function (path) {
+      const r = ref0.apply(this, arguments);
+      try {
+        if (r && typeof path === 'string' && RT_DIFF_PATHS.has(path) && typeof r.update === 'function' && !r.__rtDiff) {
+          const set = r.set; r.__rtDiff = 1;
+          r.set = function (val) { return currentRole === 'mestre' ? rtDiffSet(r, path, set, val) : set.apply(r, arguments); };
+        }
+      } catch (e) {}
+      return r;
+    };
+    fbDb.__rtDiff = 1;
+  } catch (e) {}
+}, 1000);
+
+/* ---------- 2) porte das figuras (cena e tabuleiro) ---------- */
+// Space Marines e Exterminadores de outras tropas estavam do tamanho de um humano; Kula (Demônio Maior) também
+Object.assign(RT_PORTE2, {
+  'astartes:tyberos': 1.42,                                                           // armadura Exterminador
+  'cinzentos:purgador': 1.22, 'cinzentos:purificador': 1.22, 'cinzentos:bibliotecario': 1.22,
+  'cinzentos:paladino': 1.36, 'cinzentos:grao_mestre': 1.38,                          // Exterminadores
+  'nightlords:legionario': 1.22, 'nightlords:raptor': 1.22, 'nightlords:garra': 1.24, 'nightlords:havoc': 1.24,
+  'nightlords:escolhido': 1.24, 'nightlords:lorde': 1.3, 'nightlords:pelotao': 1.18,
+  'caos:kula': 1.62,
+  'angry_marines:furioso': 1.22, 'angry_marines:esmagador': 1.28, 'angry_marines:comissario': 1.06,
+  'templarios:cavaleiro': 1.02,                                                       // cavaleiro humano, não um Astartes
+  'reis_vacuo:escudeiro': 1.05, 'reis_vacuo:canhoneiro': 1.1, 'reis_vacuo:arauto': 1.04, 'reis_vacuo:rei': 1.26,
+  'skaven:ogro': 1.38, 'trupe_digital:forte': 1.12, 'turma_desenho:morsa': 1.1,
+});
+try { RT_SPR_CACHE.clear(); } catch (e) {}
+
+/* ---------- 3) falas ---------- */
+// peças sem voz (tanques de algumas facções): falam com a voz da tropa da facção. Tyberos continua mudo.
+{
+  const f = rtVoz;
+  rtVoz = function (t) {
+    const v = f.apply(this, arguments);
+    try {
+      const b = t && t.bst;
+      if (!v && b && b.u !== 'tyberos' && b.u !== 'spawnwarp' && !rtTrait(t, 'civil')) {
+        const F = RT_BFAC[b.f] || (typeof RT_AFAC !== 'undefined' && RT_AFAC[b.f]);
+        if (F && F.uni) for (const u of Object.keys(F.uni)) {
+          if (u === b.u || u === 'spawnwarp' || u === 'tanque') continue;
+          const w = f.call(this, Object.assign({}, t, { bst: Object.assign({}, b, { u }) }));
+          if (w && RT_FALAS[w]) return w;
+        }
+      }
+    } catch (e) {}
+    return v;
+  };
+}
+const rtMaisFalas2 = (voz, o) => {
+  const V = RT_FALAS[voz]; if (!V) return;
+  ['atk', 'resp', 'morte', 'abate'].forEach((k) => { if (o[k]) V[k] = (V[k] || []).concat(o[k].filter((x) => !(V[k] || []).includes(x))); });
+  if (o.contra) { V.contra = V.contra || {}; Object.keys(o.contra).forEach((g) => { V.contra[g] = (V.contra[g] || []).concat(o.contra[g]); }); }
+};
+rtMaisFalas2('al_vidente', { resp: ['O Rato Chifrudo me protege!'], morte: ['Não... o Rato Chifrudo... prometeu...', 'Traidores-traidores... todos vocês...'], abate: ['Mais pedra-disforme para mim-mim!', 'O Conselho dos Treze vai saber disso!'] });
+rtMaisFalas2('al_rei', { resp: ['Como OUSA tocar na coroa?!'], morte: ['Um rei... não cai... assim...', 'Meu reino... por mais uma armadura...'], abate: ['Ajoelhe-se diante do seu rei!', 'Exilado do meu reino!'] });
+rtMaisFalas2('al_apresentador', { resp: ['O show não pode parar!'], morte: ['Fim... da transmissão...', 'Saindo... do ar...'], abate: ['Aplausos para o voluntário!', 'E ele sai de cena!'] });
+rtMaisFalas2('al_projetor', { resp: ['Arranhou o filme!'], morte: ['A bobina... acabou...', 'THE END...'], abate: ['Corta!', 'Fim da cena para você!'] });
+rtMaisFalas2('al_maga', { resp: ['Ei! Eu sou a de armadura de pano!'], morte: ['Eu... devia ter decorado... um feitiço de cura...', 'Joguem... um dado... por mim...'], abate: ['Acertei o teste de resistência dele!', 'Isso vale XP, né?'] });
+rtMaisFalas2('al_paladino', { morte: ['Perdoem-me... eu falhei com vocês...'], abate: ['Mais um mal derrotado!', 'Pela Luz e pelo grupo!'] });
+rtMaisFalas2('al_grao_mestre', { resp: ['Um arranhão para quem sobreviveu a Acre!'], morte: ['Non nobis, Domine... non nobis...'], abate: ['Que Deus tenha piedade da sua alma.', 'A Ordem não perdoa!'] });
+rtMaisFalas2('al_estratego', { resp: ['O escudo do general não cai!'], morte: ['Digam a Esparta... que morremos... longe de casa...'], abate: ['Um troféu para a pólis!', 'Os deuses viram isso!'] });
+rtMaisFalas2('am_tanque', { atk: ['MAIS UM FUZILEIRO PRA DENTRO, PORRA!', 'Fogo! E que se foda a mira!'], resp: ['Para de riscar meu tanque, desgraçado!'], morte: ['Meu canhão... seus filhos da...', 'Over... nine... thousand...'], abate: ['ESMAGADO, otário!', 'Fica aí na cratera!'] });
+rtMaisFalas2('angry_marines', { contra: {
+  astartes: ['Ultramarine certinho de merda! Lê o Codex na cova!', 'Irmão de batalha o caralho! Você me irrita!'],
+  caos: ['Traidor! Eu odiava você ANTES de você virar traidor!', 'Vem com seus deuses, que eu xingo todos os quatro!'],
+  orks: ['Até os orks gritam menos que eu, PORRA!', 'Fede a fungo, seu verde nojento!'],
+  tau: ['Bem Maior é o meu punho na sua cara!', 'Para de atirar de longe, covarde de peixe!'],
+  imperio: ['Guarda de papel! Sai da frente!', 'Soldadinho! Vai polir sua lanterna!'],
+  necrons: ['Lata velha! Eu te desmonto no grito!'],
+  tiranideos: ['Bicho feio! Eu sou mais feio que você!'],
+} });
+rtMaisFalas2('al_comissario', { atk: ['Mais alto! Quero ouvir esse ódio até em Terra!', 'Ninguém recua enquanto eu estiver tocando!'], resp: ['Nem desafinou!'], abate: ['Isso merece um solo!'] });
+['crianca', 'crianca_culto'].forEach((v) => rtMaisFalas2(v, { morte: ['Mamãe...', 'Tá... escuro...'], abate: ['Hihi.'] }));
+rtMaisFalas2('p_tartuk', { morte: ['Devia ter... ficado em casa...', 'Que dia... horrível...'] });
+
+/* ---------- 4) wiki ---------- */
+{
+  const f = rtWikiExtra;
+  rtWikiExtra = function (cats) {
+    f.apply(this, arguments);
+    try {
+      const todos = []; cats.forEach((c) => (c.itens || []).forEach((it) => todos.push([c, it])));
+      const item = (id) => { const x = todos.find(([, it]) => it.id === id); return x ? x[1] : null; };
+      const troca = (id, de, para) => { const it = item(id); if (it && typeof it.html === 'string' && it.html.indexOf(de) >= 0) it.html = it.html.split(de).join(para); return it; };
+      // itens antigos que usavam outros nomes de campo (apareciam como "undefined" e não entravam na busca)
+      todos.forEach(([, it]) => {
+        if (!it.titulo && it.t) it.titulo = it.t;
+        if (it.sub == null) it.sub = '';
+        if (!it.busca) it.busca = rtWikiNorm((it.titulo || '') + ' ' + (it.tags || '') + ' ' + String(it.html || '').replace(/<[^>]+>/g, ' '));
+      });
+      // Bestiário: hoje é a janela ⚔️ TROPAS, e o botão de imagem saiu
+      { const it = item('best-como'); if (it) it.html = it.html.replace(/Abra a aba[\s\S]*?\(depois de PVP\),/, 'Abra a janela <b>⚔️ TROPAS</b> no gerenciador do tabuleiro, escolha o time (A, B ou C) e depois'); }
+      { const it = item('best-como'); if (it) it.html = it.html.replace(/<li>🖼️ <b>Imagem desta unidade<\/b>[^<]*<\/li>/, '').replace(/<li>🖼️ Imagem desta unidade[^<]*<\/li>/, ''); }
+      { const it = item('best-como'); if (it && it.html.indexOf('Imagem desta unidade') >= 0) it.html = it.html.replace(/🖼️\s*(<b>)?Imagem desta unidade(<\/b>)?[^<]*/, '🖼️ Cada unidade usa sempre o retrato pintado e a miniatura do jogo.'); }
+      // modos de ataque: a regra da área
+      const M = item('modos');
+      if (M) {
+        M.html = M.html
+          .replace('Atinge todos os inimigos ao seu lado (machados e armas de duas mãos).', 'Atinge o alvo e todos os inimigos ao seu lado (machados e armas de duas mãos): o alvo leva o dano cheio e os outros a metade do que ele levou.')
+          .replace('atinge o alvo e quem estiver ao lado dele; esquiva pela metade', 'atinge o alvo e quem estiver ao lado dele (os do lado levam a metade do dano que o alvo levou); esquiva pela metade')
+          .replace('Acerta o alvo e salta para até 2 inimigos a 2 casas, com metade do dano.', 'Acerta o alvo e salta para até 2 inimigos a 2 casas, que levam a metade do dano que o alvo levou.')
+          .replace('atinge o alvo e os inimigos ao lado dele (3×3), esquiva pela metade', 'atinge o alvo e os inimigos ao lado dele (3×3; os do lado levam a metade do dano que o alvo levou), esquiva pela metade')
+          .replace('os inimigos a 1 casa dele levam 75% do dano, sem teste de acerto', 'os inimigos a 1 casa dele levam a metade do dano que o alvo levou, sem teste de acerto');
+      }
+      // granadas
+      const G = item('granadas');
+      if (G) {
+        G.html = G.html.replace('A granada explode na casa escolhida e pega a área 3×3 em volta, inclusive aliados.', 'A granada explode no alvo e pega a área 3×3 em volta, inclusive aliados: o alvo leva o dano cheio e os outros na área a metade do que ele levou.')
+          .replace('a área de 3×3 atinge todos, inclusive aliados;', 'a área de 3×3 atinge todos, inclusive aliados (o alvo leva o dano cheio, os outros a metade do que ele levou);')
+          .replace(/inclusive aliados(<\/b>)?; quem está na área/, 'inclusive aliados$1 (o alvo leva o dano cheio, os outros a metade do que ele levou); quem está na área').replace(/−14(<)/, '−9$1').replace(/−16(<)/, '−9$1');
+      }
+      // veículos: nomes dos veículos no lugar das chaves e o fogo amigo
+      const V = item('veiculos-area');
+      if (V) {
+        V.html = V.html.replace('Não acertam aliados.', 'Pegam todos na área, inclusive aliados (fogo amigo); o alvo leva o dano cheio e os outros a metade do que ele levou.')
+          .replace(/<b>([AB]):([a-z_]+)<\/b>/g, (m, t, fa) => { const F = (t === 'A' && typeof RT_AFAC !== 'undefined' ? RT_AFAC[fa] : RT_BFAC[fa]) || RT_BFAC[fa] || (typeof RT_AFAC !== 'undefined' && RT_AFAC[fa]); const n = F && F.uni && F.uni.tanque && F.uni.tanque.pt; return '<b>' + (n || fa) + '</b>'; })
+          .replace(/([>\s])([AB]):([a-z_]+):/g, (m, a, t, fa) => { const F = RT_BFAC[fa] || (typeof RT_AFAC !== 'undefined' && RT_AFAC[fa]); const n = F && F.uni && F.uni.tanque && F.uni.tanque.pt; return a + (n || fa) + ':'; });
+      }
+      // lendas
+      const L = item('lendas-v176');
+      if (L) {
+        L.sub = 'Fulgrim, Angron, Mortarion, Kula, Trazyn, Celestine, Tyberos, Fabius Bile';
+        if (L.html.indexOf('Tyberos') < 0) L.html = L.html.replace('</ul>', '<li>💜 <b>Kula, Guardiã dos Segredos</b> (Slaanesh, 2×2): Demônio Maior de quatro braços, rápida demais para acompanhar, alimenta-se da dor e desnorteia quem chega perto.</li>'
+          + '<li>🦈 <b>Tyberos, o Despertar Vermelho</b> (Carcharodons, Exterminador): não fala nada, só anda e ataca, com uma garra-relâmpago vermelha em cada mão. +15% de dano em quem está abaixo de metade da Vida e recupera 10% da Vida a cada um que derruba.</li></ul>');
+      }
+      const E = item('inimigos-especiais');
+      if (E) { E.sub = 'Inimigos únicos, mais fortes que um chefe'; E.html = E.html.replace('São seis inimigos únicos, um pouco mais fortes que um chefe', 'São inimigos únicos, um pouco mais fortes que um chefe'); }
+      // portais
+      troca('patrulha-spawn', 'no máximo um chefe por portal.', 'no máximo um chefe por portal.</li><li>O portal joga no time em que foi colocado (TIME A traz aliados, TIME B traz inimigos). Se um demônio tomar o portal, ele passa para a facção e para o time do demônio.');
+      // TROPAS: facções e o TIME C
+      const T = item('tropas');
+      if (T) {
+        T.html = T.html.replace(/As abas são as facções \([^)]*\)/, 'As abas são as facções (Imperium, Caos e xenos, e os 🎲 Aleatórios)')
+          .replace('Na vez de cada peça, a luz atrás dela é verde (jogadores e TIME A) ou vermelha (TIME B).', 'Na vez de cada peça, a luz atrás dela é verde (jogadores e TIME A) ou vermelha (TIME B).</p><p><b style="color:#5aa8ff">TIME C</b> (neutros): não entra na fila e nunca joga; pode ser atacado por todos (serve para civis, reféns e alvos). Quem é convocado ou possuído entra no time de quem o convocou, inclusive o TIME C.');
+      }
+      // visão: facções rivais (hoje são todas)
+      todos.forEach(([, it]) => { if (typeof it.html === 'string') it.html = it.html.replace('inimigos de facções diferentes do Bestiário (Caos, Drukhari, Orks, Necrons, T\'au)', 'inimigos de facções diferentes (de qualquer facção)'); });
+      // cena: falas e porte
+      { const C = item('cena-combate');
+        if (C && C.html.indexOf('Angry Marines') < 0) C.html = C.html.replace('Quando o SpawnWarp gera uma unidade, o portal aparece sozinho', 'Quando um portal gera uma unidade (cada facção tem o seu portal), ele aparece sozinho')
+          + '<p><b>💬 Falas especiais:</b> os Angry Marines xingam todo mundo, até quem cura ou ajuda eles (menos o Comissário); Tyberos nunca fala. Os tanques sem voz própria falam como a tropa da facção.</p>'
+          + '<p><b>📏 Porte:</b> Space Marines de todas as tropas (Senhores da Noite, Cavaleiros Cinzentos, Angry Marines) ficam do tamanho de um Astartes; Exterminadores (Tyberos, Paladinos e Grão-Mestre dos Cavaleiros Cinzentos) e o Rato-Ogro, maiores; Kula, do tamanho dos Demônios Maiores.</p>'; }
+      // novidade antiga que ficou superada
+      todos.forEach(([c, it]) => { if (c.id === 'novidades' && /60% do alvo/.test(it.titulo || '') && typeof it.html === 'string' && it.html.indexOf('v25.2') < 0) it.html += '<p><i>(Na v25.2 passou a ser a metade do dano do alvo.)</i></p>'; });
+    } catch (e) { console.warn('wiki v25.3', e); }
+  };
+}
+rtWiki = null;
+
+try {
+  RT_NOVIDADES.unshift(
+    ['⚡ Página mais leve', 'A wiki só é montada quando você abre (a página carrega cerca de 1 segundo mais rápido), a mesa para de reescrever na tela o que não mudou e o tabuleiro ao vivo manda pela rede só as peças que mudaram, não o tabuleiro inteiro.'],
+    ['📏 Tamanhos na cena', 'Senhores da Noite, Cavaleiros Cinzentos e Angry Marines agora têm o porte de Space Marines; Tyberos e os Exterminadores dos Cavaleiros Cinzentos ficam maiores; Kula tem o tamanho de um Demônio Maior; o Rato-Ogro ficou grande; o Cavaleiro Templário voltou ao tamanho de um humano.'],
+    ['💬 Falas revisadas', 'Os líderes das tropas Aleatórias e o tanque OVER 9000 ganharam mais falas (de morte e de abate), os Angry Marines xingam cada facção de um jeito e os tanques que não tinham voz falam como a tropa da facção.'],
+    ['📖 Wiki revisada', 'Sete itens que apareciam como "undefined" voltaram a ter título e a entrar na busca; textos atualizados sobre TROPAS (TIME C), dano em área, granadas, veículos, lendas e portais.']
+  );
+} catch (e) {}
 
 rtInit();
 recalc();
