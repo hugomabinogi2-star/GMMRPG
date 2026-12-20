@@ -52386,7 +52386,7 @@ if (rtAiDaVez(id) && RT_AI_RODANDO === id) advanceTurn();
 return;
 }
 rtAiBotao(true, tok);
-await rtAiEspera(1100);
+await rtAiEspera(600);
 if (!ok()) return;
 tok = rtTokenById(id);
 if (!ok()) return;
@@ -52480,7 +52480,7 @@ postToDiscord(`🤖 ${rtNm(rtTokenById(id) || tok)} avança em direção a ${rtN
 }
 }
 }
-await rtAiEspera(600);
+await rtAiEspera(300);
 if (rtAiDaVez(id) && RT_AI_RODANDO === id) {
 advanceTurn();
 }
@@ -65732,7 +65732,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "25.3";
+const RT_VERSAO = "25.4";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65779,7 +65779,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "25.3";
+const RT_VERSAO_APP = "25.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -68014,10 +68014,15 @@ async function rtEqMovimento(B) {
   RT_EQ_RODANDO = B.chave; marca(1); pushTurnState();
   const ronda = turnState.round || 1;
   try {
-    await rtAiEspera(1900);                      // deixa a faixa da equipe aparecer
+    // v25.4: as peças pensam enquanto a faixa da equipe aparece (uma por vez, sem travar a tela);
+    // o movimento só começa depois de a faixa ter ficado 1,9 s na tela, como antes
+    const t0 = Date.now();
+    await rtAiEspera(300);
     const movers = [];
     const reservado = new Set();
     for (const e of B.entradas) {
+      await new Promise(ok => setTimeout(ok, 0));
+      if (!turnState.active || (turnState.round || 1) !== ronda) break;
       const t = rtTokenById(e.id);
       if (!t || rtIsDown(t) || !rtAiLigado(t) || isTurnEntryKnockedOut(e)) continue;
       if ((typeof rtEhPortal === "function" && rtEhPortal(t)) || (typeof rtEhPatrulha === "function" && rtEhPatrulha(t) && !rtAiAlerta(t) && !rtAiMotivo(t))) continue;
@@ -68026,6 +68031,7 @@ async function rtEqMovimento(B) {
       const cam = rtEqPlaneja(t, e, reservado);
       if (cam && cam.length > 1) { const fim = cam[cam.length - 1]; rtEqFp(t, fim.r, fim.c).forEach(k => reservado.add(k)); movers.push({ id: t.id, cam }); }
     }
+    { const resto = 1900 - (Date.now() - t0); if (resto > 0) await rtAiEspera(resto); }
     // o caminho de cada peça vai junto: os jogadores veem as peças andando casa a casa
     try { const r = rtTurnRt(); r.eqCams = {}; movers.forEach(m => { r.eqCams[m.id] = { cam: m.cam.map(p => ({ r: p.r, c: p.c })), rd: ronda }; }); } catch (e) {}
     pushTurnState();
@@ -96853,6 +96859,130 @@ try {
     ['💬 Falas revisadas', 'Os líderes das tropas Aleatórias e o tanque OVER 9000 ganharam mais falas (de morte e de abate), os Angry Marines xingam cada facção de um jeito e os tanques que não tinham voz falam como a tropa da facção.'],
     ['📖 Wiki revisada', 'Sete itens que apareciam como "undefined" voltaram a ter título e a entrar na busca; textos atualizados sobre TROPAS (TIME C), dano em área, granadas, veículos, lendas e portais.']
   );
+} catch (e) {}
+
+// =====================================================================================
+// v25.4 — IA mais rápida: o "pensando" antes do turno da equipe
+// O planejamento de cada peça perguntava milhares de vezes "quem eu vejo?" e "quais são os meus
+// valores?" (cada pergunta varria o tabuleiro inteiro). Agora, enquanto uma peça pensa, as respostas
+// ficam guardadas: nada se mexe durante o planejamento, então a resposta é a mesma.
+// =====================================================================================
+let RT_IA_MEMO = null;
+function rtIaEscopo(fn) {
+  return function () {
+    if (RT_IA_MEMO) return fn.apply(this, arguments);
+    RT_IA_MEMO = { foes: new Map(), ve: new Map(), eff: new Map(), vis: new Map() };
+    try { return fn.apply(this, arguments); } finally { RT_IA_MEMO = null; }
+  };
+}
+// quem é inimigo (já filtrado pelo que a peça vê, quando é o caso)
+{
+  const f = rtFoesOf;
+  rtFoesOf = function (tok) {
+    const M = RT_IA_MEMO; if (!M || !tok || !tok.id) return f.apply(this, arguments);
+    const k = tok.id + (RT_SO_VISTOS.has(tok.id) ? '|v' : '');
+    let r = M.foes.get(k); if (!r) { r = f.apply(this, arguments); M.foes.set(k, r); }
+    return r.slice();
+  };
+}
+// a linha de visão entre duas peças
+{
+  const f = rtAiVe;
+  rtAiVe = function (tok, alvo) {
+    const M = RT_IA_MEMO; if (!M || !tok || !alvo || !tok.id || !alvo.id) return f.apply(this, arguments);
+    const k = tok.id + '>' + alvo.id;
+    if (M.ve.has(k)) return M.ve.get(k);
+    const v = f.apply(this, arguments); M.ve.set(k, v); return v;
+  };
+}
+// os valores efetivos da peça (características, armadura, esquiva...) e o alcance da visão
+{
+  const f = rtEffective;
+  rtEffective = function (tok) {
+    const M = RT_IA_MEMO; if (!M || !tok || !tok.id || arguments.length > 1) return f.apply(this, arguments);
+    let r = M.eff.get(tok.id); if (!r) { r = f.apply(this, arguments); M.eff.set(tok.id, r); }
+    return r;
+  };
+}
+const RT_IA_VIS = new Map();
+{
+  const f = rtAiVisao;
+  rtAiVisao = function (tok) {
+    if (!tok || !tok.id) return f.apply(this, arguments);
+    const M = RT_IA_MEMO;
+    if (M && M.vis.has(tok.id)) return M.vis.get(tok.id);
+    const marca = (turnState.round || 0) + '_' + (turnState.turnIndex || 0);
+    const c = RT_IA_VIS.get(tok.id);
+    let v;
+    if (c && c.m === marca && Date.now() - c.t < 1500) v = c.v;
+    else { v = f.apply(this, arguments); RT_IA_VIS.set(tok.id, { v, m: marca, t: Date.now() }); }
+    if (M) M.vis.set(tok.id, v);
+    return v;
+  };
+}
+// o traçado reto entre duas casas é só geometria: guarda de uma vez para sempre (até 30 mil traçados)
+const RT_TRACO = new Map();
+{
+  const f = rtTracoCasas;
+  rtTracoCasas = function (r0, c0, r1, c1) {
+    const k = r0 + ',' + c0 + ',' + r1 + ',' + c1;
+    let v = RT_TRACO.get(k);
+    if (!v) { v = f.apply(this, arguments); if (RT_TRACO.size > 30000) RT_TRACO.clear(); RT_TRACO.set(k, v); }
+    return v;
+  };
+}
+// a linha entre duas peças (barreiras e peças no caminho) enquanto a IA pensa
+{
+  const f = rtLinhaEntre;
+  rtLinhaEntre = function (FA, FB, ids) {
+    const M = RT_IA_MEMO; if (!M || !FA || !FB) return f.apply(this, arguments);
+    M.lin = M.lin || new Map();
+    const k = FA.r0 + ',' + FA.c0 + ',' + FA.r1 + ',' + FA.c1 + '|' + FB.r0 + ',' + FB.c0 + ',' + FB.r1 + ',' + FB.c1 + '|' + (ids ? [...ids].sort().join(',') : '');
+    let v = M.lin.get(k); if (!v) { v = f.apply(this, arguments); M.lin.set(k, v); }
+    return v;
+  };
+}
+// onde vale o guarda-respostas: os planejamentos e as perguntas de "quem já acordou"
+rtAiPlanos = rtIaEscopo(rtAiPlanos);
+rtEqPlaneja = rtIaEscopo(rtEqPlaneja);
+rtAiMotivo = rtIaEscopo(rtAiMotivo);
+try { rtMesaAlguemAcordado = rtIaEscopo(rtMesaAlguemAcordado); } catch (e) {}
+// risco de ataque de oportunidade: a lista de inimigos era montada de novo em cada passo do caminho
+rtAiRiscoAoo = function (tok, caminho, perf) {
+  if (rtTrait(tok, 'voador') || rtHasEffect(tok, 'noAoo') || perf.furia) return 0;
+  const foes = rtFoesOf(tok).filter((f) => rtPosOf(f) && rtMeleeWeaponOf(f)).map((f) => rtFp(f));
+  if (!foes.length) return 0;
+  let n = 0;
+  for (let i = 0; i < caminho.length - 1; i++) {
+    const A = rtFp(tok, caminho[i].r, caminho[i].c), B = rtFp(tok, caminho[i + 1].r, caminho[i + 1].c);
+    foes.forEach((Ff) => { if (rtDistRect(Ff, A) === 1 && rtDistRect(Ff, B) > 1) n++; });
+  }
+  return n;
+};
+// o quadro dos dados acompanhava a câmera reescrevendo a posição a cada quadro (forçava o navegador a recalcular a página)
+rtDadoPosiciona = function (C) {
+  const r = C.caixa.getBoundingClientRect(), meio = r.left + r.width / 2;
+  const nominal = (parseFloat(C.caixa.style.top) || (r.top + r.height / 2)) + C.caixa.offsetHeight / 2;
+  const baixo = Math.max(nominal, r.bottom);
+  C.el.querySelectorAll('.rt-dado-quadro').forEach((q) => {
+    const d = window.innerWidth < 640 ? 90 : 118, dx = q.classList.contains('dano') ? d : -d;
+    const L = (meio + dx) + 'px';
+    const T = Math.max(8, Math.min(window.innerHeight - (q.__alt || (q.__alt = q.offsetHeight) || 170) - 8, baixo + 34)) + 'px';
+    if (q.style.left !== L) q.style.left = L;
+    if (q.style.top !== T) q.style.top = T;
+  });
+};
+
+// os dados seguem a câmera a cada 2 quadros (a 30 por segundo), não a cada quadro
+rtDadoSegue = function (C) {
+  if (C.__dadoSegue) return; C.__dadoSegue = true;
+  let n = 0;
+  const passo = () => { if (!C.el || !C.el.isConnected || !C.el.querySelector('.rt-dado-quadro')) { C.__dadoSegue = false; return; } if ((n++ & 1) === 0) rtDadoPosiciona(C); requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+};
+
+try {
+  RT_NOVIDADES.unshift(['⏩ IA pensa mais rápido', 'O "pensando" antes do turno de cada equipe (a faixa TURNO DOS ALIADOS / INIMIGOS parada na tela) ficou muitas vezes mais curto: enquanto uma peça planeja, a mesa não recalcula de novo quem ela vê e os valores dela a cada casa que testa.']);
 } catch (e) {}
 
 rtInit();
