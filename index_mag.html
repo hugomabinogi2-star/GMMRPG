@@ -65732,7 +65732,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "27.9";
+const RT_VERSAO = "28.1";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65779,7 +65779,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "27.9";
+const RT_VERSAO_APP = "28.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -95606,14 +95606,14 @@ function rtObjCircles(o) {
   const att = rtObjAtor();
   const out = [];
   const pa = (n) => (rtObjEmCombate() ? n + ' PA' : 'Fora de combate: sem custo');
-  if (o.kind === 'porta') {
+  if (o.kind === 'porta' || o.kind === 'mureta') {
     out.push(rtMakeCircle('🔐', 'Destravar a porta (Lógica)', [pa(1), 'Teste de Lógica', 'Só uma tentativa por personagem nesta porta', 'Se passar, a porta some'], rtObjLogicaPorque(att, o), () => rtObjLogica(att, o), 'hab:operative/analyse_enemies'));
   }
   if (RT_OBJ_REMOVIVEL[o.kind]) {
     out.push(rtMakeCircle('🧱', 'Explodir (Demolição)', [pa(1), 'Gasta 1 Carga de Demolição por teste', 'Teste de Demolição', 'Se passar, explode e some', 'Você tem: ' + rtConsQty('carga_demolicao')], rtObjExplosivoPorque(att, o), () => rtObjExplosivo(att, o), 'cons:granada_krak'));
   }
-  if (o.kind === 'caixa_suprimentos') {
-    out.push(rtMakeCircle('📦', 'Abrir a caixa de suprimentos', [pa(1), 'Fique ao lado', 'LOOT: tronos direto na ficha', 'ARMADILHA: explode em quem estiver ao redor'], rtObjPorqueBase(att, o, 1), () => rtCaixaAbre(att, o), 'gen:outras'));
+  if (rtEhCaixa(o.kind)) {
+    out.push(rtMakeCircle('📦', 'Abrir a ' + rtCaixaNome(o.kind), [pa(1), 'Fique ao lado', 'LOOT: tronos direto na ficha', 'ARMADILHA: explode em quem estiver ao redor'], rtObjPorqueBase(att, o, 1), () => rtCaixaAbre(att, o), 'gen:outras'));
   }
   return out;
 }
@@ -95632,10 +95632,10 @@ document.addEventListener('click', (e) => {
     const el = e.target && e.target.closest && e.target.closest('#liveBoardGrid .board-token[data-token-id]');
     if (!el || (typeof rtPincelAtivo === 'function' && rtPincelAtivo())) return;
     const o = rtObjPorId(el.dataset.tokenId); if (!o) return;
-    if (o.kind === 'caixa_suprimentos' && currentRole === 'mestre' && !(turnState.active && e.shiftKey)) { e.stopPropagation(); e.preventDefault(); rtCaixaConfig(o); return; }
+    if ((rtEhCaixa(o.kind) || o.kind === 'barris') && currentRole === 'mestre' && !(turnState.active && e.shiftKey)) { e.stopPropagation(); e.preventDefault(); if (o.kind === 'barris') rtBarrilConfig(o); else rtCaixaConfig(o); return; }
     if (o.kind === 'armadilha' && currentRole !== 'mestre') return;
     if (currentRole === 'mestre' && !rtObjEmCombate()) return;   // o mestre fora de combate só arruma o cenário
-    if (!RT_OBJ_REMOVIVEL[o.kind] && o.kind !== 'caixa_suprimentos') return;
+    if (!RT_OBJ_REMOVIVEL[o.kind] && !rtEhCaixa(o.kind) && !rtObjMenuExtra(o)) return;
     e.stopPropagation(); e.preventDefault();
     rtObjAbreMenu(o, el);
   } catch (err) { console.error('objeto', err); }
@@ -95646,7 +95646,7 @@ function rtCaixaConfig(o, nova) {
   let m = document.getElementById('rtCaixaCfg'); if (m) m.remove();
   m = document.createElement('div'); m.id = 'rtCaixaCfg'; m.className = 'rt-caixa-cfg';
   const cx = o.cx || {};
-  m.innerHTML = '<div class="rt-caixa-cx"><b>📦 CAIXA DE SUPRIMENTOS</b><p>O que tem dentro? Os jogadores só descobrem passando num teste de Atenção ao ver a caixa (uma vez por personagem) ou abrindo.</p>'
+  m.innerHTML = '<div class="rt-caixa-cx"><b>📦 ' + rtCaixaNome(o.kind).toUpperCase() + '</b><p>O que tem dentro? Os jogadores só descobrem passando num teste de Atenção ao ver a caixa (uma vez por personagem) ou abrindo.</p>'
     + '<div class="rt-caixa-ops"><button type="button" data-cx="loot" class="' + (cx.t === 'loot' ? 'on' : '') + '">💰 LOOT</button><button type="button" data-cx="trap" class="' + (cx.t === 'trap' ? 'on' : '') + '">💥 ARMADILHA</button></div>'
     + '<label class="rt-caixa-v">Tronos do LOOT <input type="number" min="1" max="99999" value="' + (+cx.v || 50) + '"></label>'
     + '<div class="rt-caixa-pe"><button type="button" data-cx-ok>SALVAR</button>' + (nova ? '' : '<button type="button" data-cx-fecha>FECHAR</button>') + '</div></div>';
@@ -95673,7 +95673,7 @@ function rtCaixaConfig(o, nova) {
   placeToken = function (r, c, token) {
     const o = f.apply(this, arguments);
     try {
-      if (currentRole === 'mestre' && token && token.kind === 'caixa_suprimentos' && !token.cx && !RT_OBJ_CARREGANDO) setTimeout(() => { const t = rtObjPorId(token.id); if (t && !t.cx) rtCaixaConfig(t, true); }, 80);
+      if (currentRole === 'mestre' && token && rtEhCaixa(token.kind) && !token.cx && !RT_OBJ_CARREGANDO) setTimeout(() => { const t = rtObjPorId(token.id); if (t && !t.cx) rtCaixaConfig(t, true); }, 80);
     } catch (e) {}
     return o;
   };
@@ -95688,7 +95688,7 @@ function rtCaixaAbre(att, o) {
   rtObjGasta(att, 1);
   const req = { op: 'caixaAbre', id: o.id, heroi: att.id, uid: att.ownerUid || ((currentUser && currentUser.uid) || ''), node: (() => { try { return rtBcMeuNo(); } catch (e) { return ''; } })(), fidOrig: (typeof currentFichaId !== 'undefined' && currentFichaId) || null };
   if (currentRole === 'mestre') rtCaixaResolve(req);
-  else { try { rtBcPede(req); } catch (e) {} postToDiscord(`📦 ${rtNm(att)} abre a caixa de suprimentos...`, null); }
+  else { try { rtBcPede(req); } catch (e) {} postToDiscord(`📦 ${rtNm(att)} abre a ${rtCaixaNome(o.kind)}...`, null); }
 }
 async function rtCaixaResolve(req) {
   if (currentRole !== 'mestre') return;
@@ -95707,14 +95707,14 @@ async function rtCaixaResolve(req) {
     });
     rtObjTiraDireto(o.id);
     await rtObjExplode(att || o, o, 'Caixa armadilhada', alvos.length ? alvos : null);
-    postToDiscord(`💥 A CAIXA DE SUPRIMENTOS ERA UMA ARMADILHA! Ela explode: ${txt.length ? txt.join('; ') : 'ninguém por perto'}.`, null);
+    postToDiscord(`💥 A ${rtCaixaNome(o.kind).toUpperCase()} ERA UMA ARMADILHA! Ela explode: ${txt.length ? txt.join('; ') : 'ninguém por perto'}.`, null);
     return;
   }
   const v = Math.max(0, Math.floor(+cx.v || 0));
   rtObjTiraDireto(o.id);
   try { rtPlayAndBroadcast(att || o, att || o, { rt: 1, kind: 'buff', icon: '💰', vfx: 'buff', txt: '+' + v + ' TRONOS', deidade: '' }); } catch (e) {}
   if (v > 0) { try { await rtBcCredita(req.uid || (att && att.ownerUid) || '', req.node || '', v, req.fidOrig || null, 'Caixa de suprimentos'); } catch (e) { console.warn('caixa: crédito', e); } }
-  postToDiscord(`💰 ${att ? rtNm(att) : 'Alguém'} abre a caixa de suprimentos e encontra ${v} TRONOS!`, null);
+  postToDiscord(`💰 ${att ? rtNm(att) : 'Alguém'} abre a ${rtCaixaNome(o.kind)} e encontra ${v} TRONOS!`, null);
 }
 
 /* ---------- 4) testes de Atenção (o mestre roda; uma vez por personagem) ---------- */
@@ -95773,7 +95773,7 @@ function rtObjTick() {
     // visão de cada herói (só se houver algo para testar)
     const mato = rtMatoMapa();
     const caixas = []; const vc = new Set();
-    Object.values(boardTokens).forEach((T) => { if (T && T.kind === 'caixa_suprimentos' && T.cx && !vc.has(T.id)) { vc.add(T.id); caixas.push(T); } });
+    Object.values(boardTokens).forEach((T) => { if (T && rtEhCaixa(T.kind) && T.cx && !vc.has(T.id)) { vc.add(T.id); caixas.push(T); } });
     const escondidos = Object.keys(mato).map((k) => boardTokens[k]).filter((u) => u && !isBlockKind(u.kind) && u.kind !== 'hero' && rtIsCombatToken(u) && !rtIsDown(u) && rtSideOf(u) !== 'jogador');
     const precisa = caixas.some((T) => herois.some((h) => !(T.atnT || {})[h.id])) || escondidos.some((u) => herois.some((h) => !(u.matoT || {})[h.id]));
     if (precisa) {
@@ -95798,7 +95798,7 @@ function rtObjTick() {
           const t = rtObjAtencao(h);
           T.atnT = Object.assign({}, T.atnT || {}, { [h.id]: 1 });
           if (t.ok) T.atnV = Object.assign({}, T.atnV || {}, { [h.id]: 1 });
-          postToDiscord(`🔍 ${rtObTxt(h, 'awareness', t)} ao examinar uma caixa de suprimentos` + (t.ok ? ' (o jogador agora sabe o que tem nela).' : '.'), null);
+          postToDiscord(`🔍 ${rtObTxt(h, 'awareness', t)} ao examinar uma ${rtCaixaNome(T.kind)}` + (t.ok ? ' (o jogador agora sabe o que tem nela).' : '.'), null);
           try { renderBoardCell(T.anchorR, T.anchorC); } catch (e) {}
           push = true;
         });
@@ -95853,7 +95853,7 @@ function rtObjDesenha() {
       cel.classList.toggle('rt-mato-esconde', esconde);
       cel.classList.toggle('rt-mato-tem', mestre && emMato && !!t && !isBlockKind(t.kind));
       let badge = '';
-      if (t && t.kind === 'caixa_suprimentos' && t.cx && k === r + '_' + c && t.anchorR === r && t.anchorC === c) {
+      if (t && rtEhCaixa(t.kind) && t.cx && k === r + '_' + c && t.anchorR === r && t.anchorC === c) {
         if (mestre || [...meus].some((id) => (t.atnV || {})[id])) badge = t.cx.t === 'trap' ? '💥' : '💰';
       }
       let b = cel.querySelector(':scope > .rt-caixa-badge');
@@ -99692,6 +99692,474 @@ body.rt-enf-on #rtFzAviso.rt-fz-toast{background:var(--enf-placa_perigo) center/
 }
 try {
   RT_NOVIDADES.unshift(['🦅 Enfeites pintados', 'As lojas ganharam brasão próprio, cantoneiras de metal, a águia no topo, rodapé de caveiras, colunas góticas e um selo de pureza pendurado; a fala dos personagens vem num pergaminho e os nomes em plaquinhas. A ficha ganhou moldura dourada, a águia, os selos da sua classe, subclasse e disciplina psíquica na lateral, o servo-crânio, o carimbo do Administratum quando a ficha é salva e medalhas ao chegar no Grau II e III. No Liber Personae, cada classe e disciplina mostra o seu selo.']);
+} catch (e) {}
+
+// =====================================================================================
+// VERSÃO 28.0 — blocos do mapa: Olho de visão, cogitador abre portas, caixa de munição,
+// Barris de Prometeu com vida (cheio explode / vazio some) e Mureta em Ruínas = porta
+// =====================================================================================
+
+/* ---------- auxiliares ---------- */
+const RT_CAIXA_NOMES = { caixa_suprimentos: 'caixa de suprimentos', caixa_municao: 'caixa de munição' };
+function rtEhCaixa(kind) { return !!RT_CAIXA_NOMES[kind]; }
+function rtCaixaNome(kind) { return RT_CAIXA_NOMES[kind] || 'caixa'; }
+const RT_PORTA_KINDS = { porta: 'Porta', mureta: 'Mureta em Ruínas' };
+function rtObjMenuExtra(o) { return !!o && (o.kind === 'barris' || (o.kind === 'cogitador' && rtCogPortas(o).length > 0)); }
+function rtObjUnicos(filtro) {
+  const pool = rtTokenPool(), vistos = new Set(), out = [];
+  for (const k in pool) { const t = pool[k]; if (t && !vistos.has(t.id) && filtro(t)) { vistos.add(t.id); out.push(t); } }
+  return out;
+}
+// linha de visão de uma peça até um objeto (o mestre usa o tabuleiro dele)
+function rtObjLos(a, o) {
+  const bak = liveBoardState;
+  try {
+    if (currentRole === 'mestre') liveBoardState = Object.assign({}, bak, { rows: BOARD_ROWS, cols: BOARD_COLS, tokens: boardTokens, marks: boardMarks });
+    return hasLineOfSight(a.anchorR, a.anchorC, o.anchorR, o.anchorC);
+  } catch (e) { return true; } finally { liveBoardState = bak; }
+}
+try { RT_OBJ_SK_PT.percepcao = 'Percepção'; RT_OBJ_SK_CH.percepcao = 'PER'; } catch (e) {}
+
+/* ---------- 1) Mureta em Ruínas: é uma porta (bloqueia passagem e visão, Lógica/explosivo) ---------- */
+try {
+  RT_OBJ_REMOVIVEL.mureta = 'Mureta em Ruínas';
+  RT_COB_PARCIAL.delete('mureta');
+  const k = OBSTACLE_KINDS.find((x) => x.kind === 'mureta');
+  if (k) k.rtPorta = true;
+} catch (e) { console.warn('mureta', e); }
+{
+  const f = renderObstacleCoins;
+  renderObstacleCoins = function () {
+    const r = f.apply(this, arguments);
+    try {
+      boardObstacleCoins.querySelectorAll('.tray-coin').forEach((c) => {
+        const nm = (c.parentElement.querySelector('.tray-coin-name') || {}).textContent || '';
+        if (nm === 'Mureta em Ruínas') { c.classList.remove('rt-cob-parcial'); c.title = 'Arraste para o tabuleiro (ocupa 1 casa, visível para todos) — funciona como uma PORTA: bloqueia passagem e visão; abre com Lógica, cogitador ou Carga de Demolição.'; }
+        if (nm === 'Barris de Prometeu') c.title = 'Arraste para o tabuleiro — ao colocar você escolhe CHEIO (explode como granada ao chegar a 0 de vida) ou VAZIO (só some). 5 de vida; pode ser atacado.';
+        if (nm === 'Cogitador Quebrado') c.title = 'Arraste para o tabuleiro — colado numa porta, o jogador pode tentar uma vez (Lógica) abrir todas as portas a até 1 casa dele.';
+        if (nm === 'Caixa de Munição') c.title = 'Arraste para o tabuleiro — igual à caixa de suprimentos: você escolhe LOOT (tronos) ou ARMADILHA.';
+      });
+    } catch (e) {}
+    return r;
+  };
+}
+try { renderObstacleCoins(); } catch (e) {}
+
+/* ---------- 2) cogitador: Lógica uma vez por personagem; passou = portas a 1 casa somem ---------- */
+function rtCogPortas(o) {
+  return rtObjUnicos((t) => RT_PORTA_KINDS[t.kind] && rtObjDist(t, o) <= 1);
+}
+const RT_COG_LOCAL = new Set();
+function rtCogPorque(att, o) {
+  const b = rtObjPorqueBase(att, o, 1); if (b) return b;
+  if ((o.cgT || {})[att.id] || RT_COG_LOCAL.has(o.id + '|' + att.id)) return 'Este personagem já tentou usar este cogitador (só uma vez).';
+  if (!rtCogPortas(o).length) return 'Não há porta ao lado deste cogitador.';
+  return '';
+}
+function rtCogUsa(att, o) {
+  const why = rtCogPorque(att, o); if (why) { postToDiscord('⛔ ' + why, null); return; }
+  RT_COG_LOCAL.add(o.id + '|' + att.id);
+  rtObjMarca(o.id, 'cgT', att.id, 1);
+  const portas = rtCogPortas(o);
+  const t = rtObjTeste(att, 'logic', 0);
+  rtObjGasta(att, 1);
+  if (t.ok) {
+    postToDiscord(`🖥️ ${rtObTxt(att, 'logic', t)} no COGITADOR: os espíritos da máquina obedecem e ${portas.length > 1 ? 'AS ' + portas.length + ' PORTAS SE ABREM' : 'A PORTA SE ABRE'}!`, null);
+    try { rtPlayAndBroadcast(att, att, { rt: 1, kind: 'buff', icon: '🔓', vfx: 'buff', txt: 'PORTAS ABERTAS', deidade: '' }); } catch (e) {}
+    portas.forEach((p, i) => setTimeout(() => rtObjTira(p.id), 120 * i));
+  } else {
+    // falhou: a trava fica bloqueada para este personagem — só explodindo
+    portas.forEach((p) => { RT_OBJ_LOCAL.add(p.id + '|L|' + att.id); rtObjMarca(p.id, 'logT', att.id, 1); });
+    postToDiscord(`🖥️ ${rtObTxt(att, 'logic', t)} no COGITADOR: o cogitador trava e cospe faíscas — ${rtNm(att)} terá que EXPLODIR a porta.`, null);
+  }
+}
+
+/* ---------- 3) Barris de Prometeu: 5 de vida, cheio explode / vazio some ---------- */
+const RT_BARRIL_HP = 5;
+const rtBarrilHp = (o) => (o && o.bhp != null ? Math.max(0, +o.bhp) : RT_BARRIL_HP);
+const rtBarrilCheio = (o) => !(o && o.br && o.br.c === 0);   // sem escolha = cheio
+function rtBarrilConfig(o, novo) {
+  let m = document.getElementById('rtCaixaCfg'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'rtCaixaCfg'; m.className = 'rt-caixa-cfg';
+  const br = o.br || {};
+  let tipo = br.c === 1 ? 'cheio' : br.c === 0 ? 'vazio' : '';
+  m.innerHTML = '<div class="rt-caixa-cx"><b>🛢️ BARRIL DE PROMETEU</b><p>Cheio ou vazio? Tem ' + RT_BARRIL_HP + ' de vida e pode ser atacado. CHEIO: ao chegar a 0 explode como uma granada (dano em todos ao redor e arranca portas coladas). VAZIO: só some. Os jogadores só descobrem passando num teste de Percepção (uma vez por personagem).</p>'
+    + '<div class="rt-caixa-ops"><button type="button" data-br="cheio">🔥 CHEIO</button><button type="button" data-br="vazio">🛢️ VAZIO</button></div>'
+    + (novo ? '' : '<p class="rt-br-hp">Vida atual: <b>' + rtBarrilHp(o) + '/' + RT_BARRIL_HP + '</b></p>')
+    + '<div class="rt-caixa-pe"><button type="button" data-cx-ok>SALVAR</button>' + (novo ? '' : '<button type="button" data-cx-fecha>FECHAR</button>') + '</div></div>';
+  document.body.appendChild(m);
+  const atualiza = () => m.querySelectorAll('[data-br]').forEach((b) => b.classList.toggle('on', b.dataset.br === tipo));
+  atualiza();
+  m.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-br]'); if (b) { tipo = b.dataset.br; atualiza(); return; }
+    if (e.target.closest('[data-cx-fecha]')) { m.remove(); return; }
+    if (e.target.closest('[data-cx-ok]')) {
+      if (!tipo) { try { rtFzAviso('ESCOLHA CHEIO OU VAZIO.'); } catch (er) {} return; }
+      const t = rtObjPorId(o.id) || o;
+      t.br = { c: tipo === 'cheio' ? 1 : 0 };
+      if (t.bhp == null) t.bhp = RT_BARRIL_HP;
+      try { renderBoardCell(t.anchorR, t.anchorC); scheduleBoardTokensPush(); } catch (er) {}
+      m.remove();
+    }
+  });
+}
+// o barril novo pede a escolha assim que entra no tabuleiro
+{
+  const f = placeToken;
+  placeToken = function (r, c, token) {
+    const o = f.apply(this, arguments);
+    try {
+      if (currentRole === 'mestre' && token && token.kind === 'barris' && !token.br && !RT_OBJ_CARREGANDO) setTimeout(() => { const t = rtObjPorId(token.id); if (t && !t.br) rtBarrilConfig(t, true); }, 80);
+    } catch (e) {}
+    return o;
+  };
+}
+function rtBarrilPaDe(w) {
+  const m = (w && w.modos && w.modos[0]) || {};
+  return Math.max(1, +(m.pa != null ? m.pa : (w && w.pa != null ? w.pa : 1)) || 1);
+}
+function rtBarrilPorque(att, o, w) {
+  if (!att) return rtObjEmCombate() ? 'Não é a sua vez.' : 'Coloque o seu personagem no tabuleiro.';
+  if (rtObjEmCombate() && !canActAsBoardAttacker(att)) return 'Não é a sua vez.';
+  const alc = rtWeaponRange(w), d = rtObjDist(att, o);
+  if (d > alc) return 'Fora do alcance (' + d + ' casas; a arma alcança ' + alc + ').';
+  if (w.tipo !== 'cac' && !rtObjLos(att, o)) return 'Sem linha de visão até o barril.';
+  try { if (w.tipo !== 'cac' && w.mun && rtMunOf(att, w) <= 0) return 'Sem munição: recarregue antes.'; } catch (e) {}
+  return rtObjPaFalta(rtBarrilPaDe(w));
+}
+function rtBarrilAtaca(att, o, w) {
+  const why = rtBarrilPorque(att, o, w); if (why) { postToDiscord('⛔ ' + why, null); return; }
+  const lo = Math.max(0, Math.floor(+w.min || 0)), hi = Math.max(lo, Math.floor(+w.max || lo || 1));
+  const d = Math.max(1, lo + Math.floor(Math.random() * (hi - lo + 1)));
+  try { if (w.tipo !== 'cac' && w.mun) { rtMunGasta(att, w, 1); rtCommit(); } } catch (e) {}
+  rtObjGasta(att, rtBarrilPaDe(w));
+  let vfx = 'granada_frag';
+  try { vfx = rtVfxDaArma(w, (w.modos && w.modos[0] && w.modos[0].id) || '', att) || vfx; } catch (e) {}
+  try { rtPlayAndBroadcast(att, att, { rt: 1, kind: 'multi', icon: w.tipo === 'cac' ? '⚔️' : '🎯', vfx, label: w.nome || 'Ataque', cr: o.anchorR, cc: o.anchorC, multi: [{ r: o.anchorR, c: o.anchorC, txt: '-' + d, out: 'acerto' }], deidade: '' }); } catch (e) {}
+  const hp = rtBarrilHp(o);
+  postToDiscord(`🛢️ ${rtNm(att)} ataca o BARRIL DE PROMETEU com ${w.nome || 'a arma'}: −${d} (vida ${Math.max(0, hp - d)}/${RT_BARRIL_HP}).`, null);
+  if (currentRole === 'mestre') setTimeout(() => rtBarrilDanoDireto(o.id, d, att.id), 450);
+  else {
+    try { rtBcPede({ op: 'barrilDano', oid: o.id, d, heroi: att.id }); } catch (e) {}
+    try { const t = rtObjPorId(o.id); if (t) t.bhp = Math.max(0, hp - d); renderLiveBoardMini(); } catch (e) {}
+  }
+}
+try { RT_BC_OPS.barrilDano = (req) => rtBarrilDanoDireto(String(req.oid || ''), Math.max(0, Math.floor(+req.d || 0)), String(req.heroi || '')); } catch (e) {}
+// só o mestre mexe no barril de verdade
+function rtBarrilDanoDireto(id, d, attId) {
+  if (currentRole !== 'mestre') return;
+  const o = rtObjPorId(id); if (!o || o.kind !== 'barris' || !(d > 0)) return;
+  const hp = Math.max(0, rtBarrilHp(o) - d);
+  o.bhp = hp;
+  if (hp > 0) { try { renderBoardCell(o.anchorR, o.anchorC); scheduleBoardTokensPush(); } catch (e) {} return; }
+  rtBarrilZera(o, attId ? rtTokenById(attId) : null);
+}
+function rtBarrilZera(o, att) {
+  if (currentRole !== 'mestre' || o.__zerou) return;
+  o.__zerou = 1;
+  if (!rtBarrilCheio(o)) {
+    rtObjTiraDireto(o.id);
+    postToDiscord('🛢️ O Barril de Prometeu estava VAZIO: ele se amassa e some do campo.', null);
+    return;
+  }
+  rtBarrilExplode(o, att);
+}
+async function rtBarrilExplode(o, att) {
+  rtObjTiraDireto(o.id);
+  const alvos = [], txt = [];
+  rtAllTokens().forEach((t) => {
+    if (!t || isBlockKind(t.kind) || !rtIsCombatToken(t) || rtIsDown(t)) return;
+    try { if (rtHasEffect(t, 'voando') || (typeof rtEhCrianca === 'function' && rtEhCrianca(t))) return; } catch (e) {}
+    if (rtObjDist(t, o) > 1) return;
+    const d = 12 + Math.floor(Math.random() * 13);   // como a Granada de Fragmentação: 12–24
+    const info = rtApplyDamage(t, d); try { rtStat(t, 'dr', d); } catch (e) {}
+    alvos.push({ r: t.anchorR, c: t.anchorC, txt: '-' + d, out: 'acerto' });
+    txt.push(rtNm(t) + ' −' + d + (info && info.vidaDepois <= 0 ? ' (FORA DE COMBATE)' : ''));
+  });
+  // portas (e muretas) coladas no barril voam junto
+  const portas = rtObjUnicos((t) => RT_PORTA_KINDS[t.kind] && rtObjDist(t, o) <= 1);
+  portas.forEach((p) => rtObjTiraDireto(p.id));
+  // outros barris na área levam o mesmo estouro
+  const vizinhos = rtObjUnicos((t) => t.kind === 'barris' && t.id !== o.id && !t.__zerou && rtObjDist(t, o) <= 1);
+  try { rtCommit(); } catch (e) {}
+  await rtObjExplode(att || o, o, 'Barril de Prometeu', alvos.length ? alvos : null);
+  postToDiscord(`🔥 O BARRIL DE PROMETEU EXPLODE! ${txt.length ? txt.join('; ') : 'Ninguém foi pego na explosão'}.` + (portas.length ? ` A explosão arranca ${portas.length > 1 ? portas.length + ' portas' : 'a porta'} ao lado!` : ''), null);
+  vizinhos.forEach((v, i) => setTimeout(() => { const t = rtObjPorId(v.id); if (t) rtBarrilDanoDireto(t.id, 12 + Math.floor(Math.random() * 13), att && att.id); }, 500 + 300 * i));
+}
+// Percepção: uma vez por barril para cada personagem, quando ele vê o barril (o mestre roda)
+let RT_BR_TICK = false;
+function rtBarrilTick() {
+  if (currentRole !== 'mestre' || RT_BR_TICK || !boardRevealMode) return;
+  RT_BR_TICK = true;
+  try {
+    const vistos = new Set();
+    const herois = Object.values(boardTokens).filter((t) => t && t.kind === 'hero' && !vistos.has(t.id) && vistos.add(t.id) && !rtIsDown(t));
+    const barris = rtObjUnicos((t) => t.kind === 'barris' && t.br);
+    if (!herois.length || !barris.length) return;
+    if (!barris.some((b) => herois.some((h) => !(b.perT || {})[h.id]))) return;
+    const V = new Map();
+    const visDe = (h) => { if (!V.has(h.id)) V.set(h.id, rtObjVisao(h)); return V.get(h.id); };
+    let push = false;
+    barris.forEach((b) => {
+      const k = boardKey(b.anchorR, b.anchorC);
+      herois.forEach((h) => {
+        if ((b.perT || {})[h.id] || !visDe(h).has(k)) return;
+        const t = rtObjTeste(h, 'percepcao', 0);
+        b.perT = Object.assign({}, b.perT || {}, { [h.id]: 1 });
+        if (t.ok) b.perV = Object.assign({}, b.perV || {}, { [h.id]: 1 });
+        postToDiscord(`🔍 ${rtObTxt(h, 'percepcao', t)} ao examinar um Barril de Prometeu` + (t.ok ? ' (o jogador agora sabe se está cheio ou vazio).' : '.'), null);
+        push = true;
+        try { renderBoardCell(b.anchorR, b.anchorC); } catch (e) {}
+      });
+    });
+    if (push) { try { scheduleBoardTokensPush(); } catch (e) {} }
+  } catch (e) { console.error('barris', e); } finally { RT_BR_TICK = false; }
+}
+rtTique(rtBarrilTick, 1000);
+
+/* ---------- 4) menu dos objetos novos ---------- */
+{
+  const f = rtObjCircles;
+  rtObjCircles = function (o) {
+    const out = f.apply(this, arguments);
+    try {
+      const att = rtObjAtor();
+      const pa = (n) => (rtObjEmCombate() ? n + ' PA' : 'Fora de combate: sem custo');
+      if (o.kind === 'cogitador' && rtCogPortas(o).length) {
+        out.push(rtMakeCircle('🖥️', 'Usar o cogitador (Lógica)', [pa(1), 'Teste de Lógica', 'Só uma tentativa por personagem neste cogitador', 'Se passar, todas as portas a até 1 casa somem', 'Se falhar, a porta só sai explodindo'], rtCogPorque(att, o), () => rtCogUsa(att, o), 'hab:operative/analyse_enemies'));
+      }
+      if (o.kind === 'barris') {
+        const meus = currentRole === 'mestre' ? [] : [...rtObjMeusHerois()];
+        const sabe = currentRole === 'mestre' || meus.some((id) => (o.perV || {})[id]);
+        const estado = sabe ? (rtBarrilCheio(o) ? 'CHEIO: explode como granada ao zerar' : 'VAZIO: só some ao zerar') : 'Cheio ou vazio? (teste de Percepção ao ver)';
+        const ws = att ? rtWeaponsOf(att).slice(0, 4) : [{ nome: 'Ataque', tipo: 'cac', min: 1, max: 3, alc: 1 }];
+        ws.forEach((w) => {
+          out.push(rtMakeCircle(w.tipo === 'cac' ? '⚔️' : '🎯', 'Atacar o barril: ' + (w.nome || 'arma'), [pa(rtBarrilPaDe(w)), 'Alcance ' + rtWeaponRange(w), 'Dano ' + (w.min || 0) + '–' + (w.max || 0), 'Vida do barril: ' + rtBarrilHp(o) + '/' + RT_BARRIL_HP, estado], att ? rtBarrilPorque(att, o, w) : 'Nenhuma ficha na vez agora.', () => rtBarrilAtaca(att, o, w), null, w));
+        });
+      }
+    } catch (e) { console.error('objetos novos', e); }
+    return out;
+  };
+}
+
+/* ---------- 5) desenho: vida e estado dos barris ---------- */
+function rtBarrilDesenha() {
+  try {
+    const g = document.getElementById('liveBoardGrid'); if (!g) return;
+    const mestre = currentRole === 'mestre';
+    const pool = mestre ? boardTokens : (liveBoardState.tokens || {});
+    const cols = mestre ? BOARD_COLS : (liveBoardState.cols || 8);
+    const meus = mestre ? null : [...rtObjMeusHerois()];
+    Array.prototype.forEach.call(g.children, (cel, i) => {
+      const r = Math.floor(i / cols), c = i % cols, t = pool[r + '_' + c];
+      let b = cel.querySelector(':scope > .rt-barril-info');
+      if (!t || t.kind !== 'barris' || t.anchorR !== r || t.anchorC !== c) { if (b) b.remove(); return; }
+      const hp = rtBarrilHp(t);
+      const sabe = mestre || meus.some((id) => (t.perV || {})[id]);
+      const est = !sabe ? '' : (!t.br && mestre ? '?' : (rtBarrilCheio(t) ? 'cheio' : 'vazio'));
+      const sig = hp + '|' + est;
+      if (!b) { b = document.createElement('div'); b.className = 'rt-barril-info'; cel.appendChild(b); }
+      if (b.__sig === sig) return;
+      b.__sig = sig;
+      b.innerHTML = (est ? '<span class="rt-br-est rt-br-' + (est === '?' ? 'nd' : est) + '">' + (est === 'cheio' ? '🔥' : est === 'vazio' ? '○' : '?') + '</span>' : '')
+        + '<span class="rt-br-hp"><i style="width:' + Math.round(100 * hp / RT_BARRIL_HP) + '%"></i></span>';
+      b.title = 'Barril de Prometeu' + (est === 'cheio' ? ' (CHEIO)' : est === 'vazio' ? ' (VAZIO)' : est === '?' ? ' (o mestre ainda não escolheu — clique para escolher)' : '') + ' · vida ' + hp + '/' + RT_BARRIL_HP;
+    });
+  } catch (e) {}
+}
+rtTique(rtBarrilDesenha, 600);
+{
+  const f = renderLiveBoardMini;
+  renderLiveBoardMini = function () { const r = f.apply(this, arguments); try { rtBarrilDesenha(); rtOlhoDesenha(); } catch (e) {} return r; };
+}
+{
+  const f = renderBoardCell;
+  renderBoardCell = function (r, c) {
+    const o = f.apply(this, arguments);
+    try {
+      const g = document.getElementById('liveBoardGrid');
+      const cel = g && g.children[r * BOARD_COLS + c];
+      if (cel) { const b = cel.querySelector(':scope > .rt-barril-info'); if (b) b.__sig = ''; const e = cel.querySelector(':scope > .rt-olho-mk'); if (e) e.remove(); }
+      setTimeout(() => { rtBarrilDesenha(); rtOlhoDesenha(); }, 0);
+    } catch (e) {}
+    return o;
+  };
+}
+
+/* ---------- 6) OLHO: marcação rosa 1x1 que abre visão para os jogadores (só o mestre vê) ---------- */
+const RT_OLHO_RAIO = 2;   // 5x5 casas ao redor
+const RT_OLHO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="10" fill="#ff5fb8" fill-opacity=".55" stroke="#ff2e9e" stroke-width="5"/><path d="M12 50 Q50 14 88 50 Q50 86 12 50 Z" fill="#fff" stroke="#7a0b4c" stroke-width="5"/><circle cx="50" cy="50" r="17" fill="#c2187a"/><circle cx="50" cy="50" r="8" fill="#1a0610"/><circle cx="56" cy="44" r="4" fill="#fff"/></svg>');
+const rtOlhoMapa = () => {
+  const m = currentRole === 'mestre' ? boardMarks : (liveBoardState && liveBoardState.marks) || {};
+  const d = m && m.__olho; return d && typeof d === 'object' ? d : {};
+};
+function rtOlhoPoe(r, c, liga) {
+  if (currentRole !== 'mestre' || r == null || c == null || isNaN(r) || isNaN(c)) return false;
+  if (!boardMarks.__olho || typeof boardMarks.__olho !== 'object') boardMarks.__olho = {};
+  const D = boardMarks.__olho, k = boardKey(r, c);
+  if (liga) { if (D[k]) return false; D[k] = 1; } else { if (!D[k]) return false; delete D[k]; }
+  rtOlhoDesenha();
+  return true;
+}
+// casas que o olho revela: 5x5 ao redor, parando nas paredes (linha de visão a partir do olho)
+function rtOlhoCasas() {
+  const out = new Set();
+  const D = rtOlhoMapa();
+  const rows = currentRole === 'mestre' ? BOARD_ROWS : (liveBoardState.rows || 8);
+  const cols = currentRole === 'mestre' ? BOARD_COLS : (liveBoardState.cols || 8);
+  Object.keys(D).forEach((k) => {
+    if (!D[k]) return;
+    const [r0, c0] = k.split('_').map(Number); if (isNaN(r0) || isNaN(c0)) return;
+    for (let r = r0 - RT_OLHO_RAIO; r <= r0 + RT_OLHO_RAIO; r++) for (let c = c0 - RT_OLHO_RAIO; c <= c0 + RT_OLHO_RAIO; c++) {
+      if (r < 0 || c < 0 || r >= rows || c >= cols) continue;
+      let ok = true; try { ok = hasLineOfSight(r0, c0, r, c); } catch (e) {}
+      if (ok) out.add(liveBoardKey(r, c));
+    }
+  });
+  return out;
+}
+// entra só no que o jogador enxerga (não conta como visão compartilhada: não liga ninguém)
+{
+  const f = computeFogReachableKeys;
+  computeFogReachableKeys = function () {
+    const vis = f.apply(this, arguments);
+    try {
+      if (currentRole === 'mestre' || !vis) return vis;
+      const extra = rtOlhoCasas();
+      if (extra.size) extra.forEach((k) => vis.add(k));
+    } catch (e) {}
+    return vis;
+  };
+}
+function rtOlhoDesenha() {
+  try {
+    const g = document.getElementById('liveBoardGrid'); if (!g) return;
+    const mestre = currentRole === 'mestre';
+    const D = mestre ? rtOlhoMapa() : {};
+    const cols = mestre ? BOARD_COLS : (liveBoardState.cols || 8);
+    Array.prototype.forEach.call(g.children, (cel, i) => {
+      const k = Math.floor(i / cols) + '_' + (i % cols);
+      let e = cel.querySelector(':scope > .rt-olho-mk');
+      if (D[k]) { if (!e) { e = document.createElement('div'); e.className = 'rt-olho-mk'; e.title = 'OLHO (só o mestre vê): os jogadores enxergam 5x5 casas ao redor, até as paredes. Pincel OLHO, botão esquerdo, apaga.'; cel.appendChild(e); } }
+      else if (e) e.remove();
+    });
+  } catch (e) {}
+}
+rtTique(rtOlhoDesenha, 700);
+// moeda na bandeja (junto do arbusto/armadilha)
+try {
+  const cfg = { kind: 'olho', label: 'Olho (visão)', img: RT_OLHO_SVG };
+  if (!CHEST_KINDS.some((k) => k.kind === 'olho')) { CHEST_KINDS.push(cfg); CHEST_KIND_SET.add('olho'); CHEST_KINDS_PLACEABLE.push(cfg); }
+  renderChestCoins();
+  const c = boardChestCoins && boardChestCoins.querySelector('.tray-coin.token-olho');
+  if (c) c.title = 'Arraste para o tabuleiro — OLHO: só o mestre vê; não ocupa espaço (unidades ficam em cima). Os jogadores enxergam 5x5 casas ao redor dele, até as paredes, mesmo sem visão direta. Não conta como visão compartilhada.';
+} catch (e) { console.warn('olho: bandeja', e); }
+{
+  const f = renderChestCoins;
+  renderChestCoins = function () {
+    const r = f.apply(this, arguments);
+    try { const c = boardChestCoins.querySelector('.tray-coin.token-olho'); if (c) c.title = 'Arraste para o tabuleiro — OLHO: só o mestre vê; não ocupa espaço. Os jogadores enxergam 5x5 casas ao redor dele, até as paredes. Não conta como visão compartilhada.'; } catch (e) {}
+    return r;
+  };
+}
+// soltar o olho no tabuleiro vira marcação (pode cair em cima de uma peça)
+{
+  const f = handleBoardDrop;
+  handleBoardDrop = function (r, c, e) {
+    try {
+      const p = JSON.parse(e.dataTransfer.getData('text/plain') || 'null');
+      if (p && p.source === 'tray' && p.kind === 'olho') {
+        if (rtOlhoPoe(r, c, true)) { try { scheduleBoardMarksPush(); } catch (er) {} }
+        return;
+      }
+    } catch (er) {}
+    return f.apply(this, arguments);
+  };
+}
+// se algum olho entrar como peça (base de mapa antiga etc.), vira marcação
+rtTique(() => {
+  if (currentRole !== 'mestre') return;
+  let mudou = false;
+  Object.keys(boardTokens).forEach((k) => {
+    const t = boardTokens[k]; if (!t || t.kind !== 'olho' || k !== boardKey(t.anchorR, t.anchorC)) return;
+    Object.keys(boardTokens).forEach((kk) => { if (boardTokens[kk] && boardTokens[kk].id === t.id) delete boardTokens[kk]; });
+    rtOlhoPoe(t.anchorR, t.anchorC, true); mudou = true;
+    try { renderBoardCell(t.anchorR, t.anchorC); } catch (e) {}
+  });
+  if (mudou) { try { scheduleBoardTokensPush(); scheduleBoardMarksPush(); } catch (e) {} }
+}, 800);
+// pincel OLHO (direito pinta, esquerdo apaga)
+{
+  const f = rtPincelCasa;
+  rtPincelCasa = function (r, c) {
+    if (RT_PINCEL !== 'olho') return f.apply(this, arguments);
+    if (RT_PINCEL_OP !== 'pinta' && RT_PINCEL_OP !== 'apaga') return;
+    if (rtOlhoPoe(r, c, RT_PINCEL_OP === 'pinta')) RT_DANO_MUDOU = true;   // o mouseup grava as marcas
+  };
+}
+{
+  const f = rtPincelSel;
+  rtPincelSel = function () {
+    const o = f.apply(this, arguments);
+    const a = document.getElementById('rtPincelAviso');
+    if (a && RT_PINCEL === 'olho') a.innerHTML = '🖌️ <b>OLHO</b> (só o mestre vê) · botão direito pinta · botão esquerdo apaga · <u>Esc ou clique aqui para sair</u>';
+    return o;
+  };
+}
+(function rtOlhoBotao() {
+  const bts = document.querySelector('#rtPincelBox .rt-pincel-bts');
+  if (!bts || bts.querySelector('[data-pincel="olho"]')) return;
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.pincel = 'olho';
+  b.innerHTML = '<i class="rt-pc-olho"></i>OLHO<small>abre visão para os jogadores</small>';
+  bts.appendChild(b);
+})();
+// a base do mapa guarda os olhos também
+{
+  const f = rtMbColeta;
+  rtMbColeta = function () {
+    const out = f.apply(this, arguments);
+    try { Object.keys(rtOlhoMapa()).forEach((k) => { const [r, c] = k.split('_').map(Number); if (!isNaN(r)) out.push({ r, c, olho: 1 }); }); } catch (e) {}
+    return out;
+  };
+}
+{
+  const f = rtMbCarrega;
+  rtMbCarrega = function (id, aviso) {
+    let n = 0;
+    try {
+      const B = RT_MB[id];
+      if (B && Array.isArray(B.el) && currentRole === 'mestre') B.el.forEach((e) => { if (e && e.olho && rtOlhoPoe(e.r, e.c, true)) n++; });
+      if (n) scheduleBoardMarksPush();
+    } catch (e) {}
+    return f.apply(this, arguments) + n;
+  };
+}
+
+/* ---------- 7) estilos ---------- */
+(function rtBlocosCss() {
+  if (document.getElementById('rtBlocosCss')) return;
+  const st = document.createElement('style'); st.id = 'rtBlocosCss';
+  st.textContent = `
+.rt-olho-mk{ position:absolute; inset:6%; background:url("${RT_OLHO_SVG}") center/contain no-repeat; pointer-events:none; z-index:1; opacity:.9; filter:drop-shadow(0 0 4px #ff3ea8); }
+.board-cell:has(> .board-token) > .rt-olho-mk{ inset:auto 2px 2px auto; width:38%; height:38%; z-index:6; opacity:1; }
+.rt-pc-olho{ background:url("${RT_OLHO_SVG}") center/contain no-repeat !important; }
+.tray-coin.token-olho{ background-size:80% !important; background-color:#3a0f28 !important; }
+.rt-barril-info{ position:absolute; left:6%; right:6%; bottom:3%; z-index:7; pointer-events:none; display:flex; align-items:center; gap:3px; }
+.rt-br-hp{ flex:1; height:5px; background:#1a0a06; border:1px solid #000; border-radius:3px; overflow:hidden; box-shadow:0 0 2px #000; }
+.rt-br-hp > i{ display:block; height:100%; background:linear-gradient(90deg,#d8401c,#f0a020); transition:width .3s; }
+.rt-br-est{ font-size:11px; line-height:1; min-width:13px; height:13px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:#1a0a06; border:1px solid #000; color:#ddd; font-weight:700; }
+.rt-br-cheio{ background:#5a1006; box-shadow:0 0 5px #ff5a1a; }
+.rt-br-nd{ background:#4a3a00; color:#ffd84a; }
+.rt-br-hp + .rt-br-hp{ display:none; }
+.rt-caixa-cfg .rt-br-hp{ display:block; height:auto; background:none; border:0; box-shadow:none; margin:6px 0 0; text-align:center; }
+`;
+  document.head.appendChild(st);
+})();
+
+/* ---------- 28.1: a Carga de Demolição cita a mureta ---------- */
+try {
+  const c = RT_CONS_BY.carga_demolicao;
+  if (c) c.d = 'Explosivo de demolição do Astra Militarum. Ao lado de uma porta, mureta em ruínas, rocha, pedra de gelo ou armadilha: teste de Demolição; cada teste gasta uma carga e, se passar, o obstáculo explode e some.';
 } catch (e) {}
 
 rtInit();
