@@ -65732,7 +65732,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "27.3";
+const RT_VERSAO = "27.4";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65779,7 +65779,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "27.3";
+const RT_VERSAO_APP = "27.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -98726,6 +98726,159 @@ RT_OMB_PESADA.add('skitarii');
 try { RT_SPR_CACHE.clear(); } catch (e) {}
 try {
   RT_NOVIDADES.unshift(['🛠️ Mais roupas na Loja', 'Manto Skitarii (os dois corpos), Vestido de baile da corte e Traje de assassina (corpo feminino) e Colete de gangue Goliath (corpo masculino).']);
+} catch (e) {}
+
+// =====================================================================================
+// v27.4 — cor das roupas (grátis na Loja), refazer a ficha (Loja → Corpo e nome) e limpar o extrato do banco (mestre)
+// =====================================================================================
+
+/* ---------- 1) cor da roupa ---------- */
+// a variante comprada (ex.: antiestilhaço de Tallarn) também vale quando a armadura da ficha é a mesma peça
+{
+  const f = rtAv2Roupa;
+  rtAv2Roupa = function (rc, av, semArmadura) {
+    const r = f.apply(this, arguments);
+    try {
+      const esc = (RT_AV.roupa[(av && av.roupa) || 0] || [])[0];
+      const V = esc && RT_ROUPA_VAR[esc];
+      if (V && V[0] === r) return esc;
+    } catch (e) {}
+    return r;
+  };
+}
+// a cor da armadura (guarda-roupa, Forja) já existia, mas o avatar novo não usava: agora pinta a roupa ou a armadura que aparece
+{
+  const A = RT_LJ_ABAS.find((x) => x.id === 'roupa');
+  if (A) { A.cor = 'armCor'; A.corNm = 'Cor da roupa e da armadura'; }
+}
+// a cor principal de cada peça (a que mais aparece, fora as botas)
+const RT_ROUPA_DOMC = new Map();
+// peças pretas: o tom escuro e as sombras cinzentas mudam juntos (sem pintas)
+RT_ROUPA_TESTE.escuro = (h, s, l) => s < .24 && l < .5;
+function rtRoupaDom(id, g) {
+  const k = 'r:' + id + '_' + g + '_neutra';
+  if (RT_ROUPA_DOMC.has(k)) return RT_ROUPA_DOMC.get(k);
+  const ant = RT_ROUPA_ATIVA; RT_ROUPA_ATIVA = null; let im = null;
+  try { im = rtAv2Src(k); } finally { RT_ROUPA_ATIVA = ant; }
+  if (!im) return null;
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  const p = x.getImageData(0, 0, w, h).data;
+  let topo = h, base = 0; for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) if (p[(y * w + xx) * 4 + 3] > 40) { if (y < topo) topo = y; if (y > base) base = y; }
+  const corte = base - (base - topo) * .13;
+  const cls = Object.keys(RT_ROUPA_TESTE).filter((n) => n !== 'aco' && n !== 'escuro'), cont = {};
+  for (let i = 0, j = 0; i < p.length; i += 4, j++) {
+    if (p[i + 3] < 120 || Math.floor(j / w) > corte) continue;
+    const v = rtRgbHsl(p[i], p[i + 1], p[i + 2]);
+    for (const n of cls) if (RT_ROUPA_TESTE[n](v[0], v[1], v[2])) { cont[n] = (cont[n] || 0) + 1; break; }
+  }
+  let dom = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0] || 'cinza';
+  if (dom === 'preto') dom = 'escuro';
+  RT_ROUPA_DOMC.set(k, dom); return dom;
+}
+{
+  const f = rtAv2Tela;
+  rtAv2Tela = function (av, o) {
+    const ci = (av && +av.armCor) || 0, C = RT_AV.armCor[ci];
+    if (!ci || !C || C[0] === 'orig' || !o) return f.apply(this, arguments);
+    try {
+      const V = o.roupa && RT_ROUPA_VAR[o.roupa], g = o.g, pose = o.pose;
+      let rid = V ? V[0] : (o.roupa || 'simples');
+      const tem = (r) => RT_AV2.off['r:' + r + '_' + g + '_' + pose] || RT_AV2.off['r:' + r + '_' + g + '_' + pose + '~p'];
+      if (!tem(rid)) rid = 'simples';
+      const dom = rtRoupaDom(rid, g);
+      if (!dom) return f.apply(this, arguments);
+      const ant = RT_ROUPA_ATIVA;
+      // a camada da roupa é pintada com a cor nova; o resto (pele, cabeça, capa, armas) não muda
+      const o2 = Object.assign({}, o, { roupa: rid });
+      RT_ROUPA_ATIVA = [[dom, C[0]]];
+      try { return f.call(this, av, o2); } finally { RT_ROUPA_ATIVA = ant; }
+    } catch (e) { return f.apply(this, arguments); }
+  };
+}
+try { RT_SPR_CACHE.clear(); } catch (e) {}
+try { RT_AV2_CACHE.clear(); } catch (e) {}
+
+/* ---------- 2) refazer a ficha (Loja → Corpo e nome) ---------- */
+RT_LJ_PRECO.reset = 1000;
+const RT_RESET_CAMPOS = ['hw', 'hwOpt', 'hwChar', 'og', 'sub', 'psy', 'tri', 'dark', 'a1', 'a2', 'navPath'];
+RT_LJ_FALAS.reset = ['Um novo começo. O Administratum cobra caro para apagar o passado, mas apaga.', 'Esqueça quem você foi. Escolha de novo, e escolha melhor.', 'Os escribas queimaram os registros antigos. Você é uma folha em branco, com o mesmo tempo de serviço.', 'Refazer a vida inteira por mil tronos? Uma pechincha.'];
+function rtLjResetFicha() {
+  const why = rtLjBloqueio(); if (why) { rtFzAviso(why); rtLjFala(/COMBATE/.test(why) ? 'fecha' : 'so'); return; }
+  if (!RT_LJ.resetPede || Date.now() - RT_LJ.resetPede > 8000) { RT_LJ.resetPede = Date.now(); rtLjDesenha(); return; }
+  RT_LJ.resetPede = 0;
+  if (!rtLjPaga(rtLjPreco('reset'), 'o direito de refazer a ficha')) { rtLjFala('falta'); rtLjDesenha(); return; }
+  RT_RESET_CAMPOS.forEach((k) => { rtState[k] = null; });
+  rtState.dist = {}; rtState.lv = {}; rtState.pod = [];
+  // nada fica travado até a ficha ser salva de novo
+  try { rtLocked = JSON.parse(JSON.stringify(rtState)); } catch (e) { rtLocked = null; }
+  try { rtRenderAll(); } catch (e) {}
+  try { recalc(); } catch (e) {}
+  try { const b = RT_ASAVE.base; if (b) { b.rt = Object.assign({}, b.rt || {}, JSON.parse(rtSerialize())); b.rtResumo = rtLiveSnapshot(); } } catch (e) {}
+  try { if (typeof rtAutoPode === 'function' && rtAutoPode()) rtAutoSalvar(); } catch (e) {}
+  try { postToDiscord('📜 ' + rtFzNome() + ' pagou para refazer a ficha: mundo natal, origem, arquétipos, atributos e escolhas de nível estão livres de novo (o nível continua o mesmo).', null); } catch (e) {}
+  try { rtSom('moedas', 0); } catch (e) {}
+  rtLjFala('reset'); rtLjDesenha();
+  rtFzAviso('📜 FICHA LIBERADA: REFAÇA AS ESCOLHAS E SALVE A FICHA.');
+}
+{
+  const f = rtLjEsqHtml;
+  rtLjEsqHtml = function () {
+    let h = f.apply(this, arguments);
+    try {
+      if (RT_LJ.aba !== 'corpo') return h;
+      const pede = RT_LJ.resetPede && Date.now() - RT_LJ.resetPede < 8000;
+      const desc = rtFzDescontoPct(), preco = rtLjPreco('reset');
+      const sec = '<div class="rt-lj-reset"><div class="rt-fz-tit">📜 REFAZER A FICHA <small>· ' + preco + ' 🪙' + (desc && preco !== RT_LJ_PRECO.reset ? ' (−' + desc + '% pela perícia Comércio)' : '') + '</small></div>'
+        + '<div class="rt-hint">Apaga as escolhas da ficha (mundo natal, origem, psíquico, arquétipos, distribuição de atributos, talentos, habilidades e poderes de cada nível) para você escolher tudo de novo uma vez. O nível, o XP, o inventário, os equipamentos e a aparência continuam iguais. Depois de refazer, salve a ficha: as escolhas travam de novo.</div>'
+        + '<button type="button" class="rt-btn rt-lj-comprar' + (pede ? ' rt-lj-reset-pede' : '') + '" data-lj-reset>' + (pede ? '⚠️ CLIQUE DE NOVO PARA CONFIRMAR — ' + preco + ' 🪙' : '📜 REFAZER A FICHA — ' + preco + ' 🪙') + '</button></div>';
+      h += sec;
+    } catch (e) {}
+    return h;
+  };
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#rtLoja [data-lj-reset]'); if (!b) return; e.preventDefault(); rtLjResetFicha(); });
+
+/* ---------- 3) banco: o mestre apaga o extrato ---------- */
+async function rtBancoLimpaLog() {
+  if (currentRole !== 'mestre') return;
+  if (!RT_BANCO.limpaPede || Date.now() - RT_BANCO.limpaPede > 8000) { RT_BANCO.limpaPede = Date.now(); rtBancoDesenha(); return; }
+  RT_BANCO.limpaPede = 0;
+  let ok = 0;
+  for (const b of ['p', 'a']) { try { await rtBcRef(b, 'banco/log').remove(); RT_BC[b].log = {}; ok++; } catch (e) {} }
+  rtBcJunta(); rtBancoDesenha();
+  rtFzAviso(ok ? '📜 HISTÓRICO DO BANCO APAGADO.' : 'NÃO FOI POSSÍVEL APAGAR O HISTÓRICO' + (RT_BC.err ? ' (' + RT_BC.err + ')' : '') + '.');
+  if (ok) { try { postToDiscord('🏦 BANCO: o mestre apagou o histórico do extrato.', null); } catch (e) {} }
+}
+{
+  const f = rtBancoDesenha;
+  rtBancoDesenha = function () {
+    const r = f.apply(this, arguments);
+    try {
+      const box = document.getElementById('rtBanco');
+      if (box && currentRole === 'mestre' && RT_BANCO.aba === 'conta') {
+        const tit = [...box.querySelectorAll('[data-bc-esq] .rt-fz-tit')].find((x) => /EXTRATO/.test(x.textContent));
+        if (tit && !tit.querySelector('[data-bc-limpa]')) {
+          const pede = RT_BANCO.limpaPede && Date.now() - RT_BANCO.limpaPede < 8000;
+          tit.insertAdjacentHTML('beforeend', ' <button type="button" class="rt-btn rt-bc-limpa' + (pede ? ' on' : '') + '" data-bc-limpa>' + (pede ? '⚠️ CONFIRMAR: APAGAR TUDO' : '🗑️ LIMPAR HISTÓRICO') + '</button>');
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#rtBanco [data-bc-limpa]'); if (!b) return; e.preventDefault(); rtBancoLimpaLog(); });
+
+{
+  const st = document.createElement('style');
+  st.textContent = '.rt-lj-reset{margin-top:18px;padding-top:8px;max-width:640px;border-top:1px solid rgba(201,162,74,.35)}'
+    + '.rt-lj-reset-pede{background:#7a1a18!important;color:#fff!important;border-color:#e0a040!important}'
+    + '.rt-bc-limpa{float:none!important;display:inline-block;margin-left:14px;font-size:.72em!important;padding:3px 12px!important;white-space:nowrap;width:auto!important;max-width:none!important;overflow:visible!important;vertical-align:middle}.rt-bc-limpa.on{background:#7a1a18;color:#fff}';
+  document.head.appendChild(st);
+}
+try {
+  RT_NOVIDADES.unshift(['🎨 Cor das roupas e ficha refeita', 'Loja do Ludwig → Roupas e armaduras: a cor da roupa e da armadura (a mesma do guarda-roupa e da Forja) voltou a funcionar no avatar e no tabuleiro, e dá para trocá-la de graça aqui também (as variantes compradas também passam a aparecer quando a armadura equipada é a mesma peça). Loja → Corpo e nome: botão REFAZER A FICHA (1000 tronos, com desconto de Comércio) apaga as escolhas da ficha para refazê-las, mantendo nível, XP, inventário e aparência. Banco: o mestre tem um botão para limpar o histórico do extrato.']);
 } catch (e) {}
 
 rtInit();
