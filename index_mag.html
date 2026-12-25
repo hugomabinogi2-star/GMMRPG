@@ -65732,7 +65732,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "27.4";
+const RT_VERSAO = "27.6";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65779,7 +65779,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "27.4";
+const RT_VERSAO_APP = "27.6";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -98879,6 +98879,286 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 }
 try {
   RT_NOVIDADES.unshift(['🎨 Cor das roupas e ficha refeita', 'Loja do Ludwig → Roupas e armaduras: a cor da roupa e da armadura (a mesma do guarda-roupa e da Forja) voltou a funcionar no avatar e no tabuleiro, e dá para trocá-la de graça aqui também (as variantes compradas também passam a aparecer quando a armadura equipada é a mesma peça). Loja → Corpo e nome: botão REFAZER A FICHA (1000 tronos, com desconto de Comércio) apaga as escolhas da ficha para refazê-las, mantendo nível, XP, inventário e aparência. Banco: o mestre tem um botão para limpar o histórico do extrato.']);
+} catch (e) {}
+
+// =====================================================================================
+// v27.5 — lojas mais suaves: sem piscar ao redesenhar, rolagem e foco preservados, animações de abrir/fechar,
+//         botões e cartões com resposta ao toque; Forja com comprar/vender acima do retrato
+// =====================================================================================
+
+/* ---------- 1) redesenho sem piscar: o HTML novo é aplicado por diferença (morph) ---------- */
+// as imagens iguais não recarregam, a rolagem e o campo com foco ficam como estavam, e as classes mudam com transição
+const RT_MORPH_SET = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+function rtMorphAttrs(a, b) {
+  for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n)) a.removeAttribute(n); }
+  for (let i = 0; i < b.attributes.length; i++) { const { name, value } = b.attributes[i]; if (a.getAttribute(name) !== value) a.setAttribute(name, value); }
+  const tag = a.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    if (document.activeElement !== a) {
+      if (tag === 'INPUT' && (a.type === 'checkbox' || a.type === 'radio')) a.checked = b.hasAttribute('checked');
+      else if (tag !== 'SELECT') { const v = b.getAttribute('value') ?? (tag === 'TEXTAREA' ? b.textContent : ''); if (a.value !== v) a.value = v; }
+    }
+  }
+}
+function rtMorphFilhos(de, para) {
+  const A = [...de.childNodes], B = [...para.childNodes];
+  for (let i = 0; i < B.length; i++) {
+    const a = A[i], b = B[i];
+    if (!a) { de.appendChild(rtMorphNovo(b)); continue; }
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || (a.nodeType === 1 && (a.tagName === 'CANVAS' || a.tagName === 'VIDEO' || a.tagName === 'SVG' || a.tagName === 'svg'))) {
+      de.replaceChild(rtMorphNovo(b), a); continue;
+    }
+    if (a.nodeType === 3 || a.nodeType === 8) {
+      if (a.nodeValue !== b.nodeValue) { a.nodeValue = b.nodeValue; rtMorphPulso(a.parentElement); }
+      continue;
+    }
+    if (a.nodeType === 1) {
+      if (a.tagName === 'TEMPLATE' || a.tagName === 'SCRIPT' || a.tagName === 'STYLE') { if (a.outerHTML !== b.outerHTML) de.replaceChild(rtMorphNovo(b), a); continue; }
+      rtMorphAttrs(a, b);
+      rtMorphFilhos(a, b);
+    }
+  }
+  for (let i = A.length - 1; i >= B.length; i--) if (A[i].parentNode === de) de.removeChild(A[i]);
+}
+function rtMorphNovo(b) {
+  const n = document.importNode(b, true);
+  if (n.nodeType === 1 && !RT_MORPH.primeira) { n.classList.add('rt-in'); n.addEventListener('animationend', () => n.classList.remove('rt-in'), { once: true }); }
+  return n;
+}
+// o saldo e os totais dão um pulso quando o número muda
+function rtMorphPulso(el) {
+  try {
+    const p = el && el.closest('.rt-fz-saldo, .rt-fz-total, .rt-bc-cofre, [data-lj-saldo], [data-bc-saldo], [data-fz-saldo]');
+    if (!p) return;
+    p.classList.remove('rt-pulso'); void p.offsetWidth; p.classList.add('rt-pulso');
+  } catch (e) {}
+}
+const RT_MORPH = { primeira: false };
+function rtMorphLiga(el) {
+  if (!el || el.__rtMorph || el.tagName === 'INPUT' || el.tagName === 'BUTTON' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.tagName === 'CANVAS') return;
+  el.__rtMorph = true;
+  Object.defineProperty(el, 'innerHTML', {
+    configurable: true,
+    get() { return RT_MORPH_SET.get.call(this); },
+    set(h) {
+      try {
+        if (!this.isConnected || !this.firstChild) { RT_MORPH_SET.set.call(this, h); return; }
+        const t = document.createElement('template'); RT_MORPH_SET.set.call(t, String(h));
+        rtMorphFilhos(this, t.content);
+      } catch (e) { console.error('lojas: morph', e); RT_MORPH_SET.set.call(this, h); }
+    },
+  });
+}
+function rtLojaPrepara(box) {
+  if (!box || box.__rtPrep) return; box.__rtPrep = true;
+  // as partes fixas da janela (painéis, abas, saldo, avisos) passam a redesenhar por diferença
+  rtMorphLiga(box);
+  box.querySelectorAll('[data-fz-esq],[data-fz-dir],[data-fz-abas],[data-fz-saldo],[data-fz-bloq],.rt-fz-esq,.rt-fz-dir,.rt-fz-abas,.rt-fz-saldo,.rt-fz-bloq,.rt-fz-corpo,[class*="-esq"],[class*="-dir"],[data-bar-aposta],[data-tr-cena]').forEach(rtMorphLiga);
+  box.querySelectorAll('*').forEach((el) => { if ([...el.attributes].some((a) => /^data-[a-z]+-(esq|dir|saldo|bloq|abas|sub|aposta|cena|mesa|lista|corpo)$/.test(a.name))) rtMorphLiga(el); });
+  // fechar com animação: a janela sai do caminho na hora (sem id) e some depois
+  const rem = box.remove.bind(box);
+  box.remove = function () {
+    if (this.__saindo) return; this.__saindo = true;
+    try { this.dataset.rtFechouId = this.id; this.id = ''; this.classList.add('rt-fecha'); this.style.pointerEvents = 'none'; } catch (e) {}
+    setTimeout(rem, 170);
+  };
+}
+// trocar de aba volta os painéis para o topo (o resto dos cliques mantém a rolagem)
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.rt-fz-veu button');
+  if (!b || ![...b.classList].some((c) => /-aba$/.test(c)) || b.classList.contains('on')) return;
+  const veu = b.closest('.rt-fz-veu');
+  requestAnimationFrame(() => { try { veu.querySelectorAll('.rt-fz-esq,.rt-fz-dir').forEach((p) => { p.style.scrollBehavior = 'auto'; p.scrollTop = 0; p.style.scrollBehavior = ''; }); } catch (er) {} });
+}, true);
+new MutationObserver((ms) => {
+  for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList && n.classList.contains('rt-fz-veu')) rtLojaPrepara(n);
+}).observe(document.body, { childList: true });
+
+/* ---------- 2) Forja: comprar/forjar/aprimorar e vender por cima do retrato ---------- */
+{
+  const f = rtFzDirHtml;
+  rtFzDirHtml = function () {
+    let h = f.apply(this, arguments);
+    try {
+      const k = RT_FZ.aba; if (k !== 'w' && k !== 'a') return h;
+      const pega = (re) => { const m = h.match(re); if (!m) return ''; h = h.replace(m[0], ''); return m[0]; };
+      const compra = pega(/<button type="button" class="rt-btn rt-fz-comprar"[^>]*data-fz-comprar[^>]*>[\s\S]*?<\/button>/);
+      const venda = pega(/<button type="button" class="rt-btn rt-fz-vender"[^>]*>[\s\S]*?<\/button>/);
+      if (venda) h = h.replace(/<div class="rt-hint">Venda: metade do valor de tabela[^<]*<\/div>/, '');
+      if (!compra && !venda) return h;
+      const bar = '<div class="rt-fz-acoes">' + compra + venda + (venda ? '<small>Venda: metade do valor de tabela (item + níveis dos efeitos).</small>' : '') + '</div>';
+      // acima do retrato, sem cobrir a imagem
+      const i = h.indexOf('<div class="rt-fz-retrato">');
+      h = i >= 0 ? h.slice(0, i) + bar + h.slice(i) : bar + h;
+    } catch (e) { console.error('forja: ações', e); }
+    return h;
+  };
+}
+
+/* ---------- 3) estilo: entradas, saídas, toque e rolagem ---------- */
+{
+  const st = document.createElement('style');
+  st.textContent = `
+@keyframes rtVeuIn{from{opacity:0}to{opacity:1}}
+@keyframes rtVeuOut{from{opacity:1}to{opacity:0}}
+@keyframes rtJanIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes rtJanOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes rtIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes rtPulso{0%{transform:scale(1)}35%{transform:scale(1.12);filter:brightness(1.5)}100%{transform:scale(1)}}
+.rt-fz-veu{animation:rtVeuIn .18s ease-out;backdrop-filter:blur(2px)}
+.rt-fz-veu > .rt-fz{animation:rtJanIn .24s cubic-bezier(.2,.8,.25,1)}
+.rt-fz-veu.rt-fecha{animation:rtVeuOut .17s ease-in forwards}
+.rt-fz-veu.rt-fecha > .rt-fz{animation:rtJanOut .17s ease-in forwards}
+.rt-fz-veu .rt-in{animation:rtIn .2s ease-out}
+.rt-fz-veu .rt-pulso{animation:rtPulso .45s ease-out;display:inline-block}
+.rt-fz-veu .rt-fz-saldo.rt-pulso{display:block}
+.rt-fz-veu .rt-fz-esq,.rt-fz-veu .rt-fz-dir{scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(201,162,74,.45) transparent}
+.rt-fz-veu ::-webkit-scrollbar{width:8px;height:8px}
+.rt-fz-veu ::-webkit-scrollbar-thumb{background:rgba(201,162,74,.35);border-radius:8px}
+.rt-fz-veu ::-webkit-scrollbar-thumb:hover{background:rgba(201,162,74,.6)}
+.rt-fz-veu ::-webkit-scrollbar-track{background:transparent}
+.rt-fz-veu button{transition:transform .12s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease,filter .18s ease,opacity .18s ease}
+.rt-fz-veu button:not(:disabled):hover{filter:brightness(1.12)}
+.rt-fz-veu button:not(:disabled):active{transform:scale(.96)}
+.rt-fz-veu .rt-btn:not(:disabled):hover{box-shadow:0 0 0 1px rgba(255,200,120,.35),0 4px 14px rgba(0,0,0,.45)}
+.rt-fz-veu .rt-fz-aba{transition:background-color .2s ease,color .2s ease,transform .15s ease,box-shadow .2s ease}
+.rt-fz-veu .rt-fz-aba:not(.on):hover{transform:translateY(-2px)}
+.rt-fz-veu .rt-fz-aba.on{box-shadow:inset 0 -2px 0 currentColor}
+.rt-fz-veu .rt-lj-op,.rt-fz-veu .rt-bc-ficha,.rt-fz-veu .rt-lj-cor,.rt-fz-veu [class*="-card"],.rt-fz-veu [class*="-item"]:is(button){transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
+.rt-fz-veu .rt-lj-op:hover,.rt-fz-veu .rt-bc-ficha:hover,.rt-fz-veu [class*="-card"]:is(button):hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.5),0 0 0 1px rgba(224,182,86,.45)}
+.rt-fz-veu .rt-lj-op.on,.rt-fz-veu .rt-bc-ficha.on{box-shadow:0 0 0 2px rgba(255,200,110,.8),0 0 16px rgba(255,170,60,.35)}
+.rt-fz-veu .rt-lj-op img{transition:transform .2s ease}
+.rt-fz-veu .rt-lj-op:hover img{transform:scale(1.06)}
+.rt-fz-veu .rt-fz-fala{transition:opacity .25s ease}
+.rt-fz-veu .rt-fz-retrato img{transition:filter .3s ease}
+.rt-fz-veu input[type=number],.rt-fz-veu input[type=text],.rt-fz-veu input:not([type]){transition:border-color .2s ease,box-shadow .2s ease}
+.rt-fz-veu input:focus{box-shadow:0 0 0 2px rgba(224,182,86,.45);outline:none}
+.rt-fz-veu [hidden]{display:none!important}
+/* Forja: ações por cima do retrato */
+.rt-fz-retrato{position:relative}
+.rt-fz-acoes{position:relative;margin:10px 10px 8px;z-index:1;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;
+  background:linear-gradient(180deg,rgba(14,9,5,.88),rgba(14,9,5,.72));border:1px solid rgba(224,140,60,.55);box-shadow:0 6px 18px rgba(0,0,0,.55);backdrop-filter:blur(3px);animation:rtIn .22s ease-out}
+.rt-fz-acoes .rt-btn{width:100%;margin:0!important;padding:8px 10px!important;font-size:12.5px!important;line-height:1.25!important;white-space:normal!important;height:auto!important;min-height:36px}
+.rt-fz-acoes .rt-btn:disabled{opacity:.55;filter:grayscale(.5)}
+.rt-fz-acoes .rt-fz-comprar{background:linear-gradient(180deg,#c8641e,#8a3a10)!important;color:#fff3dc!important;border-color:#ffb35c!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.rt-fz-acoes .rt-fz-comprar[data-fz-falta]{background:linear-gradient(180deg,#5a3a2a,#3a2418)!important;color:#d9b9a0!important}
+.rt-fz-acoes .rt-fz-vender{background:linear-gradient(180deg,#2e5a2e,#1c3a1c)!important;color:#e8ffd8!important;border-color:#8fd06a!important}
+.rt-fz-acoes small{font:600 10px/1.2 Roboto,Arial,sans-serif;color:#d8c39a;text-align:center;letter-spacing:.03em}
+@media (prefers-reduced-motion: reduce){.rt-fz-veu,.rt-fz-veu *{animation:none!important;transition:none!important}}
+`;
+  document.head.appendChild(st);
+}
+try {
+  RT_NOVIDADES.unshift(['✨ Lojas mais suaves', 'Todas as lojas (Loja, Forja, Banco, Hospital, Templo, Bar, Tarô e Reforços) abrem e fecham com animação, não piscam mais a cada clique (as imagens não recarregam e a rolagem não volta para o topo), e os botões e peças respondem ao passar o mouse e ao clicar. Na Forja, os botões de forjar, aprimorar e vender ficam no alto da coluna da direita, acima do retrato.']);
+} catch (e) {}
+
+// =====================================================================================
+// v27.6 — janelas das lojas com cara de Warhammer 40k: moldura de metal com cantoneiras douradas, cabeçalho
+//         rebitado, abas em placa, selo de pureza, títulos de seção ornamentados, retratos emoldurados
+//         (só decoração: nada cobre botões, e as molduras não escondem as imagens)
+// =====================================================================================
+{
+  const st = document.createElement('style');
+  st.textContent = `
+/* cor de destaque de cada loja (as cores que cada uma já usava) */
+.rt-fz-veu > .rt-fz{--ac:#c8641e;--ac2:#ffb35c;--ac3:rgba(255,120,40,.22)}
+.rt-fz-veu > .rt-fz.rt-lj{--ac:#3f78d0;--ac2:#a9cdff;--ac3:rgba(80,150,255,.2)}
+.rt-fz-veu > .rt-fz.rt-bc{--ac:#d0609a;--ac2:#ffb6dc;--ac3:rgba(255,90,170,.2)}
+.rt-fz-veu > .rt-fz.rt-hp{--ac:#2f9e5a;--ac2:#a6e8bf;--ac3:rgba(40,200,110,.18)}
+.rt-fz-veu > .rt-fz.rt-tp{--ac:#c9a24a;--ac2:#ffe6a6;--ac3:rgba(255,210,120,.2)}
+.rt-fz-veu > .rt-fz.rt-bar{--ac:#c87a2a;--ac2:#ffcf8a;--ac3:rgba(255,160,60,.2)}
+.rt-fz-veu > .rt-fz.rt-tr{--ac:#8a5ac8;--ac2:#d6b8ff;--ac3:rgba(150,80,255,.22)}
+.rt-fz-veu > .rt-fz.rt-rf{--ac:#8ab04a;--ac2:#d6f0a0;--ac3:rgba(140,200,70,.2)}
+.rt-fz-veu.rt-loja-warp > .rt-fz, .rt-fz-veu.rt-bar-warp > .rt-fz{--ac:#9a2a8a;--ac2:#f0a0ff;--ac3:rgba(220,60,255,.25)}
+
+/* fundo da tela: escurece com vinheta */
+.rt-fz-veu{background:radial-gradient(ellipse at 50% 40%, rgba(10,6,4,.62), rgba(2,1,1,.9) 75%)}
+
+/* moldura: metal escuro, filete dourado e cantoneiras */
+.rt-fz-veu > .rt-fz{position:relative;border:2px solid var(--ac)!important;border-radius:6px!important;
+  box-shadow:0 0 0 1px #000, 0 0 0 5px #1b1713, 0 0 0 6px color-mix(in srgb, var(--ac) 55%, #000), 0 0 60px var(--ac3), 0 24px 70px rgba(0,0,0,.9),
+    inset 0 0 0 1px rgba(255,230,170,.07), inset 0 0 90px rgba(0,0,0,.5)!important}
+.rt-fz-veu > .rt-fz::before{content:"";position:absolute;inset:2px;pointer-events:none;z-index:20;--l:26px;--t:3px;
+  background:
+    linear-gradient(var(--ac2),var(--ac2)) top left/var(--l) var(--t) no-repeat, linear-gradient(var(--ac2),var(--ac2)) top left/var(--t) var(--l) no-repeat,
+    linear-gradient(var(--ac2),var(--ac2)) top right/var(--l) var(--t) no-repeat, linear-gradient(var(--ac2),var(--ac2)) top right/var(--t) var(--l) no-repeat,
+    linear-gradient(var(--ac2),var(--ac2)) bottom left/var(--l) var(--t) no-repeat, linear-gradient(var(--ac2),var(--ac2)) bottom left/var(--t) var(--l) no-repeat,
+    linear-gradient(var(--ac2),var(--ac2)) bottom right/var(--l) var(--t) no-repeat, linear-gradient(var(--ac2),var(--ac2)) bottom right/var(--t) var(--l) no-repeat;
+  filter:drop-shadow(0 0 3px var(--ac))}
+
+/* cabeçalho: placa de metal escovado com rebites e filete dourado */
+.rt-fz-veu .rt-fz-head{position:relative;padding:11px 16px 13px!important;border-bottom:1px solid #000!important;
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.12), inset 0 -10px 18px rgba(0,0,0,.35)}
+.rt-fz-veu .rt-fz-head::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(255,255,255,.1), transparent 45%)}
+.rt-fz-veu .rt-fz-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:7px;pointer-events:none;
+  background:radial-gradient(circle, color-mix(in srgb, var(--ac2) 80%, #fff) 0 1.4px, #3a2f22 1.6px 2.4px, transparent 2.7px) 10px 50%/34px 7px repeat-x,
+    linear-gradient(var(--ac), var(--ac)) 0 0/100% 1px no-repeat, linear-gradient(color-mix(in srgb, var(--ac) 50%, #000), color-mix(in srgb, var(--ac) 50%, #000)) 0 100%/100% 1px no-repeat, #0d0b09}
+.rt-fz-veu .rt-fz-head > *{position:relative;z-index:1}
+.rt-fz-veu .rt-fz-head > b{font-family:Cinzel, Georgia, serif!important;font-weight:900!important;letter-spacing:.2em!important;
+  color:var(--ac2)!important;text-shadow:0 1px 0 #000, 0 -1px 0 rgba(255,255,255,.15), 0 0 14px var(--ac)!important}
+.rt-fz-veu .rt-fz-head > b::after{content:" ✠";font-size:.75em;opacity:.75}
+.rt-fz-veu .rt-fz-saldo{font-family:Cinzel, Georgia, serif!important;border:1px solid var(--ac2)!important;border-radius:4px!important;
+  background:radial-gradient(ellipse at 50% 0, rgba(255,255,255,.12), transparent 70%), linear-gradient(#1d1813,#0b0907)!important;
+  box-shadow:inset 0 0 0 1px #000, inset 0 0 10px rgba(0,0,0,.7), 0 0 10px var(--ac3)!important}
+.rt-fz-veu .rt-fz-head [data-fz-x], .rt-fz-veu .rt-fz-head [data-bc-x], .rt-fz-veu .rt-fz-head [data-lj-x], .rt-fz-veu .rt-fz-head [data-hp-x],
+.rt-fz-veu .rt-fz-head [data-tp-x], .rt-fz-veu .rt-fz-head [data-bar-x], .rt-fz-veu .rt-fz-head [data-tr-x], .rt-fz-veu .rt-fz-head [data-rf-x]{
+  border:1px solid var(--ac)!important;background:radial-gradient(circle at 40% 35%, #3a322a, #110e0b)!important;color:var(--ac2)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 0 0 1px #000!important}
+
+/* aviso de bloqueio: faixa de perigo */
+.rt-fz-veu .rt-fz-bloq{background:repeating-linear-gradient(-45deg, rgba(200,150,20,.16) 0 10px, rgba(0,0,0,.25) 10px 20px), rgba(110,24,12,.55)!important;
+  border-bottom:1px solid rgba(255,140,60,.35);text-shadow:0 1px 1px #000}
+
+/* abas em placa, com selo de pureza na ponta */
+.rt-fz-veu .rt-fz-abas{position:relative;align-items:flex-end;gap:3px!important;padding:9px 14px 0!important;
+  background:linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.1));border-bottom:1px solid color-mix(in srgb, var(--ac) 60%, #000)!important}
+.rt-fz-veu > .rt-fz .rt-fz-aba{clip-path:polygon(9px 0, calc(100% - 9px) 0, 100% 100%, 0 100%);border:none!important;border-radius:0!important;
+  padding:8px 20px 7px!important;font-family:Cinzel, Georgia, serif!important;font-weight:800!important;letter-spacing:.08em!important;
+  background:linear-gradient(#2c2721,#15120f)!important;color:#c6b796!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
+.rt-fz-veu > .rt-fz .rt-fz-aba:not(.on):hover{color:#f3e4c0!important;background:linear-gradient(#3a332b,#1b1713)!important}
+.rt-fz-veu > .rt-fz .rt-fz-aba.on{color:#fff6e0!important;text-shadow:0 0 8px var(--ac2), 0 1px 0 #000;
+  background:linear-gradient(color-mix(in srgb, var(--ac) 75%, #000), color-mix(in srgb, var(--ac) 22%, #000))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 -2px 0 var(--ac2)!important}
+.rt-fz-veu .rt-fz-abas::after{content:"✠";flex:0 0 auto;margin:0 0 5px auto;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font:900 12px/1 Georgia, serif;color:rgba(255,215,200,.75);text-shadow:0 1px 0 #3a0604;
+  background:radial-gradient(circle at 36% 32%, #e0584a, #9a1a12 55%, #520a06);box-shadow:0 0 0 2px #6a100a, 0 2px 4px rgba(0,0,0,.7), inset 0 -2px 3px rgba(0,0,0,.4)}
+.rt-fz-veu .rt-fz-abas::before{content:"";position:absolute;right:46px;bottom:9px;width:64px;height:15px;pointer-events:none;transform:rotate(-2deg);
+  background:repeating-linear-gradient(90deg, rgba(60,40,20,.55) 0 5px, transparent 5px 8px) 6px 4px/50px 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(60,40,20,.45) 0 7px, transparent 7px 10px) 6px 9px/42px 1px no-repeat, linear-gradient(#efe2bd,#cdb27a);
+  clip-path:polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%);opacity:.9;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+
+/* corpo: tela de data-slate (linhas finas) com luz da cor da loja */
+.rt-fz-veu .rt-fz-corpo{background-image:radial-gradient(ellipse at 30% 0, var(--ac3), transparent 55%),
+  repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px)}
+.rt-fz-veu .rt-fz-dir{border-left:1px solid #000!important;box-shadow:inset 1px 0 0 color-mix(in srgb, var(--ac) 45%, transparent), inset 12px 0 18px rgba(0,0,0,.35)}
+
+/* títulos de seção com filete */
+.rt-fz-veu .rt-fz-tit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-family:Cinzel, Georgia, serif!important;font-weight:800!important;
+  letter-spacing:.14em!important;color:var(--ac2)!important;text-shadow:0 1px 0 #000}
+.rt-fz-veu .rt-fz-tit::after{content:"";flex:1 1 40px;min-width:30px;height:1px;background:linear-gradient(90deg, var(--ac), transparent);opacity:.8}
+.rt-fz-veu .rt-fz-tit small{font-family:Roboto, Arial, sans-serif}
+
+/* retratos emoldurados (a moldura fica na borda, sem cobrir o rosto) */
+.rt-fz-veu .rt-fz-retrato{position:relative}
+.rt-fz-veu .rt-fz-retrato::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  box-shadow:inset 0 0 0 1px #000, inset 0 0 0 2px color-mix(in srgb, var(--ac) 70%, #000), inset 0 -40px 40px -30px rgba(0,0,0,.6)}
+.rt-fz-veu .rt-fz-fala{z-index:2;border:1px solid color-mix(in srgb, var(--ac) 55%, #000)!important;border-radius:3px!important;
+  background:linear-gradient(rgba(12,9,6,.86), rgba(12,9,6,.94))!important;box-shadow:0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6)}
+
+/* caixas de item e botões */
+.rt-fz-veu .rt-fz-item-box{position:relative}
+.rt-fz-veu .rt-btn{border-radius:3px!important;font-family:Cinzel, Georgia, serif!important;letter-spacing:.06em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 0 rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.5)}
+.rt-fz-veu .rt-btn:not(:disabled):hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 1px var(--ac2), 0 4px 14px rgba(0,0,0,.5), 0 0 12px var(--ac3)!important}
+.rt-fz-veu .rt-lj-op, .rt-fz-veu .rt-fz-item, .rt-fz-veu .rt-fz-chip, .rt-fz-veu .rt-bc-ficha{border-radius:4px!important}
+.rt-fz-veu .rt-lj-op.uso{box-shadow:0 0 0 1px var(--ac2), inset 0 0 14px var(--ac3)}
+.rt-fz-veu input[type=number], .rt-fz-veu input[type=text], .rt-fz-veu input:not([type]){border-radius:3px;background:#0b0907;border:1px solid color-mix(in srgb, var(--ac) 55%, #000);color:#f3e6c4}
+`;
+  document.head.appendChild(st);
+}
+try {
+  RT_NOVIDADES.unshift(['🦅 Lojas com cara de Imperium', 'As janelas de todas as lojas ganharam moldura de metal com cantoneiras douradas, cabeçalho rebitado, abas em placa com selo de pureza, títulos de seção ornamentados e retratos emoldurados, cada loja com a sua cor. Na Forja, os botões de forjar e vender ficam acima do retrato, sem cobrir a imagem.']);
 } catch (e) {}
 
 rtInit();
