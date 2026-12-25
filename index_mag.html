@@ -12678,6 +12678,11 @@ matoT: t.matoT || null,
 matoV: t.matoV || null,
 matoTodos: t.matoTodos || null,
 logT: t.logT || null,
+cgT: t.cgT || null,
+br: t.br || null,
+bhp: t.bhp != null ? t.bhp : null,
+perT: t.perT || null,
+perV: t.perV || null,
 timeC: t.timeC || null
 };
 }));
@@ -14264,7 +14269,7 @@ token.escudoMax = rt.escudoMax;
 token.escudoAtual = rt.escudoAtual || 0;
 }
 if (rt.totals) token.totals = rt.totals;
-[ "rtc", "rtFx", "famOf", "bst", "facing", "deidade", "ar", "ap" ].forEach((k => {
+[ "rtc", "rtFx", "famOf", "bst", "facing", "deidade", "ar", "ap", "cx", "atnT", "atnV", "logT", "cgT", "br", "bhp", "perT", "perV" ].forEach((k => {
 if (rt[k] != null && token[k] == null) token[k] = rt[k];
 }));
 placeToken(rt.anchorR, rt.anchorC, token);
@@ -65732,7 +65737,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "28.1";
+const RT_VERSAO = "28.2";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65779,7 +65784,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "28.1";
+const RT_VERSAO_APP = "28.2";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -72640,7 +72645,7 @@ try { RT_NOVIDADES.unshift(["🎀 Perucas de época", "A APARÊNCIA ganhou 6 pen
 // =====================================================================================
 
 // ---------- imagens extras ----------
-const RT_IMG_VERS = {"cartas":"169e93f2b6","cena":"c8506dee2c","retratos":"b34cb9c063","avatar":"8770790f81","cenarios2":"185dc0c8a0","mapaico":"1de1ea58b4","tabuleiros":"ab9e02504a","mapas":"d6ec8fcda5","mapa_colmeia":"5abcbbb6b1","mapa_deserto":"b538b5c004","mapa_floresta":"4a347f5933","mapa_montanha":"bcbf97de4c","mapa_nave":"4442c2660c","mapa_savana":"b8869a5eb2","mapa_tundra":"c4b45c7b53","hospital":"5c4dcfd716","icones":"f706d5688d","especiais":"90f2345eec","templo":"ae4e6cb9a7","loja":"31106c1ed0","bar":"e7247e44db","avatar2":"d65dd16c69","enfeites":"0ae9d4f5f0"};
+const RT_IMG_VERS = {"cartas":"169e93f2b6","cena":"c8506dee2c","retratos":"eaeff938b5","avatar":"8770790f81","cenarios2":"185dc0c8a0","mapaico":"1de1ea58b4","tabuleiros":"ab9e02504a","mapas":"d6ec8fcda5","mapa_colmeia":"5abcbbb6b1","mapa_deserto":"b538b5c004","mapa_floresta":"4a347f5933","mapa_montanha":"bcbf97de4c","mapa_nave":"4442c2660c","mapa_savana":"b8869a5eb2","mapa_tundra":"c4b45c7b53","hospital":"5c4dcfd716","icones":"f706d5688d","especiais":"90f2345eec","templo":"ae4e6cb9a7","loja":"31106c1ed0","bar":"e7247e44db","avatar2":"d65dd16c69","enfeites":"0ae9d4f5f0"};
 const RT_IMG_OK = {};
 window.rtImgChegou = function (nome) {
   RT_IMG_OK[nome] = true;
@@ -72659,7 +72664,7 @@ window.rtImgChegou = function (nome) {
 };
 // v22.7: fila com prioridade (o tabuleiro primeiro, lojas por último), no máximo 2 downloads ao mesmo tempo,
 // e cópia guardada no navegador (Cache API): só baixa de novo quando o arquivo muda de versão.
-const RT_IMG_TAM = {"cartas":1565,"cena":11692,"retratos":12703,"avatar":1230,"cenarios2":2991,"mapaico":2318,"tabuleiros":3559,"mapas":339,"mapa_colmeia":3476,"mapa_deserto":3666,"mapa_floresta":4392,"mapa_montanha":4110,"mapa_nave":3718,"mapa_savana":4639,"mapa_tundra":4399,"hospital":48,"icones":1073,"especiais":251,"templo":315,"loja":82,"bar":3636,"avatar2":6878,"enfeites":1100};
+const RT_IMG_TAM = {"cartas":1565,"cena":11692,"retratos":12762,"avatar":1230,"cenarios2":2991,"mapaico":2318,"tabuleiros":3559,"mapas":339,"mapa_colmeia":3476,"mapa_deserto":3666,"mapa_floresta":4392,"mapa_montanha":4110,"mapa_nave":3718,"mapa_savana":4639,"mapa_tundra":4399,"hospital":48,"icones":1073,"especiais":251,"templo":315,"loja":82,"bar":3636,"avatar2":6878,"enfeites":1100};
 const RT_IMG_PRIO = ['avatar2', 'cena', 'especiais', 'avatar', 'icones', 'retratos', 'cartas', 'tabuleiros', 'mapas', 'mapaico', 'cenarios2', 'loja', 'templo', 'hospital', 'bar'];
 const RT_IMG_PEDIDO = {};
 const RT_IMG_FILA = [];
@@ -99775,7 +99780,7 @@ function rtCogUsa(att, o) {
 }
 
 /* ---------- 3) Barris de Prometeu: 5 de vida, cheio explode / vazio some ---------- */
-const RT_BARRIL_HP = 5;
+const RT_BARRIL_HP = 5;   // 28.2: a explosão também quebra rochas coladas
 const rtBarrilHp = (o) => (o && o.bhp != null ? Math.max(0, +o.bhp) : RT_BARRIL_HP);
 const rtBarrilCheio = (o) => !(o && o.br && o.br.c === 0);   // sem escolha = cheio
 function rtBarrilConfig(o, novo) {
@@ -99783,7 +99788,7 @@ function rtBarrilConfig(o, novo) {
   m = document.createElement('div'); m.id = 'rtCaixaCfg'; m.className = 'rt-caixa-cfg';
   const br = o.br || {};
   let tipo = br.c === 1 ? 'cheio' : br.c === 0 ? 'vazio' : '';
-  m.innerHTML = '<div class="rt-caixa-cx"><b>🛢️ BARRIL DE PROMETEU</b><p>Cheio ou vazio? Tem ' + RT_BARRIL_HP + ' de vida e pode ser atacado. CHEIO: ao chegar a 0 explode como uma granada (dano em todos ao redor e arranca portas coladas). VAZIO: só some. Os jogadores só descobrem passando num teste de Percepção (uma vez por personagem).</p>'
+  m.innerHTML = '<div class="rt-caixa-cx"><b>🛢️ BARRIL DE PROMETEU</b><p>Cheio ou vazio? Tem ' + RT_BARRIL_HP + ' de vida e pode ser atacado. CHEIO: ao chegar a 0 explode como uma granada (dano em todos ao redor e arranca portas e rochas coladas). VAZIO: só some. Os jogadores só descobrem passando num teste de Percepção (uma vez por personagem).</p>'
     + '<div class="rt-caixa-ops"><button type="button" data-br="cheio">🔥 CHEIO</button><button type="button" data-br="vazio">🛢️ VAZIO</button></div>'
     + (novo ? '' : '<p class="rt-br-hp">Vida atual: <b>' + rtBarrilHp(o) + '/' + RT_BARRIL_HP + '</b></p>')
     + '<div class="rt-caixa-pe"><button type="button" data-cx-ok>SALVAR</button>' + (novo ? '' : '<button type="button" data-cx-fecha>FECHAR</button>') + '</div></div>';
@@ -99876,14 +99881,14 @@ async function rtBarrilExplode(o, att) {
     alvos.push({ r: t.anchorR, c: t.anchorC, txt: '-' + d, out: 'acerto' });
     txt.push(rtNm(t) + ' −' + d + (info && info.vidaDepois <= 0 ? ' (FORA DE COMBATE)' : ''));
   });
-  // portas (e muretas) coladas no barril voam junto
+  // portas, muretas e rochas coladas no barril voam junto
   const portas = rtObjUnicos((t) => RT_PORTA_KINDS[t.kind] && rtObjDist(t, o) <= 1);
-  portas.forEach((p) => rtObjTiraDireto(p.id));
+  const rochas = rtObjUnicos((t) => t.kind === 'rocha' && rtObjDist(t, o) <= 1);
+  portas.concat(rochas).forEach((p) => rtObjTiraDireto(p.id));
   // outros barris na área levam o mesmo estouro
   const vizinhos = rtObjUnicos((t) => t.kind === 'barris' && t.id !== o.id && !t.__zerou && rtObjDist(t, o) <= 1);
-  try { rtCommit(); } catch (e) {}
   await rtObjExplode(att || o, o, 'Barril de Prometeu', alvos.length ? alvos : null);
-  postToDiscord(`🔥 O BARRIL DE PROMETEU EXPLODE! ${txt.length ? txt.join('; ') : 'Ninguém foi pego na explosão'}.` + (portas.length ? ` A explosão arranca ${portas.length > 1 ? portas.length + ' portas' : 'a porta'} ao lado!` : ''), null);
+  postToDiscord(`🔥 O BARRIL DE PROMETEU EXPLODE! ${txt.length ? txt.join('; ') : 'Ninguém foi pego na explosão'}.` + (portas.length ? ` A explosão arranca ${portas.length > 1 ? portas.length + ' portas' : 'a porta'} ao lado!` : '') + (rochas.length ? ` ${rochas.length > 1 ? rochas.length + ' rochas viram' : 'A rocha vira'} cascalho!` : ''), null);
   vizinhos.forEach((v, i) => setTimeout(() => { const t = rtObjPorId(v.id); if (t) rtBarrilDanoDireto(t.id, 12 + Math.floor(Math.random() * 13), att && att.id); }, 500 + 300 * i));
 }
 // Percepção: uma vez por barril para cada personagem, quando ele vê o barril (o mestre roda)
@@ -100161,6 +100166,202 @@ try {
   const c = RT_CONS_BY.carga_demolicao;
   if (c) c.d = 'Explosivo de demolição do Astra Militarum. Ao lado de uma porta, mureta em ruínas, rocha, pedra de gelo ou armadilha: teste de Demolição; cada teste gasta uma carga e, se passar, o obstáculo explode e some.';
 } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 28.2 — dado animado nos testes dos objetos, avatar que não vira token,
+// tela do tabuleiro: última imagem do chat / estática de fósforo quando escondido,
+// e aspecto de monitor colorido antigo quando a mesa está revelada
+// =====================================================================================
+
+/* ---------- 1) avatar na mesa: guarda a última figura boa de cada peça ---------- */
+// (se por um instante a ficha chegar sem os dados do avatar, a peça mantém o boneco em vez de virar token)
+const RT_PECA_ULT = new Map();
+{
+  const f = rtPecaFiguraUrl;
+  rtPecaFiguraUrl = function (tok) {
+    const u = f.apply(this, arguments);
+    try {
+      if (tok && tok.id && !tok.bst && !tok.famOf && !isBlockKind(tok.kind)) {
+        if (u) RT_PECA_ULT.set(tok.id, u);
+        else if (RT_PECA_ULT.has(tok.id) && RT_PREFS.pecaModo !== 'retrato') return RT_PECA_ULT.get(tok.id);
+      }
+    } catch (e) {}
+    return u;
+  };
+}
+
+/* ---------- 2) testes dos objetos (Lógica, Percepção, Atenção, Demolição) com o dado da mesa ---------- */
+let RT_OBJ_DADO_ULT = 0;
+function rtObjDado(tok, sk, t) {
+  if (!tok || !t || typeof rtPlayTestRoll !== 'function') return;
+  const val = {
+    kind: 'teste_rt', roll: t.r, alvo: t.v, ok: !!t.ok, graus: 0,
+    label: (RT_OBJ_SK_PT[sk] || sk) + ' · ' + rtNm(tok),
+    nome: rtNm(tok), deidade: tok.deidade || '', verdict: t.ok ? 'acerto' : 'erro'
+  };
+  // vários testes seguidos (ex.: o grupo todo vendo um barril) rolam um depois do outro
+  const agora = serverNow();
+  const playAt = Math.max(agora + DICE_SYNC_BUFFER_MS, RT_OBJ_DADO_ULT + 1700);
+  RT_OBJ_DADO_ULT = playAt;
+  try { broadcastDiceRoll(Object.assign({ playAt }, val)); } catch (e) {}
+  try { scheduleSyncedRoll(playAt, () => rtPlayTestRoll(val)); } catch (e) {}
+}
+{
+  const f = rtObjTeste;
+  rtObjTeste = function (tok, sk) {
+    const t = f.apply(this, arguments);
+    try { rtObjDado(tok, sk, t); } catch (e) { console.warn('dado do teste', e); }
+    return t;
+  };
+}
+
+/* ---------- 3) a tela do tabuleiro ---------- */
+if (RT_PREFS.crt === undefined) RT_PREFS.crt = true;
+function rtTelaUltImg() {
+  try {
+    const box = typeof chatMessagesEl !== 'undefined' && chatMessagesEl ? chatMessagesEl : document.getElementById('chatMessages');
+    if (!box) return '';
+    const L = box.querySelectorAll('img.cm-img');
+    for (let i = L.length - 1; i >= 0; i--) { const s = L[i].getAttribute('src') || ''; if (s) return s; }
+  } catch (e) {}
+  return '';
+}
+function rtTelaMonta() {
+  const wrap = document.getElementById('liveBoardWrap'); if (!wrap || !wrap.parentNode) return null;
+  let o = document.getElementById('rtTela');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'rtTela'; o.className = 'rt-tela'; o.setAttribute('aria-hidden', 'true');
+    o.innerHTML = '<div class="rt-tela-off"><img class="rt-tela-img" alt=""><canvas class="rt-tela-est" width="192" height="128"></canvas>'
+      + '<div class="rt-tela-txt">SEM SINAL<small>+++ AGUARDANDO TRANSMISSÃO DO MESTRE +++</small></div></div>'
+      + '<div class="rt-tela-crt"></div><div class="rt-tela-faixa"></div>';
+    wrap.parentNode.insertBefore(o, wrap.nextSibling);
+  }
+  return o;
+}
+function rtTelaPosiciona(o, wrap) {
+  const k = [wrap.offsetTop, wrap.offsetLeft, wrap.clientWidth, wrap.clientHeight].join(',');
+  if (o.__pos === k) return;
+  o.__pos = k;
+  o.style.top = wrap.offsetTop + 'px'; o.style.left = wrap.offsetLeft + 'px';
+  o.style.width = wrap.clientWidth + 'px'; o.style.height = wrap.clientHeight + 'px';
+}
+// estática de monitor de fósforo mal sintonizado
+let RT_EST_RAF = 0, RT_EST_T = 0, RT_EST_FASE = 0;
+function rtEstaticaPasso(ts) {
+  RT_EST_RAF = 0;
+  const o = document.getElementById('rtTela');
+  const cv = o && o.querySelector('.rt-tela-est');
+  if (!cv || !o.classList.contains('off') || o.classList.contains('com-img') || document.hidden) return;
+  RT_EST_RAF = requestAnimationFrame(rtEstaticaPasso);
+  if (ts - RT_EST_T < 55) return;   // ~18 quadros por segundo: leve
+  RT_EST_T = ts; RT_EST_FASE++;
+  const cx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const img = cx.createImageData(W, H), d = img.data;
+  const faixa = (RT_EST_FASE * 3) % (H + 40) - 20;          // a barra que rola
+  const rasgo = Math.random() < .12 ? Math.floor(Math.random() * H) : -99;
+  for (let y = 0; y < H; y++) {
+    const desloc = Math.abs(y - rasgo) < 4 ? Math.floor(Math.random() * 30) : 0;
+    const claro = Math.abs(y - faixa) < 10 ? 1.45 : 1;
+    const linha = y % 2 ? .78 : 1;
+    for (let x = 0; x < W; x++) {
+      const v = Math.random() * 255 * claro * linha;
+      const i = (y * W + ((x + desloc) % W)) * 4;
+      d[i] = v * .28; d[i + 1] = Math.min(255, v * 1.02); d[i + 2] = v * .42; d[i + 3] = 255;   // verde do fósforo
+    }
+  }
+  cx.putImageData(img, 0, 0);
+}
+function rtTelaTique() {
+  const wrap = document.getElementById('liveBoardWrap'), g = document.getElementById('liveBoardGrid');
+  if (!wrap || !g) return;
+  const o = rtTelaMonta(); if (!o) return;
+  rtTelaPosiciona(o, wrap);
+  const mestre = currentRole === 'mestre';
+  const escondido = !mestre && g.classList.contains('reveal-hidden');
+  const revelado = mestre ? !!boardRevealMode : !escondido;
+  o.classList.toggle('off', escondido);
+  o.classList.toggle('crt-on', !!RT_PREFS.crt && (escondido || revelado));
+  if (escondido) {
+    const src = rtTelaUltImg();
+    const im = o.querySelector('.rt-tela-img');
+    if (src) { if (im.getAttribute('src') !== src) im.src = src; }
+    else if (im.getAttribute('src')) im.removeAttribute('src');
+    o.classList.toggle('com-img', !!src);
+    if (!src && !RT_EST_RAF) RT_EST_RAF = requestAnimationFrame(rtEstaticaPasso);
+  } else o.classList.remove('com-img');
+}
+rtTique(rtTelaTique, 400);
+window.addEventListener('resize', () => { const o = document.getElementById('rtTela'); if (o) o.__pos = ''; try { rtTelaTique(); } catch (e) {} });
+document.addEventListener('visibilitychange', () => { try { rtTelaTique(); } catch (e) {} });
+{
+  const f = renderLiveBoardMini;
+  renderLiveBoardMini = function () { const r = f.apply(this, arguments); try { rtTelaTique(); } catch (e) {} return r; };
+}
+// ⚙️ Ajustes: liga/desliga o efeito de monitor antigo (vale só para quem mudou)
+rtTique(() => {
+  try {
+    const el = document.getElementById('rtPrefs'); if (!el || el.querySelector('[data-p-crt]')) return;
+    const lab = document.createElement('label'); lab.className = 'rt-prefs-cena';
+    lab.innerHTML = '<input type="checkbox" data-p-crt> 📺 Tabuleiro com aspecto de monitor antigo';
+    const ck = lab.querySelector('input'); ck.checked = RT_PREFS.crt !== false;
+    ck.addEventListener('change', () => { RT_PREFS.crt = ck.checked; try { rtPrefsSalva(); } catch (e) {} rtTelaTique(); });
+    const nv = el.querySelector('[data-p-novo]'); el.insertBefore(lab, nv || null);
+  } catch (e) {}
+}, 500);
+
+(function rtTelaCss() {
+  if (document.getElementById('rtTelaCss')) return;
+  const st = document.createElement('style'); st.id = 'rtTelaCss';
+  st.textContent = `
+.rt-tela{ position:absolute; pointer-events:none; z-index:4; border-radius:14px; overflow:hidden; display:none; }
+.rt-tela.crt-on, .rt-tela.off{ display:block; }
+.rt-tela-off{ position:absolute; inset:0; background:#020503; display:none; pointer-events:auto; }
+.rt-tela.off .rt-tela-off{ display:block; }
+.rt-tela-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:none;
+  filter:saturate(1.25) contrast(1.08) brightness(1.05); animation:rtTelaTreme 6s infinite steps(1); }
+.rt-tela.com-img .rt-tela-img{ display:block; }
+.rt-tela-est{ position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; opacity:.9;
+  filter:blur(.6px) drop-shadow(0 0 6px rgba(80,255,120,.35)); }
+.rt-tela.com-img .rt-tela-est, .rt-tela.com-img .rt-tela-txt{ display:none; }
+.rt-tela-txt{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center;
+  font:700 clamp(22px,4vw,44px)/1.1 'Courier New', monospace; letter-spacing:.18em; color:#b8ffc4;
+  text-shadow:0 0 6px #4dff7a, 0 0 18px #1dbf4a, 2px 0 rgba(255,60,60,.45), -2px 0 rgba(60,120,255,.45);
+  animation:rtTelaPisca 2.4s infinite; background:rgba(0,12,4,.55); padding:12px 22px; border:2px solid rgba(120,255,150,.45); }
+.rt-tela-txt small{ display:block; margin-top:8px; font-size:clamp(9px,1.1vw,12px); letter-spacing:.12em; color:#7fe696; }
+/* o monitor colorido antigo: linhas de varredura, máscara RGB, vinheta e cantos curvos */
+.rt-tela-crt, .rt-tela-faixa{ position:absolute; inset:0; display:none; pointer-events:none; }
+.rt-tela.crt-on .rt-tela-crt, .rt-tela.crt-on .rt-tela-faixa{ display:block; }
+.rt-tela-crt{
+  background:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.20) 0 1px, rgba(0,0,0,0) 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255,40,40,.045) 0 1px, rgba(40,255,90,.035) 1px 2px, rgba(60,90,255,.045) 2px 3px),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,.42) 86%, rgba(0,0,0,.78) 100%);
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.65), inset 0 0 42px rgba(0,0,0,.55), inset 0 0 8px rgba(140,255,200,.10);
+  border-radius:14px; animation:rtTelaFlicker 4.5s infinite; }
+.rt-tela-faixa{ background:linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(200,255,230,.055) 48%, rgba(255,255,255,0) 100%);
+  height:22%; inset:auto 0 auto 0; top:-25%; animation:rtTelaRola 7.5s linear infinite; mix-blend-mode:screen; }
+.rt-tela.off .rt-tela-faixa{ background:linear-gradient(to bottom, rgba(255,255,255,0), rgba(160,255,190,.10), rgba(255,255,255,0)); }
+@keyframes rtTelaRola{ from{ top:-25%; } to{ top:105%; } }
+@keyframes rtTelaFlicker{ 0%,100%{ opacity:1; } 47%{ opacity:.93; } 48%{ opacity:1; } 72%{ opacity:.96; } 73%{ opacity:1; } }
+@keyframes rtTelaPisca{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } 52%{ opacity:.9; } }
+@keyframes rtTelaTreme{ 0%,100%{ transform:none; } 31%{ transform:translateX(1px); } 32%{ transform:none; } 77%{ transform:translateX(-2px) skewX(.4deg); } 78%{ transform:none; } }
+@media (prefers-reduced-motion: reduce){ .rt-tela-crt, .rt-tela-faixa, .rt-tela-img, .rt-tela-txt{ animation:none !important; } }
+`;
+  document.head.appendChild(st);
+})();
+
+/* ---------- 4) VOX: retrato próprio de Ithrael (no tabuleiro e na ficha continua a imagem antiga) ---------- */
+{
+  const f = rtCvRetrato;
+  rtCvRetrato = function (k) {
+    try {
+      const V = window.RT_IMG && window.RT_IMG.vox_ret;
+      const id = String(k).indexOf('nem:') === 0 ? k.slice(4) : String(k);
+      if (V && V[id]) return 'data:image/webp;base64,' + V[id];
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
 
 rtInit();
 recalc();
