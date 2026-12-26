@@ -65739,7 +65739,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "30.3";
+const RT_VERSAO = "30.4";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65786,7 +65786,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "30.3";
+const RT_VERSAO_APP = "30.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -99332,7 +99332,7 @@ Object.assign(RT_TRACOS, {
 });
 const RT_HD_BASE = {
   emoji: '🐉', papel: 'chefe', size: 4, pa: 1,
-  ch: RT_CH0({ WS: 80, BS: 66, STR: 84, TGH: 80, AGI: 58, INT: 40, PER: 64, WP: 80, FEL: 20 }), fer: 120, arm: 60, defl: 7, esq: 12, apa: 40,
+  ch: RT_CH0({ WS: 80, BS: 66, STR: 84, TGH: 80, AGI: 58, INT: 40, PER: 64, WP: 80, FEL: 20 }), fer: 240, arm: 60, defl: 7, esq: 12, apa: 40,
 };
 const RT_HD_TR0 = ['enorme', 'demoniaco', 'voador', 'maquina', 'sem_medo', 'chefe_final', 'cinco_deuses'];
 const RT_HD_W = {
@@ -103033,6 +103033,134 @@ function rtFxhPreCarrega() { try { Object.keys((window.RT_IMG && window.RT_IMG.f
   window.rtImgChegou = function (nome) { const r = f ? f.apply(this, arguments) : undefined; if (nome === 'cena') rtFxhPreCarrega(); return r; };
 }
 rtFxhPreCarrega();
+
+// =====================================================================================
+// VERSÃO 30.4 — resumo da peça no monitor verde abaixo do tabuleiro (sem janela flutuante),
+// efeitos do mesmo tamanho em qualquer alvo, a moeda sozinha na barra de baixo e artes das
+// habilidades prontas para todas as unidades
+// =====================================================================================
+
+/* ---------- 1) passar o mouse numa peça: só um zoom leve; o resumo vai para o monitor ---------- */
+function rtResumoNoMonitor() {
+  const card = document.getElementById('boardAbilityInfoCard'); const z = RT_ZOOM.el;
+  if (!card || !z) return;
+  const c = z.cloneNode(true); c.querySelectorAll('.rt-zoom-img').forEach((x) => x.remove());
+  card.innerHTML = '<div class="rt-mon-unid">' + c.innerHTML + '</div>';
+  card.dataset.unid = RT_ZOOM.id || '1';
+}
+{
+  const f = rtZoomMostra;
+  rtZoomMostra = function () {
+    const r = f.apply(this, arguments);
+    try { rtResumoNoMonitor(); } catch (e) {}
+    return r;
+  };
+}
+{
+  const f = rtZoomEsconde;
+  rtZoomEsconde = function () {
+    const r = f.apply(this, arguments);
+    try { const card = document.getElementById('boardAbilityInfoCard'); if (card && card.dataset.unid) { card.innerHTML = ''; delete card.dataset.unid; } } catch (e) {}
+    return r;
+  };
+}
+// o resumo de um botão de ação tira a marca de "resumo de peça"
+{
+  const f = setBoardAbilityInfoCard;
+  setBoardAbilityInfoCard = function () { const r = f.apply(this, arguments); try { delete document.getElementById('boardAbilityInfoCard').dataset.unid; } catch (e) {} return r; };
+}
+
+/* ---------- 2) efeitos e textos do mesmo tamanho em peça grande ou veículo ---------- */
+{
+  const f = rtvCell;
+  rtvCell = function (a) {
+    const P = f.apply(this, arguments);
+    try {
+      if (P && a && a.r != null) {
+        const cell = getCellEl(a.r, a.c);
+        const w = cell && cell.getBoundingClientRect().width;
+        if (w && P.s > w * 1.05) return { x: P.x, y: P.y, s: w };
+      }
+    } catch (e) {}
+    return P;
+  };
+}
+
+/* ---------- 3) a moeda: só ela fica na barra de baixo, com a arte nova quando chegar ---------- */
+function rtMoedaArte() {
+  try {
+    const M = window.RT_IMG && window.RT_IMG.moeda; if (!M || !M.cara || !M.coroa) return;
+    COIN_FACES.cara = M.cara; COIN_FACES.coroa = M.coroa;
+    const cr = document.getElementById('coinResult'); if (cr && !cr.classList.contains('rolling')) cr.src = M.cara;
+    const b = document.getElementById('rollSorteBtn');
+    if (b && !b.classList.contains('rt-moeda-arte')) {
+      b.classList.add('rt-moeda-arte');
+      const tip = b.querySelector('.cs-tooltip');
+      b.textContent = ''; const im = document.createElement('img'); im.src = M.cara; im.alt = ''; b.appendChild(im); if (tip) b.appendChild(tip);
+    }
+    document.querySelectorAll('.coin-result').forEach((x) => x.classList.add('rt-moeda-nova'));
+  } catch (e) {}
+}
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) { const r = f ? f.apply(this, arguments) : undefined; if (nome === 'cena') rtMoedaArte(); return r; };
+}
+rtMoedaArte();
+
+/* ---------- 4) as artes dos efeitos valem para as habilidades de todas as unidades ---------- */
+Object.assign(RT_FXH_COR, {
+  invocar_cultistas: '#c03030', drogas_combate: '#7dff3a', arco_tesla: '#5affc0', escudo_fase: '#5ad0ff', bem_maior: '#ffd36b', bem_maior_gu: '#ffd36b',
+  vei_explosivo: '#ff8a1a', vei_havoc: '#ffb04a', vei_estilhacos: '#c07aff', vei_rokkits: '#ffcf3a', vei_perdicao: '#5aff8a', vei_buscadores: '#5ad0ff',
+  vei_bio: '#a0ff3a', vei_batalha: '#ff8a1a', vei_artilharia: '#ffb04a', vei_orgao: '#ffe9a0', vei_cacador: '#ff6a3a', vei_icarus: '#ff5a3a',
+  grito_banshee: '#e0f0ff', estrategia_autarca: '#5ae0d0', vei_prisma: '#9ae0ff', voz_da_lei: '#ffd36b', tiro_exitus: '#ff3a3a', juramento_kahl: '#ffb04a', ordem_frota: '#9ad0ff',
+});
+// qualquer habilidade do Bestiário com arte entra (antes só a lista da comitiva)
+{
+  const f = rtFxhChave;
+  rtFxhChave = function (val) {
+    const k = f.apply(this, arguments); if (k) return k;
+    try {
+      if (!rtFxhChave.__todas) { rtFxhChave.__todas = {}; Object.keys(RT_EAB).forEach((x) => { const d = RT_EAB[x]; if (d && d.pt) rtFxhChave.__todas[d.pt] = x; }); }
+      const x = val && rtFxhChave.__todas[val.label];
+      if (x && !RT_FXH_COR[x]) RT_FXH_COR[x] = '#ffd36b';
+      return x || '';
+    } catch (e) { return ''; }
+  };
+}
+
+/* ---------- estilos ---------- */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+/* a janela flutuante some: o resumo vai para o monitor */
+.rt-zoom{ display:none!important }
+body.rt-on .board-cell:hover .board-token:not(.token-block){ transform:scale(1.07)!important; transition:transform .15s ease-out }
+/* monitor de fósforo verde */
+#boardAbilityInfoCard{ position:relative; overflow:hidden; background:radial-gradient(ellipse at center, #0b2a12 0%, #061a0b 70%, #030d05 100%)!important;
+  border:2px solid #1d3b22!important; border-radius:14px!important; box-shadow:inset 0 0 28px rgba(0,0,0,.85), inset 0 0 6px rgba(80,255,120,.25), 0 0 0 3px #0c0f0c, 0 0 0 5px #2a2e29!important;
+  color:#5dff7a!important; font-family:'Courier New', Consolas, monospace!important; text-transform:uppercase; letter-spacing:.04em;
+  text-shadow:0 0 4px rgba(93,255,122,.8), 0 0 10px rgba(93,255,122,.3)!important; justify-content:flex-start!important; min-height:170px }
+#boardAbilityInfoCard::after{ content:''; position:absolute; inset:0; pointer-events:none; border-radius:12px;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
+  animation:rtFosforo 5s steps(60) infinite }
+@keyframes rtFosforo{ 0%,100%{ opacity:.95 } 50%{ opacity:1 } 52%{ opacity:.88 } 54%{ opacity:1 } }
+#boardAbilityInfoCard:empty::before{ content:'> AGUARDANDO DADOS... PASSE O MOUSE SOBRE UMA PEÇA OU UM BOTÃO DE AÇÃO_'!important; color:#3fae55!important; opacity:.8!important; font-style:normal!important; text-align:left!important; animation:rtCursor 1.1s steps(2) infinite }
+@keyframes rtCursor{ 50%{ opacity:.35 } }
+#boardAbilityInfoCard *{ color:#5dff7a!important; border-color:rgba(93,255,122,.35)!important; background-color:transparent!important; font-family:'Courier New', Consolas, monospace!important }
+#boardAbilityInfoCard .board-ability-info-card-title, #boardAbilityInfoCard .rt-zoom-nome, #boardAbilityInfoCard b{ color:#b8ffc4!important }
+#boardAbilityInfoCard .board-ability-info-card-reason{ color:#ffd36b!important; text-shadow:0 0 5px rgba(255,200,80,.7)!important }
+#boardAbilityInfoCard .rt-mon-unid > *{ width:auto!important; max-width:none!important; position:static!important; box-shadow:none!important }
+#boardAbilityInfoCard [class*="barra"] , #boardAbilityInfoCard [class*="bar"] i, #boardAbilityInfoCard [class*="hp"] i{ background:#5dff7a!important; box-shadow:0 0 6px #5dff7a }
+/* a moeda sozinha na barra de baixo */
+#mesaFixedBottom > :not(#rollSorteBtn){ display:none!important }
+#rollSorteBtn.rt-moeda-arte{ padding:2px!important; background:transparent!important; border-color:transparent!important; box-shadow:none!important }
+#rollSorteBtn.rt-moeda-arte img{ width:40px; height:40px; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); transition:transform .15s }
+#rollSorteBtn.rt-moeda-arte:hover img{ transform:scale(1.1) rotate(-8deg) }
+.coin-result.rt-moeda-nova{ background:transparent!important; border:none!important; box-shadow:none!important; border-radius:0!important; object-fit:contain!important; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)) }
+`;
+  document.head.appendChild(st);
+})();
+try { RT_NOVIDADES.unshift(['🖥️ Resumo no monitor', 'Passar o mouse numa peça do tabuleiro agora só dá um zoom leve nela, e o resumo (vida, armadura, armas, efeitos) aparece no monitor de fósforo verde abaixo do tabuleiro, ao lado das rolagens. Os efeitos e textos das habilidades têm o mesmo tamanho em qualquer alvo, até em veículos e criaturas enormes. Na barra de baixo ficou só a moeda para jogar a sorte. O Helldrake tem o dobro de vida.']); } catch (e) {}
 
 rtInit();
 recalc();
