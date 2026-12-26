@@ -65737,7 +65737,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "29.1";
+const RT_VERSAO = "29.4";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65784,7 +65784,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "29.1";
+const RT_VERSAO_APP = "29.4";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -101299,22 +101299,22 @@ async function rtEstAplica(attId, id, r, c) {
       multi.push({ r: t.anchorR, c: t.anchorC, txt: '-' + d, out: 'acerto' });
       txt.push(rtNm(t) + ' −' + d + (X.queima ? ' 🔥' : '') + (info && info.vidaDepois <= 0 ? ' (FORA DE COMBATE)' : ''));
     });
-    try { await rtPlayAndBroadcast(att, att, { rt: 1, kind: 'multi', icon: X.ic, vfx: X.vfx, label: X.nm, cr: r, cc: c, multi: multi.length ? multi : [{ r, c, txt: X.ic, out: 'nada' }], deidade: '' }); } catch (e) {}
+    try { await rtEstFx(r, c, { est: 1, kind: 'multi', icon: X.ic, vfx: X.vfx, label: X.nm, cr: r, cc: c, multi: multi.length ? multi : [{ r, c, txt: X.ic, out: 'nada' }], deidade: '' }); } catch (e) {}
     postToDiscord(`${X.ic} ESTRATAGEMA — ${nm} chama ${X.nm.toUpperCase()}! ${txt.length ? txt.join('; ') : 'Ninguém foi pego na área'}.`, null);
   } else if (X.tipo === 'fumaca') {
     const inim = rtEstAlvos(r, c, 2).filter((t) => rtSideOf(t) !== rtSideOf(att));
     inim.forEach((t) => { try { rtAddEffect(t, { t: 'blind', v: 30, exp: { id: t.id, r: (turnState.round || 1) + 2 } }); } catch (e) {} });
-    try { await rtPlayAndBroadcast(att, att, { rt: 1, kind: 'multi', icon: X.ic, vfx: X.vfx, label: X.nm, cr: r, cc: c, multi: (inim.length ? inim : [{ anchorR: r, anchorC: c }]).map((t) => ({ r: t.anchorR, c: t.anchorC, txt: 'CEGO', out: 'nada' })), deidade: '' }); } catch (e) {}
+    try { await rtEstFx(r, c, { est: 1, kind: 'multi', icon: X.ic, vfx: X.vfx, label: X.nm, cr: r, cc: c, multi: (inim.length ? inim : [{ anchorR: r, anchorC: c }]).map((t) => ({ r: t.anchorR, c: t.anchorC, txt: 'CEGO', out: 'nada' })), deidade: '' }); } catch (e) {}
     postToDiscord(`🌫️ ESTRATAGEMA — ${nm} lança uma CORTINA DE FUMAÇA: ${inim.length ? inim.map(rtNm).join(', ') + ' ficam Cegos (−30% de acerto) por 2 rodadas' : 'nenhum inimigo na área'}.`, null);
   } else if (X.tipo === 'cura') {
     const al = rtEstAlvos(r, c, 2).filter((t) => rtSideOf(t) === rtSideOf(att));
     const N = parseInt(rtcOrDefault(att).nivel, 10) || 1, txt = [];
     al.forEach((t) => { const v = 15 + N; try { applyCombatVitalDelta(t, 'vida', v); rtRemoveEffects(t, ['burn', 'bleed']); } catch (e) {} txt.push(rtNm(t) + ' +' + v); });
-    try { await rtPlayAndBroadcast(att, att, { rt: 1, kind: 'multi', icon: X.ic, vfx: 'cura', label: X.nm, cr: r, cc: c, multi: (al.length ? al.map((t) => ({ r: t.anchorR, c: t.anchorC, txt: '+' + (15 + N), out: 'nada' })) : [{ r, c, txt: X.ic, out: 'nada' }]), deidade: '' }); } catch (e) {}
+    try { await rtEstFx(r, c, { est: 1, kind: 'multi', icon: X.ic, vfx: 'cura', label: X.nm, cr: r, cc: c, multi: (al.length ? al.map((t) => ({ r: t.anchorR, c: t.anchorC, txt: '+' + (15 + N), out: 'nada' })) : [{ r, c, txt: X.ic, out: 'nada' }]), deidade: '' }); } catch (e) {}
     postToDiscord(`📦 ESTRATAGEMA — ${nm} pede uma CÁPSULA DE SUPRIMENTOS: ${txt.length ? txt.join('; ') : 'nenhum aliado na área'}.`, null);
   } else if (X.tipo === 'olho') {
     if (currentRole === 'mestre') { rtEstOlho(r, c); } else { try { rtBcPede({ op: 'estOlho', r, c }); } catch (e) {} }
-    try { await rtPlayAndBroadcast(att, att, { rt: 1, kind: 'multi', icon: X.ic, vfx: 'adiv', label: X.nm, cr: r, cc: c, multi: [{ r, c, txt: '👁', out: 'nada' }], deidade: '' }); } catch (e) {}
+    try { await rtEstFx(r, c, { est: 1, kind: 'multi', icon: X.ic, vfx: 'adiv', label: X.nm, cr: r, cc: c, multi: [{ r, c, txt: '👁', out: 'nada' }], deidade: '' }); } catch (e) {}
     postToDiscord(`🛰️ ESTRATAGEMA — ${nm} solta um SERVO-CRÂNIO DE RECONHECIMENTO: a área em volta fica à vista de todos os jogadores.`, null);
   } else if (X.tipo === 'invoca') {
     let lista = X.aleatorio ? rtEstUnidadesAleatorias(X.aleatorio) : X.lista.map((u) => u.slice());
@@ -101338,9 +101338,25 @@ async function rtEstAplica(attId, id, r, c) {
       });
     } catch (e) { console.error('estratagema: reforços', e); } finally { try { rtBestModo(ant); } catch (e) {} }
     try { pushTurnState(); } catch (e) {}
-    try { await rtPlayAndBroadcast(att, att, { rt: 1, kind: 'multi', icon: X.ic, vfx: 'sanct_area', label: X.nm, cr: r, cc: c, multi: casas.slice(0, lista.length).map((p) => ({ r: p.r, c: p.c, txt: '🎖️', out: 'nada' })), spawn: 1, deidade: '' }); } catch (e) {}
+    try { await rtEstFx(r, c, { est: 1, kind: 'multi', icon: X.ic, vfx: 'sanct_area', label: X.nm, cr: r, cc: c, multi: casas.slice(0, lista.length).map((p) => ({ r: p.r, c: p.c, txt: '🎖️', out: 'nada' })), spawn: 1, deidade: '' }); } catch (e) {}
     postToDiscord(`${X.ic} ESTRATAGEMA — ${nm} chama ${X.nm.toUpperCase()}: ${nomes.length ? nomes.join(', ') + ' chegam e lutam do lado dele' : 'não houve espaço para desembarcar ninguém'}!`, null);
   }
+}
+// 29.2: os estratagemas não abrem a cena de combate: tudo é animado no tabuleiro (caindo na casa clicada)
+function rtEstFx(r, c, val) {
+  const p = { anchorR: r, anchorC: c };
+  return rtPlayAndBroadcast(p, p, val);
+}
+{
+  const f = rtSpawnAttackFx;
+  rtSpawnAttackFx = function (aA, tA, val) {
+    if (!val || !val.est) return f.apply(this, arguments);
+    let plano = null;
+    try { if (currentRole === 'mestre' && typeof rtDecDeEfeito === 'function') plano = rtDecDeEfeito(aA, tA, Object.assign({}, val, { rt: 1 })); } catch (e) {}
+    const pr = Promise.resolve(f.apply(this, arguments));
+    if (plano && plano.length) pr.then(() => { try { rtDecAplica(plano, tA, val); } catch (e) {} });
+    return pr;
+  };
 }
 function rtEstOlho(r, c) {
   if (currentRole !== 'mestre') return;
@@ -101393,6 +101409,52 @@ try {
     ['🎖️ ESTRATAGEMAS', 'Loja nova em LOJAS: a Comissária Valeria vende estratagemas (1000 tronos, com o desconto de Comércio): bombardeios, ataques aéreos, fumaça, suprimentos, servo-crânio de reconhecimento e reforços da Guarda, de Krieg, da colmeia ou do Munitorum. No combate, clique em você mesmo, escolha o estratagema e aplique com o botão direito no mapa (área 5×5).']
   );
 } catch (e) {}
+
+/* ---------- 29.3: fala dos lojistas sempre legível no pergaminho + tudo em caixa alta na Biblioteca ---------- */
+(function rtFalaPretaCss() {
+  if (document.getElementById('rtFalaPretaCss')) return;
+  const st = document.createElement('style'); st.id = 'rtFalaPretaCss';
+  st.textContent = `
+html body.rt-enf-on .rt-fz-veu .rt-fz .rt-fz-fala, html body.rt-enf-on .rt-fz-veu .rt-fz .rt-fz-fala *{
+  color:#140b04!important; -webkit-text-fill-color:#140b04!important; text-shadow:0 0 1px rgba(255,240,200,.35)!important; opacity:1; filter:none!important; mix-blend-mode:normal!important; font-weight:700 }
+html body.rt-enf-on .rt-fz-veu .rt-fz .rt-fz-fala.rt-fz-insulto, html body.rt-enf-on .rt-fz-veu .rt-fz .rt-fz-fala.rt-lj-aviso,
+html body.rt-enf-on .rt-fz-veu .rt-fz .rt-fz-fala.rt-hp-aviso, html body.rt-enf-on .rt-fz-veu .rt-fz .rt-fz-fala.rt-tp-aviso{ color:#6e0e06!important; -webkit-text-fill-color:#6e0e06!important }
+.rt-bib, .rt-bib *, .rt-bib input::placeholder{ text-transform:uppercase }
+`;
+  document.head.appendChild(st);
+})();
+
+/* ---------- 29.4: o pergaminho da fala tem sempre o mesmo tamanho em relação à imagem do lojista ---------- */
+(function rtFalaTamCss() {
+  if (document.getElementById('rtFalaTamCss')) return;
+  const st = document.createElement('style'); st.id = 'rtFalaTamCss';
+  st.textContent = `
+html body.rt-enf-on .rt-fz-veu .rt-fz .rt-fz-retrato > .rt-fz-fala{
+  position:absolute!important; left:4%!important; right:4%!important; top:auto!important; bottom:3%!important;
+  width:auto!important; height:23%!important; min-height:0!important; max-height:none!important; margin:0!important;
+  box-sizing:border-box!important; display:flex!important; align-items:center!important; justify-content:center!important;
+  text-align:center!important; padding:3.5% 10% 4%!important; overflow:hidden!important; line-height:1.22!important;
+  font-size:var(--rt-fala-fs, 13px)!important; letter-spacing:.03em!important; transform:none }
+html body.rt-enf-on .rt-fz-veu .rt-fz .rt-fz-retrato > .rt-fz-fala:empty{ visibility:hidden }
+`;
+  document.head.appendChild(st);
+})();
+// a letra diminui até caber no pergaminho (o pergaminho não cresce nem encolhe com o texto)
+function rtFalaAjusta(f) {
+  try {
+    const sig = f.textContent + '|' + f.clientWidth + 'x' + f.clientHeight;
+    if (f.__rtFalaSig === sig) return; f.__rtFalaSig = sig;
+    if (!f.clientHeight) return;
+    let fs = Math.max(9, Math.min(15, Math.round(f.clientHeight / 4.2)));
+    f.style.setProperty('--rt-fala-fs', fs + 'px');
+    while (fs > 7 && (f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1)) { fs -= .5; f.style.setProperty('--rt-fala-fs', fs + 'px'); }
+  } catch (e) {}
+}
+function rtFalasAjusta() { document.querySelectorAll('.rt-fz-veu .rt-fz-retrato > .rt-fz-fala').forEach(rtFalaAjusta); }
+let RT_FALA_PEND = false;
+new MutationObserver(() => { if (RT_FALA_PEND || !document.querySelector('.rt-fz-veu')) return; RT_FALA_PEND = true; requestAnimationFrame(() => { RT_FALA_PEND = false; rtFalasAjusta(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+window.addEventListener('resize', () => setTimeout(rtFalasAjusta, 50));
+rtTique(rtFalasAjusta, 700);
 
 rtInit();
 recalc();
