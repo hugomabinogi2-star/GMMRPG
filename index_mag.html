@@ -65739,7 +65739,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "31.7";
+const RT_VERSAO = "31.8";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65786,7 +65786,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "31.7";
+const RT_VERSAO_APP = "31.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -103356,6 +103356,7 @@ const rtFxhNomes = () => {
   if (RT_FXH_NOMES) return RT_FXH_NOMES;
   const m = {}; const n = s => String(s || '').trim().toUpperCase();
   try { Object.keys(RT_AB2 || {}).forEach(k => { const ab = rtAbilityData(k); const pt = (ab && ab.pt) || RT_AB2[k].pt; if (pt) m[n(pt)] = 'ab:' + k; }); } catch (e) {}
+  try { Object.keys(typeof RT_AUTO !== 'undefined' ? RT_AUTO : {}).forEach(k => { const ab = rtAbilityData(k); if (ab && ab.pt && !m[n(ab.pt)]) m[n(ab.pt)] = 'ab:' + k; }); } catch (e) {}
   try { Object.keys(RT_PSY || {}).forEach(k => { if (RT_PSY[k].pt) m[n(RT_PSY[k].pt)] = 'psy:' + k; }); } catch (e) {}
   try { Object.keys(RT.arch || {}).forEach(a => { const u = RT.arch[a].ult; if (u && u.pt) { m[n(u.pt)] = 'ult:' + a; String(u.pt).split('/').forEach(p => { m[n(p)] = 'ult:' + a; }); } }); } catch (e) {}
   return (RT_FXH_NOMES = m);
@@ -103403,6 +103404,280 @@ const RT_FXH_EV2 = (val) => {
     } catch (e) {}
     return f.apply(this, arguments);
   };
+}
+
+// =====================================================================================
+// VERSÃO 31.8 — TABULEIRO 3D: mesa inclinada em perspectiva, giro, minis de pé
+// e as barreiras (bloco verde) viram paredes com altura. Cada jogador escolhe 2D ou 3D.
+// =====================================================================================
+let RT3D = { on: true, rot: 0, tilt: 48 };
+try { const s = JSON.parse(localStorage.getItem('rt3d_cam') || 'null'); if (s && typeof s === 'object') Object.assign(RT3D, s); } catch (e) {}
+const rt3dSalva = () => { try { localStorage.setItem('rt3d_cam', JSON.stringify(RT3D)); } catch (e) {} };
+{
+  const st = document.createElement('style');
+  st.id = 'rt3dCss';
+  st.textContent = `
+body.rt3d #liveBoardWrap{ perspective-origin:50% 42%; }
+body.rt3d #liveBoardZoomSpacer, body.rt3d #liveBoardOuter, body.rt3d #liveBoardGrid{ transform-style:preserve-3d; }
+body.rt3d #liveBoardOuter{ transform-origin:50% 50%; transition:transform .35s ease; box-shadow:0 40px 90px rgba(0,0,0,.85); }
+body.rt3d #liveBoardOuter.rt3d-arrasta{ transition:none; }
+body.rt3d #liveBoardGrid .board-cell:has(> .board-token, > .rt3d-parede){ transform-style:preserve-3d; }
+body.rt3d #liveBoardGrid .board-token{ translate:0 0 1px; }
+body.rt3d #liveBoardGrid .board-token.rt-peca-boneco{ transform-style:preserve-3d; }
+body.rt3d #liveBoardGrid .board-token.rt-peca-boneco::before{ left:12%; right:12%; top:12%; bottom:12%; height:auto; border-radius:50%; }
+body.rt3d #liveBoardGrid .board-token.rt-peca-boneco > .rt-boneco-img{ bottom:50% !important; top:auto !important; transform-origin:0 100% !important;
+  transform:rotateZ(var(--rt3d-rz, 0deg)) rotateX(var(--rt3d-rx, 0deg)) translateX(-50%) !important; pointer-events:auto; cursor:pointer; }
+body.rt3d #liveBoardGrid .board-token.rt-peca-boneco.rt-boneco-esq > .rt-boneco-img{
+  transform:rotateZ(var(--rt3d-rz, 0deg)) rotateX(var(--rt3d-rx, 0deg)) translateX(50%) scaleX(-1) !important; }
+.rt3d-parede{ display:none; }
+body.rt3d .rt3d-parede{ display:block; position:absolute; left:0; top:0; transform-style:preserve-3d; pointer-events:none; z-index:3;
+  width:calc(var(--rt3d-c, 40px) * var(--pc)); height:calc(var(--rt3d-c, 40px) * var(--pr)); --pz:calc(var(--rt3d-c, 40px) * var(--ph)); }
+.rt3d-parede > i{ position:absolute; display:block; box-sizing:border-box; border:1px solid rgba(15,12,9,.9);
+  background:#4a4237 linear-gradient(180deg, #5d5446, #2f2a23); }
+.rt3d-parede > i.t{ left:0; top:0; width:100%; height:100%; transform:translateZ(var(--pz));
+  background:#6e6252 linear-gradient(135deg, #85775f, #574c3e); box-shadow:inset 0 0 0 2px rgba(255,240,200,.12); }
+.rt3d-parede > i.n, .rt3d-parede > i.s{ left:0; width:100%; height:var(--pz); transform-origin:50% 0; transform:rotateX(90deg); }
+.rt3d-parede > i.n{ top:0; } .rt3d-parede > i.s{ top:100%; }
+.rt3d-parede > i.o, .rt3d-parede > i.l{ top:0; height:100%; width:var(--pz); transform-origin:0 50%; transform:rotateY(-90deg);
+  background:#3d362d linear-gradient(90deg, #4c443a, #29241e); }
+.rt3d-parede > i.o{ left:0; } .rt3d-parede > i.l{ left:100%; }
+.rt3d-parede.rt3d-meia > i.t{ background:#7d6a4c linear-gradient(135deg, #8d7856, #5e4f38); }
+.rt3d-parede.rt3d-m > i.t{ background:#3f8f5e linear-gradient(135deg, #5fb07c, #2c6b45); }
+.rt3d-parede.rt3d-m.rt3d-meia > i.t{ background:#9a6b2c linear-gradient(135deg, #b88545, #73501f); }
+body.rt3d.rt-on #liveBoardGrid .board-token.token-barreira, body.rt3d.rt-on #liveBoardGrid .board-token.token-barreira_meia{ opacity:0 !important; }
+.rt3d-ctl{ display:none; } body.rt3d .rt3d-ctl{ display:inline-flex; }
+#rt3dBtn.on{ background:#8a6a32; color:#150f07; border-color:#e0b656; }
+`;
+  document.head.appendChild(st);
+}
+// botões na barra do tabuleiro
+{
+  try {
+    const zin = document.getElementById('liveBoardZoomInBtn');
+    if (zin && !document.getElementById('rt3dBtn')) {
+      const mk = (id, txt, tit, cls) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'chat-min-btn ' + (cls || ''); b.textContent = txt; b.title = tit; return b; };
+      const frag = [
+        mk('rt3dBtn', '3D', 'TABULEIRO EM 3D (LIGA / DESLIGA)'),
+        mk('rt3dGiraE', '⟲', 'GIRAR A MESA PARA A ESQUERDA (OU SHIFT + BOTÃO DIREITO ARRASTANDO)', 'rt3d-ctl'),
+        mk('rt3dGiraD', '⟳', 'GIRAR A MESA PARA A DIREITA', 'rt3d-ctl'),
+        mk('rt3dMais', '▲', 'INCLINAR MAIS', 'rt3d-ctl'),
+        mk('rt3dMenos', '▼', 'INCLINAR MENOS (MAIS VISTO DE CIMA)', 'rt3d-ctl'),
+        mk('rt3dReset', '⌂', 'VOLTAR A CÂMERA PARA A POSIÇÃO INICIAL', 'rt3d-ctl')
+      ];
+      let ref = zin;
+      frag.forEach((b) => { ref.insertAdjacentElement('afterend', b); ref = b; });
+    }
+  } catch (e) {}
+}
+function rt3dCelPx() { return (typeof liveBoardCellPx === 'number' && liveBoardCellPx > 0) ? liveBoardCellPx : 40; }
+function rt3dAplica() {
+  try {
+    const outer = liveBoardOuterEl, wrap = liveBoardWrapEl, grid = liveBoardGridEl;
+    if (!outer || !wrap) return;
+    document.body.classList.toggle('rt3d', !!RT3D.on);
+    const b = document.getElementById('rt3dBtn'); if (b) { b.classList.toggle('on', !!RT3D.on); b.setAttribute('aria-pressed', RT3D.on ? 'true' : 'false'); }
+    if (!RT3D.on) { outer.style.transform = ''; wrap.style.perspective = ''; return; }
+    RT3D.tilt = Math.max(15, Math.min(62, +RT3D.tilt || 48));
+    RT3D.rot = ((+RT3D.rot || 0) % 360 + 360) % 360;
+    outer.style.setProperty('--rt3d-rz', (-RT3D.rot) + 'deg');
+    outer.style.setProperty('--rt3d-rx', (-RT3D.tilt) + 'deg');
+    if (grid) grid.style.setProperty('--rt3d-c', rt3dCelPx() + 'px');
+    const w = outer.offsetWidth || 800, h = outer.offsetHeight || 600;
+    wrap.style.perspective = Math.round(Math.max(1000, Math.hypot(w, h) * 1.45)) + 'px';
+    outer.style.transform = `rotateX(${RT3D.tilt}deg) rotateZ(${RT3D.rot}deg)`;
+  } catch (e) {}
+}
+// paredes: as barreiras viram blocos com altura (100% = parede cheia, 50% = meia parede)
+let RT3D_SIG = '';
+function rt3dParedes() {
+  const grid = liveBoardGridEl; if (!grid) return;
+  try {
+    const mestre = currentRole === 'mestre';
+    const pool = rtTokenPool() || {};
+    const itens = [];
+    let vis = null;
+    const ok = RT3D.on && (mestre || !!liveBoardState.revealed);
+    if (ok) {
+      for (const k in pool) {
+        const t = pool[k];
+        if (!t || (t.kind !== 'barreira' && t.kind !== 'barreira_meia')) continue;
+        if (k !== rtBoardKeyOf(t.anchorR, t.anchorC)) continue;
+        const [R, C] = tokenFootprintSize(t);
+        if (!mestre && liveBoardState.fog) {
+          if (!vis) { try { vis = computeFogReachableKeys(); } catch (e) { vis = new Set(); } }
+          let ve = false;
+          for (let r = t.anchorR; r < t.anchorR + R && !ve; r++) for (let c = t.anchorC; c < t.anchorC + C && !ve; c++) {
+            const kk = rtBoardKeyOf(r, c); if (vis.has(kk) || (typeof rtExplorado === 'function' && rtExplorado(kk))) ve = true;
+          }
+          if (!ve) continue;
+        }
+        itens.push([t.anchorR, t.anchorC, R, C, t.kind]);
+      }
+    }
+    const sig = (mestre ? 'm' : 'j') + '|' + itens.map((x) => x.join(',')).join(';');
+    const atuais = grid.querySelectorAll('.rt3d-parede');
+    if (sig === RT3D_SIG && atuais.length === itens.length && [...atuais].every((p) => p.parentElement && p.parentElement.parentElement === grid)) return;
+    RT3D_SIG = sig;
+    atuais.forEach((p) => p.remove());
+    itens.forEach(([r, c, R, C, kind]) => {
+      const cell = getCellEl(r, c); if (!cell) return;
+      const p = document.createElement('div');
+      p.className = 'rt3d-parede' + (kind === 'barreira_meia' ? ' rt3d-meia' : '') + (mestre ? ' rt3d-m' : '');
+      p.style.setProperty('--pr', R); p.style.setProperty('--pc', C); p.style.setProperty('--ph', kind === 'barreira_meia' ? .45 : .92);
+      p.innerHTML = '<i class="n"></i><i class="o"></i><i class="l"></i><i class="s"></i><i class="t"></i>';
+      cell.appendChild(p);
+    });
+  } catch (e) {}
+}
+let RT3D_OBS = null, RT3D_PEND = 0;
+function rt3dAgenda() {
+  if (RT3D_PEND) return;
+  RT3D_PEND = setTimeout(() => {
+    RT3D_PEND = 0;
+    rt3dParedes();
+    try { if (liveBoardGridEl) liveBoardGridEl.style.setProperty('--rt3d-c', rt3dCelPx() + 'px'); } catch (e) {}
+    if (RT3D_OBS) RT3D_OBS.takeRecords();
+  }, 40);
+}
+try {
+  RT3D_OBS = new MutationObserver((recs) => {
+    for (const m of recs) {
+      const nos = [...m.addedNodes, ...m.removedNodes];
+      if (nos.some((n) => !(n.classList && n.classList.contains('rt3d-parede')))) { rt3dAgenda(); return; }
+    }
+  });
+  if (liveBoardGridEl) RT3D_OBS.observe(liveBoardGridEl, { childList: true, subtree: true });
+} catch (e) {}
+// a câmera em 3D pode sair um pouco da borda (a mesa inclinada ocupa outro espaço)
+{
+  const f = clampLiveBoardPan;
+  clampLiveBoardPan = function (px, py, dims, cellPx) {
+    if (!RT3D.on) return f.apply(this, arguments);
+    const frameW = liveBoardWrapEl.clientWidth, frameH = liveBoardWrapEl.clientHeight;
+    const cW = BOARD_HEADER_PX + 8 + cellPx * dims.cols, cH = BOARD_HEADER_PX + 8 + cellPx * dims.rows;
+    const lim = (p, frame, cont) => {
+      const folga = frame * 0.45;
+      const lo = cont <= frame ? (frame - cont) / 2 - folga : frame - cont - folga;
+      const hi = cont <= frame ? (frame - cont) / 2 + folga : folga;
+      return Math.round(Math.max(lo, Math.min(hi, p)));
+    };
+    return { x: lim(px, frameW, cW), y: lim(py, frameH, cH) };
+  };
+}
+// efeitos de habilidade sobem até o corpo da mini em pé
+{
+  const f = rtvCell;
+  rtvCell = function (a) {
+    const P = f.apply(this, arguments);
+    try {
+      if (P && RT3D.on && a) {
+        const tk = rtTokenPool()[rtBoardKeyOf(a.r, a.c)];
+        if (tk && !isBlockKind(tk.kind)) P.y -= P.s * 0.55;
+      }
+    } catch (e) {}
+    return P;
+  };
+}
+// controles
+{
+  const ap = () => { rt3dAplica(); rt3dSalva(); };
+  const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+  on('rt3dBtn', () => {
+    RT3D.on = !RT3D.on; RT3D_SIG = ''; ap(); rt3dParedes();
+    try { applyLiveBoardZoom(); } catch (e) {}
+  });
+  on('rt3dGiraE', () => { RT3D.rot -= 45; ap(); });
+  on('rt3dGiraD', () => { RT3D.rot += 45; ap(); });
+  on('rt3dMais', () => { RT3D.tilt += 6; ap(); });
+  on('rt3dMenos', () => { RT3D.tilt -= 6; ap(); });
+  on('rt3dReset', () => { RT3D.rot = 0; RT3D.tilt = 48; ap(); });
+  ['liveBoardZoomInBtn', 'liveBoardZoomOutBtn'].forEach((id) => on(id, () => setTimeout(rt3dAplica, 0)));
+  window.addEventListener('resize', () => setTimeout(rt3dAplica, 200));
+  // Shift + botão direito arrastando: gira e inclina
+  try {
+    let g = null;
+    liveBoardWrapEl.addEventListener('mousedown', (e) => {
+      if (e.button !== 2 || !e.shiftKey || !RT3D.on) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      g = { x: e.clientX, y: e.clientY, r: RT3D.rot, t: RT3D.tilt };
+      liveBoardOuterEl.classList.add('rt3d-arrasta');
+    }, true);
+    document.addEventListener('mousemove', (e) => {
+      if (!g) return;
+      RT3D.rot = g.r + (e.clientX - g.x) * 0.4;
+      RT3D.tilt = g.t - (e.clientY - g.y) * 0.25;
+      rt3dAplica();
+    });
+    document.addEventListener('mouseup', (e) => {
+      if (!g) return;
+      g = null; liveBoardOuterEl.classList.remove('rt3d-arrasta'); rt3dSalva();
+      try { boardCameraJustPanned = true; } catch (er) {}
+    });
+  } catch (e) {}
+}
+rt3dAplica();
+setTimeout(() => { rt3dAplica(); rt3dParedes(); }, 600);
+try { RT_NOVIDADES.unshift(['🧊 Tabuleiro em 3D', 'A mesa agora pode ser vista em 3D: o tabuleiro fica inclinado em perspectiva, as minis ficam de pé e as barreiras viram paredes com altura (a barreira 50% vira meia parede). Use o botão 3D na barra do tabuleiro para ligar ou desligar, ⟲ ⟳ para girar a mesa, ▲ ▼ para inclinar e ⌂ para voltar a câmera. Também dá para girar segurando Shift e arrastando com o botão direito. Cada jogador escolhe a sua visão.']); } catch (e) {}
+// arte das habilidades aparece ACIMA DA CABEÇA da unidade (2D e 3D); o anel fica no chão
+function rtFxhCabeca(a) {
+  try {
+    if (!a || a.r == null) return null;
+    const tk = rtTokenPool()[rtBoardKeyOf(a.r, a.c)];
+    if (!tk || isBlockKind(tk.kind)) return null;
+    const el = document.querySelector('#liveBoardGrid .board-token[data-token-id="' + CSS.escape(String(tk.id)) + '"]');
+    if (!el) return null;
+    const im = el.querySelector(':scope > .rt-boneco-img');
+    const R = (im || el).getBoundingClientRect();
+    if (!R.width || !R.height) return null;
+    return { x: R.left + R.width / 2, y: R.top };
+  } catch (e) { return null; }
+}
+function rtFxhChao(a) {
+  try { const ce = getCellEl(a.r, a.c); if (!ce) return null; const b = ce.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, s: Math.min(b.width, b.height * 1.6) }; } catch (e) { return null; }
+}
+rtFxhAnima = function (k, P, alvos, quem) {
+  const im = rtFxhImg(k); if (!im || !P) return false;
+  const cor = RT_FXH_COR[k] || '#ffd36b';
+  const H = quem ? rtFxhCabeca(quem) : null;
+  const chao = (quem && rtFxhChao(quem)) || P;
+  try { rtvRing({ x: chao.x, y: chao.y, s: P.s }, { cor, raio: 1.4, dur: 650 }); } catch (e) {}
+  const bx = H ? H.x : P.x, by = H ? H.y : P.y - P.s * .35;     // topo da cabeça
+  rtvAdd(1500, (cx, p) => {
+    const ent = Math.min(1, p / .18), sai = p > .7 ? (p - .7) / .3 : 0;
+    const esc = (.45 + .75 * (1 - Math.pow(1 - ent, 3))) * (1 + .05 * Math.sin(p * 18));
+    const S = P.s * 1.15 * esc, w = S, h = S * im.naturalHeight / im.naturalWidth;
+    const y = by - h / 2 - P.s * (.08 + .22 * p);               // a base da arte fica sempre acima da cabeça
+    cx.save(); cx.globalAlpha = (1 - sai);
+    const g = cx.createRadialGradient(bx, y, 0, bx, y, S * .7);
+    g.addColorStop(0, cor + 'aa'); g.addColorStop(1, cor + '00');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(bx, y, S * .7, 0, Math.PI * 2); cx.fill();
+    rtvGlow(cx, cor, 18);
+    cx.drawImage(im, bx - w / 2, y - h / 2, w, h);
+    cx.restore();
+  });
+  (alvos || []).slice(0, 8).forEach((m, i) => {
+    if (!m || (quem && m.r === quem.r && m.c === quem.c)) return;
+    const Q = rtvCell({ r: m.r, c: m.c }); if (!Q) return;
+    const HQ = rtFxhCabeca(m);
+    const qx = HQ ? HQ.x : Q.x, qy = HQ ? HQ.y : Q.y - Q.s * .35;
+    rtvAdd(900, (cx, p) => {
+      const a = p < .2 ? p / .2 : p > .7 ? 1 - (p - .7) / .3 : 1, S = Q.s * .7, h = S * im.naturalHeight / im.naturalWidth;
+      cx.save(); cx.globalAlpha = a; rtvGlow(cx, cor, 10); cx.drawImage(im, qx - S / 2, qy - h - Q.s * (.06 + .2 * p), S, h); cx.restore();
+    }, 250 + i * 90);
+  });
+  return true;
+};
+{
+  const f = rtSpawnAttackFx;
+  rtSpawnAttackFx = function (aA, tA, val) {
+    try { RT_FXH_QUEM = aA || tA || null; } catch (e) {}
+    try { return f.apply(this, arguments); } finally { RT_FXH_QUEM = null; }
+  };
+}
+var RT_FXH_QUEM = null;
+{
+  const f = rtFxhAnima;
+  rtFxhAnima = function (k, P, alvos, quem) { return f.call(this, k, P, alvos, quem || RT_FXH_QUEM); };
 }
 
 rtInit();
