@@ -65740,7 +65740,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "34.0";
+const RT_VERSAO = "34.1";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65787,7 +65787,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "34.0";
+const RT_VERSAO_APP = "34.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -103172,8 +103172,11 @@ let RT_MON_AVT = false;
 function rtMonArte(tok) {
   RT_MON_AVT = false;
   try {
-    // oficial (ficha de jogador): a mesma figura pintada da ficha, não o token
+    // oficial: o retrato que o jogador escolheu na ficha, inteiro (não recortado em círculo como o token);
+    // sem retrato, a figura do avatar
     if (tok && tok.kind === 'hero') {
+      const ft = resolveTokenPortrait(tok);
+      if (ft) { RT_MON_AVT = true; return ft; }
       const rc = (typeof rtcOf === 'function' && rtcOf(tok)) || tok.rtc;
       if (rc && typeof rtSprPersonagem === 'function') { const u = rtSprPersonagem(rc, 'idle'); if (u) { RT_MON_AVT = true; return u; } }
     }
@@ -104264,39 +104267,76 @@ let RT3D_CHAO = 0;
 }
 
 /* ---------- 3) o pet só age depois que o dono fizer alguma coisa no turno ---------- */
-const RT_PET_PEND = new Map();     // id do dono -> { ap, r, c, ts }
+const RT_PET_PEND = new Map();     // id do dono -> { base, ts } — a ação do pet guardada para depois
+// as ações automáticas do pet (Modo de Combate e o pet que luta sozinho) passam todas por rtPetStandby:
+// no começo da vez do dono ela é guardada e só roda depois que o dono agir (ou quando a vez dele acabar)
+let RT_PET_ADIAR = null;
+{
+  const f = rtPetStandby;
+  rtPetStandby = function (owner, pet) {
+    if (RT_PET_ADIAR && owner && owner.id === RT_PET_ADIAR) {
+      if (!RT_PET_PEND.has(owner.id)) RT_PET_PEND.set(owner.id, { base: null, ts: Date.now() });
+      return Promise.resolve();
+    }
+    return f.apply(this, arguments);
+  };
+}
 {
   const f = rtFamTurnStart;
-  rtFamTurnStart = function (owner, msgs) {
-    const fam = rtFamOf(owner);
-    if (!fam || rtIsDown(fam) || !rtHasEffect(fam, 'standby')) return f.apply(this, arguments);
-    const h = rtHasEffect;
-    rtHasEffect = function (t, k) { if (k === 'standby' && t && t.id === fam.id) return false; return h.apply(this, arguments); };
-    try { f.apply(this, arguments); } finally { rtHasEffect = h; }
-    RT_PET_PEND.set(owner.id, { ap: turnState.apRemaining || 0, r: owner.anchorR, c: owner.anchorC, ts: Date.now() });
+  rtFamTurnStart = function (owner) {
+    RT_PET_ADIAR = owner ? owner.id : null;
+    try { return f.apply(this, arguments); } finally { RT_PET_ADIAR = null; }
   };
 }
 function rtPetAge(ownerId) {
   RT_PET_PEND.delete(ownerId);
   try {
-    const owner = rtTokenById(ownerId), f = owner && rtFamOf(owner);
-    if (!f || rtIsDown(f) || !rtHasEffect(f, 'standby')) return;
-    const alvo = rtFoesOf(owner).filter((t) => !rtIsDown(t)).sort((a, b) => rtDistTok(f, a) - rtDistTok(f, b))[0];
-    if (alvo && rtDistTok(f, alvo) <= 8) {
-      rtFamMoveNear(f, alvo);
-      setTimeout(() => { try { rtFreeStrike(f, alvo, rtWeaponsOf(f)[0], {}, 'Modo de Combate'); } catch (e) {} }, 900);
-    }
+    const owner = rtTokenById(ownerId), pet = owner && rtFamOf(owner);
+    if (!pet || rtIsDown(pet) || rtHasEffect(pet, 'immob')) return;
+    rtPetStandby(owner, rtTokenById(pet.id) || pet).catch((e) => console.error('pet', e));
   } catch (e) {}
 }
+// o dono "fez alguma coisa" = gastou PA ou andou pelo tabuleiro (a chegada do pod não conta);
+// enquanto a faixa do turno, o banner ou o drop pod estão na tela, o pet espera
+let RT_PET_POD = 0;
+{
+  const f = rtDropPodAnima;
+  rtDropPodAnima = function () {
+    RT_PET_POD++;
+    let p; try { p = f.apply(this, arguments); } catch (e) { RT_PET_POD = Math.max(0, RT_PET_POD - 1); throw e; }
+    const fim = () => setTimeout(() => { RT_PET_POD = Math.max(0, RT_PET_POD - 1); }, 600);
+    if (p && typeof p.then === 'function') p.then(fim, fim); else fim();
+    return p;
+  };
+}
+const RT_PET_ANDOU = new Set();
+{
+  const f = markTurnMoved;
+  markTurnMoved = function () {
+    try { const e = currentTurnEntry(); if (e && RT_PET_PEND.has(e.id)) RT_PET_ANDOU.add(e.id); } catch (er) {}
+    return f.apply(this, arguments);
+  };
+}
+const rtPetEsperaTela = () => {
+  try {
+    if (RT_PET_POD > 0) return true;
+    if (document.getElementById('rtEqFaixa') || document.querySelector('.rt-mesa-banner')) return true;
+    const M = rtPodChegMapa(); if (M && Object.keys(M).some((id) => rtPodChegEscondido(id))) return true;
+  } catch (e) {}
+  return false;
+};
 rtTique(() => {
   if (currentRole !== 'mestre' || !RT_PET_PEND.size) return;
   const e = turnState && turnState.active ? currentTurnEntry() : null;
   RT_PET_PEND.forEach((p, id) => {
-    if (!e || e.id !== id) { rtPetAge(id); return; }             // o turno do dono acabou: o pet age agora
+    if (!e || e.id !== id) { RT_PET_ANDOU.delete(id); rtPetAge(id); return; }   // o turno do dono acabou: o pet age agora
     const o = rtTokenById(id); if (!o) { RT_PET_PEND.delete(id); return; }
-    const gastou = (turnState.apRemaining || 0) < p.ap, andou = o.anchorR !== p.r || o.anchorC !== p.c;
-    if (gastou || andou) setTimeout(() => rtPetAge(id), 1200);   // depois da ação do dono
-    if (gastou || andou) RT_PET_PEND.set(id, Object.assign(p, { ap: -1, r: -99 }));
+    if (p.agendado) return;
+    if (rtPetEsperaTela()) { p.base = null; return; }
+    // a referência de PA é tirada só depois das animações de entrada
+    if (p.base == null) { p.base = turnState.apRemaining || 0; RT_PET_ANDOU.delete(id); return; }
+    const gastou = (turnState.apRemaining || 0) < p.base, andou = RT_PET_ANDOU.has(id);
+    if (gastou || andou) { p.agendado = true; RT_PET_ANDOU.delete(id); setTimeout(() => rtPetAge(id), 1200); }
   });
 }, 300);
 
