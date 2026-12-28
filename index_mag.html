@@ -65740,7 +65740,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "32.8";
+const RT_VERSAO = "33.0";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65787,7 +65787,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "32.8";
+const RT_VERSAO_APP = "33.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -103895,6 +103895,7 @@ try { RT_NOVIDADES.unshift(['🎯 Ajustes do combate', 'O monitor da esquerda mo
   st.textContent = `
 .board-ability-wheel.rt-cartas-menu.rt-cartas-flut{ inset:auto; position:fixed; z-index:10050; pointer-events:none; width:auto; height:auto; display:flex; flex-direction:column; align-items:center; gap:4px; }
 .rt-cartas-flut > *{ pointer-events:auto; }
+.rt-cartas-flut > .rt-cartas{ pointer-events:none; } .rt-cartas-flut > .rt-cartas > *{ pointer-events:auto; }
 .rt-cartas-flut .rt-flut-barra{ display:flex; align-items:center; gap:8px; padding:3px 10px; border-radius:14px; background:rgba(12,9,6,.88); border:1px solid #8a6a32;
   box-shadow:0 4px 14px rgba(0,0,0,.7); font:700 11px Cinzel, Georgia, serif; letter-spacing:.08em; color:#f3e2b5; text-transform:uppercase; }
 .rt-cartas-flut .rt-flut-barra .rt-flut-rec{ color:#cdbb92; font-size:10px; }
@@ -104005,14 +104006,24 @@ function rtCartaMarca(c, att, tgt) {
 function rtCartasPoe(menu, tokenEl) {
   try {
     const wrap = document.getElementById('liveBoardWrap'); const W = wrap ? wrap.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight, bottom: innerHeight };
-    const t = tokenEl && tokenEl.getBoundingClientRect ? tokenEl.getBoundingClientRect() : null;
+    // a área da peça na tela: a base e a figura em pé (no 3D a figura sobe bem acima da casa)
+    let t = null;
+    if (tokenEl && tokenEl.getBoundingClientRect) {
+      const L = [tokenEl.getBoundingClientRect()]; const im = tokenEl.querySelector(':scope > .rt-boneco-img'); if (im) L.push(im.getBoundingClientRect());
+      t = { top: Math.min(...L.map((r) => r.top)), bottom: Math.max(...L.map((r) => r.bottom)), left: Math.min(...L.map((r) => r.left)), right: Math.max(...L.map((r) => r.right)) };
+    }
     const h = menu.offsetHeight || 200, w = menu.offsetWidth || 400;
-    const meio = t ? (t.top + t.bottom) / 2 : W.top + W.height / 2;
-    // fica na metade do tabuleiro que não tem a peça clicada
-    let top = meio > W.top + W.height / 2 ? W.top + 8 : (W.bottom || W.top + W.height) - h - 8;
-    top = Math.max(6, Math.min(innerHeight - h - 6, top));
+    const bottom = W.bottom || W.top + W.height;
     let left = W.left + W.width / 2 - w / 2;
     left = Math.max(6, Math.min(innerWidth - w - 6, left));
+    const cima = Math.max(6, W.top + 8), baixo = Math.max(6, Math.min(innerHeight - h - 6, bottom - h - 8));
+    const bate = (y) => t && !(y + h + 10 < t.top || y - 10 > t.bottom || left + w < t.left || left > t.right);
+    const meio = t ? (t.top + t.bottom) / 2 : W.top + W.height / 2;
+    // fica na metade que não tem a peça; se mesmo assim cobrir a peça, vai para o outro lado; se cobrir dos dois, fica acima dela
+    let top = meio > W.top + W.height / 2 ? cima : baixo;
+    if (bate(top)) top = top === cima ? baixo : cima;
+    if (bate(top) && t) top = Math.max(6, t.top - h - 12);
+    top = Math.max(6, Math.min(innerHeight - h - 6, top));
     menu.style.left = Math.round(left) + 'px'; menu.style.top = Math.round(top) + 'px';
   } catch (e) {}
 }
@@ -104129,21 +104140,63 @@ try { RT_NOVIDADES.unshift(['🃏 Cartas sobre o tabuleiro', 'Escolher a ação 
    No 3D o arrastar nativo do navegador não começa (a peça está num plano inclinado).
    Aqui o arrasto começa pelo próprio mouse e segue o mesmo caminho do arrastar normal. */
 let RT3D_ARR = null;
-window.addEventListener('mousedown', (e) => {
-  RT3D_ARR = null;
+// acha a peça arrastável embaixo do mouse (mesmo que um efeito, marcador ou a casa esteja por cima)
+function rt3dPecaEm(x, y, alvo) {
+  const ok = (el) => el && el.draggable && el.closest('#liveBoardGrid') ? el : null;
+  let el = alvo && alvo.closest && ok(alvo.closest('#liveBoardGrid .board-token[data-token-id]'));
+  if (el) return el;
+  if (alvo && alvo.closest && alvo.closest('button, input, select, textarea, a, .board-facing-picker-btn, .rt-cartas-flut, #rtMovPergunta')) return null;
+  let pilha = []; try { pilha = document.elementsFromPoint(x, y); } catch (e) {}
+  for (const p of pilha) {
+    const t = p.closest && p.closest('#liveBoardGrid .board-token[data-token-id]');
+    if (ok(t)) return t;
+    const c = p.classList && p.classList.contains('board-cell') && p.closest('#liveBoardGrid') ? p : null;
+    if (c) { const t2 = c.querySelector(':scope > .board-token[data-token-id]'); return ok(t2); }
+  }
+  return null;
+}
+// começa o arrasto da mesa direto (sem depender do evento de arrastar do navegador)
+function rt3dComeca(el, x, y) {
+  if (RT_ARR.on) return;
+  const raw = rtArrDados(el); if (!raw) return;
+  let p = null; try { p = JSON.parse(raw); } catch (e) { return; }
+  Object.assign(RT_ARR, { on: true, raw, p, fonte: el, x, y });
+  el.classList.add('rt-arr-origem');
+  document.documentElement.classList.add('rt-arrastando');
+  RT_ARR.fantasma = rtArrFantasma(el, x, y);
+  try { rtZoomEsconde(); } catch (e) {}
+}
+const rt3dDesce = (e) => {
   try {
-    if (!RT3D.on || e.button !== 0) return;
-    const el = e.target.closest && e.target.closest('#liveBoardGrid .board-token[data-token-id]');
-    if (!el || !el.draggable) return;
+    if (!RT3D.on || e.button !== 0 || RT_ARR.on) return;
+    if (!e.target || !e.target.closest || !e.target.closest('#liveBoardWrap')) return;
+    const el = rt3dPecaEm(e.clientX, e.clientY, e.target);
+    if (!el) return;
     RT3D_ARR = { el, x: e.clientX, y: e.clientY };
-    e.preventDefault();                      // sem o arrastar nativo (que não funciona no 3D)
+    try { RT_GRAB.dr = 0; RT_GRAB.dc = 0; } catch (er) {}   // no 3D a peça grande é solta pela casa de origem
+    if (e.type === 'mousedown') e.preventDefault();          // sem o arrastar nativo (que não funciona no 3D)
   } catch (er) {}
-}, true);
-window.addEventListener('mousemove', (e) => {
+};
+const rt3dMove = (e) => {
   if (!RT3D_ARR || RT_ARR.on) return;
+  if (e.buttons === 0 && e.type === 'mousemove') { RT3D_ARR = null; return; }
   if (Math.hypot(e.clientX - RT3D_ARR.x, e.clientY - RT3D_ARR.y) < 6) return;
   const el = RT3D_ARR.el; RT3D_ARR = null;
-  try { el.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); } catch (er) {}
+  try { rt3dComeca(el, e.clientX, e.clientY); } catch (er) { console.error('arrastar 3D', er); }
+};
+window.addEventListener('pointerdown', rt3dDesce, true);
+window.addEventListener('mousedown', rt3dDesce, true);
+window.addEventListener('pointermove', rt3dMove, true);
+window.addEventListener('mousemove', rt3dMove, true);
+// se o navegador mandar só eventos de ponteiro, o soltar também passa por aqui
+window.addEventListener('pointermove', (e) => {
+  if (!RT_ARR.on || !RT3D.on) return;
+  try { window.dispatchEvent(new MouseEvent('mousemove', { clientX: e.clientX, clientY: e.clientY, bubbles: true, cancelable: true })); } catch (er) {}
+}, true);
+window.addEventListener('pointerup', (e) => {
+  RT3D_ARR = null;
+  if (!RT_ARR.on || !RT3D.on) return;
+  try { window.dispatchEvent(new MouseEvent('mouseup', { clientX: e.clientX, clientY: e.clientY, button: 0, bubbles: true, cancelable: true })); } catch (er) {}
 }, true);
 window.addEventListener('mouseup', () => { RT3D_ARR = null; }, true);
 window.addEventListener('dragstart', (e) => { try { if (RT3D.on && e.isTrusted && e.target.closest && e.target.closest('#liveBoardGrid')) e.preventDefault(); } catch (er) {} }, true);
@@ -104280,6 +104333,7 @@ function rtIcoArteFx(k, nome) {
   };
 }
 try { RT_NOVIDADES.unshift(['🛠️ Ajustes do combate', 'Agora dá para arrastar as peças com o tabuleiro em 3D. O drop pod de chegada espera a faixa do turno sumir e cai no chão da casa certa, maior no 3D. O pet com Modo de Combate só ataca depois que o dono fizer alguma ação no turno (ou quando o turno do dono acabar). As cartas e bolinhas de ação usam a arte do efeito no lugar do emoji, e o alerta do lado dos jogadores não usa mais o olho do Caos.']); } catch (e) {}
+try { RT_NOVIDADES.unshift(['🧊 Arrastar no 3D', 'Com o tabuleiro em 3D dá para agarrar a peça pela figura ou pela base, mesmo com efeitos ou marcadores por cima. As cartas de ação não ficam mais em cima da peça clicada, e o espaço vazio entre as cartas não bloqueia o clique no tabuleiro.']); } catch (e) {}
 
 // =====================================================================================
 // VERSÃO 32.7 — na Biblioteca/Wiki os "jogadores" passam a ser chamados de "oficiais"
@@ -104313,6 +104367,193 @@ function rtWikiOficialHtml(h) {
   };
 }
 try { if (typeof rtWiki !== 'undefined' && rtWiki) rtWiki = null; } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 32.9 — WIKI: os emojis viram as artes pintadas do jogo (habilidades, poderes, itens,
+// efeitos, condições, unidades do bestiário, retratos dos personagens e ícones das categorias)
+// =====================================================================================
+const rtWkN = (s) => rtWikiNorm(s).replace(/[^a-z0-9]+/g, ' ').trim();
+const RT_WK_RE = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2})(?:\uFE0F|\u20E3|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
+const rtWkEmo = (e) => String(e || '').replace(/\uFE0F/g, '');
+let RT_WK = null;                    // { nomes: {nome normalizado: src}, emo: {emoji: src} }
+const RT_WK_CTX = new WeakMap();     // item da wiki -> {emoji: src} (o emoji do título vale no corpo)
+// ícone de cada categoria (pela arte que já existe)
+const RT_WK_CAT = {
+  historia: ['wk:t_historia', 'ev_milagre'], personagens: ['wk:t_personagens', 'ev_guarda'], tropas: ['ev_reforco'], inimigos: ['ev_chefe'],
+  regras: ['wk:t_regras', 'tal:lex'], condicoes: ['ev_sangria'], efeitos: ['ev_milagre'], exemplos: ['gen:outras'],
+  origens: ['wk:c_origens', 'ev_fortuna'], caracteristicas: ['wk:c_caract'], arquetipos: ['arma:cac'], talentos: ['tal:alma'], poderes: ['psy:ataque_psiquico'],
+  armas: ['modo:rajada'], armaduras: ['wk:armadura', 'tal:alma'], consumiveis: ['cons:granada_frag'], bestiario: ['wk:t_bestiario', 'ev_chefe'],
+  novidades: ['wk:c_novidades', 'ev_arquivo'], icones: ['modo:certeiro'], cartas: ['gen:outras'], figuras: ['ev_reforco'],
+};
+// os tópicos da barra da esquerda
+const RT_WK_TOP = { 'historia do imperium': 'wk:t_historia', 'personagens e forcas': 'wk:t_personagens', 'regras da mesa': 'wk:t_regras', 'o personagem': 'wk:t_personagem', 'arsenal': 'wk:t_arsenal', 'bestiario': 'wk:t_bestiario', 'a mesa': 'wk:t_mesa' };
+// marcadores genéricos (quando não há nome de habilidade logo depois)
+const RT_WK_GEN = { '👹': 'wk:inimigo', '🛡': 'wk:aliado', '⚔': 'wk:atacante', '🔮': 'wk:psiquico', '📘': 'wk:livro', '🧱': 'wk:barreira', '🎯': 'modo:certeiro', '❤': 'wk:vida', '💨': 'wk:esquiva', '🗡': 'arma:cac', '🔫': 'modo:unico' };
+// dentro da ficha do bestiário os mesmos emojis querem dizer outra coisa
+const RT_WK_FICHA = { '❤': 'wk:vida', '🛡': 'wk:armadura', '💨': 'wk:esquiva', '⚔': 'wk:aparar', '🗡': 'arma:cac', '🔫': 'modo:unico' };
+const rtWkFx = (k) => { const FX = (window.RT_IMG && window.RT_IMG.fx_hab) || {}; return (k && FX[k]) || null; };
+const RT_WK_COND = {
+  'queimando': 'ev_queimando', 'em chamas': 'ev_queimando', 'sangramento': 'ev_sangria', 'sangramento hemorragia': 'ev_sangria', 'hemorragia': 'ev_sangria',
+  'atordoado': 'ev_atordoado', 'dominado': 'ev_dominado', 'zona corrompida': 'ev_zona_corrompida', 'regeneracao': 'ev_regenera',
+  'recarregar': 'ev_recarregar', 'reanimado': 'ev_reanimado', 'alerta': 'ev_alerta', 'fortuna': 'ev_fortuna', 'porta aberta': 'ev_porta',
+  'tronos': 'ev_tronos', 'armadilha': 'ev_armadilha', 'colapso': 'ev_colapso', 'kit de primeiros socorros': 'ev_kit', 'reforco': 'ev_reforco',
+  'chefe': 'ev_chefe', 'eco': 'ev_eco', 'como funciona na mesa': 'wk:livro', 'voz da lei': 'voz_da_lei', 'fora de combate': 'gen:fora', 'outras acoes': 'gen:outras',
+  'corpo a corpo': 'arma:cac', 'varredura': 'arma:varredura', 'disparo unico': 'modo:unico', 'tiro unico': 'modo:unico', 'rajada': 'modo:rajada',
+  'tiro certeiro': 'modo:certeiro', 'disparo certeiro': 'modo:certeiro', 'sobrecarga': 'modo:sobrecarga', 'chama': 'modo:chama', 'arco': 'modo:arco', 'rede': 'modo:rede',
+};
+function rtWkMonta() {
+  const I = window.RT_IMG || {}, FX = I.fx_hab || {}, IC = I.efeito_icones || {}, FG = I.figuras || {};
+  const nomes = {}, EM = {};
+  const put = (nm, src, emo) => {
+    if (!src || !nm) return;
+    const k = rtWkN(String(nm).replace(/^[^A-Za-zÀ-ÿ0-9]+/, '')); if (k && !nomes[k]) nomes[k] = src;
+    if (emo) { const e = rtWkEmo(emo); if (!e) return; const m = (EM[e] = EM[e] || {}); m[src] = (m[src] || 0) + 1; }
+  };
+  try { Object.keys(RT_AB2 || {}).forEach((k) => { const ab = rtAbilityData(k); put((ab && ab.pt) || RT_AB2[k].pt, FX['ab:' + k] || IC['hab:' + k], RT_AB2[k].icon); }); } catch (e) {}
+  try { Object.keys(typeof RT_AUTO !== 'undefined' ? RT_AUTO : {}).forEach((k) => { const ab = rtAbilityData(k); if (ab) put(ab.pt, FX['ab:' + k] || IC['hab:' + k]); }); } catch (e) {}
+  try { Object.keys(RT_PSY || {}).forEach((k) => put(RT_PSY[k].pt, FX['psy:' + k] || IC['psy:' + k], RT_PSY[k].icon)); } catch (e) {}
+  try { Object.keys(RT.arch || {}).forEach((a) => { const u = RT.arch[a].ult; if (u && u.pt) { put(u.pt, FX['ult:' + a]); String(u.pt).split('/').forEach((p) => put(p, FX['ult:' + a])); } }); } catch (e) {}
+  try { Object.keys(RT_EAB || {}).forEach((k) => put(RT_EAB[k].pt, FX[k] || FX['eab:' + k] || IC['eab:' + k], RT_EAB[k].icon)); } catch (e) {}
+  try {
+    const T = rtSgTabela();
+    Object.keys(T).forEach((k) => { const src = (typeof rtIcoArteFx === 'function' && rtIcoArteFx(k, T[k].nm)) || IC[k]; put(T[k].nm, src, T[k].ic); });
+  } catch (e) {}
+  Object.keys(RT_WK_COND).forEach((n) => { if (FX[RT_WK_COND[n]]) nomes[n] = nomes[n] || FX[RT_WK_COND[n]]; });
+  // unidades (bestiário, tropas do Imperium) pela figura em pixel art
+  [typeof RT_BFAC !== 'undefined' ? RT_BFAC : null, typeof RT_AFAC !== 'undefined' ? RT_AFAC : null].forEach((B) => {
+    if (!B) return;
+    Object.keys(B).forEach((fid) => {
+      const U = (B[fid] && B[fid].uni) || {};
+      Object.keys(U).forEach((u) => { const src = FG['u:' + fid + ':' + u]; if (src) put(U[u].pt, src); });
+    });
+  });
+  // personagens: o retrato
+  try { RT_LORE_PERS.forEach(([id, nm]) => { const rk = RT_LORE_RET[id]; const src = rk && rtWikiRetSrc(rk); if (src) put(nm, src); }); } catch (e) {}
+  // emoji sozinho: só quando ele aponta para UMA arte
+  const emo = {};
+  Object.keys(EM).forEach((e) => { const L = Object.keys(EM[e]); if (L.length === 1) emo[e] = L[0]; });
+  return { nomes, emo, ok: Object.keys(FX).length > 0 };
+}
+function rtWkMapa() { if (!RT_WK || !RT_WK.ok) RT_WK = rtWkMonta(); return RT_WK; }
+// procura um nome conhecido logo depois do emoji (até 8 palavras)
+function rtWkPorNome(depois) {
+  const W = rtWkN(String(depois || '').slice(0, 90)).split(' ').filter(Boolean).slice(0, 8);
+  const N = rtWkMapa().nomes;
+  for (let L = W.length; L >= 1; L--) {
+    const k = W.slice(0, L).join(' ');
+    if (L === 1 && k.length < 4) break;
+    if (N[k]) return N[k];
+  }
+  return null;
+}
+function rtWkImg(src, e) {
+  const im = document.createElement('img');
+  im.className = 'rt-wk-emo'; im.src = src; im.alt = e; im.title = '';
+  return im;
+}
+const RT_WK_PULA = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|BUTTON)$/;
+function rtWkTexto(no, ctx, titulo, livre) {
+  const s = no.nodeValue; RT_WK_RE.lastIndex = 0;
+  if (!RT_WK_RE.test(s)) return;
+  RT_WK_RE.lastIndex = 0;
+  const prox = () => { let n = no.nextSibling, p = no.parentNode; let t = ''; while (!n && p && t.length < 2) { n = p.nextSibling; p = p.parentNode; } return n ? n.textContent || '' : ''; };
+  const frag = document.createDocumentFragment(); let i = 0, m, mudou = false;
+  while ((m = RT_WK_RE.exec(s))) {
+    const e = rtWkEmo(m[0]); let depois = s.slice(m.index + m[0].length);
+    if (!depois.trim()) depois = prox();
+    let src = null;
+    const naFicha = no.parentNode && no.parentNode.closest && no.parentNode.closest('.rt-wk-bst, .rt-wk-barmas');
+    if (naFicha) src = rtWkFx(RT_WK_FICHA[e]);
+    if (!src && !/^\s*[\p{Extended_Pictographic}]/u.test(depois)) src = rtWkPorNome(depois);
+    if (src && titulo && ctx && !ctx[e]) ctx[e] = src;
+    if (!src && ctx) src = ctx[e] || null;
+    if (!src) src = rtWkFx(RT_WK_GEN[e]);
+    if (!src && livre) src = rtWkMapa().emo[e] || null;
+    if (!src) continue;
+    frag.appendChild(document.createTextNode(s.slice(i, m.index)));
+    frag.appendChild(rtWkImg(src, m[0])); i = m.index + m[0].length; mudou = true;
+  }
+  if (!mudou) return;
+  frag.appendChild(document.createTextNode(s.slice(i)));
+  no.parentNode.replaceChild(frag, no);
+}
+function rtWkTroca(raiz, ctx, titulo, livre) {
+  if (!raiz) return;
+  const L = []; const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentNode && RT_WK_PULA.test(n.parentNode.nodeName) && !n.parentNode.closest('.rt-wiki-navbtn')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  let n; while ((n = w.nextNode())) if (n.nodeValue && /[\u2190-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(n.nodeValue)) L.push(n);
+  L.forEach((no) => { try { rtWkTexto(no, ctx, titulo, livre); } catch (e) {} });
+}
+// só nestas categorias um emoji sozinho (sem nome depois) vira a arte da habilidade que usa esse emoji
+const RT_WK_LIVRE = ['efeitos', 'exemplos', 'poderes', 'arquetipos', 'talentos', 'condicoes', 'consumiveis'];
+function rtWkCtx(det) { let c = RT_WK_CTX.get(det); if (!c) { c = {}; RT_WK_CTX.set(det, c); } return c; }
+function rtWkItem(det, corpo) {
+  const ctx = rtWkCtx(det), livre = RT_WK_LIVRE.includes(String(det.dataset.wikiItem || '').split('/')[0]);
+  rtWkTroca(det.querySelector(':scope > summary'), ctx, true, livre);
+  if (corpo && det.open) { const b = det.querySelector(':scope > .rt-wiki-body'); if (b && !b.__rtWk) { rtWkTroca(b, ctx, false, livre); b.__rtWk = 1; } }
+}
+function rtWkCatSrc(id) { for (const k of (RT_WK_CAT[id] || [])) { const s = rtWkFx(k); if (s) return s; } return null; }
+function rtWkAplica() {
+  try {
+    const nav = rtEl('rtWikiNav'), main = rtEl('rtWikiMain'); if (!nav && !main) return;
+    const FX = (window.RT_IMG && window.RT_IMG.fx_hab) || {};
+    if (!Object.keys(FX).length) { try { rtImgCarrega('cena'); rtImgCarrega('icones'); } catch (e) {} return; }
+    // categorias da barra da esquerda
+    if (nav) nav.querySelectorAll('.rt-wiki-navbtn[data-wiki-cat] > span:first-child').forEach((sp) => {
+      if (sp.querySelector('img')) return; const src = rtWkCatSrc(sp.parentNode.dataset.wikiCat); if (src) { const e = sp.textContent; sp.textContent = ''; sp.appendChild(rtWkImg(src, e)); }
+    });
+    if (nav) nav.querySelectorAll('.rt-wiki-topico').forEach((t) => {
+      if (t.querySelector('img') || !t.firstChild || t.firstChild.nodeType !== 3) return;
+      RT_WK_RE.lastIndex = 0; const v = t.firstChild.nodeValue, m = RT_WK_RE.exec(v); if (!m || m.index !== 0) return;
+      const src = rtWkFx(RT_WK_TOP[rtWkN(v.slice(m[0].length))]); if (!src) return;
+      t.firstChild.nodeValue = v.slice(m[0].length); t.insertBefore(rtWkImg(src, m[0]), t.firstChild);
+    });
+    if (main) {
+      const c = (rtWiki || []).find((x) => x.id === rtWikiCat);
+      const h3 = main.querySelector('.rt-wiki-cathead h3');
+      if (h3 && c && !h3.querySelector('img')) { const src = rtWkCatSrc(c.id); if (src && h3.firstChild && h3.firstChild.nodeType === 3) { RT_WK_RE.lastIndex = 0; const m = RT_WK_RE.exec(h3.firstChild.nodeValue); if (m && m.index === 0) { h3.firstChild.nodeValue = h3.firstChild.nodeValue.slice(m[0].length); h3.insertBefore(rtWkImg(src, m[0]), h3.firstChild); } } }
+      main.querySelectorAll('h4.rt-wiki-grupo').forEach((h) => {
+        if (h.querySelector('img') || !h.firstChild || h.firstChild.nodeType !== 3) return;
+        const t = rtWkN(h.textContent.replace(/\(\d+\)\s*$/, '')); const c2 = (rtWiki || []).find((x) => rtWkN(x.pt) === t || t.indexOf(rtWkN(x.pt)) === 0);
+        const src = c2 && rtWkCatSrc(c2.id); if (!src) return;
+        RT_WK_RE.lastIndex = 0; const m = RT_WK_RE.exec(h.firstChild.nodeValue); if (m && m.index === 0) { h.firstChild.nodeValue = h.firstChild.nodeValue.slice(m[0].length); h.insertBefore(rtWkImg(src, m[0]), h.firstChild); }
+      });
+      main.querySelectorAll('details.rt-wiki-item').forEach((d) => rtWkItem(d, true));
+    }
+  } catch (e) { console.error('wiki ícones', e); }
+}
+['rtWikiDesenha', 'rtWikiDesenhaLista'].forEach((nm) => {
+  try {
+    const f = nm === 'rtWikiDesenha' ? rtWikiDesenha : rtWikiDesenhaLista;
+    const g = function () { const r = f.apply(this, arguments); rtWkAplica(); return r; };
+    if (nm === 'rtWikiDesenha') rtWikiDesenha = g; else rtWikiDesenhaLista = g;
+  } catch (e) {}
+});
+// o corpo do item só é trocado quando ele abre
+document.addEventListener('toggle', (ev) => {
+  const d = ev.target; if (!d || !d.classList || !d.classList.contains('rt-wiki-item') || !d.open) return;
+  try { rtWkItem(d, true); } catch (e) {}
+}, true);
+{
+  const f = window.rtImgChegou;
+  window.rtImgChegou = function (nome) {
+    try { if (typeof f === 'function') f.apply(this, arguments); } catch (e) {}
+    try { if (/cena|icones|retratos|especiais|best/.test(String(nome || ''))) { RT_WK = null; if (rtEl('rtWikiMain')) rtWkAplica(); } } catch (e) {}
+  };
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+img.rt-wk-emo{ height:1.55em; width:auto; max-width:2.2em; vertical-align:-.42em; margin:0 .12em; object-fit:contain; image-rendering:auto; filter:drop-shadow(0 1px 1px rgba(0,0,0,.45)) }
+.rt-wiki-tit img.rt-wk-emo{ height:1.9em; vertical-align:-.55em; margin-right:.3em }
+.rt-wiki-cathead h3 img.rt-wk-emo{ height:1.7em; vertical-align:-.45em; margin-right:.3em }
+.rt-wiki-topico img.rt-wk-emo{ height:18px; vertical-align:-4px; margin:0 4px 0 0 }
+.rt-wiki-navbtn > span:first-child img.rt-wk-emo{ height:22px; width:22px; max-width:none; vertical-align:middle; margin:0 }
+`;
+  document.head.appendChild(st);
+})();
+try { RT_NOVIDADES.unshift(['🖼️ Wiki com as artes do jogo', 'Na Biblioteca, os emojis das habilidades, poderes psíquicos, granadas, efeitos, condições, modos de tiro e talentos viraram as artes pintadas do jogo. As unidades do bestiário e das tropas mostram a figura em pixel art, os personagens mostram o retrato e as categorias da barra da esquerda ganharam um ícone.']); } catch (e) {}
 
 rtInit();
 recalc();
