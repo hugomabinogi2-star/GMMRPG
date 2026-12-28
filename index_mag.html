@@ -31774,7 +31774,7 @@ r.rag = false;
 r.noLimit = !!entry.noLimit;
 r.meleeUnlimited = false;
 r.keepMp = false;
-let mp = entry.mpOverride != null ? entry.mpOverride : c.pm || 0;
+let mp = entry.mpOverride != null ? entry.mpOverride : Math.ceil((c.pm || 0) / 2);
 if (tok && entry.mpOverride == null) {
 {
 const bd = rtFindEffect(tok, "breachDM");
@@ -60864,7 +60864,7 @@ rtFamMoveNear = function(fam, alvo) {
 try {
 if (!fam || !alvo || rtDistTok(fam, alvo) <= 1) return;
 const dono = rtFamOwner(fam);
-let pm = rtcOrDefault(fam).pm || 10;
+let pm = Math.ceil((rtcOrDefault(fam).pm || 10) / 2);
 if (dono && alvo.id === dono.id && rtTal(dono, "perimeter_defence")) pm *= 2;
 const destino = rtBestCellNear(alvo, null, fam);
 if (destino && Math.max(Math.abs(destino.r - fam.anchorR), Math.abs(destino.c - fam.anchorC)) <= pm) {
@@ -65740,7 +65740,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "33.8";
+const RT_VERSAO = "33.9";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65787,7 +65787,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "33.8";
+const RT_VERSAO_APP = "33.9";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -67977,7 +67977,7 @@ renderTurnQueuePanel = function () {
 // ---------- movimento simultâneo das peças automáticas ----------
 const rtEqMvKey = id => rtCdKey(id, "mvq");
 function rtEqMpDe(t) {
-  let mp = rtcOrDefault(t).pm || 0;
+  let mp = Math.ceil((rtcOrDefault(t).pm || 0) / 2);
   const bd = rtFindEffect(t, "breachDM"); if (bd && (turnState.round || 1) >= (bd.from || 0)) mp = Math.max(0, mp - 3);
   const mmm = rtFindEffect(t, "mmm"); if (mmm) mp += mmm.v || 0;
   if (rtHasEffect(t, "immob") || rtHasEffect(t, "stun")) return 0;
@@ -103168,7 +103168,16 @@ body.rt-on .board-cell:hover .board-token:not(.token-block){ transform:scale(1.0
 try { RT_NOVIDADES.unshift(['🖥️ Resumo no monitor', 'Passar o mouse numa peça do tabuleiro agora só dá um zoom leve nela, e o resumo (vida, armadura, armas, efeitos) aparece no monitor de fósforo verde abaixo do tabuleiro, ao lado das rolagens. Os efeitos e textos das habilidades têm o mesmo tamanho em qualquer alvo, até em veículos e criaturas enormes. Na barra de baixo ficou só a moeda para jogar a sorte. O Helldrake tem o dobro de vida.']); } catch (e) {}
 
 /* ---------- 30.5 — os dois espaços abaixo do tabuleiro viram monitores verdes, com estática quando parados ---------- */
+let RT_MON_AVT = false;
 function rtMonArte(tok) {
+  RT_MON_AVT = false;
+  try {
+    // oficial (ficha de jogador): a mesma figura pintada da ficha, não o token
+    if (tok && tok.kind === 'hero') {
+      const rc = (typeof rtcOf === 'function' && rtcOf(tok)) || tok.rtc;
+      if (rc && typeof rtSprPersonagem === 'function') { const u = rtSprPersonagem(rc, 'idle'); if (u) { RT_MON_AVT = true; return u; } }
+    }
+  } catch (e) {}
   try {
     const P = Object.assign({}, (window.RT_IMG && window.RT_IMG.best2) || {}, typeof RT_BEST_PNG !== 'undefined' ? RT_BEST_PNG : {});
     const b = tok.bst;
@@ -103206,6 +103215,7 @@ function rtMonArte(tok) {
 .rt-mon-retrato::after{ content:''; position:absolute; inset:0; border-radius:12px; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.5) 100%) }
 .rt-mon-retrato img{ flex:none; display:block; width:96px!important; height:96px!important; min-width:96px; min-height:96px; border-radius:50%; object-fit:cover; border:2px solid rgba(93,255,122,.55);
   filter:saturate(.7) contrast(1.05) drop-shadow(0 0 8px rgba(93,255,122,.45)) }
+.rt-mon-retrato.fig.avt img{ object-fit:contain!important; background:radial-gradient(circle at 50% 60%, rgba(93,255,122,.18), rgba(0,20,6,.85) 70%); image-rendering:auto }
 .rt-mon-retrato.fig img{ width:auto!important; height:calc(100% - 28px)!important; aspect-ratio:1/1; min-width:0; min-height:0; max-width:92%; border-radius:10px; border:2px solid rgba(93,255,122,.55); object-fit:cover; box-shadow:0 0 12px rgba(93,255,122,.45), 0 3px 8px rgba(0,0,0,.8) }
 .rt-mon-retrato b{ font:700 11px 'Courier New', Consolas, monospace; color:#8dffa0; letter-spacing:.12em; text-shadow:0 0 5px #5dff7a; max-width:94%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 @keyframes rtMonLiga{ 0%{ transform:scaleY(.04); filter:brightness(3) } 60%{ transform:scaleY(1.04) } 100%{ transform:none } }
@@ -103253,7 +103263,7 @@ function rtMonArte(tok) {
       if (url) {
         const im = R.querySelector('img'); if (im.getAttribute('src') !== url) im.src = url;
         R.querySelector('b').textContent = String(tok.name || '').toUpperCase() + (RT_ZOOM.id === tok.id ? '' : ' · NA VEZ');
-        R.classList.add('on'); R.classList.toggle('fig', fig);
+        R.classList.add('on'); R.classList.toggle('fig', fig); R.classList.toggle('avt', fig && RT_MON_AVT);
 
       } else R.classList.remove('on');
       f.classList.toggle('rt-mon-estatica', !usando && !url);
@@ -104663,6 +104673,74 @@ try { RT_NOVIDADES.unshift(['🧊 Tabuleiro sempre em 3D', 'Quando o mestre exib
   const f = rtImgCarrega;
   rtImgCarrega = function (nome) { const r = f.apply(this, arguments); try { if (nome === 'cena') f.call(this, 'fx'); } catch (e) {} return r; };
 }
+
+// =====================================================================================
+// VERSÃO 33.9 — o ataque que não acontece agora sempre explica o motivo na tela;
+// o monitor mostra a figura da ficha do oficial; todas as unidades andam metade das casas
+// (o corte do movimento está nos remendos do build: base de PM ÷ 2, arredondando para cima)
+// =====================================================================================
+
+/* ---------- carta bloqueada: o motivo aparece na tela (antes ia só para o chat) ---------- */
+{
+  const f = blockAbilityCircle;
+  blockAbilityCircle = function (circle, title, chatReason) {
+    try { circle.__motivo = chatReason || title || ''; } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+let RT_ACAO = null;   // { k, t, ok } — a última carta de ataque clicada
+document.addEventListener('click', (e) => {
+  try {
+    const c = e.target && e.target.closest && e.target.closest('.rt-cartas-menu .rt-carta, .board-ability-wheel .board-ability-circle');
+    if (!c) return;
+    if (c.classList.contains('board-ability-circle-blocked')) {
+      const m = c.__motivo || c.dataset.motivo || '';
+      rtDropAviso('⛔ ' + String(m || 'ESTA AÇÃO NÃO PODE SER USADA AGORA.').toUpperCase());
+      return;
+    }
+    const k = (c.__rt && c.__rt.chave) || c.dataset.rtIco || '';
+    if (/^(arma|modo):/.test(k)) {
+      RT_ACAO = { k, t: Date.now(), ok: false };
+      const eu = RT_ACAO;
+      setTimeout(() => {
+        try {
+          if (RT_ACAO !== eu || eu.ok) return;
+          if (boardActionMenuEl || document.querySelector('.rt-cena-escolha.etapa, #rtMovPergunta')) return;   // ainda escolhendo
+          rtDropAviso('⚠️ O ATAQUE NÃO ACONTECEU. ' + (eu.erro ? 'ERRO: ' + eu.erro : 'TENTE DE NOVO; SE REPETIR, ME MANDE O AVISO DO CHAT.'));
+          console.warn('ataque sem efeito', eu);
+        } catch (er) {}
+      }, 2600);
+    }
+  } catch (er) {}
+}, true);
+/* ---------- um erro no meio do ataque não some calado ---------- */
+{
+  const f = rtDoWeaponAttack;
+  rtDoWeaponAttack = function () {
+    if (RT_ACAO && Date.now() - RT_ACAO.t < 4000) RT_ACAO.ok = true;
+    try {
+      const r = f.apply(this, arguments);
+      if (r && typeof r.then === 'function') r.catch((err) => { console.error('ataque', err); if (RT_ACAO && Date.now() - RT_ACAO.t < 8000) rtDropAviso('⚠️ ERRO NO ATAQUE: ' + String((err && err.message) || err).toUpperCase()); });
+      return r;
+    } catch (err) {
+      console.error('ataque', err);
+      rtDropAviso('⚠️ ERRO NO ATAQUE: ' + String((err && err.message) || err).toUpperCase());
+    }
+  };
+}
+// o ataque confere o motivo de novo na hora (alcance, linha de tiro, munição, vez...): antes o motivo ia só
+// para o chat e parecia que o clique não fazia nada
+{
+  const f = rtDoWeaponAttack;
+  rtDoWeaponAttack = function (att, tgt, w, opts) {
+    try {
+      const m = rtAttackBlockReason(att, tgt, w, opts || {});
+      if (m && RT_ACAO && Date.now() - RT_ACAO.t < 4000) { rtDropAviso('⛔ ' + String(m).toUpperCase()); RT_ACAO.erro = m; }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+try { RT_NOVIDADES.unshift(['🚶 Movimento pela metade', 'Todas as unidades (oficiais, aliados, inimigos, reforços e pets) andam a metade das casas por turno. A visão continua igual. Os bônus de talentos e efeitos continuam somando por cima. Quando um ataque não pode acontecer, o motivo aparece na tela (fora de alcance, sem linha de tiro, sem munição...). O monitor de baixo mostra a figura da ficha do oficial.']); } catch (e) {}
 
 rtInit();
 recalc();
