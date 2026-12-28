@@ -65740,7 +65740,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "34.2";
+const RT_VERSAO = "34.3";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65787,7 +65787,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "34.2";
+const RT_VERSAO_APP = "34.3";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -104808,6 +104808,273 @@ const rtPetMorto = (t) => { try { return !!(t && t.famOf && rtIsDown(rtTokenById
     eval(nm + ' = g');
   } catch (e) {}
 });
+
+// =====================================================================================
+// VERSÃO 34.3 — tabuleiro 3D leve em mapas grandes
+// Antes cada casa do tabuleiro era uma peça do espaço 3D (33×33 = 1089 planos para o navegador
+// ordenar a cada quadro). Agora o tabuleiro fica chapado e só as figuras em pé e as paredes vão para
+// uma camada 3D separada por cima dele (algumas dezenas de planos, seja qual for o tamanho do mapa).
+// =====================================================================================
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+body.rt3d #liveBoardOuter{ position:relative; }
+body.rt3d #liveBoardGrid{ position:relative; }
+body.rt3d #liveBoardGrid, body.rt3d #liveBoardGrid .board-cell, body.rt3d #liveBoardGrid .board-token,
+body.rt3d #liveBoardGrid .board-cell:has(> .board-token, > .rt3d-parede), body.rt3d #liveBoardGrid .board-token.rt-peca-boneco{ transform-style:flat !important; }
+body.rt3d #liveBoardGrid .board-token{ translate:none !important; }
+body.rt3d #liveBoardGrid .board-token.rt-peca-boneco > .rt-boneco-img{ visibility:hidden !important; pointer-events:none !important; }
+body.rt3d #liveBoardGrid .rt3d-parede{ display:none !important; }
+#rt3dCena{ display:none; }
+body.rt3d #rt3dCena{ display:block; position:absolute; left:0; top:0; transform-style:preserve-3d; pointer-events:none; transform:translateZ(1px); z-index:5; }
+#rt3dCena .rt3d-fig{ position:absolute; transform-style:preserve-3d; pointer-events:none; }
+#rt3dCena .rt3d-fig > img{ position:absolute; left:50%; bottom:50%; max-width:none; pointer-events:auto; cursor:pointer; transform-origin:0 100%;
+  transform:rotateZ(var(--rt3d-rz, 0deg)) rotateX(var(--rt3d-rx, 0deg)) translateX(-50%); }
+#rt3dCena .rt3d-fig.esq > img{ transform:rotateZ(var(--rt3d-rz, 0deg)) rotateX(var(--rt3d-rx, 0deg)) translateX(50%) scaleX(-1); }
+#rt3dCena .rt3d-fig > img.pix{ image-rendering:pixelated; }
+#rt3dCena .rt3d-fig.bom > img{ filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 1.5px #3dff72) drop-shadow(0 0 1.5px #3dff72) drop-shadow(0 0 8px #3dff72) !important; }
+#rt3dCena .rt3d-fig.mau > img{ filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 1.5px #ff2a1a) drop-shadow(0 0 1.5px #ff2a1a) drop-shadow(0 0 8px #ff2a1a) !important; }
+html.rt-arrastando #rt3dCena .rt3d-fig > img{ pointer-events:none !important; }
+`;
+  document.head.appendChild(st);
+})();
+function rt3dCena() {
+  let c = document.getElementById('rt3dCena');
+  if (!c && liveBoardOuterEl) { c = document.createElement('div'); c.id = 'rt3dCena'; liveBoardOuterEl.appendChild(c); }
+  return c;
+}
+// posição de uma casa dentro do tabuleiro (em pixels do tabuleiro, sem a perspectiva)
+function rt3dPosCasa(cell) {
+  let x = 0, y = 0, el = cell;
+  while (el && el !== liveBoardGridEl) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+  return { x, y };
+}
+// a camada acompanha o tamanho e o lugar do tabuleiro dentro da moldura
+function rt3dCenaEncaixa() {
+  const c = rt3dCena(), g = liveBoardGridEl; if (!c || !g) return;
+  let x = 0, y = 0, el = g;
+  while (el && el !== liveBoardOuterEl) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+  c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.width = g.offsetWidth + 'px'; c.style.height = g.offsetHeight + 'px';
+  try { c.style.setProperty('--rt3d-c', rt3dCelPx() + 'px'); } catch (e) {}
+}
+const RT3D_FIGS = new Map();   // id da peça -> { w (div), im (img) }
+function rt3dFigImg(id) { const f = RT3D_FIGS.get(String(id)); return f && f.w.isConnected && f.w.style.display !== 'none' ? f.im : null; }
+function rt3dFigSync() {
+  if (!RT3D.on) return;
+  const c = rt3dCena(), g = liveBoardGridEl; if (!c || !g) return;
+  rt3dCenaEncaixa();
+  const vistos = new Set();
+  g.querySelectorAll('.board-token.rt-peca-boneco[data-token-id]').forEach((tok) => {
+    const im0 = tok.querySelector(':scope > .rt-boneco-img'); if (!im0 || !im0.getAttribute('src')) return;
+    const id = tok.dataset.tokenId; vistos.add(id);
+    let f = RT3D_FIGS.get(id);
+    if (!f || !f.w.isConnected) {
+      const w = document.createElement('div'); w.className = 'rt3d-fig'; w.dataset.t3d = id;
+      const im = document.createElement('img'); im.alt = ''; im.draggable = false; w.appendChild(im); c.appendChild(w);
+      f = { w, im }; RT3D_FIGS.set(id, f);
+    }
+    const cell = tok.parentElement; const p = cell ? rt3dPosCasa(cell) : { x: 0, y: 0 };
+    const x = p.x + tok.offsetLeft, y = p.y + tok.offsetTop;
+    const W = tok.offsetWidth, H = tok.offsetHeight;
+    const s = f.w.style;
+    if (s.left !== x + 'px') s.left = x + 'px';
+    if (s.top !== y + 'px') s.top = y + 'px';
+    if (s.width !== W + 'px') s.width = W + 'px';
+    if (s.height !== H + 'px') s.height = H + 'px';
+    const src = im0.getAttribute('src'); if (f.im.getAttribute('src') !== src) f.im.setAttribute('src', src);
+    const iw = im0.offsetWidth + 'px', ih = im0.offsetHeight + 'px';
+    if (f.im.style.width !== iw) f.im.style.width = iw;
+    if (f.im.style.height !== ih) f.im.style.height = ih;
+    f.im.classList.toggle('pix', im0.classList.contains('pix'));
+    const L = tok.classList;
+    f.w.classList.toggle('esq', L.contains('rt-boneco-esq'));
+    f.w.classList.toggle('bom', L.contains('rt-alvo-bom'));
+    f.w.classList.toggle('mau', L.contains('rt-alvo-mau'));
+    // brilho do time / da vez / do efeito: o mesmo filtro calculado da figura original
+    let cs = null; try { cs = getComputedStyle(im0); } catch (e) {}
+    const fl = cs ? cs.filter : 'none'; if (f.im.style.filter !== fl && !L.contains('rt-alvo-bom') && !L.contains('rt-alvo-mau')) f.im.style.filter = fl === 'none' ? '' : fl;
+    // escondida (névoa, chegada do pod, fora de vista): some também em pé
+    let vis = true;
+    try { const ct = getComputedStyle(tok); vis = tok.offsetParent !== null && ct.display !== 'none' && ct.visibility !== 'hidden' && cell && getComputedStyle(cell).visibility !== 'hidden'; f.w.style.opacity = ct.opacity; } catch (e) {}
+    const disp = vis ? '' : 'none'; if (s.display !== disp) s.display = disp;
+  });
+  RT3D_FIGS.forEach((f, id) => { if (!vistos.has(id)) { f.w.remove(); RT3D_FIGS.delete(id); } });
+}
+let RT3D_FIG_PEND = 0;
+function rt3dFigAgenda() { if (RT3D_FIG_PEND) return; RT3D_FIG_PEND = requestAnimationFrame(() => { RT3D_FIG_PEND = 0; try { rt3dFigSync(); } catch (e) { console.error('3d figuras', e); } }); }
+try {
+  new MutationObserver((recs) => {
+    if (!RT3D.on) return;
+    for (const m of recs) { if (m.target && m.target.closest && m.target.closest('#rt3dCena')) continue; rt3dFigAgenda(); return; }
+  }).observe(liveBoardGridEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'src', 'style'] });
+} catch (e) {}
+rtTique(() => { if (RT3D.on) rt3dFigAgenda(); }, 400);
+window.addEventListener('resize', () => setTimeout(rt3dFigAgenda, 250));
+['liveBoardZoomInBtn', 'liveBoardZoomOutBtn'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => setTimeout(rt3dFigAgenda, 60)); });
+{ const f = rt3dAplica; rt3dAplica = function () { const r = f.apply(this, arguments); try { rt3dFigAgenda(); } catch (e) {} return r; }; }
+
+/* ---------- paredes: na camada 3D, no lugar da casa ---------- */
+rt3dParedes = function () {
+  const grid = liveBoardGridEl; const cena = rt3dCena(); if (!grid || !cena) return;
+  try {
+    const mestre = currentRole === 'mestre';
+    const pool = rtTokenPool() || {};
+    const itens = [];
+    let vis = null;
+    const ok = RT3D.on && (mestre || !!liveBoardState.revealed);
+    if (ok) {
+      for (const k in pool) {
+        const t = pool[k];
+        if (!t || (t.kind !== 'barreira' && t.kind !== 'barreira_meia')) continue;
+        if (k !== rtBoardKeyOf(t.anchorR, t.anchorC)) continue;
+        const [R, C] = tokenFootprintSize(t);
+        if (!mestre && liveBoardState.fog) {
+          if (!vis) { try { vis = computeFogReachableKeys(); } catch (e) { vis = new Set(); } }
+          let ve = false;
+          for (let r = t.anchorR; r < t.anchorR + R && !ve; r++) for (let c = t.anchorC; c < t.anchorC + C && !ve; c++) {
+            const kk = rtBoardKeyOf(r, c); if (vis.has(kk) || (typeof rtExplorado === 'function' && rtExplorado(kk))) ve = true;
+          }
+          if (!ve) continue;
+        }
+        itens.push([t.anchorR, t.anchorC, R, C, t.kind]);
+      }
+    }
+    rt3dCenaEncaixa();
+    const cpx = rt3dCelPx();
+    const sig = (mestre ? 'm' : 'j') + '|' + cpx + '|' + itens.map((x) => x.join(',')).join(';');
+    const atuais = cena.querySelectorAll(':scope > .rt3d-parede');
+    grid.querySelectorAll('.rt3d-parede').forEach((p) => p.remove());   // as antigas, dentro das casas
+    if (sig === RT3D_SIG && atuais.length === itens.length) return;
+    RT3D_SIG = sig;
+    atuais.forEach((p) => p.remove());
+    itens.forEach(([r, c, R, C, kind]) => {
+      const cell = getCellEl(r, c); if (!cell) return;
+      const q = rt3dPosCasa(cell);
+      const p = document.createElement('div');
+      p.className = 'rt3d-parede' + (kind === 'barreira_meia' ? ' rt3d-meia' : '') + (mestre ? ' rt3d-m' : '');
+      p.style.setProperty('--pr', R); p.style.setProperty('--pc', C); p.style.setProperty('--ph', kind === 'barreira_meia' ? .45 : .9);
+      p.style.left = q.x + 'px'; p.style.top = q.y + 'px';
+      p.innerHTML = '<i class="n"></i><i class="o"></i><i class="l"></i><i class="s"></i><i class="t"></i>';
+      cena.insertBefore(p, cena.firstChild);
+    });
+  } catch (e) { console.error('3d paredes', e); }
+};
+
+/* ---------- a figura em pé recebe o mouse e repassa para a peça de verdade ---------- */
+const rt3dTokDaFig = (el) => {
+  const w = el && el.closest && el.closest('#rt3dCena .rt3d-fig'); if (!w) return null;
+  return liveBoardGridEl.querySelector('.board-token[data-token-id="' + CSS.escape(w.dataset.t3d) + '"]');
+};
+['click', 'dblclick', 'contextmenu', 'mouseover', 'mouseout', 'mousemove'].forEach((tipo) => {
+  window.addEventListener(tipo, (e) => {
+    if (e.__rt3d) return;
+    const tok = rt3dTokDaFig(e.target); if (!tok) return;
+    e.stopImmediatePropagation(); if (tipo === 'contextmenu') e.preventDefault();
+    try {
+      const ev = new MouseEvent(tipo, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: e.button, buttons: e.buttons, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, relatedTarget: null });
+      ev.__rt3d = true; tok.dispatchEvent(ev);
+      if (tipo === 'mouseover') { const ev2 = new MouseEvent('mouseenter', { bubbles: false, clientX: e.clientX, clientY: e.clientY }); ev2.__rt3d = true; tok.dispatchEvent(ev2); }
+      if (tipo === 'mouseout') { const ev2 = new MouseEvent('mouseleave', { bubbles: false, clientX: e.clientX, clientY: e.clientY }); ev2.__rt3d = true; tok.dispatchEvent(ev2); }
+    } catch (er) {}
+  }, true);
+});
+// arrastar: a figura da camada vale como a peça
+{
+  const f = rt3dPecaEm;
+  rt3dPecaEm = function (x, y, alvo) {
+    const t = rt3dTokDaFig(alvo); if (t && t.draggable) return t;
+    try {
+      for (const p of document.elementsFromPoint(x, y)) {
+        const t2 = rt3dTokDaFig(p); if (t2 && t2.draggable) return t2;
+        if (p.classList && p.classList.contains('board-cell')) break;
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// arte em cima da cabeça e posição das cartas: pela figura em pé
+{
+  const f = rtFxhCabeca;
+  rtFxhCabeca = function (a) {
+    try {
+      if (RT3D.on && a && a.r != null) {
+        const tk = rtTokenPool()[rtBoardKeyOf(a.r, a.c)];
+        const im = tk && rt3dFigImg(tk.id);
+        if (im) { const R = im.getBoundingClientRect(); if (R.width && R.height) return { x: R.left + R.width / 2, y: R.top }; }
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtCartasPoe;
+  rtCartasPoe = function (menu, tokenEl) {
+    try {
+      const im = RT3D.on && tokenEl && tokenEl.dataset && rt3dFigImg(tokenEl.dataset.tokenId);
+      if (im) {
+        // usa uma "peça" de mentira com o retângulo da figura em pé, para as cartas desviarem dela
+        const R = im.getBoundingClientRect(), T = tokenEl.getBoundingClientRect();
+        const falso = { getBoundingClientRect: () => ({ left: Math.min(R.left, T.left), right: Math.max(R.right, T.right), top: Math.min(R.top, T.top), bottom: Math.max(R.bottom, T.bottom), width: 0, height: 0 }), querySelector: () => null };
+        return f.call(this, menu, falso);
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+setTimeout(() => { try { RT3D_SIG = ''; rt3dParedes(); rt3dFigSync(); } catch (e) {} }, 700);
+
+/* ---------- névoa: ESCURIDÃO e WARP juntas no mesmo mapa (antes uma pintava a outra da mesma cor) ---------- */
+function rtMistPinta(g, lista, cor, cw, ch) {
+  const id = 'rtMistCv-' + cor;
+  let cv = document.getElementById(id);
+  const W = g.scrollWidth, H = g.scrollHeight;
+  const sig = cor + '|' + W + 'x' + H + '|' + cw + '|' + lista.map((p) => p[0] + ',' + p[1]).join(';');
+  if (cv && cv.__sig === sig && cv.parentElement === g) return;
+  if (!cv) { cv = document.createElement('canvas'); cv.id = id; }
+  if (cv.parentElement !== g) g.appendChild(cv);
+  cv.__sig = sig; cv.className = 'rt-mist-cv rt-mist-' + cor;
+  const s = Math.min(1, 1100 / Math.max(W, H));
+  cv.width = Math.max(1, Math.round(W * s)); cv.height = Math.max(1, Math.round(H * s));
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const x = cv.getContext('2d'); x.setTransform(s, 0, 0, s, 0, 0); x.clearRect(0, 0, W, H);
+  const C = RT_MIST_COR[cor];
+  const e = cw * .08, bl = cw * .34;
+  x.save(); if ('filter' in x) x.filter = 'blur(' + (bl * s).toFixed(1) + 'px)';
+  x.fillStyle = '#fff'; lista.forEach(([px, py]) => x.fillRect(px - e, py - e, cw + 2 * e, ch + 2 * e)); x.restore();
+  try {
+    const im = x.getImageData(0, 0, cv.width, cv.height), d = im.data;
+    for (let i = 3; i < d.length; i += 4) { let t = (d[i] / 255 - .18) / .5; t = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); d[i] = t * 255; }
+    x.putImageData(im, 0, 0);
+  } catch (er) {}
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(' + C.base.join(',') + ')'; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-atop';
+  const tile = (img, T, alfa, ox, oy) => {
+    x.globalAlpha = alfa;
+    const pat = x.createPattern(img, 'repeat');
+    if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined') { pat.setTransform(new DOMMatrix().translateSelf(ox, oy).scaleSelf(T / img.width, T / img.height)); x.fillStyle = pat; x.fillRect(0, 0, W, H); }
+    else { for (let yy = -T + (oy % T); yy < H; yy += T) for (let xx = -T + (ox % T); xx < W; xx += T) x.drawImage(img, Math.round(xx), Math.round(yy), Math.ceil(T) + 1, Math.ceil(T) + 1); }
+  };
+  tile(rtMistTinta(1, C.luz), cw * 4.5, C.kl, 0, 0);
+  tile(rtMistTinta(2, C.sombra), cw * 3.2, C.ks, cw * 1.3, cw * .7);
+  tile(rtMistTinta(3, C.luz), cw * 2, C.kl * .45, cw * .4, cw * 1.9);
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+}
+rtMistDesenha = function () {
+  const g = document.getElementById('liveBoardGrid'); if (!g) return;
+  const velho = document.getElementById('rtMistCv'); if (velho) velho.remove();
+  const cells = g.querySelectorAll('.board-cell.board-cell-mist');
+  const grupos = { cinza: [], preta: [], roxa: [] };
+  const c0 = g.querySelector('.board-cell'); const cw = c0 ? c0.offsetWidth : 0, ch = c0 ? c0.offsetHeight : 0;
+  if (cw) cells.forEach((ce) => { const cor = ce.classList.contains('mist-preta') ? 'preta' : ce.classList.contains('mist-roxa') ? 'roxa' : 'cinza'; grupos[cor].push([ce.offsetLeft, ce.offsetTop]); });
+  let algum = false;
+  Object.keys(grupos).forEach((cor) => {
+    const L = grupos[cor];
+    if (!L.length || !RT_MIST_COR[cor]) { const cv = document.getElementById('rtMistCv-' + cor); if (cv) cv.remove(); return; }
+    algum = true;
+    try { rtMistPinta(g, L, cor, cw, ch); } catch (e) { console.error('névoa', e); }
+  });
+  g.classList.toggle('rt-mist-on', algum);
+};
 
 rtInit();
 recalc();
