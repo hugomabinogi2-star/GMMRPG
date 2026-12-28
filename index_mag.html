@@ -65740,7 +65740,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "32.4";
+const RT_VERSAO = "32.5";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65787,7 +65787,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "32.4";
+const RT_VERSAO_APP = "32.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -103880,6 +103880,242 @@ try { RT_NOVIDADES.unshift(['🐉 Helldrake gigante', 'O Helldrake agora ocupa 6
   };
 }
 try { RT_NOVIDADES.unshift(['🎯 Ajustes do combate', 'O monitor da esquerda mostra a arte do personagem (a mesma pintura das lojas e do bestiário) em vez do retrato da ficha. Os textos das transformações do Helldrake e os efeitos grandes em peças enormes ficam do tamanho certo, legíveis.']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 32.5 — escolha da ação sem cena: as cartas flutuam alinhadas sobre o tabuleiro.
+// Passar o mouse numa carta mostra o resumo no monitor e marca no tabuleiro quem (e quais casas)
+// a ação atinge: verde = benéfica, vermelho = dano ou efeito negativo.
+// Cena de combate: quem só "foi tocado" por um efeito paralelo num ataque de arma não aparece mais
+// como se tivesse levado o golpe.
+// =====================================================================================
+{
+  const st = document.createElement('style');
+  st.textContent = `
+.board-ability-wheel.rt-cartas-menu.rt-cartas-flut{ inset:auto; position:fixed; z-index:10050; pointer-events:none; width:auto; height:auto; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.rt-cartas-flut > *{ pointer-events:auto; }
+.rt-cartas-flut .rt-flut-barra{ display:flex; align-items:center; gap:8px; padding:3px 10px; border-radius:14px; background:rgba(12,9,6,.88); border:1px solid #8a6a32;
+  box-shadow:0 4px 14px rgba(0,0,0,.7); font:700 11px Cinzel, Georgia, serif; letter-spacing:.08em; color:#f3e2b5; text-transform:uppercase; }
+.rt-cartas-flut .rt-flut-barra .rt-flut-rec{ color:#cdbb92; font-size:10px; }
+.rt-cartas-flut .rt-flut-barra .rt-cena-extras{ display:flex; gap:4px; }
+.rt-cartas-flut .rt-flut-x{ background:none; border:none; color:#f3e2b5; cursor:pointer; font-size:13px; padding:0 2px; }
+.rt-cartas-flut .rt-cartas{ flex-wrap:wrap; max-width:min(96vw, 1180px); max-height:none; overflow:visible; padding:22px 8px 4px; gap:8px; background:none; }
+.rt-cartas-flut .board-ability-circle.rt-carta{ box-shadow:0 8px 18px rgba(0,0,0,.75); }
+/* marcação no tabuleiro */
+#liveBoardGrid .board-cell.rt-area-bom{ box-shadow:inset 0 0 0 999px rgba(60,220,110,.30), inset 0 0 0 2px rgba(120,255,160,.85) !important; }
+#liveBoardGrid .board-cell.rt-area-mau{ box-shadow:inset 0 0 0 999px rgba(230,50,40,.30), inset 0 0 0 2px rgba(255,110,90,.85) !important; }
+#liveBoardGrid .board-token.rt-alvo-bom:not(.rt-peca-boneco){ box-shadow:0 0 0 3px #3dff72, 0 0 14px 4px rgba(61,255,114,.85) !important; }
+#liveBoardGrid .board-token.rt-alvo-mau:not(.rt-peca-boneco){ box-shadow:0 0 0 3px #ff4a3a, 0 0 14px 4px rgba(255,74,58,.85) !important; }
+#liveBoardGrid .board-token.rt-peca-boneco.rt-alvo-bom > .rt-boneco-img{ filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 1.5px #3dff72) drop-shadow(0 0 1.5px #3dff72) drop-shadow(0 0 8px #3dff72) !important; animation:rtAlvoPulsa .9s ease-in-out infinite alternate !important; }
+#liveBoardGrid .board-token.rt-peca-boneco.rt-alvo-mau > .rt-boneco-img{ filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 1.5px #ff2a1a) drop-shadow(0 0 1.5px #ff2a1a) drop-shadow(0 0 8px #ff2a1a) !important; animation:rtAlvoPulsa .9s ease-in-out infinite alternate !important; }
+@keyframes rtAlvoPulsa{ from{ opacity:1 } to{ opacity:.82 } }
+#liveBoardGrid .board-cell.rt-area-bom, #liveBoardGrid .board-cell.rt-area-mau{ animation:rtAreaPulsa 1s ease-in-out infinite alternate; }
+@keyframes rtAreaPulsa{ from{ filter:brightness(1) } to{ filter:brightness(1.25) } }
+`;
+  document.head.appendChild(st);
+}
+// ---------- o que a carta faz ----------
+function rtCartaDef(k) {
+  const [p, id] = [String(k || '').split(':')[0], String(k || '').slice(String(k || '').indexOf(':') + 1)];
+  try {
+    if (p === 'psy') return RT_PSY[id] || null;
+    if (p === 'eab') return RT_EAB[id] || null;
+    if (p === 'hab') return rtAbilityData(id) || null;
+    if (p === 'cons') return (RT_CONS || []).find((c) => c.id === id) || null;
+  } catch (e) {}
+  return null;
+}
+function rtCartaMa(k, att, tgt) {
+  const p = String(k || '').split(':')[0], d = rtCartaDef(k) || {};
+  const txt = String(d.d || d.desc || '');
+  if (p === 'arma' || p === 'modo') return true;
+  if (p === 'cons') return /granada|explosivo|demoli/i.test(String(d.tipo || '') + ' ' + (d.id || ''));
+  if (d.alvo === 'inimigo') return true;
+  if (d.alvo === 'aliado') return false;
+  if (d.alvo === 'si') return /^\s*inimigos\b|inimigos a até/i.test(txt) && !/aliados a até/i.test(txt);
+  if (/^gen:kit/.test(k)) return false;
+  return !!(tgt && att && tgt.id !== att.id && rtSideOf(tgt) !== rtSideOf(att));
+}
+// área da carta: { c: centro (peça), r: raio } ou null
+function rtCartaArea(k, att, tgt) {
+  let fam = null; try { fam = rtFamOf(att); } catch (e) {}
+  const T = tgt || att;
+  const fixo = {
+    'modo:chama': [T, 1], 'modo:rede': [T, 1], 'modo:sobrecarga_area': [T, 1], 'psy:enfraquecer': [T, 1], 'psy:feixe_derretido': [T, 1],
+    'arma:varredura': [att, 1], 'hab:bladedancer/blade_dance': [att, 1], 'modo:arco': [T, 2],
+    'psy:ataque_psiquico': [T, 2], 'psy:zona_medo': [T, 2], 'psy:toque_raiva': [T, 2], 'psy:pesadelo_desperto': [T, 2], 'psy:flagelo_mare_vermelha': [T, 2],
+    'psy:ponto_curiosidade': [T, 6], 'psy:tempestade_fogo': [T, 2], 'psy:palavra_imperador': [att, 5], 'psy:pressentimento': [att, 8], 'psy:sincronia_perfeita': [att, 8],
+    'hab:overseer/stabilise': [fam, 4], 'hab:overseer/evil_eye': [fam, 4],
+  };
+  if (fixo[k] && fixo[k][0]) return { c: fixo[k][0], r: fixo[k][1] };
+  if (/^cons:granada_/.test(k)) return { c: T, r: 1 };
+  const d = rtCartaDef(k); const txt = String((d && (d.d || d.desc)) || '');
+  const m = /(?:aliados|inimigos|todos)[^.]{0,60}?a até (\d+) casas/i.exec(txt) || /a até (\d+) casas/i.exec(txt);
+  if (m) {
+    const r = Math.min(12, +m[1] || 1);
+    const doAlvo = /(dele|do alvo|em volta do alvo|perto do alvo|ao redor do alvo)/i.test(txt.slice(Math.max(0, m.index - 40), m.index + m[0].length + 30)) && d && d.alvo === 'inimigo';
+    return { c: doAlvo ? T : (/\bdo corvo|da águia|do mastim|do familiar/i.test(txt) && fam ? fam : att), r };
+  }
+  return null;
+}
+function rtCartaAlvos(k, att, tgt, A) {
+  let L = [];
+  try { L = rtPrevAlvos(k, att, tgt) || []; } catch (e) { L = tgt ? [tgt] : []; }
+  if (A && L.length <= 1) {
+    const ma = rtCartaMa(k, att, tgt);
+    const d = rtCartaDef(k); const txt = String((d && (d.d || d.desc)) || '');
+    const viv = rtAllTokens().filter((t) => t && rtIsCombatToken(t) && !rtIsDown(t) && rtDistTok(A.c, t) <= A.r);
+    let extra = viv.filter((t) => ma ? (rtSideOf(t) !== rtSideOf(att) || rtRival(att, t)) : (rtSideOf(t) === rtSideOf(att) && !rtRival(att, t)));
+    if (!/inclusive|ele e os aliados|ela e os aliados/i.test(txt) && !ma && k.indexOf('eab:') === 0) extra = extra.filter((t) => t.id !== att.id || /inclusive/i.test(txt));
+    const ja = new Set(L.map((t) => t.id));
+    extra.forEach((t) => { if (!ja.has(t.id)) { ja.add(t.id); L.push(t); } });
+  }
+  return L.filter((t) => t && !isBlockKind(t.kind));
+}
+// ---------- marcação ----------
+function rtCartaLimpa() {
+  document.querySelectorAll('#liveBoardGrid .rt-area-bom, #liveBoardGrid .rt-area-mau').forEach((e) => e.classList.remove('rt-area-bom', 'rt-area-mau'));
+  document.querySelectorAll('#liveBoardGrid .rt-alvo-bom, #liveBoardGrid .rt-alvo-mau').forEach((e) => e.classList.remove('rt-alvo-bom', 'rt-alvo-mau'));
+}
+function rtCartaMarca(c, att, tgt) {
+  rtCartaLimpa();
+  if (!c || !att) return;
+  try {
+    const k = (c.__rt && c.__rt.chave) || c.dataset.rtIco || '';
+    if (!k || /^gen:(outras|ai-on|ai-off|fora|recarregar)$/.test(k)) return;
+    const ma = rtCartaMa(k, att, tgt), cls = ma ? 'mau' : 'bom';
+    const A = rtCartaArea(k, att, tgt);
+    const L = rtCartaAlvos(k, att, tgt, A);
+    if (A && A.c) {
+      const F = rtFp(A.c); const rows = currentLiveBoardDims().rows, cols = currentLiveBoardDims().cols;
+      for (let r = Math.max(0, F.r0 - A.r); r <= Math.min(rows - 1, F.r1 + A.r); r++)
+        for (let q = Math.max(0, F.c0 - A.r); q <= Math.min(cols - 1, F.c1 + A.r); q++) {
+          const e = getCellEl(r, q); if (e) e.classList.add('rt-area-' + cls);
+        }
+    }
+    L.forEach((t) => {
+      try { const F = rtFp(t); for (let r = F.r0; r <= F.r1; r++) for (let q = F.c0; q <= F.c1; q++) { const e = getCellEl(r, q); if (e) e.classList.add('rt-area-' + cls); } } catch (e) {}
+      const el = document.querySelector('#liveBoardGrid .board-token[data-token-id="' + CSS.escape(String(t.id)) + '"]');
+      if (el) el.classList.add('rt-alvo-' + cls);
+    });
+  } catch (e) {}
+}
+// ---------- as cartas flutuando ----------
+function rtCartasPoe(menu, tokenEl) {
+  try {
+    const wrap = document.getElementById('liveBoardWrap'); const W = wrap ? wrap.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight, bottom: innerHeight };
+    const t = tokenEl && tokenEl.getBoundingClientRect ? tokenEl.getBoundingClientRect() : null;
+    const h = menu.offsetHeight || 200, w = menu.offsetWidth || 400;
+    const meio = t ? (t.top + t.bottom) / 2 : W.top + W.height / 2;
+    // fica na metade do tabuleiro que não tem a peça clicada
+    let top = meio > W.top + W.height / 2 ? W.top + 8 : (W.bottom || W.top + W.height) - h - 8;
+    top = Math.max(6, Math.min(innerHeight - h - 6, top));
+    let left = W.left + W.width / 2 - w / 2;
+    left = Math.max(6, Math.min(innerWidth - w - 6, left));
+    menu.style.left = Math.round(left) + 'px'; menu.style.top = Math.round(top) + 'px';
+  } catch (e) {}
+}
+rtCartasMonta = function (tokenEl, circles) {
+  const menu = boardActionMenuEl; if (!menu || menu.dataset.cartas) return;
+  menu.dataset.cartas = '1';
+  const tgt = tokenEl && tokenEl.dataset.tokenId ? rtTokenById(tokenEl.dataset.tokenId) : null;
+  const att = resolveAttackerToken();
+  const mesmo = !tgt || !att || tgt.id === att.id;
+  const extras = [...menu.children].filter((x) => !circles.includes(x));
+  menu.className = 'board-ability-wheel rt-cartas-menu rt-cartas-flut';
+  menu.removeAttribute('style');
+  const r = rtTurnRt();
+  const barra = document.createElement('div'); barra.className = 'rt-flut-barra';
+  barra.innerHTML = '<span>' + (mesmo ? 'AÇÕES EM SI MESMO' : 'AÇÕES CONTRA ' + rtEsc(String(rtNm(tgt) || '').toUpperCase())) + '</span><span class="rt-flut-rec">' + (turnState.apRemaining || 0) + ' PA · ' + (r.mp || 0) + ' PM</span><span class="rt-cena-extras"></span><button type="button" class="rt-flut-x" title="FECHAR (ESC)">✕</button>';
+  const fila = document.createElement('div'); fila.className = 'rt-cartas';
+  circles.forEach((c, i) => {
+    c.removeAttribute('style'); c.style.setProperty('--i', i);
+    c.classList.add('rt-carta'); c.removeAttribute('title');
+    try { rtCartaHtml(c); } catch (e) {}
+    c.addEventListener('mouseenter', () => rtCartaMarca(c, att, tgt || att));
+    c.addEventListener('focus', () => rtCartaMarca(c, att, tgt || att));
+    c.addEventListener('mouseleave', () => rtCartaLimpa());
+    fila.appendChild(c);
+  });
+  const ex = barra.querySelector('.rt-cena-extras');
+  extras.forEach((x) => { x.style.transform = ''; ex.appendChild(x); });
+  barra.querySelector('.rt-flut-x').addEventListener('click', (e) => { e.preventDefault(); closeBoardActionMenu(); });
+  menu.appendChild(barra); menu.appendChild(fila);
+  rtCartasPoe(menu, tokenEl);
+  requestAnimationFrame(() => { rtCartasPoe(menu, tokenEl); menu.classList.add('on'); });
+};
+{
+  const f = closeBoardActionMenu;
+  closeBoardActionMenu = function () { try { rtCartaLimpa(); } catch (e) {} return f.apply(this, arguments); };
+}
+// a troca de equipamento continua na barra das cartas
+{
+  const f = rtTrocaBotao;
+  rtTrocaBotao = function () {
+    const o = f.apply(this, arguments);
+    try { const m = boardActionMenuEl; if (m && m.classList.contains('rt-cartas-flut')) { const b = m.querySelector(':scope > .rt-troca-btn'); const ex = m.querySelector('.rt-cena-extras'); if (b && ex) { b.style.transform = ''; ex.appendChild(b); } } } catch (e) {}
+    return o;
+  };
+}
+window.addEventListener('resize', () => { try { const m = boardActionMenuEl; if (m && m.classList.contains('rt-cartas-flut')) rtCartasPoe(m, null); } catch (e) {} });
+
+// ---------- cena: num ataque de arma, só aparece quem perdeu (ou ganhou) vida ----------
+let RT_CFX_ARMA = 0, RT_CFX_HP0 = null;
+{
+  const f = rtCenaAfeta;
+  rtCenaAfeta = function (t) {
+    try { if (RT_CENA_AFET && t && t.id && RT_CFX_HP0 && !(t.id in RT_CFX_HP0)) RT_CFX_HP0[t.id] = rtHpInfo(t).vida; } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtDoWeaponAttack;
+  rtDoWeaponAttack = function () {
+    RT_CFX_ARMA++; RT_CFX_HP0 = {};
+    try { return f.apply(this, arguments); } finally { RT_CFX_ARMA--; }
+  };
+}
+{
+  const f = rtPlayAndBroadcast;
+  rtPlayAndBroadcast = function (att, tgt, val) {
+    try {
+      if (RT_CFX_ARMA > 0 && RT_CENA_AFET && RT_CFX_HP0) {
+        [...RT_CENA_AFET].forEach((id) => {
+          if (tgt && id === tgt.id) return;
+          const t = rtTokenById(id); const h0 = RT_CFX_HP0[id];
+          if (!t || h0 == null || rtHpInfo(t).vida === h0) RT_CENA_AFET.delete(id);
+        });
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// e na cena, o golpe só aparece em quem de fato sofreu dano
+rtCenaExtras = async function (C, att, principais, val) {
+  const ids = new Set((principais || []).filter(Boolean).map((t) => t.id));
+  const figs = Object.keys(C.alvos).filter((id) => !ids.has(id) && C.alvos[id] !== C.ator).map((id) => ({ f: C.alvos[id], t: rtTokenById(id) }));
+  if (!figs.length) return;
+  const A = rtCenaPonto(C.ator);
+  for (let i = 0; i < figs.length; i++) {
+    const x = figs[i]; const P = rtCenaPonto(x.f);
+    const hp = x.t ? rtHpInfo(x.t).vida : x.f.__vida;
+    const dano = x.t && hp < x.f.__vida, cura = x.t && hp > x.f.__vida;
+    try {
+      if (val.vfx && A && P) {
+        const pv = dano ? (val.psy ? rtVfxPsy(val.vfx, A, P) : rtVfxStrike(val.vfx, A, P, 'acerto')) : (val.kind === 'buff' || cura ? rtVfxOn(val.vfx, A, P) : null);
+        if (pv) Promise.race([pv, rtCenaEspera(900)]);
+      }
+    } catch (e) {}
+    setTimeout(() => {
+      if (dano) { rtCenaFlash(x.f, '#ffffff'); rtCenaTexto(C, x.f, '−' + Math.round(x.f.__vida - hp), 'dano'); rtCenaSangue(x.f, false, rtCenaCorSangue(x.t)); }
+      else if (cura) { rtCenaFlash(x.f, '#fff6c8'); rtCenaTexto(C, x.f, '+' + Math.round(hp - x.f.__vida), 'cura'); }
+      else rtCenaTexto(C, x.f, val.icon || '✦', 'buff');
+      rtCenaVida(x.f, hp);
+      if (x.t && rtIsDown(x.t)) x.f.classList.add('caido');
+    }, rtCenaMs(250 + i * 140));
+  }
+  await rtCenaEspera(500 + figs.length * 140);
+};
+try { RT_NOVIDADES.unshift(['🃏 Cartas sobre o tabuleiro', 'Escolher a ação não abre mais a cena: ao clicar num inimigo ou em si mesmo, as cartas aparecem flutuando alinhadas sobre o tabuleiro. Passando o mouse numa carta, o resumo dela aparece no monitor de baixo e o tabuleiro marca quem ela atinge (verde = ajuda, vermelho = dano ou efeito ruim) e as casas da área. Na cena de combate, quem não foi atingido pelo golpe não aparece mais como se tivesse levado dano.']); } catch (e) {}
 
 rtInit();
 recalc();
