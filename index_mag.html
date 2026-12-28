@@ -65740,7 +65740,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "34.4";
+const RT_VERSAO = "34.5";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65787,7 +65787,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "34.4";
+const RT_VERSAO_APP = "34.5";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -105128,6 +105128,187 @@ rtMistDesenha = function () {
   } catch (e) {}
 }
 try { RT_NOVIDADES.unshift(['🚶 Andar fora do combate', 'Fora do combate (sem iniciativa rodada) a peça anda o mesmo que na vez dela (metade do PM), e não só 1 casa por vez. Abrir ou fechar os painéis laterais reencaixa o tabuleiro (no 3D ele se desmontava).']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 34.5 — névoa / escuridão / warp:
+// 1) a "longa pausa": cada casa coberta era desfocada uma a uma (o filtro blur do canvas vale para cada
+//    desenho) e a leitura dos pixels esperava ~1000 desfoques — 8 a 14 s travado em mapas grandes.
+//    Agora a forma é desenhada sem filtro e desfocada UMA vez.
+// 2) no 3D a névoa vira fumaça: camadas empilhadas em alturas diferentes dentro do tabuleiro, que se
+//    mexem devagar; as casas com parede ficam de fora (os blocos continuam à vista).
+// =====================================================================================
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+body.rt3d #liveBoardGrid .rt-mist-cv{ display:none !important; }
+#rt3dFumaca{ display:none; }
+body.rt3d #rt3dFumaca{ display:block; position:absolute; left:0; top:0; transform-style:preserve-3d; pointer-events:none; }
+#rt3dFumaca > canvas{ position:absolute; left:0; top:0; pointer-events:none; transform:translateZ(var(--z, 0px)); backface-visibility:hidden; }
+#rt3dFumaca > canvas.cam1{ animation:rtFumA 7s ease-in-out infinite alternate; }
+#rt3dFumaca > canvas.cam2{ animation:rtFumB 9s ease-in-out infinite alternate; }
+#rt3dFumaca > canvas.cam3{ animation:rtFumC 12s ease-in-out infinite alternate; }
+#rt3dFumaca > canvas.f-roxa.cam1{ animation-duration:3.4s; }
+@keyframes rtFumA{ from{ opacity:.78; transform:translateZ(var(--z)) translate(calc(var(--d) * -1), 0); } to{ opacity:1; transform:translateZ(var(--z)) translate(var(--d), calc(var(--d) * .5)); } }
+@keyframes rtFumB{ from{ opacity:1; transform:translateZ(var(--z)) translate(var(--d), calc(var(--d) * -1)); } to{ opacity:.6; transform:translateZ(var(--z)) translate(calc(var(--d) * -1), var(--d)); } }
+@keyframes rtFumC{ from{ opacity:.55; transform:translateZ(var(--z)) translate(0, var(--d)) scale(1.01); } to{ opacity:1; transform:translateZ(var(--z)) translate(calc(var(--d) * 1.4), 0) scale(.99); } }
+`;
+  document.head.appendChild(st);
+})();
+
+// casas que têm um bloco de parede desenhado no 3D (lidas da assinatura das paredes)
+function rtFumParedes() {
+  const S = new Set();
+  try {
+    if (!RT3D.on || !RT3D_SIG) return S;
+    const partes = String(RT3D_SIG).split('|'); const lista = partes.slice(2).join('|');
+    if (!lista) return S;
+    lista.split(';').forEach((it) => {
+      const v = it.split(','); const r0 = +v[0], c0 = +v[1], R = +v[2] || 1, C = +v[3] || 1;
+      if (!isFinite(r0) || !isFinite(c0)) return;
+      for (let r = r0; r < r0 + R; r++) for (let c = c0; c < c0 + C; c++) S.add(r + '_' + c);
+    });
+  } catch (e) {}
+  return S;
+}
+
+// forma da névoa: retângulos das casas, desfocados uma vez só, com a curva no alfa (borda curta e macia)
+function rtFumMascara(lista, cw, ch, W, H, s, extra) {
+  const w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
+  const a = document.createElement('canvas'); a.width = w; a.height = h;
+  const xa = a.getContext('2d'); xa.setTransform(s, 0, 0, s, 0, 0); xa.fillStyle = '#fff';
+  const e = cw * .08;
+  lista.forEach(([px, py]) => xa.fillRect(px - e, py - e, cw + 2 * e, ch + 2 * e));
+  const m = document.createElement('canvas'); m.width = w; m.height = h;
+  const xm = m.getContext('2d', { willReadFrequently: true });
+  const bl = cw * (.34 + (extra || 0)) * s;
+  if ('filter' in xm) { xm.filter = 'blur(' + bl.toFixed(1) + 'px)'; xm.drawImage(a, 0, 0); xm.filter = 'none'; } else xm.drawImage(a, 0, 0);
+  try {
+    const im = xm.getImageData(0, 0, w, h), d = im.data;
+    const lo = .18 + (extra || 0) * .5;
+    for (let i = 3; i < d.length; i += 4) { let t = (d[i] / 255 - lo) / .5; t = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); d[i] = t * 255; }
+    xm.putImageData(im, 0, 0);
+  } catch (er) {}
+  return m;
+}
+// pinta cor + nuvem dentro da máscara
+function rtFumPinta(cv, mask, cor, cw, W, H, s, alfa, des) {
+  cv.width = mask.width; cv.height = mask.height;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const x = cv.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(mask, 0, 0);
+  x.setTransform(s, 0, 0, s, 0, 0);
+  const C = RT_MIST_COR[cor];
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(' + C.base.join(',') + ')'; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-atop';
+  const o = des || 0;
+  const tile = (img, T, a, ox, oy) => {
+    x.globalAlpha = a;
+    const pat = x.createPattern(img, 'repeat');
+    if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined') { pat.setTransform(new DOMMatrix().translateSelf(ox, oy).scaleSelf(T / img.width, T / img.height)); x.fillStyle = pat; x.fillRect(0, 0, W, H); }
+    else { for (let yy = -T + (oy % T); yy < H; yy += T) for (let xx = -T + (ox % T); xx < W; xx += T) x.drawImage(img, Math.round(xx), Math.round(yy), Math.ceil(T) + 1, Math.ceil(T) + 1); }
+  };
+  tile(rtMistTinta(1, C.luz), cw * 4.5, C.kl, cw * o * 1.7, cw * o * .9);
+  tile(rtMistTinta(2, C.sombra), cw * 3.2, C.ks, cw * (1.3 + o * 2.3), cw * (.7 + o));
+  tile(rtMistTinta(3, C.luz), cw * 2, C.kl * .45, cw * (.4 + o * 3.1), cw * (1.9 + o * 1.4));
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  if (des) {
+    // camadas de cima: tufos (o ruído recorta buracos), para a fumaça parecer solta no ar
+    x.globalCompositeOperation = 'destination-in';
+    const n = rtMistRuido(2 + Math.round(des * 7) % 5), T = cw * (4 + des * 2);
+    const pat = x.createPattern(n, 'repeat');
+    if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined') { pat.setTransform(new DOMMatrix().translateSelf(cw * des * 5, cw * des * 3).scaleSelf(T / n.width, T / n.height)); x.fillStyle = pat; x.fillRect(0, 0, W, H); }
+    x.globalCompositeOperation = 'source-over';
+  }
+  if (alfa < 1) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in'; x.fillStyle = 'rgba(0,0,0,' + alfa + ')'; x.fillRect(0, 0, cv.width, cv.height); x.globalCompositeOperation = 'source-over'; }
+}
+
+// 2D (mestre montando / sem 3D): o mesmo canvas chapado de antes, só que rápido
+rtMistPinta = function (g, lista, cor, cw, ch) {
+  const id = 'rtMistCv-' + cor;
+  let cv = document.getElementById(id);
+  const W = g.scrollWidth, H = g.scrollHeight;
+  const sig = cor + '|' + W + 'x' + H + '|' + cw + '|' + lista.map((p) => p[0] + ',' + p[1]).join(';');
+  if (cv && cv.__sig === sig && cv.parentElement === g) return;
+  if (!cv) { cv = document.createElement('canvas'); cv.id = id; }
+  if (cv.parentElement !== g) g.appendChild(cv);
+  cv.__sig = sig; cv.className = 'rt-mist-cv rt-mist-' + cor;
+  const s = Math.min(1, 1100 / Math.max(W, H));
+  rtFumPinta(cv, rtFumMascara(lista, cw, ch, W, H, s, 0), cor, cw, W, H, s, 1, 0);
+};
+
+// 3D: camadas de fumaça na mesma cena das paredes e figuras
+const RT_FUM_CAM = [   // altura (× casa), alfa, desfoque extra, deslocamento da nuvem, resolução, deriva (× casa)
+  { z: 0, a: 1, ex: 0, o: 0, r: 1, d: 0 },
+  { z: .24, a: .85, ex: .12, o: .37, r: .6, d: .06 },
+  { z: .5, a: .7, ex: .24, o: .71, r: .5, d: .1 },
+  { z: .8, a: .5, ex: .36, o: 1.13, r: .45, d: .14 },
+];
+function rtFumCena(grupos, cw, ch, W, H) {
+  const cena = rt3dCena(); if (!cena) return;
+  let box = document.getElementById('rt3dFumaca');
+  if (!box) { box = document.createElement('div'); box.id = 'rt3dFumaca'; }
+  if (box.parentElement !== cena) cena.insertBefore(box, cena.firstChild);
+  box.style.width = W + 'px'; box.style.height = H + 'px';
+  const s0 = Math.min(1, 1100 / Math.max(W, H));
+  Object.keys(grupos).forEach((cor) => {
+    const L = grupos[cor];
+    const velhos = box.querySelectorAll(':scope > canvas.f-' + cor);
+    if (!L.length || !RT_MIST_COR[cor]) { velhos.forEach((c) => c.remove()); return; }
+    const sig = cor + '|' + W + 'x' + H + '|' + cw + '|' + L.map((p) => p[0] + ',' + p[1]).join(';');
+    if (velhos.length === RT_FUM_CAM.length && velhos[0].__sig === sig) return;
+    velhos.forEach((c) => c.remove());
+    RT_FUM_CAM.forEach((k, i) => {
+      const s = s0 * k.r;
+      const cv = document.createElement('canvas');
+      cv.className = 'f-' + cor + ' cam' + i; cv.__sig = sig;
+      cv.style.setProperty('--z', (k.z * cw) + 'px'); cv.style.setProperty('--d', (k.d * cw).toFixed(1) + 'px');
+      try { rtFumPinta(cv, rtFumMascara(L, cw, ch, W, H, s, k.ex), cor, cw, W, H, s, k.a, k.o); } catch (e) { console.error('fumaça', e); }
+      box.appendChild(cv);
+    });
+  });
+}
+
+rtMistDesenha = function () {
+  const g = document.getElementById('liveBoardGrid'); if (!g) return;
+  const velho = document.getElementById('rtMistCv'); if (velho) velho.remove();
+  const cells = g.querySelectorAll('.board-cell.board-cell-mist');
+  const grupos = { cinza: [], preta: [], roxa: [] };
+  const c0 = g.querySelector('.board-cell');
+  const cw = c0 ? c0.offsetWidth : 0, ch = c0 ? c0.offsetHeight : 0;
+  const tres = !!(RT3D && RT3D.on);
+  if (cw && cells.length) {
+    // passo da grade lido uma vez (em vez de medir mil casas)
+    const c1 = c0.nextElementSibling && c0.nextElementSibling.classList.contains('board-cell') ? c0.nextElementSibling : null;
+    const px = c1 && +c1.dataset.c === +c0.dataset.c + 1 ? c1.offsetLeft - c0.offsetLeft : cw;
+    const x0 = c0.offsetLeft, y0 = c0.offsetTop, r0 = +c0.dataset.r || 0, k0 = +c0.dataset.c || 0;
+    const fora = tres ? rtFumParedes() : null;
+    cells.forEach((ce) => {
+      const r = +ce.dataset.r, c = +ce.dataset.c;
+      if (fora && fora.has(r + '_' + c)) return;
+      const cor = ce.classList.contains('mist-preta') ? 'preta' : ce.classList.contains('mist-roxa') ? 'roxa' : 'cinza';
+      grupos[cor].push([x0 + (c - k0) * px, y0 + (r - r0) * px]);
+    });
+  }
+  let algum = false;
+  Object.keys(grupos).forEach((cor) => { if (grupos[cor].length && RT_MIST_COR[cor]) algum = true; });
+  if (tres) {
+    // no 3D: fumaça em camadas; o canvas chapado sai
+    Object.keys(grupos).forEach((cor) => { const cv = document.getElementById('rtMistCv-' + cor); if (cv) cv.remove(); });
+    try { rtFumCena(grupos, cw, ch, g.scrollWidth, g.scrollHeight); } catch (e) { console.error('fumaça 3d', e); }
+  } else {
+    const box = document.getElementById('rt3dFumaca'); if (box) box.innerHTML = '';
+    Object.keys(grupos).forEach((cor) => {
+      const L = grupos[cor];
+      if (!L.length || !RT_MIST_COR[cor]) { const cv = document.getElementById('rtMistCv-' + cor); if (cv) cv.remove(); return; }
+      try { rtMistPinta(g, L, cor, cw, ch); } catch (e) { console.error('névoa', e); }
+    });
+  }
+  g.classList.toggle('rt-mist-on', algum || cells.length > 0);
+};
+// paredes novas aparecendo (exploração) mudam os buracos da fumaça
+{ const f = rt3dParedes; rt3dParedes = function () { const a = RT3D_SIG; const r = f.apply(this, arguments); if (RT3D_SIG !== a) { try { rtMistDesenha(); } catch (e) {} } return r; }; }
+try { RT_NOVIDADES.unshift(['🌫️ Fumaça no 3D', 'No tabuleiro 3D a névoa, a escuridão e o warp viraram fumaça em camadas de alturas diferentes, que se mexe devagar, em vez de uma pintura chapada no chão. Os blocos de parede ficam de fora e continuam à vista. Também acabou a longa pausa (vários segundos travado) ao abrir ou fechar os painéis laterais em mapas grandes com névoa.']); } catch (e) {}
 
 rtInit();
 recalc();
