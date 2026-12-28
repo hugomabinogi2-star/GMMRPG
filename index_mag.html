@@ -65740,7 +65740,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "32.5";
+const RT_VERSAO = "32.6";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65787,7 +65787,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "32.5";
+const RT_VERSAO_APP = "32.6";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -102127,6 +102127,8 @@ rtTique(() => {
   if (currentRole !== 'mestre') return;
   const M = rtPodChegMapa(); if (!M) return;
   const e = currentTurnEntry(); if (!e || !e.id || M[e.id] !== 1) return;
+  // espera a faixa "TURNO DOS ..." e o aviso de rodada sumirem: o pod cai com a tela livre
+  if (document.getElementById('rtEqFaixa') || document.querySelector('.rt-mesa-banner')) return;
   const t = rtTokenById(e.id);
   if (!t || t.anchorR == null) { M[e.id] = 2; try { pushTurnState(); } catch (er) {} return; }
   let skin = 'padrao';
@@ -104116,6 +104118,166 @@ rtCenaExtras = async function (C, att, principais, val) {
   await rtCenaEspera(500 + figs.length * 140);
 };
 try { RT_NOVIDADES.unshift(['🃏 Cartas sobre o tabuleiro', 'Escolher a ação não abre mais a cena: ao clicar num inimigo ou em si mesmo, as cartas aparecem flutuando alinhadas sobre o tabuleiro. Passando o mouse numa carta, o resumo dela aparece no monitor de baixo e o tabuleiro marca quem ela atinge (verde = ajuda, vermelho = dano ou efeito ruim) e as casas da área. Na cena de combate, quem não foi atingido pelo golpe não aparece mais como se tivesse levado dano.']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 32.6 — mover peças no 3D, drop pod de chegada no chão certo (e maior no 3D),
+// o pet só age depois do dono, ícones das cartas com a arte dos efeitos e alerta próprio
+// para o lado dos jogadores
+// =====================================================================================
+
+/* ---------- 1) arrastar peça com o tabuleiro em 3D ----------
+   No 3D o arrastar nativo do navegador não começa (a peça está num plano inclinado).
+   Aqui o arrasto começa pelo próprio mouse e segue o mesmo caminho do arrastar normal. */
+let RT3D_ARR = null;
+window.addEventListener('mousedown', (e) => {
+  RT3D_ARR = null;
+  try {
+    if (!RT3D.on || e.button !== 0) return;
+    const el = e.target.closest && e.target.closest('#liveBoardGrid .board-token[data-token-id]');
+    if (!el || !el.draggable) return;
+    RT3D_ARR = { el, x: e.clientX, y: e.clientY };
+    e.preventDefault();                      // sem o arrastar nativo (que não funciona no 3D)
+  } catch (er) {}
+}, true);
+window.addEventListener('mousemove', (e) => {
+  if (!RT3D_ARR || RT_ARR.on) return;
+  if (Math.hypot(e.clientX - RT3D_ARR.x, e.clientY - RT3D_ARR.y) < 6) return;
+  const el = RT3D_ARR.el; RT3D_ARR = null;
+  try { el.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); } catch (er) {}
+}, true);
+window.addEventListener('mouseup', () => { RT3D_ARR = null; }, true);
+window.addEventListener('dragstart', (e) => { try { if (RT3D.on && e.isTrusted && e.target.closest && e.target.closest('#liveBoardGrid')) e.preventDefault(); } catch (er) {} }, true);
+// no 3D a casa de destino é a casa de verdade embaixo do mouse (não a casa de uma figura em pé que está na frente)
+{
+  const f = rtDropCelula;
+  rtDropCelula = function (x, y) {
+    try {
+      if (RT3D.on) {
+        const els = document.elementsFromPoint(x, y);
+        const c = els.find((el) => el.classList && el.classList.contains('board-cell') && el.closest('#liveBoardGrid'));
+        if (c) {
+          if (rtGrabAtivo()) {
+            const g = c.parentElement, r = +c.dataset.r - RT_GRAB.dr, q = +c.dataset.c - RT_GRAB.dc;
+            return g.querySelector('.board-cell[data-r="' + Math.max(0, r) + '"][data-c="' + Math.max(0, q) + '"]') || c;
+          }
+          return c;
+        }
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// as figuras em pé não roubam o clique das casas que estão atrás delas (só a peça é clicável pela base)
+{
+  const st = document.createElement('style');
+  st.textContent = 'html.rt-arrastando body.rt3d #liveBoardGrid .rt-boneco-img{ pointer-events:none !important; }';
+  document.head.appendChild(st);
+}
+
+/* ---------- 2) drop pod de chegada: cai no chão da casa (no 3D o efeito comum sobe para o corpo) ---------- */
+let RT3D_CHAO = 0;
+{
+  const f = rtvCell;
+  rtvCell = function (a) {
+    if (!RT3D_CHAO || !RT3D.on) return f.apply(this, arguments);
+    try {
+      const ce = getCellEl(a.r, a.c); if (!ce) return f.apply(this, arguments);
+      const b = ce.getBoundingClientRect();
+      return { x: b.left + b.width / 2, y: b.top + b.height / 2, s: Math.max(46, b.width * 1.2) };
+    } catch (e) { return f.apply(this, arguments); }
+  };
+}
+{
+  const f = rtSpawnAttackFx;
+  rtSpawnAttackFx = function (aA, tA, val) {
+    if (val && val.spawn && val.txt === 'REFORÇO') { RT3D_CHAO++; try { return f.apply(this, arguments); } finally { RT3D_CHAO--; } }
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- 3) o pet só age depois que o dono fizer alguma coisa no turno ---------- */
+const RT_PET_PEND = new Map();     // id do dono -> { ap, r, c, ts }
+{
+  const f = rtFamTurnStart;
+  rtFamTurnStart = function (owner, msgs) {
+    const fam = rtFamOf(owner);
+    if (!fam || rtIsDown(fam) || !rtHasEffect(fam, 'standby')) return f.apply(this, arguments);
+    const h = rtHasEffect;
+    rtHasEffect = function (t, k) { if (k === 'standby' && t && t.id === fam.id) return false; return h.apply(this, arguments); };
+    try { f.apply(this, arguments); } finally { rtHasEffect = h; }
+    RT_PET_PEND.set(owner.id, { ap: turnState.apRemaining || 0, r: owner.anchorR, c: owner.anchorC, ts: Date.now() });
+  };
+}
+function rtPetAge(ownerId) {
+  RT_PET_PEND.delete(ownerId);
+  try {
+    const owner = rtTokenById(ownerId), f = owner && rtFamOf(owner);
+    if (!f || rtIsDown(f) || !rtHasEffect(f, 'standby')) return;
+    const alvo = rtFoesOf(owner).filter((t) => !rtIsDown(t)).sort((a, b) => rtDistTok(f, a) - rtDistTok(f, b))[0];
+    if (alvo && rtDistTok(f, alvo) <= 8) {
+      rtFamMoveNear(f, alvo);
+      setTimeout(() => { try { rtFreeStrike(f, alvo, rtWeaponsOf(f)[0], {}, 'Modo de Combate'); } catch (e) {} }, 900);
+    }
+  } catch (e) {}
+}
+rtTique(() => {
+  if (currentRole !== 'mestre' || !RT_PET_PEND.size) return;
+  const e = turnState && turnState.active ? currentTurnEntry() : null;
+  RT_PET_PEND.forEach((p, id) => {
+    if (!e || e.id !== id) { rtPetAge(id); return; }             // o turno do dono acabou: o pet age agora
+    const o = rtTokenById(id); if (!o) { RT_PET_PEND.delete(id); return; }
+    const gastou = (turnState.apRemaining || 0) < p.ap, andou = o.anchorR !== p.r || o.anchorC !== p.c;
+    if (gastou || andou) setTimeout(() => rtPetAge(id), 1200);   // depois da ação do dono
+    if (gastou || andou) RT_PET_PEND.set(id, Object.assign(p, { ap: -1, r: -99 }));
+  });
+}, 300);
+
+/* ---------- 4) ícone das cartas e das bolinhas: a arte do efeito no lugar do emoji ---------- */
+function rtIcoArteFx(k, nome) {
+  try {
+    const M = (window.RT_IMG && window.RT_IMG.fx_hab) || {};
+    const cand = [k, k.replace(/^hab:/, 'ab:'), { 'gen:recarregar': 'ev_recarregar', 'gen:kit': 'ev_kit', 'ult:ha': 'ult_ha', 'ult:dm': 'ult_dm' }[k]];
+    for (const c of cand) if (c && M[c]) return M[c];
+    if (/^eab:/.test(k) || nome) { const c = rtFxhChave({ rt: 1, kind: 'buff', label: nome, txt: nome }); if (c && M[c]) return M[c]; }
+  } catch (e) {}
+  return '';
+}
+{
+  const f = rtIcoAplica;
+  rtIcoAplica = function (circle, chave, icon, nome) {
+    const r = f.apply(this, arguments);
+    try {
+      const k = circle.dataset.rtIco || chave || '';
+      const sp = circle.querySelector('.board-ability-circle-icon');
+      if (k && sp && !circle.classList.contains('rt-ico-com-img')) {
+        const img = rtIcoArteFx(k, nome);
+        if (img) { sp.innerHTML = '<img class="rt-ico-img" alt="" src="' + img + '">'; circle.classList.add('rt-ico-com-img'); }
+      }
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* ---------- 5) alerta: o olho do Caos fica com os inimigos; o lado dos jogadores tem o seu ---------- */
+{
+  const f = rtFxhChave;
+  rtFxhChave = function (val) {
+    const k = f.apply(this, arguments);
+    try {
+      if (val && String(val.txt || '') === 'ALERTA' && RT_FXH_QUEM) {
+        const t = rtTokenById ? (rtCenaTokEm ? rtCenaTokEm(RT_FXH_QUEM) : null) : null;
+        const inimigo = t && (/inimigo/.test(String(t.kind || '')) || t.pvp);
+        if (t && !inimigo) {
+          const M = (window.RT_IMG && window.RT_IMG.fx_hab) || {};
+          if (M.ev_alerta_a) { if (!RT_FXH_COR.ev_alerta_a) RT_FXH_COR.ev_alerta_a = '#6ad0ff'; return 'ev_alerta_a'; }
+          return '';                                   // sem a arte nova ainda: o ❗ simples (não o olho do Caos)
+        }
+      }
+    } catch (e) {}
+    return k;
+  };
+}
+try { RT_NOVIDADES.unshift(['🛠️ Ajustes do combate', 'Agora dá para arrastar as peças com o tabuleiro em 3D. O drop pod de chegada espera a faixa do turno sumir e cai no chão da casa certa, maior no 3D. O pet com Modo de Combate só ataca depois que o dono fizer alguma ação no turno (ou quando o turno do dono acabar). As cartas e bolinhas de ação usam a arte do efeito no lugar do emoji, e o alerta do lado dos jogadores não usa mais o olho do Caos.']); } catch (e) {}
 
 rtInit();
 recalc();
