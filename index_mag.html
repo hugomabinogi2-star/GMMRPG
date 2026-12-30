@@ -65741,7 +65741,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "36.7";
+const RT_VERSAO = "36.8";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65788,7 +65788,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "36.7";
+const RT_VERSAO_APP = "36.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -107412,6 +107412,165 @@ window.addEventListener('mousedown', (e) => {
     return f.apply(this, arguments);
   };
 }
+
+// =====================================================================================
+// VERSÃO 36.8 — TEMPLO: ABA SANTIFICATUM
+// · cada ficha de jogador tem um medidor triangular ICONOCLASTA / HEREGE / DOGMÁTICO (0 a 100 cada);
+//   a bolinha sai do centro e vai para perto da ponta que tem mais pontos (pontos iguais se anulam);
+// · só o mestre muda os pontos (3 seletores embaixo de cada medidor); o jogador vê o medidor do seu personagem;
+// · a aba tem uma chave LIGADA/DESLIGADA: desligada, os jogadores não veem a aba.
+// Fica em mesa40k/config/santificatum = { on, p: { <ficha>: { i, h, d } } }.
+// =====================================================================================
+const RT_SANTI_P = 'mesa40k/config/santificatum';
+let RT_SANTI = { on: false, p: {} }, RT_SANTI_OUVE = false;
+const RT_SANTI_EIXOS = [['i', 'ICONOCLASTA', '#ff6a3a'], ['h', 'HEREGE', '#c45cff'], ['d', 'DOGMÁTICO', '#ffd36b']];
+rtTique(() => {
+  try {
+    if (RT_SANTI_OUVE || !fbReady || !fbDb) return; RT_SANTI_OUVE = true;
+    rtFbOuve(RT_SANTI_P, (v) => { RT_SANTI = { on: !!(v && v.on), p: (v && v.p) || {} }; rtSantiAtualiza(); }, { poll: 15000 });
+  } catch (e) {}
+}, 1000);
+if (typeof RT_TP !== 'undefined' && !RT_TP.aba) RT_TP.aba = 'oferta';
+const rtSantiVe = () => currentRole === 'mestre' || RT_SANTI.on;
+const rtSantiV = (x) => Math.max(0, Math.min(100, Math.round(+x || 0)));
+function rtSantiPos(P) {
+  const V = { i: [100, 22], h: [20, 158], d: [180, 158] }, C = [100, 112.7];
+  let x = C[0], y = C[1];
+  RT_SANTI_EIXOS.forEach(([k]) => { const w = rtSantiV(P[k]) / 100; x += (V[k][0] - C[0]) * w; y += (V[k][1] - C[1]) * w; });
+  // dentro do triângulo (coordenadas baricêntricas, sem sair das bordas)
+  const [ax, ay] = V.i, [bx, by] = V.h, [cx, cy] = V.d;
+  const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+  let a = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / den, b = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / den, c = 1 - a - b;
+  a = Math.max(0, a); b = Math.max(0, b); c = Math.max(0, c); const s = a + b + c || 1; a /= s; b /= s; c /= s;
+  return [a * ax + b * bx + c * cx, a * ay + b * by + c * cy];
+}
+function rtSantiSvg(P) {
+  const [x, y] = rtSantiPos(P);
+  return '<svg class="rt-santi-tri" viewBox="0 0 200 178" aria-hidden="true"><defs>'
+    + RT_SANTI_EIXOS.map(([k, , cor]) => '<radialGradient id="rtSg' + k + '" r="0.75"><stop offset="0" stop-color="' + cor + '" stop-opacity=".55"/><stop offset="1" stop-color="' + cor + '" stop-opacity="0"/></radialGradient>').join('')
+    + '</defs><polygon points="100,22 20,158 180,158" fill="#120c08" stroke="#c9a24a" stroke-width="2"/>'
+    + '<circle cx="100" cy="22" r="95" fill="url(#rtSgi)" clip-path="url(#rtStc)"/>'
+    + '<clipPath id="rtStc"><polygon points="100,22 20,158 180,158"/></clipPath>'
+    + '<g clip-path="url(#rtStc)"><circle cx="100" cy="22" r="95" fill="url(#rtSgi)"/><circle cx="20" cy="158" r="95" fill="url(#rtSgh)"/><circle cx="180" cy="158" r="95" fill="url(#rtSgd)"/></g>'
+    + '<g stroke="rgba(201,162,74,.28)" stroke-width="1"><line x1="100" y1="112.7" x2="100" y2="22"/><line x1="100" y1="112.7" x2="20" y2="158"/><line x1="100" y1="112.7" x2="180" y2="158"/></g>'
+    + '<circle cx="100" cy="112.7" r="2.5" fill="rgba(255,230,166,.5)"/>'
+    + '<circle class="rt-santi-bola" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="7.5" fill="#fff3d0" stroke="#3a2008" stroke-width="2.5"/></svg>';
+}
+function rtSantiCard(F, mestre) {
+  const P = RT_SANTI.p[F.fid] || {};
+  const lab = (k, nm, cor, pos) => '<span class="rt-santi-ponta ' + pos + '" style="color:' + cor + '">' + nm + ' <b>' + rtSantiV(P[k]) + '</b></span>';
+  let h = '<div class="rt-santi-card" data-santi-fid="' + rtEsc(F.fid) + '"><div class="rt-santi-nome">' + rtEsc(String(F.nome).toUpperCase()) + '</div>'
+    + '<div class="rt-santi-medidor">' + lab('i', 'ICONOCLASTA', '#ff8a5a', 'cima') + rtSantiSvg(P) + '<div class="rt-santi-base">' + lab('h', 'HEREGE', '#d58bff', 'esq') + lab('d', 'DOGMÁTICO', '#ffd36b', 'dir') + '</div></div>';
+  if (mestre) h += '<div class="rt-santi-sel">' + RT_SANTI_EIXOS.map(([k, nm, cor]) => '<label style="--c:' + cor + '"><span>' + nm + '</span><input type="range" min="0" max="100" step="1" value="' + rtSantiV(P[k]) + '" data-santi-k="' + k + '"><input type="number" min="0" max="100" value="' + rtSantiV(P[k]) + '" data-santi-n="' + k + '"></label>').join('') + '</div>';
+  return h + '</div>';
+}
+function rtSantiHtml() {
+  const mestre = currentRole === 'mestre';
+  let h = '<div class="rt-santi-topo"><div class="rt-fz-tit">✠ SANTIFICATUM <small>· A ALMA DIANTE DA ECLESIARQUIA</small></div>';
+  if (mestre) h += '<label class="rt-santi-chave" title="Mostra ou esconde esta aba para os jogadores"><input type="checkbox" data-santi-on' + (RT_SANTI.on ? ' checked' : '') + '><i></i><span>' + (RT_SANTI.on ? 'LIGADA: OS JOGADORES VEEM' : 'DESLIGADA: SÓ O MESTRE VÊ') + '</span></label>';
+  h += '</div><div class="rt-hint">CADA PERSONAGEM TEM ATÉ 100 PONTOS EM CADA UMA DAS TRÊS INCLINAÇÕES. A BOLINHA SAI DO CENTRO E VAI PARA PERTO DA PONTA COM MAIS PONTOS; PONTOS IGUAIS SE EQUILIBRAM.' + (mestre ? ' SÓ O MESTRE MUDA OS PONTOS.' : '') + '</div>';
+  let L = (RT_BANCO.fichas || []);
+  if (!L.length && !RT_BANCO.carregando) { try { rtBancoFichas(); } catch (e) {} }
+  if (!mestre) { const me = rtBancoMinha(); L = L.filter((F) => F.fid === me); if (!L.length && me) L = [{ fid: me, nome: rtFzNome() || 'O SEU PERSONAGEM' }]; }
+  if (!L.length) return h + '<div class="rt-tp-vazio">' + (mestre ? (RT_BANCO.carregando ? 'CARREGANDO AS FICHAS…' : 'NENHUMA FICHA DE JOGADOR SALVA AINDA.') : 'ABRA A SUA FICHA PARA VER O SEU SANTIFICATUM.') + '</div>';
+  return h + '<div class="rt-santi-grade">' + L.map((F) => rtSantiCard(F, mestre)).join('') + '</div>';
+}
+function rtSantiAbas(box) {
+  let ab = box.querySelector('.rt-tp-abas');
+  if (!ab) {
+    ab = document.createElement('div'); ab.className = 'rt-tp-abas';
+    ab.innerHTML = '<button type="button" data-tp-aba="oferta">🕯️ OFERTA</button><button type="button" data-tp-aba="santi">✠ SANTIFICATUM</button>';
+    const head = box.querySelector('.rt-fz-head'); head.after(ab);
+    const s = document.createElement('div'); s.className = 'rt-santi'; s.dataset.tpSanti = ''; s.hidden = true; box.querySelector('.rt-fz-corpo').after(s);
+  }
+  const ve = rtSantiVe(); if (!ve && RT_TP.aba === 'santi') RT_TP.aba = 'oferta';
+  ab.hidden = !ve;
+  ab.querySelectorAll('[data-tp-aba]').forEach((b) => b.classList.toggle('on', b.dataset.tpAba === RT_TP.aba));
+  const santi = RT_TP.aba === 'santi';
+  box.querySelector('.rt-fz-corpo').hidden = santi;
+  const bl = box.querySelector('[data-tp-bloq]'); if (bl && santi) bl.hidden = true;
+  const s = box.querySelector('[data-tp-santi]'); s.hidden = !santi;
+  if (santi && !s.contains(document.activeElement)) { const sc = s.scrollTop; s.innerHTML = rtSantiHtml(); s.scrollTop = sc; }
+}
+function rtSantiAtualiza() { try { const box = document.querySelector('#rtTemplo .rt-fz'); if (box) rtSantiAbas(box); } catch (e) {} }
+{
+  const f = rtTpDesenha;
+  rtTpDesenha = function () { const r = f.apply(this, arguments); rtSantiAtualiza(); return r; };
+}
+{
+  const f = rtTemploAbrir;
+  rtTemploAbrir = function () { const r = f.apply(this, arguments); rtSantiAtualiza(); return r; };
+}
+rtTique(() => { try { const b = document.querySelector('#rtTemplo [data-tp-santi]'); if (b && !b.hidden && b.querySelector('.rt-tp-vazio') && RT_BANCO.fichas.length) rtSantiAtualiza(); } catch (e) {} }, 1200);
+// cliques e seletores
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('#rtTemplo [data-tp-aba]'); if (!b) return;
+  RT_TP.aba = b.dataset.tpAba; rtSantiAtualiza();
+});
+function rtSantiGrava(fid, P) {
+  RT_SANTI.p[fid] = P;
+  fbDb.ref(RT_SANTI_P + '/p/' + fid).set(P).catch(() => rtFzAviso('NÃO FOI POSSÍVEL SALVAR O SANTIFICATUM.'));
+}
+function rtSantiLe(card) { const P = {}; RT_SANTI_EIXOS.forEach(([k]) => { const i = card.querySelector('[data-santi-k="' + k + '"]'); P[k] = rtSantiV(i && i.value); }); return P; }
+function rtSantiMostra(card, P) {
+  const [x, y] = rtSantiPos(P); const b = card.querySelector('.rt-santi-bola'); if (b) { b.setAttribute('cx', x.toFixed(1)); b.setAttribute('cy', y.toFixed(1)); }
+  const pontas = card.querySelectorAll('.rt-santi-ponta b'); ['i', 'h', 'd'].forEach((k, n) => { if (pontas[n]) pontas[n].textContent = P[k]; });
+}
+document.addEventListener('input', (e) => {
+  const t = e.target; if (!t.closest || !t.closest('#rtTemplo .rt-santi') || currentRole !== 'mestre') return;
+  const card = t.closest('.rt-santi-card'); if (!card) return;
+  const k = t.dataset.santiK || t.dataset.santiN; if (!k) return;
+  const v = rtSantiV(t.value);
+  const par = card.querySelector(t.dataset.santiK ? '[data-santi-n="' + k + '"]' : '[data-santi-k="' + k + '"]'); if (par) par.value = v;
+  if (t.dataset.santiK) { const n = card.querySelector('[data-santi-n="' + k + '"]'); if (n) n.value = v; }
+  rtSantiMostra(card, Object.assign(rtSantiLe(card), { [k]: v }));
+});
+document.addEventListener('change', (e) => {
+  const t = e.target; if (!t.closest || !t.closest('#rtTemplo .rt-santi') || currentRole !== 'mestre') return;
+  if (t.matches('[data-santi-on]')) {
+    RT_SANTI.on = t.checked;
+    fbDb.ref(RT_SANTI_P + '/on').set(!!t.checked).catch(() => rtFzAviso('NÃO FOI POSSÍVEL SALVAR.'));
+    try { postToDiscord(t.checked ? '✠ O SANTIFICATUM foi aberto: os jogadores já podem ver a inclinação das suas almas no Templo.' : '✠ O SANTIFICATUM foi fechado para os jogadores.', null); } catch (er) {}
+    t.blur(); rtSantiAtualiza(); return;
+  }
+  const card = t.closest('.rt-santi-card'); if (!card) return;
+  const k = t.dataset.santiK || t.dataset.santiN; if (!k) return;
+  const v = rtSantiV(t.value); const i = card.querySelector('[data-santi-k="' + k + '"]'); if (i) i.value = v;
+  const P = rtSantiLe(card); rtSantiMostra(card, P); rtSantiGrava(card.dataset.santiFid, P);
+});
+(function () {
+  const st = document.createElement('style'); st.id = 'rtSantiCss';
+  st.textContent = `
+#rtTemplo .rt-tp-abas{ display:flex; gap:6px; padding:8px 14px 0; background:#0d0907; }
+#rtTemplo .rt-tp-abas[hidden]{ display:none; }
+#rtTemplo .rt-tp-abas button{ flex:0 0 auto; padding:7px 14px; cursor:pointer; border:1px solid #4a3a20; border-bottom:none; border-radius:7px 7px 0 0; background:linear-gradient(180deg,#1d1610,#120d09); color:#b9a57c; font:700 11px 'Cinzel Decorative', serif; letter-spacing:.05em; }
+#rtTemplo .rt-tp-abas button.on{ color:#ffe7a8; border-color:#e9b949; background:linear-gradient(180deg,#3a2a12,#1c140b); box-shadow:inset 0 -2px 0 #e9b949; }
+#rtTemplo .rt-santi{ padding:12px 16px 16px; overflow:auto; max-height:min(70vh, 640px); }
+#rtTemplo .rt-santi[hidden], #rtTemplo .rt-fz-corpo[hidden]{ display:none !important; }
+.rt-santi-topo{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.rt-santi-chave{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; font:700 10.5px 'Cinzel Decorative', serif; color:#e8d5a8; text-transform:uppercase; }
+.rt-santi-chave input{ display:none; }
+.rt-santi-chave i{ position:relative; width:42px; height:22px; border-radius:11px; background:#3a1f1a; border:1px solid #6b3a2a; transition:background .2s; }
+.rt-santi-chave i::after{ content:''; position:absolute; left:2px; top:2px; width:16px; height:16px; border-radius:50%; background:#cdb88a; transition:left .2s; }
+.rt-santi-chave input:checked + i{ background:#2f5a1f; border-color:#6fae3a; }
+.rt-santi-chave input:checked + i::after{ left:22px; background:#ffe7a8; }
+.rt-santi-grade{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; margin-top:10px; }
+.rt-santi-card{ padding:10px 10px 12px; border-radius:9px; border:1px solid #5a4422; background:linear-gradient(180deg,#1a120b,#0e0906); box-shadow:inset 0 0 0 1px rgba(255,220,150,.05); }
+.rt-santi-nome{ text-align:center; font:700 12.5px 'Cinzel Decorative', serif; color:#ffe7a8; letter-spacing:.05em; margin-bottom:4px; }
+.rt-santi-medidor{ display:flex; flex-direction:column; align-items:center; }
+.rt-santi-tri{ width:100%; max-width:220px; display:block; }
+.rt-santi-bola{ filter:drop-shadow(0 0 5px rgba(255,230,160,.9)); transition:cx .25s, cy .25s; }
+.rt-santi-ponta{ font:700 10px 'Cinzel Decorative', serif; letter-spacing:.04em; white-space:nowrap; }
+.rt-santi-ponta b{ color:#fff; margin-left:3px; }
+.rt-santi-base{ display:flex; justify-content:space-between; width:100%; max-width:240px; margin-top:-2px; }
+.rt-santi-sel{ display:grid; gap:5px; margin-top:8px; }
+.rt-santi-sel label{ display:grid; grid-template-columns:86px 1fr 46px; align-items:center; gap:6px; font:700 9.5px 'Cinzel Decorative', serif; color:var(--c); }
+.rt-santi-sel input[type=range]{ width:100%; accent-color:var(--c); }
+.rt-santi-sel input[type=number]{ width:46px; padding:2px 3px; background:#0b0806; color:#ffe7a8; border:1px solid #4a3a20; border-radius:4px; font:700 11px monospace; text-align:center; }
+`;
+  document.head.appendChild(st);
+})();
+try { RT_NOVIDADES.unshift(['✠ Santificatum no Templo', 'Nova aba SANTIFICATUM no Templo: cada ficha de jogador tem um medidor triangular ICONOCLASTA / HEREGE / DOGMÁTICO (0 a 100 em cada). A bolinha sai do centro e vai para perto da ponta com mais pontos. Só o mestre muda os pontos e decide, com a chave LIGADA/DESLIGADA, se os jogadores veem a aba; cada jogador vê o medidor do seu personagem.']); } catch (e) {}
 
 rtInit();
 recalc();
