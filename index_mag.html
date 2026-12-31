@@ -31075,7 +31075,7 @@ return;
 const set = new Set(st.pod || []);
 if (t.checked) {
 const max = rtPsyMaxExtras(rtCompute(st, rtCurrentLevel));
-const ja = [ ...set ].filter((x => RT_PSY[x] && RT_PSY[x].disc === st.psy)).length;
+const ja = [ ...set ].filter((x => RT_PSY[x] && (RT_PSY[x].disc === st.psy || (st.psy2 && RT_PSY[x].disc === st.psy2)))).length;
 if (ja >= max) {
 rtRenderAll();
 return;
@@ -65741,7 +65741,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "37.0";
+const RT_VERSAO = "37.1";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65788,7 +65788,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "37.0";
+const RT_VERSAO_APP = "37.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -107808,6 +107808,136 @@ document.addEventListener('mouseout', (e) => { const a = e.target.closest && e.t
   document.head.appendChild(st);
 })();
 try { RT_NOVIDADES.unshift(['✠ Moralidade na ficha', 'Embaixo de Lesões e traumas há o painel MORALIDADE com o triângulo do Santificatum (passe o mouse na bolinha para ver os efeitos). Só a inclinação mais alta dá efeitos, a cada 20 pontos: Iconoclasta (Carisma, Comércio, Medicina, mais tronos por abate, estratagemas pela metade), Herege (Coerção, Saber da Disformidade e Xenos, menos dano do Caos com olhos brancos, Convocação Demoníaca) e Dogmático (Saber do Imperium, Desprezo, Persuasão, mais dano contra o Caos com chamas). No Templo, as barras sobem de 10 em 10 e cada +10 tira 5 das outras duas.']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 37.1
+// · equipamento: sem os ✕ de tirar bônus de arma e armadura especiais (a manutenção é na Forja);
+// · Psíquico Sancionado escolhe DUAS disciplinas: ganha os poderes iniciais das duas e escolhe os extras das duas;
+// · verso da ficha: os selos dos arquétipos e das disciplinas no topo, entre o retrato e o pet;
+// · moralidade em tempo real também no tabuleiro: se a ficha do jogador ainda não refez as contas,
+//   a peça já recebe os bônus de perícia e característica do Santificatum.
+// =====================================================================================
+(function () {
+  const st = document.createElement('style'); st.id = 'rtV371';
+  st.textContent = `
+[data-wbdel], [data-abdel]{ display:none !important; }
+.rt-verso-imgs{ align-items:flex-start; }
+.rt-verso-selos{ display:flex; flex-direction:column; align-items:center; gap:8px; padding-top:4px; min-width:56px; }
+.rt-verso-selos:empty{ display:none; }
+.rt-verso-selos img{ width:54px; height:54px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+.rt-verso-imgs:not(.com-pet) .rt-verso-selos{ order:2; }
+`;
+  document.head.appendChild(st);
+})();
+
+/* ---------- Psíquico Sancionado: segunda disciplina ---------- */
+const rtPsy2Pode = (st) => { try { return !!(st && st.og === 'sanctioned_psyker' && st.psy && st.psy !== 'navigator'); } catch (e) { return false; } };
+const rtPsy2De = (st) => (rtPsy2Pode(st) && st.psy2 && st.psy2 !== st.psy && RT_PSY_INICIAL[st.psy2] ? st.psy2 : null);
+{
+  const f = rtKnownPowers;
+  rtKnownPowers = function (st) {
+    const out = f.apply(this, arguments);
+    try {
+      const d2 = rtPsy2De(st); if (!d2) return out;
+      if (!out.includes(RT_PSY_INICIAL[d2])) out.push(RT_PSY_INICIAL[d2]);
+      (st.pod || []).forEach((id) => { if (RT_PSY[id] && RT_PSY[id].disc === d2 && !out.includes(id)) out.push(id); });
+    } catch (e) {}
+    return out;
+  };
+}
+// a lista de poderes mostra as duas disciplinas, com um limite só de poderes extras (1 por Nível Psíquico)
+let RT_PSY_TIRA = 0;
+{ const f = rtPsyMaxExtras; rtPsyMaxExtras = function () { return Math.max(0, f.apply(this, arguments) - RT_PSY_TIRA); }; }
+{
+  const f = rtRenderPsyPowers;
+  rtRenderPsyPowers = function (comp) {
+    const st = rtState, d2 = rtPsy2De(st);
+    if (!d2) return f.apply(this, arguments);
+    const d1 = st.psy, conta = (d) => (st.pod || []).filter((id) => RT_PSY[id] && RT_PSY[id].disc === d).length;
+    const nome = (d) => { try { const o = (RT_OG_BY[st.og].psy || []).find((x) => x.id === d); return o ? o.pt : d; } catch (e) { return d; } };
+    let h = '';
+    try {
+      RT_PSY_TIRA = conta(d2); h += '<div class="rt-prog-tier">1ª DISCIPLINA: ' + rtEsc(nome(d1).toUpperCase()) + '</div>' + f.apply(this, arguments);
+      st.psy = d2; RT_PSY_TIRA = conta(d1); h += '<div class="rt-prog-tier">2ª DISCIPLINA: ' + rtEsc(nome(d2).toUpperCase()) + '</div>' + f.apply(this, arguments);
+    } finally { st.psy = d1; RT_PSY_TIRA = 0; }
+    return h;
+  };
+}
+// seletor da 2ª disciplina na guia Criação, logo abaixo da 1ª
+function rtPsy2Monta() {
+  const s1 = document.getElementById('rtPsy'); if (!s1 || !rtReady) return;
+  const st = rtState; let w = document.getElementById('rtPsy2Box');
+  if (!rtPsy2Pode(st)) { if (w) w.remove(); return; }
+  const og = RT_OG_BY[st.og] || {}; const ops = (og.psy || []).filter((p) => p.id !== 'navigator' && p.id !== st.psy);
+  const html = '<label class="rt-lbl">Segunda disciplina psíquica <small>(Psíquico Sancionado)</small></label><select class="rt-select" id="rtPsy2"' + (rtCanEdit() ? '' : ' disabled') + '><option value="">— segunda disciplina —</option>'
+    + ops.map((p) => '<option value="' + p.id + '"' + (st.psy2 === p.id ? ' selected' : '') + '>' + rtEsc(p.pt + ' — poder inicial: ' + ((p.pow || {}).pt || '')) + '</option>').join('') + '</select>';
+  if (!w) { w = document.createElement('div'); w.id = 'rtPsy2Box'; s1.after(w); }
+  if (w.__h !== html && document.activeElement !== w.querySelector('select')) { w.__h = html; w.innerHTML = html; }
+}
+rtTique(() => { try { rtPsy2Monta(); } catch (e) {} }, 800);
+{ const f = rtRenderAll; rtRenderAll = function () { const r = f.apply(this, arguments); try { rtPsy2Monta(); } catch (e) {} return r; }; }
+document.addEventListener('change', (e) => {
+  const t = e.target; if (!t || t.id !== 'rtPsy2' || !rtCanEdit()) return;
+  rtState.psy2 = t.value || null; rtCommit();
+});
+// trocou a 1ª disciplina para a mesma da 2ª (ou deixou de ser Sancionado): a 2ª sai
+rtTique(() => { try { const st = rtState; if (st && st.psy2 && (!rtPsy2Pode(st) || st.psy2 === st.psy)) { st.psy2 = null; st.pod = (st.pod || []).filter((id) => !RT_PSY[id] || RT_PSY[id].disc === st.psy); rtCommit(); } } catch (e) {} }, 1500);
+
+/* ---------- verso: selos dos arquétipos e das disciplinas ---------- */
+{
+  const f = rtEnfSelosFicha;
+  rtEnfSelosFicha = function () {
+    const out = f.apply(this, arguments);
+    try {
+      const d2 = rtPsy2De(rtState);
+      if (d2 && RT_ENF_PSY.includes(d2) && rtEnf('psy_' + d2) && !out.some((x) => x[0] === 'psy_' + d2)) {
+        const o = (RT_OG_BY[rtState.og].psy || []).find((x) => x.id === d2); out.push(['psy_' + d2, 'Disciplina: ' + (o ? o.pt : d2)]);
+      }
+    } catch (e) {}
+    return out;
+  };
+}
+function rtVersoSelos() {
+  const box = document.getElementById('rtVersoImgs'); if (!box || typeof rtEnfSelosFicha !== 'function') return;
+  let s = box.querySelector(':scope > .rt-verso-selos');
+  if (!s) { s = document.createElement('div'); s.className = 'rt-verso-selos'; const pet = document.getElementById('rtPetBox'); if (pet) box.insertBefore(s, pet); else box.appendChild(s); }
+  let S = []; try { S = rtReady ? rtEnfSelosFicha() : []; } catch (e) {}
+  const sig = S.map((x) => x[0]).join('|'); if (s.__sig === sig) return; s.__sig = sig;
+  s.innerHTML = S.map(([k, t]) => '<img src="' + rtEnf(k) + '" alt="" title="' + rtEsc(t) + '">').join('');
+}
+rtTique(() => { try { rtVersoSelos(); } catch (e) {} }, 1000);
+
+/* ---------- moralidade em tempo real nas peças ---------- */
+function rtSantiMapa(P) { const M = {}; rtSantiAtivos(P).forEach((e) => { if (e[2]) M[e[2]] = (M[e[2]] || 0) + 10; }); return M; }
+{
+  const f = rtCombatSnapshot;
+  rtCombatSnapshot = function () { const s = f.apply(this, arguments); try { if (s) s.santiAp = rtSantiMapa(rtSantiDaFicha()); } catch (e) {} return s; };
+}
+const RT_SANTI_RC = new WeakMap();
+{
+  const f = rtcOf;
+  rtcOf = function (t) {
+    const rc = f.apply(this, arguments);
+    try {
+      if (!rc || !t || t.kind !== 'hero' || !rc.ch || !rc.sk) return rc;
+      const E = rtSantiMapa(rtSantiDoTok(t)), A = rc.santiAp || {};
+      const ks = Array.from(new Set(Object.keys(E).concat(Object.keys(A)))); const D = {}; let tem = false;
+      ks.forEach((k) => { const d = (E[k] || 0) - (A[k] || 0); if (d) { D[k] = d; tem = true; } });
+      if (!tem) return rc;
+      const sig = JSON.stringify(D), c = RT_SANTI_RC.get(rc); if (c && c.sig === sig) return c.out;
+      const out = Object.assign({}, rc, { ch: Object.assign({}, rc.ch), sk: Object.assign({}, rc.sk), B: Object.assign({}, rc.B || {}) });
+      Object.keys(D).forEach((k) => {
+        const [tipo, id] = k.split(':'), d = D[k];
+        if (tipo === 'ch' && id in out.ch) {
+          out.ch[id] += d; out.B[id] = Math.floor(out.ch[id] / 10);
+          Object.keys(out.sk).forEach((s) => { if (out.sk[s + '__c'] === id) out.sk[s] += d; });
+        } else if (tipo === 'sk' && id in out.sk) out.sk[id] += d;
+      });
+      RT_SANTI_RC.set(rc, { sig, out }); return out;
+    } catch (e) { return rc; }
+  };
+}
+try { RT_NOVIDADES.unshift(['🔮 Duas disciplinas para o Psíquico Sancionado', 'O Psíquico Sancionado escolhe uma segunda disciplina na guia Criação: ganha os poderes iniciais das duas e escolhe os poderes extras das duas ao subir de nível (o limite de extras continua 1 por Nível Psíquico). No verso da ficha, os selos dos arquétipos e das disciplinas ficam no topo, entre o retrato e o pet. Os ✕ de tirar bônus especiais saíram da ficha: a manutenção é na Forja. Os efeitos da moralidade valem na hora, também nas peças do tabuleiro.']); } catch (e) {}
 
 rtInit();
 recalc();
