@@ -5993,9 +5993,9 @@ html.rt-arrastando, html.rt-arrastando *{ cursor:grabbing !important; user-selec
         <div class="board-size-control">
           <div class="board-size-fields">
             <label for="boardRowsInput">TAMANHO DO TABULEIRO</label>
-            <input type="number" id="boardRowsInput" min="9" max="22" value="9" title="Número de linhas">
+            <input type="number" id="boardRowsInput" min="9" max="20" value="9" title="Número de linhas">
             <span>x</span>
-            <input type="number" id="boardColsInput" min="9" max="32" value="9" title="Número de colunas">
+            <input type="number" id="boardColsInput" min="9" max="30" value="9" title="Número de colunas">
             <button id="boardResizeBtn" class="mini-btn" type="button">APLICAR</button>
           </div>
           <div class="board-grid-color-fields rt-cenario-fields">
@@ -14150,8 +14150,8 @@ pushTurnState();
 renderTurnBars();
 }));
 boardResizeBtn.addEventListener("click", (() => {
-const rows = Math.max(9, Math.min(22, parseInt(boardRowsInput.value, 10) || BOARD_ROWS));
-const cols = Math.max(9, Math.min(32, parseInt(boardColsInput.value, 10) || BOARD_COLS));
+const rows = Math.max(9, Math.min(20, parseInt(boardRowsInput.value, 10) || BOARD_ROWS));
+const cols = Math.max(9, Math.min(30, parseInt(boardColsInput.value, 10) || BOARD_COLS));
 if (rows === BOARD_ROWS && cols === BOARD_COLS) {
 boardRowsInput.value = rows;
 boardColsInput.value = cols;
@@ -14228,8 +14228,8 @@ sw.addEventListener("click", (() => applyBoardGridColor(sw.dataset.hex)));
 }));
 applyBoardGridColor(boardGridColor);
 function applyBoardData(data) {
-BOARD_ROWS = Math.max(9, Math.min(22, parseInt(data.rows, 10) || 22));
-BOARD_COLS = Math.max(9, Math.min(32, parseInt(data.cols, 10) || 24));
+BOARD_ROWS = Math.max(9, Math.min(20, parseInt(data.rows, 10) || 20));
+BOARD_COLS = Math.max(9, Math.min(30, parseInt(data.cols, 10) || 24));
 boardRowsInput.value = BOARD_ROWS;
 boardColsInput.value = BOARD_COLS;
 boardMarks = Object.assign({}, data.marks || {});
@@ -65741,7 +65741,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "37.1";
+const RT_VERSAO = "38.0";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65788,7 +65788,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "37.1";
+const RT_VERSAO_APP = "38.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -76403,7 +76403,7 @@ rtTique(() => { try { rtTabPersResumo(); } catch (e) {} }, 1500);
 
 /* ---------- tamanho do tabuleiro: de 9×9 a 33×33 ---------- */
 (function () {
-  ['boardRowsInput', 'boardColsInput'].forEach((id) => { const i = document.getElementById(id); if (i) { i.min = 9; i.max = id === 'boardRowsInput' ? 22 : 32; i.title = (i.title || '') + (id === 'boardRowsInput' ? ' (9 a 22)' : ' (9 a 32)'); } });
+  ['boardRowsInput', 'boardColsInput'].forEach((id) => { const i = document.getElementById(id); if (i) { i.min = 9; i.max = id === 'boardRowsInput' ? 20 : 30; i.title = (i.title || '') + (id === 'boardRowsInput' ? ' (9 a 20)' : ' (9 a 30)'); } });
   try {
     if (currentRole === 'mestre' && (BOARD_ROWS < 9 || BOARD_COLS < 9) && !Object.keys(boardTokens).length) {
       BOARD_ROWS = Math.max(9, BOARD_ROWS); BOARD_COLS = Math.max(9, BOARD_COLS);
@@ -76426,7 +76426,7 @@ try {
     f.apply(this, arguments);
     try {
       const R = cats.find(c => c.id === "regras"); const it = R && R.itens.find(x => x.id === "interface");
-      if (it && it.html.indexOf("Fora da vista:") < 0) it.html += `<p><b>Fora da vista:</b> quando há pelo menos um jogador no tabuleiro, as ações em que nem quem age nem o alvo estão à vista de algum jogador (alcance de visão, linha de visão e cone) acontecem sem cena e sem esperas: as peças vão direto para o lugar final e o resultado sai no chat. Assim que a peça entra na vista de alguém, volta a animar normalmente.</p><p><b>Avistar:</b> quando um inimigo ou aliado avista alguém, não abre cena: sai o aviso no chat (👁️) e um ❗ aparece por um instante em cima da peça.</p><p><b>Tamanho do tabuleiro:</b> de 9×9 a 32 colunas × 22 linhas. A área PERSONALIZAR TABULEIRO (salvar/carregar, tamanho, cenário, fundo e cor do grid) pode ser minimizada clicando no título.</p>`;
+      if (it && it.html.indexOf("Fora da vista:") < 0) it.html += `<p><b>Fora da vista:</b> quando há pelo menos um jogador no tabuleiro, as ações em que nem quem age nem o alvo estão à vista de algum jogador (alcance de visão, linha de visão e cone) acontecem sem cena e sem esperas: as peças vão direto para o lugar final e o resultado sai no chat. Assim que a peça entra na vista de alguém, volta a animar normalmente.</p><p><b>Avistar:</b> quando um inimigo ou aliado avista alguém, não abre cena: sai o aviso no chat (👁️) e um ❗ aparece por um instante em cima da peça.</p><p><b>Tamanho do tabuleiro:</b> de 9×9 a 30 colunas × 20 linhas. A área PERSONALIZAR TABULEIRO (salvar/carregar, tamanho, cenário, fundo e cor do grid) pode ser minimizada clicando no título.</p>`;
     } catch (e) {}
   };
 }
@@ -107938,6 +107938,688 @@ const RT_SANTI_RC = new WeakMap();
   };
 }
 try { RT_NOVIDADES.unshift(['🔮 Duas disciplinas para o Psíquico Sancionado', 'O Psíquico Sancionado escolhe uma segunda disciplina na guia Criação: ganha os poderes iniciais das duas e escolhe os poderes extras das duas ao subir de nível (o limite de extras continua 1 por Nível Psíquico). No verso da ficha, os selos dos arquétipos e das disciplinas ficam no topo, entre o retrato e o pet. Os ✕ de tirar bônus especiais saíram da ficha: a manutenção é na Forja. Os efeitos da moralidade valem na hora, também nas peças do tabuleiro.']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 38.0 — TABULEIRO REFEITO
+// · máximo 30 colunas × 20 linhas; linhas da grade mais grossas (não contam como casa);
+// · PAREDES NAS LINHAS entre as casas (estilo AutoCAD: o mestre arrasta de um ponto da grade a outro):
+//     100% bloqueia visão e passagem · 50% (meia altura) dá cobertura de 50% e se pula com teste de Atletismo
+//     (falhou: cai do mesmo lado e leva 1d do bônus de Atletismo) · PORTA bloqueia tudo e sai com explosivos;
+// · PISO pintado casa a casa: 3 pisos por tipo de mapa + 4 que não se atravessam (abismo, água, pântano, água radioativa);
+//   o fundo da cena do ataque segue o piso de quem ataca;
+// · objetos novos (modelo 2D que sempre olha para a tela no 3D): cogitador, pilha de sacos de areia (cobertura só
+//   para quem está logo atrás), baú, caixa de equipamento e pilha de munição (armadilha + tronos ou documentos);
+// · os objetos, barreiras e pisos antigos foram apagados (uma vez, ao abrir cada tabuleiro).
+// =====================================================================================
+const RT_REGS = ['colmeia', 'nave', 'deserto', 'floresta', 'savana', 'tundra', 'montanha'];
+const RT_REG_NOME = { colmeia: 'Colmeia', nave: 'Nave', deserto: 'Deserto', floresta: 'Floresta', savana: 'Savana', tundra: 'Tundra', montanha: 'Montanha' };
+const RT_REG_PISO = {   // [metal do lugar, chão do lugar, variante]
+  colmeia: ['Placas sujas', 'Rococreto', 'Rococreto manchado'], nave: ['Convés', 'Grade do convés', 'Chapas pintadas'],
+  deserto: ['Metal com areia', 'Areia', 'Terra rachada'], floresta: ['Metal com musgo', 'Chão da mata', 'Lama'],
+  savana: ['Metal empoeirado', 'Capim seco', 'Terra vermelha'], tundra: ['Metal congelado', 'Neve', 'Gelo'],
+  montanha: ['Metal com cascalho', 'Rocha', 'Rocha com plantas'],
+};
+const RT_REG_PAR = {
+  colmeia: ['Painéis da colmeia', 'Blocos de rococreto', 'Tijolo da colmeia'], nave: ['Antepara de metal', 'Placas blindadas', 'Painéis góticos'],
+  deserto: ['Metal com areia', 'Arenito', 'Adobe'], floresta: ['Metal com musgo', 'Pedra com musgo', 'Paliçada'],
+  savana: ['Metal empoeirado', 'Tijolo de barro', 'Pau a pique'], tundra: ['Metal congelado', 'Blocos de gelo', 'Pedra nevada'],
+  montanha: ['Metal com cascalho', 'Blocos de pedra', 'Pedra com plantas'],
+};
+// enquanto a arte própria (pedidos 166 a 172) não chega, cada piso e parede usa uma textura que o jogo já tem
+const RT_REG_PAR_PROV = { colmeia: ['rococreto', 'metal', 'tijolo'], nave: ['metal', 'gotico', 'rococreto'], deserto: ['metal', 'arenito', 'barro'],
+  floresta: ['metal', 'rocha', 'madeira'], savana: ['metal', 'barro', 'madeira'], tundra: ['metal', 'gelo', 'rocha'], montanha: ['metal', 'rocha', 'gotico'] };
+const RT_FX = (k) => { try { return ((window.RT_IMG && window.RT_IMG.fx_hab) || {})[k] || ''; } catch (e) { return ''; } };
+
+/* =============================== PISOS =============================== */
+const RT_PISO_INTRANS = { abismo: 'Abismo', agua: 'Água funda', pantano: 'Pântano', radio: 'Água radioativa' };
+RT_PISOS.length = 0;
+RT_REGS.forEach((g) => [1, 2, 3].forEach((n) => RT_PISOS.push([g + '_' + n, RT_REG_PISO[g][n - 1], 'tab:' + g + '_' + n, 2, g])));
+RT_PISOS.push(['abismo', 'Abismo', 'gen:abismo', 1], ['agua', 'Água funda', 'fx:piso_agua_funda', 2], ['pantano', 'Pântano', 'fx:piso_pantano', 2], ['radio', 'Água radioativa', 'fx:piso_toxico', 2]);
+Object.keys(RT_PISO_DE).forEach((k) => delete RT_PISO_DE[k]); RT_PISOS.forEach((p) => { RT_PISO_DE[p[0]] = p; });
+Object.keys(RT_PISO_DO_FUNDO).forEach((k) => delete RT_PISO_DO_FUNDO[k]); RT_REGS.forEach((g) => [1, 2, 3].forEach((n) => { RT_PISO_DO_FUNDO[g + '_' + n] = g + '_' + n; }));
+if (!RT_PISO_DE[RT_PISO_SEL]) RT_PISO_SEL = 'colmeia_2';
+let RT_ABISMO_URL = '';
+function rtAbismoUrl() {
+  if (RT_ABISMO_URL) return RT_ABISMO_URL;
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+    g.fillStyle = '#020203'; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 260; i++) { const x = Math.random() * 128, y = Math.random() * 128, r = Math.random() * 9 + 2; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(40,34,48,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    RT_ABISMO_URL = cv.toDataURL('image/png');
+  } catch (e) {}
+  return RT_ABISMO_URL;
+}
+{
+  const f = rtPisoImg;
+  rtPisoImg = function (p) {
+    try {
+      const fx = RT_FX('piso3d_' + p[0]); if (fx) return fx;
+      if (p[0] === 'abismo') return RT_FX('piso_abismo') || rtAbismoUrl();
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+const rtPisoDaCasa = (r, c) => { try { return rtPisoMapa()[r + '_' + c] || ''; } catch (e) { return ''; } };
+const rtPisoBloq = (r, c) => !!RT_PISO_INTRANS[rtPisoDaCasa(r, c)];
+const rtRegDaCasa = (r, c) => { const k = rtPisoDaCasa(r, c), g = k.split('_')[0]; return RT_REGS.includes(g) ? g : ''; };
+
+/* =============================== PAREDES NAS LINHAS =============================== */
+// boardMarks.__bordas = { "h_r_c": {t, m}, "v_r_c": {t, m} }  ·  h_r_c = linha de cima da casa (r,c)  ·  v_r_c = linha da esquerda
+//   t: 'p100' | 'p50' | 'porta'   ·   m: material ('<tipo>_<1..3>' ou 'porta_blindada' / 'porta_madeira' / 'porta_grade')
+const RT_BD_TIPOS = { p100: 'Parede 100%', p50: 'Parede 50%', porta: 'Porta' };
+const RT_BD_PORTAS = { porta_blindada: ['Porta blindada', 'porta'], porta_madeira: ['Porta de madeira', 'porta_madeira'], porta_grade: ['Portão de grade', 'porta_grade'] };
+function rtBordas() {
+  const m = currentRole === 'mestre' ? boardMarks : ((liveBoardState && liveBoardState.marks) || {});
+  return (m && m.__bordas && typeof m.__bordas === 'object') ? m.__bordas : {};
+}
+const rtBdDims = () => (currentRole === 'mestre' ? { rows: BOARD_ROWS, cols: BOARD_COLS } : { rows: liveBoardState.rows || 8, cols: liveBoardState.cols || 8 });
+// a linha que separa duas casas vizinhas (ortogonais)
+function rtBdChave(r1, c1, r2, c2) {
+  if (r2 === r1 + 1 && c2 === c1) return 'h_' + r2 + '_' + c1;
+  if (r2 === r1 - 1 && c2 === c1) return 'h_' + r1 + '_' + c1;
+  if (c2 === c1 + 1 && r2 === r1) return 'v_' + r1 + '_' + c2;
+  if (c2 === c1 - 1 && r2 === r1) return 'v_' + r1 + '_' + c1;
+  return null;
+}
+function rtBdOrto(B, r1, c1, r2, c2) {
+  const k = rtBdChave(r1, c1, r2, c2); const e = k && B[k];
+  if (!e) return 'livre';
+  return e.t === 'p50' ? 'pula' : 'bloq';
+}
+// passo entre casas vizinhas (inclusive na diagonal): 'livre' | 'pula' | 'bloq'
+function rtBdPasso(r1, c1, r2, c2, B) {
+  B = B || rtBordas();
+  const dr = r2 - r1, dc = c2 - c1;
+  if (!dr || !dc) return rtBdOrto(B, r1, c1, r2, c2);
+  const pior = (a, b) => (a === 'bloq' || b === 'bloq') ? 'bloq' : (a === 'pula' || b === 'pula') ? 'pula' : 'livre';
+  const A = pior(rtBdOrto(B, r1, c1, r1, c2), rtBdOrto(B, r1, c2, r2, c2));
+  const Bb = pior(rtBdOrto(B, r1, c1, r2, c1), rtBdOrto(B, r2, c1, r2, c2));
+  if (A === 'livre' || Bb === 'livre') return 'livre';
+  if (A === 'bloq' && Bb === 'bloq') return 'bloq';
+  return 'pula';
+}
+let RT_BD_TEM_C = { t: 0, v: false };
+function rtBdAtivo() {
+  const agora = performance.now(); if (agora - RT_BD_TEM_C.t < 250) return RT_BD_TEM_C.v;
+  let v = Object.keys(rtBordas()).length > 0;
+  if (!v) { try { const M = rtPisoMapa(); for (const k in M) if (RT_PISO_INTRANS[M[k]]) { v = true; break; } } catch (e) {} }
+  RT_BD_TEM_C = { t: agora, v }; return v;
+}
+// a reta entre os centros de duas casas cruza alguma parede?  → { bloq, meia, bordas: [chaves] }
+function rtBdSeg(r0, c0, r1, c1, B) {
+  B = B || rtBordas();
+  const out = { bloq: false, meia: false, bordas: [] };
+  if (r0 === r1 && c0 === c1) return out;
+  const x0 = c0 + .5 + 1e-7, y0 = r0 + .5 + 3e-7, x1 = c1 + .5 + 1e-7, y1 = r1 + .5 + 3e-7;
+  const marca = (k) => { const e = B[k]; if (!e) return; out.bordas.push(k); if (e.t === 'p50') out.meia = true; else out.bloq = true; };
+  const cMin = Math.min(c0, c1) + 1, cMax = Math.max(c0, c1);
+  for (let k = cMin; k <= cMax; k++) { const t = (k - x0) / (x1 - x0); const y = y0 + t * (y1 - y0); marca('v_' + Math.floor(y) + '_' + k); }
+  const rMin = Math.min(r0, r1) + 1, rMax = Math.max(r0, r1);
+  for (let k = rMin; k <= rMax; k++) { const t = (k - y0) / (y1 - y0); const x = x0 + t * (x1 - x0); marca('h_' + k + '_' + Math.floor(x)); }
+  return out;
+}
+const rtBdCasas = (F) => { const o = []; for (let r = F.r0; r <= F.r1; r++) for (let c = F.c0; c <= F.c1; c++) o.push([r, c]); return o; };
+function rtBdEntreFp(FA, FB) {
+  const B = rtBordas(); let melhor = null;
+  for (const [ra, ca] of rtBdCasas(FA)) for (const [rb, cb] of rtBdCasas(FB)) {
+    const s = rtBdSeg(ra, ca, rb, cb, B);
+    if (!s.bloq && !s.meia) return { bloq: false, meia: false, a: [ra, ca], b: [rb, cb] };
+    if (!s.bloq && !melhor) melhor = { bloq: false, meia: true, a: [ra, ca], b: [rb, cb] };
+  }
+  return melhor || { bloq: true, meia: false };
+}
+
+/* ---------- visão e linha de tiro ---------- */
+{
+  const f = hasLineOfSight;
+  hasLineOfSight = function (r0, c0, r1, c1) { if (!f.apply(this, arguments)) return false; try { if (rtBdAtivo() && rtBdSeg(r0, c0, r1, c1).bloq) return false; } catch (e) {} return true; };
+}
+{
+  const f = rtLinhaBloqueada;
+  rtLinhaBloqueada = function (r0, c0, r1, c1) { if (f.apply(this, arguments)) return true; try { return rtBdAtivo() && rtBdSeg(r0, c0, r1, c1).bloq; } catch (e) { return false; } };
+}
+{
+  const f = rtVeCasa;
+  rtVeCasa = function (t, fp, R, r, c) {
+    if (!f.apply(this, arguments)) return false;
+    try { if (rtBdAtivo() && fp) return !rtBdEntreFp(fp, { r0: r, c0: c, r1: r, c1: c }).bloq; } catch (e) {}
+    return true;
+  };
+}
+const RT_SACOS = 'sacos';
+{
+  const f = rtLinhaEntre;
+  rtLinhaEntre = function (FA, FB, ids) {
+    const o = Object.assign({}, f.apply(this, arguments));
+    try {
+      if (o.bloqueada) return o;
+      if (rtBdAtivo()) { const s = rtBdEntreFp(FA, FB); if (s.bloq) { o.bloqueada = true; o.parcial = false; return o; } if (s.meia) o.parcial = true; }
+      // sacos de areia: só protegem quem está logo atrás deles (e não atrapalham quem atira logo de trás deles)
+      if (!o.parcial) {
+        const pool = rtTokenPool(); const a = [FA.r0, FA.c0], b = [FB.r0, FB.c0];
+        const L = computeLineCells(a[0], a[1], b[0], b[1]);
+        for (let i = 0; i < L.length - 1; i++) {
+          const t = pool[rtBoardKeyOf(L[i][0], L[i][1])]; if (!t || t.kind !== RT_SACOS) continue;
+          const pertoAlvo = rtDistRect(FB, { r0: L[i][0], c0: L[i][1], r1: L[i][0], c1: L[i][1] }) <= 1;
+          const pertoAtir = rtDistRect(FA, { r0: L[i][0], c0: L[i][1], r1: L[i][0], c1: L[i][1] }) <= 1;
+          if (pertoAlvo && !pertoAtir) { o.parcial = true; break; }
+        }
+      }
+    } catch (e) {}
+    return o;
+  };
+}
+
+/* ---------- movimento ---------- */
+function rtBdBfs4(r0, c0, limit, rows, cols, pool, key) {
+  const B = rtBordas(); const dist = new Map(); dist.set(key(r0, c0), 0);
+  const fila = [[r0, c0, 0]];
+  // Dijkstra simples (passos de 1 ou 2)
+  while (fila.length) {
+    fila.sort((a, b) => a[2] - b[2]); const [r, c, d] = fila.shift();
+    if (d > (dist.get(key(r, c)) ?? 1e9)) continue;
+    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const nr = r + dr, nc = c + dc; if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+      const o = pool[key(nr, nc)]; if (o && isBlockKind(o.kind)) continue;
+      if (rtPisoBloq(nr, nc)) continue;
+      const p = rtBdOrto(B, r, c, nr, nc); if (p === 'bloq') continue;
+      const nd = d + (p === 'pula' ? 2 : 1); if (nd > limit) continue;
+      const k = key(nr, nc); if (dist.has(k) && dist.get(k) <= nd) continue;
+      dist.set(k, nd); fila.push([nr, nc, nd]);
+    }
+  }
+  dist.delete(key(r0, c0)); return dist;
+}
+{
+  const f = computeLiveBoardReachable;
+  computeLiveBoardReachable = function (r, c, limit) {
+    try { const pool = liveBoardState.tokens || {}, t = pool[liveBoardKey(r, c)]; if (rtBdAtivo() && !((t && (+t.size || 1) > 1))) return rtBdBfs4(r, c, limit, liveBoardState.rows || 8, liveBoardState.cols || 8, pool, liveBoardKey); } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = computeBoardReachable;
+  computeBoardReachable = function (r, c, limit) {
+    try { const t = boardTokens[boardKey(r, c)]; if (rtBdAtivo() && !((t && (+t.size || 1) > 1))) return rtBdBfs4(r, c, limit, BOARD_ROWS, BOARD_COLS, boardTokens, boardKey); } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+// IA e seta do movimento (8 direções): as peças automáticas não pulam a parede de 50% (dão a volta)
+{
+  const f = rtAiAlcance;
+  rtAiAlcance = function (tok, pm) {
+    try {
+      if (!rtBdAtivo() || (+tok.size || 1) > 1) return f.apply(this, arguments);
+      const B = rtBordas(), pula = !tok.bst && !tok.famOf; const p0 = rtPosOf(tok);
+      const out = new Map(); const n0 = { r: p0.r, c: p0.c, d: 0, prev: null }; out.set(p0.r + '_' + p0.c, n0);
+      const fila = [n0];
+      while (fila.length) {
+        fila.sort((a, b) => a.d - b.d); const a = fila.shift();
+        if (a.d >= pm) continue;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const r = a.r + dr, c = a.c + dc, k = r + '_' + c;
+          if (!rtAiLivre(tok, r, c) || rtPisoBloq(r, c)) continue;
+          const p = rtBdPasso(a.r, a.c, r, c, B); if (p === 'bloq' || (p === 'pula' && !pula)) continue;
+          const d = a.d + (p === 'pula' ? 2 : 1); if (d > pm) continue;
+          const x = out.get(k); if (x && x.d <= d) continue;
+          const n = { r, c, d, prev: a, pula: p === 'pula' }; out.set(k, n); fila.push(n);
+        }
+      }
+      return [...out.values()];
+    } catch (e) { return f.apply(this, arguments); }
+  };
+}
+// pular a parede de 50%: teste de Atletismo; falhou = cai do mesmo lado e leva 1d (bônus de Atletismo)
+{
+  const f = rtMovPergunta;
+  rtMovPergunta = async function (tok, caminho, r, c) {
+    const ok = await f.apply(this, arguments);
+    try {
+      if (ok && tok && Array.isArray(caminho) && rtBdAtivo()) {
+        const B = rtBordas();
+        for (let i = 0; i < caminho.length - 1; i++) {
+          if (rtBdPasso(caminho[i].r, caminho[i].c, caminho[i + 1].r, caminho[i + 1].c, B) !== 'pula') continue;
+          const t = rtObjTeste(tok, 'athletics', 0);
+          if (t.ok) { postToDiscord('🧗 ' + rtObTxt(tok, 'athletics', t) + ': pula a parede de 50%.', null); break; }
+          const antes = caminho[i], id = tok.id;
+          const bonus = Math.max(1, Math.floor((t.v || 30) / 10)), dano = 1 + Math.floor(Math.random() * bonus);
+          (async () => {
+            try { await rtAnimEspera(5000); } catch (e) {}
+            await new Promise((ok2) => setTimeout(ok2, 350));
+            const T = rtTokenById(id); if (!T) return;
+            rtMoveToken(T, antes.r, antes.c);
+            const info = rtApplyDamage(rtTokenById(id) || T, dano);
+            try { rtPlayAndBroadcast(T, T, { rt: 1, kind: 'buff', icon: '🤕', vfx: 'buff', txt: '-' + dano, deidade: '' }); } catch (e) {}
+            postToDiscord('🤕 ' + rtObTxt(T, 'athletics', t) + ': não consegue pular a parede de 50%, cai do mesmo lado e leva ' + dano + ' de dano (1d' + bonus + ')' + (info && info.vidaDepois <= 0 ? ' — FORA DE COMBATE' : '') + '.', null);
+          })();
+          break;
+        }
+      }
+    } catch (e) { console.error('pular parede', e); }
+    return ok;
+  };
+}
+
+/* ---------- portas: explodir (Demolição) ---------- */
+function rtBdPortasPerto(t) {
+  const B = rtBordas(); const p = rtPosOf(t); if (!p) return [];
+  const L = [['h_' + p.r + '_' + p.c, 'norte'], ['h_' + (p.r + 1) + '_' + p.c, 'sul'], ['v_' + p.r + '_' + p.c, 'oeste'], ['v_' + p.r + '_' + (p.c + 1), 'leste']];
+  return L.filter(([k]) => B[k] && B[k].t === 'porta');
+}
+function rtBdTira(k) {
+  if (currentRole !== 'mestre') { try { rtBcPede({ op: 'bordaTira', k }); } catch (e) {} return; }
+  if (boardMarks.__bordas && boardMarks.__bordas[k]) { delete boardMarks.__bordas[k]; try { scheduleBoardMarksPush(); } catch (e) {} rtBdRedesenha(true); }
+}
+RT_BC_OPS.bordaTira = (req) => rtBdTira(req.k);
+function rtBdExplodePorque(att) {
+  if (!att) return 'Nenhuma peça.';
+  if (rtObjEmCombate() && !canActAsBoardAttacker(att)) return 'Não é a sua vez.';
+  if (rtConsQty('carga_demolicao') <= 0) return 'Você não tem Carga de Demolição.';
+  return rtObjPaFalta(1);
+}
+function rtBdExplode(att, k, lado) {
+  const why = rtBdExplodePorque(att); if (why) { rtFzAviso(why.toUpperCase()); return; }
+  rtState.eq.cons.carga_demolicao = rtConsQty('carga_demolicao') - 1; try { rtCommit(); } catch (e) {}
+  const t = rtObjTeste(att, 'demolition', 0); rtObjGasta(att, 1);
+  try { rtPlayAndBroadcast(att, att, { rt: 1, kind: 'buff', icon: '💥', vfx: 'granada_frag', txt: t.ok ? 'BUM!' : 'FALHOU', deidade: '' }); } catch (e) {}
+  postToDiscord('🧱 ' + rtNm(att) + ' arma uma Carga de Demolição na porta (' + lado + '): ' + rtObTxt(att, 'demolition', t) + (t.ok ? ' — BUM! A porta vai pelos ares.' : ' — a carga falha e se perde.'), null);
+  if (t.ok) rtBdTira(k);
+}
+{
+  const f = rtWheelExtra;
+  rtWheelExtra = function (att, tgt, category, same, circles) {
+    const r = f.apply(this, arguments);
+    try {
+      if (same && att && Array.isArray(circles)) rtBdPortasPerto(att).forEach(([k, lado]) => circles.push(rtMakeCircle('💥', 'Explodir a porta (' + lado + ')', ['1 PA · gasta 1 Carga de Demolição', 'Teste de Demolição: passou, a porta some', 'Você tem: ' + rtConsQty('carga_demolicao')], rtBdExplodePorque(att) || null, () => rtBdExplode(rtTokenById(att.id) || att, k, lado))));
+    } catch (e) { console.error('portas', e); }
+    return r;
+  };
+}
+
+/* ---------- desenho das paredes: 2D (camada por cima da grade) e 3D (blocos finos) ---------- */
+function rtBdMatUrl(m, lado) {
+  if (RT_BD_PORTAS[m]) { const b = RT_BD_PORTAS[m][1]; return RT_FX('obj3d_' + b + (lado ? '_lado' : '_topo')) || RT_FX('obj3d_porta_lado') || ''; }
+  const fx = RT_FX('par3d_' + m); if (fx) return fx;
+  const [g, n] = String(m || '').split('_'); const prov = (RT_REG_PAR_PROV[g] || [])[(+n || 1) - 1] || 'metal';
+  const T = RT_PAR_TEX[prov] || {}; return (lado ? T.lado : T.topo) || '';
+}
+let RT_BD_CSS_SIG = '';
+function rtBdCss() {
+  const mats = [].concat(...RT_REGS.map((g) => [1, 2, 3].map((n) => g + '_' + n)), Object.keys(RT_BD_PORTAS));
+  const sig = mats.map((m) => (rtBdMatUrl(m, 1) ? 1 : 0)).join('') + '|' + Object.keys(((window.RT_IMG && window.RT_IMG.fx_hab) || {})).filter((k) => /^(par3d_|obj3d_porta)/.test(k)).length;
+  if (sig === RT_BD_CSS_SIG) return; RT_BD_CSS_SIG = sig;
+  let css = '';
+  mats.forEach((m) => {
+    const L = rtBdMatUrl(m, 1), T = rtBdMatUrl(m, 0) || L;
+    if (L) css += '.bm-' + m + '{ --bd-lado:url(' + L + '); --bd-topo:url(' + T + '); }\n.rt-bd-mat[data-mat="' + m + '"] i{ background-image:url(' + T + '); }\n';
+  });
+  let st = document.getElementById('rtBdMatCss'); if (!st) { st = document.createElement('style'); st.id = 'rtBdMatCss'; document.head.appendChild(st); }
+  st.textContent = css; RT_BD_SIG2 = ''; RT_BD_SIG3 = '';
+}
+function rtBdGrade() {
+  const g = liveBoardGridEl; if (!g) return null;
+  const a = getCellEl(0, 0), b = getCellEl(1, 1) || getCellEl(0, 1); if (!a) return null;
+  const px = b ? (b.offsetLeft - a.offsetLeft) || a.offsetWidth : a.offsetWidth, py = b && b !== getCellEl(0, 1) ? (b.offsetTop - a.offsetTop) || a.offsetHeight : a.offsetHeight;
+  return { x0: a.offsetLeft - (px - a.offsetWidth) / 2, y0: a.offsetTop - (py - a.offsetHeight) / 2, px, py };
+}
+// paredes que o jogador enxerga (com névoa de guerra: só as que encostam numa casa vista ou explorada)
+function rtBdVisiveis() {
+  const B = rtBordas(); const ks = Object.keys(B);
+  if (currentRole === 'mestre' || !liveBoardState.fog) return ks;
+  let vis; try { vis = computeFogReachableKeys(); } catch (e) { vis = new Set(); }
+  const ve = (r, c) => vis.has(liveBoardKey(r, c)) || (typeof rtExplorado === 'function' && rtExplorado(liveBoardKey(r, c)));
+  return ks.filter((k) => { const [o, r, c] = k.split('_'); const R = +r, C = +c; return o === 'h' ? (ve(R - 1, C) || ve(R, C)) : (ve(R, C - 1) || ve(R, C)); });
+}
+let RT_BD_SIG2 = '', RT_BD_SIG3 = '';
+function rtBdCamada2d() {
+  let c = document.getElementById('rtBordas2d');
+  if (!c && liveBoardOuterEl) { c = document.createElement('div'); c.id = 'rtBordas2d'; liveBoardOuterEl.appendChild(c); }
+  return c;
+}
+function rtBdDesenha2d() {
+  const cam = rtBdCamada2d(), g = liveBoardGridEl, G = rtBdGrade(); if (!cam || !g || !G) return;
+  const gr = g.getBoundingClientRect(), orr = liveBoardOuterEl.getBoundingClientRect();
+  const x = gr.left + g.clientLeft - orr.left + liveBoardOuterEl.scrollLeft - liveBoardOuterEl.clientLeft, y = gr.top + g.clientTop - orr.top + liveBoardOuterEl.scrollTop - liveBoardOuterEl.clientTop;
+  cam.style.left = x + 'px'; cam.style.top = y + 'px'; cam.style.width = g.offsetWidth + 'px'; cam.style.height = g.offsetHeight + 'px';
+  const B = rtBordas(), ks = rtBdVisiveis(); const t = Math.max(4, Math.round(G.px * .16));
+  const sig = JSON.stringify([G, t, ks.map((k) => k + B[k].t + B[k].m)]);
+  if (sig === RT_BD_SIG2 && cam.childElementCount >= ks.length) return; RT_BD_SIG2 = sig;
+  cam.innerHTML = ks.map((k) => {
+    const e = B[k], [o, r, c] = k.split('_'), R = +r, C = +c;
+    const st = o === 'h' ? 'left:' + (G.x0 + C * G.px - t / 2) + 'px;top:' + (G.y0 + R * G.py - t / 2) + 'px;width:' + (G.px + t) + 'px;height:' + t + 'px'
+      : 'left:' + (G.x0 + C * G.px - t / 2) + 'px;top:' + (G.y0 + R * G.py - t / 2) + 'px;width:' + t + 'px;height:' + (G.py + t) + 'px';
+    return '<i class="rt-bd2 t-' + e.t + ' bm-' + rtEsc(e.m || '') + '" style="' + st + '"></i>';
+  }).join('');
+}
+function rtBdDesenha3d() {
+  const cena = typeof rt3dCena === 'function' ? rt3dCena() : null; if (!cena) return;
+  const G = rtBdGrade();
+  if (!RT3D.on || !G || !(currentRole === 'mestre' || liveBoardState.revealed)) { cena.querySelectorAll(':scope > .rt3d-borda').forEach((p) => p.remove()); RT_BD_SIG3 = ''; return; }
+  const B = rtBordas(), ks = rtBdVisiveis(); const t = Math.max(4, Math.round(G.px * .16));
+  const sig = JSON.stringify([G, t, ks.map((k) => k + B[k].t + B[k].m)]);
+  if (sig === RT_BD_SIG3 && cena.querySelector(':scope > .rt3d-borda,:scope > .rt3d-borda-nada')) return; RT_BD_SIG3 = sig;
+  cena.querySelectorAll(':scope > .rt3d-borda, :scope > .rt3d-borda-nada').forEach((p) => p.remove());
+  if (!ks.length) { const n = document.createElement('i'); n.className = 'rt3d-borda-nada'; n.hidden = true; cena.appendChild(n); return; }
+  const frag = document.createDocumentFragment();
+  ks.forEach((k) => {
+    const e = B[k], [o, r, c] = k.split('_'), R = +r, C = +c;
+    const w = o === 'h' ? G.px + t : t, d = o === 'h' ? t : G.py + t;
+    const p = document.createElement('div'); p.className = 'rt3d-borda t-' + e.t + ' bm-' + (e.m || '');
+    p.style.cssText = 'left:' + (G.x0 + C * G.px - t / 2) + 'px;top:' + (G.y0 + R * G.py - t / 2) + 'px;--bw:' + w + 'px;--bd:' + d + 'px;--pz:' + Math.round((e.t === 'p50' ? .45 : .95) * G.px) + 'px';
+    p.innerHTML = '<i class="n"></i><i class="s"></i><i class="o"></i><i class="l"></i><i class="t"></i>';
+    frag.appendChild(p);
+  });
+  cena.insertBefore(frag, cena.firstChild);
+}
+function rtBdRedesenha(forca) { if (forca) { RT_BD_SIG2 = ''; RT_BD_SIG3 = ''; } try { rtBdCss(); rtBdDesenha2d(); rtBdDesenha3d(); } catch (e) { console.error('paredes', e); } }
+rtTique(() => rtBdRedesenha(false), 700);
+{ const f = rt3dParedes; rt3dParedes = function () { const r = f.apply(this, arguments); try { rtBdDesenha3d(); } catch (e) {} return r; }; }
+window.addEventListener('resize', () => setTimeout(() => rtBdRedesenha(true), 200));
+
+/* ---------- ferramenta de desenho (mestre, no 2D): arrasta de um ponto da grade a outro ---------- */
+let RT_BD_ON = false, RT_BD_TIPO = 'p100', RT_BD_MAT = 'colmeia_1', RT_BD_PORTA = 'porta_blindada', RT_BD_ARR = null;
+try { RT_BD_MAT = localStorage.getItem('rt_bd_mat') || 'colmeia_1'; RT_BD_PORTA = localStorage.getItem('rt_bd_porta') || 'porta_blindada'; } catch (e) {}
+function rtBdLiga(v) {
+  RT_BD_ON = !!v && currentRole === 'mestre';
+  if (RT_BD_ON) { try { if (RT_PISO_ON) rtPisoLiga(false); } catch (e) {} try { if (RT_PINCEL) rtPincelSel(RT_PINCEL); } catch (e) {} }
+  document.documentElement.classList.toggle('rt-bd-on', RT_BD_ON);
+  document.querySelectorAll('[data-bd-liga]').forEach((b) => { b.classList.toggle('on', RT_BD_ON); b.textContent = RT_BD_ON ? '📐 DESENHANDO (Esc sai)' : '📐 DESENHAR'; });
+  if (!RT_BD_ON) rtBdPrevia(null);
+}
+{ const f = rtPisoLiga; rtPisoLiga = function (v) { const r = f.apply(this, arguments); try { if (v && RT_BD_ON) rtBdLiga(false); } catch (e) {} return r; }; }
+function rtBdVertice(x, y) {
+  const a = getCellEl(0, 0), G = rtBdGrade(); if (!a || !G) return null;
+  const ra = a.getBoundingClientRect(), esc = ra.width / (a.offsetWidth || 1);
+  const ox = ra.left - (G.px - a.offsetWidth) / 2 * esc, oy = ra.top - (G.py - a.offsetHeight) / 2 * esc;
+  const D = rtBdDims();
+  return { r: Math.max(0, Math.min(D.rows, Math.round((y - oy) / (G.py * esc)))), c: Math.max(0, Math.min(D.cols, Math.round((x - ox) / (G.px * esc)))) };
+}
+function rtBdLinha(a, b) {
+  if (!a || !b) return [];
+  const out = [];
+  if (Math.abs(b.c - a.c) >= Math.abs(b.r - a.r)) { const r = a.r; for (let c = Math.min(a.c, b.c); c < Math.max(a.c, b.c); c++) out.push('h_' + r + '_' + c); }
+  else { const c = a.c; for (let r = Math.min(a.r, b.r); r < Math.max(a.r, b.r); r++) out.push('v_' + r + '_' + c); }
+  const D = rtBdDims();
+  return out.filter((k) => { const [o, r, c] = k.split('_'); return o === 'h' ? (+c < D.cols && +r <= D.rows) : (+r < D.rows && +c <= D.cols); });
+}
+function rtBdPrevia(ks, apaga) {
+  const cam = rtBdCamada2d(); if (!cam) return;
+  cam.querySelectorAll('.rt-bd2-prev').forEach((x) => x.remove());
+  if (!ks || !ks.length) return;
+  const G = rtBdGrade(); if (!G) return; const t = Math.max(4, Math.round(G.px * .16));
+  cam.insertAdjacentHTML('beforeend', ks.map((k) => { const [o, r, c] = k.split('_'), R = +r, C = +c;
+    const st = o === 'h' ? 'left:' + (G.x0 + C * G.px - t / 2) + 'px;top:' + (G.y0 + R * G.py - t / 2) + 'px;width:' + (G.px + t) + 'px;height:' + t + 'px'
+      : 'left:' + (G.x0 + C * G.px - t / 2) + 'px;top:' + (G.y0 + R * G.py - t / 2) + 'px;width:' + t + 'px;height:' + (G.py + t) + 'px';
+    return '<i class="rt-bd2-prev' + (apaga ? ' apaga' : '') + '" style="' + st + '"></i>'; }).join(''));
+}
+const rtBdAlvo = (e) => !!(e.target.closest && (e.target.closest('#liveBoardGrid') || e.target.closest('#rtBordas2d')));
+window.addEventListener('mousedown', (e) => {
+  if (!RT_BD_ON || currentRole !== 'mestre' || !rtBdAlvo(e) || (e.button !== 0 && e.button !== 2)) return;
+  e.preventDefault(); e.stopPropagation();
+  if (RT3D.on) { rtFzAviso('DESENHE AS PAREDES NO TABULEIRO 2D (ANTES DE REVELAR).'); return; }
+  RT_BD_ARR = { a: rtBdVertice(e.clientX, e.clientY), apaga: e.button === 2 };
+}, true);
+window.addEventListener('mousemove', (e) => {
+  if (!RT_BD_ARR) return; e.preventDefault();
+  RT_BD_ARR.b = rtBdVertice(e.clientX, e.clientY); rtBdPrevia(rtBdLinha(RT_BD_ARR.a, RT_BD_ARR.b), RT_BD_ARR.apaga);
+}, true);
+window.addEventListener('mouseup', (e) => {
+  if (!RT_BD_ARR) return;
+  const A = RT_BD_ARR; RT_BD_ARR = null; rtBdPrevia(null);
+  const ks = rtBdLinha(A.a, A.b || rtBdVertice(e.clientX, e.clientY));
+  if (ks.length) {
+    boardMarks.__bordas = (boardMarks.__bordas && typeof boardMarks.__bordas === 'object') ? boardMarks.__bordas : {};
+    const m = RT_BD_TIPO === 'porta' ? RT_BD_PORTA : RT_BD_MAT;
+    ks.forEach((k) => { if (A.apaga) delete boardMarks.__bordas[k]; else boardMarks.__bordas[k] = { t: RT_BD_TIPO, m }; });
+    try { scheduleBoardMarksPush(); } catch (er) {}
+    RT_BD_TEM_C.t = 0; rtBdRedesenha(true);
+  }
+  const engole = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+  window.addEventListener('click', engole, true); setTimeout(() => window.removeEventListener('click', engole, true), 60);
+}, true);
+window.addEventListener('contextmenu', (e) => { if (RT_BD_ON && rtBdAlvo(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener('dragstart', (e) => { if (RT_BD_ON && rtBdAlvo(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && RT_BD_ON) rtBdLiga(false); });
+
+/* ---------- a caixa de GERENCIAR TABULEIRO: paredes + piso ---------- */
+function rtBdCaixaHtml() {
+  const mat = (m, nome) => '<button type="button" class="rt-bd-mat' + ((RT_BD_TIPO === 'porta' ? RT_BD_PORTA : RT_BD_MAT) === m ? ' on' : '') + '" data-mat="' + m + '" title="' + rtEsc(nome) + '"><i></i>' + rtEsc(nome) + '</button>';
+  return '<label class="rt-tf-tit">🧱 PAREDES (NAS LINHAS DA GRADE)</label>'
+    + '<div class="rt-piso-ctl">' + Object.keys(RT_BD_TIPOS).map((t) => '<button type="button" data-bd-tipo="' + t + '" class="' + (RT_BD_TIPO === t ? 'on' : '') + '">' + RT_BD_TIPOS[t] + '</button>').join('')
+    + '<button type="button" data-bd-liga class="' + (RT_BD_ON ? 'on' : '') + '">' + (RT_BD_ON ? '📐 DESENHANDO (Esc sai)' : '📐 DESENHAR') + '</button><button type="button" data-bd-limpa>APAGAR TODAS</button></div>'
+    + '<div class="rt-bd-grade">' + (RT_BD_TIPO === 'porta' ? Object.keys(RT_BD_PORTAS).map((k) => mat(k, RT_BD_PORTAS[k][0])).join('')
+      : RT_REGS.map((g) => '<div class="rt-bd-lin"><span>' + RT_REG_NOME[g] + '</span>' + [1, 2, 3].map((n) => mat(g + '_' + n, RT_REG_PAR[g][n - 1])).join('') + '</div>').join(''))
+    + '</div><p class="board-tray-hint">Escolha o tipo e a textura, clique em DESENHAR e, no tabuleiro 2D, <b>arraste com o botão esquerdo</b> de um ponto da grade até outro (reta na horizontal ou na vertical). <b>O botão direito</b> apaga. 50% = meia altura (pula com teste de Atletismo); porta = bloqueia tudo até ser explodida.</p>';
+}
+const RT_PISO_HTML0 = rtPisoCaixaHtml;
+rtPisoCaixaHtml = function () {
+  let h = RT_PISO_HTML0.apply(this, arguments);
+  // a grade de pisos agrupada por tipo de mapa + os que não se atravessam
+  const bt = (p) => '<button type="button" class="rt-piso-bt' + (p[0] === RT_PISO_SEL ? ' on' : '') + '" data-piso="' + p[0] + '" title="' + p[1] + '"><i></i>' + p[1] + '</button>';
+  const grade = RT_REGS.map((g) => '<div class="rt-bd-lin"><span>' + RT_REG_NOME[g] + '</span>' + RT_PISOS.filter((p) => p[4] === g).map(bt).join('') + '</div>').join('')
+    + '<div class="rt-bd-lin"><span>Não se atravessa</span>' + RT_PISOS.filter((p) => RT_PISO_INTRANS[p[0]]).map(bt).join('') + '</div>';
+  h = h.replace(/<div class="rt-piso-grade">[\s\S]*?<\/div><\/div>/, '<div class="rt-piso-grade rt-piso-grade2">' + grade + '</div></div>');
+  h = h.replace(/Comece com PREENCHER TUDO[^<]*\./, 'Comece com PREENCHER TUDO no piso principal e pinte o resto por cima. O fundo da cena do ataque segue o piso de quem ataca.');
+  return rtBdCaixaHtml() + '<hr class="rt-bd-hr">' + h;
+};
+document.addEventListener('click', (e) => {
+  const box = e.target.closest && e.target.closest('#rtTabFundoBox'); if (!box || currentRole !== 'mestre') return;
+  let b;
+  if ((b = e.target.closest('[data-bd-tipo]'))) { RT_BD_TIPO = b.dataset.bdTipo; rtTabFundoMonta(); if (!RT_BD_ON) rtBdLiga(true); return; }
+  if ((b = e.target.closest('.rt-bd-mat'))) { if (RT_BD_TIPO === 'porta') RT_BD_PORTA = b.dataset.mat; else RT_BD_MAT = b.dataset.mat; try { localStorage.setItem('rt_bd_mat', RT_BD_MAT); localStorage.setItem('rt_bd_porta', RT_BD_PORTA); } catch (er) {} box.querySelectorAll('.rt-bd-mat').forEach((x) => x.classList.toggle('on', x === b)); if (!RT_BD_ON) rtBdLiga(true); return; }
+  if (e.target.closest('[data-bd-liga]')) { rtBdLiga(!RT_BD_ON); return; }
+  if (e.target.closest('[data-bd-limpa]')) { if (confirm('Apagar TODAS as paredes e portas do tabuleiro?')) { delete boardMarks.__bordas; try { scheduleBoardMarksPush(); } catch (er) {} RT_BD_TEM_C.t = 0; rtBdRedesenha(true); } }
+});
+
+/* =============================== OBJETOS =============================== */
+const RT_OBJ_ALIAS = { sacos: 'sacos_areia', bau: 'bau_madeira', caixa_equip: 'caixa_suprimentos', pilha_municao: 'caixa_municao' };
+const RT_OBJ_NOVOS = [   // kind, nome, cobertura: 0 nenhuma (não tapa a visão) · 1 parcial · 2 total
+  ['cogitador', 'Cogitador', 1], ['sacos', 'Sacos de Areia', 0], ['bau', 'Baú', 0], ['caixa_equip', 'Caixa de Equipamento', 0], ['pilha_municao', 'Pilha de Munição', 0],
+];
+// objetos gerais (mesas, cadeiras, painéis...): entram na bandeja quando a arte do pedido 174 chegar
+const RT_OBJ_GERAIS = [['mesa_metal', 'Mesa de Metal', 1], ['mesa_madeira', 'Mesa de Madeira', 1], ['cadeira', 'Cadeira', 0], ['banco', 'Banco', 0], ['painel', 'Painel de Controle', 1],
+  ['tela', 'Tela de Pict', 1], ['armario', 'Armário de Armas', 2], ['estante', 'Estante de Pergaminhos', 2], ['cama', 'Catre de Campanha', 0], ['lixeira', 'Tambor de Lixo', 1],
+  ['rack_municao', 'Rack de Munição', 1], ['bancada', 'Bancada de Trabalho', 1], ['servidor', 'Torre de Dados', 2], ['pulpito', 'Púlpito', 1]];
+const RT_SEM_COB = new Set();
+Object.assign(RT_CAIXA_NOMES, { bau: 'baú', caixa_equip: 'caixa de equipamento', pilha_municao: 'pilha de munição' });
+{ const f = isSightBlockKind; isSightBlockKind = function (kind) { if (RT_SEM_COB.has(kind)) return false; return f.apply(this, arguments); }; }
+{ const f = rtCasaObst; rtCasaObst = function (r, c) { const o = f.apply(this, arguments); return o && RT_SEM_COB.has(o.kind) ? null : o; }; }
+{ const f = rt3dObjArte; rt3dObjArte = function (k) { return f.call(this, RT_OBJ_ALIAS[k] || k) || f.apply(this, arguments); }; }
+const RT_OBJ_ANTIGOS = new Set(OBSTACLE_KINDS.map((k) => k.kind).concat(CHEST_KINDS.map((k) => k.kind), ['barreira', 'barreira_meia', 'barreira_mov', 'porta', 'porta_madeira', 'porta_grade']));
+function rtObjRegistra(lista) {
+  lista.forEach(([k, l, cob]) => {
+    if (!OBSTACLE_KINDS.some((x) => x.kind === k)) OBSTACLE_KINDS.push({ kind: k, label: l, img: '', resizable: false, rtPeca: 1, rtNovo: 1 });
+    BLOCK_KIND_SET.add(k); RT_COB_PARCIAL.delete(k); RT_SEM_COB.delete(k);
+    if (cob === 1) RT_COB_PARCIAL.add(k); else if (cob === 0) RT_SEM_COB.add(k);
+    if (!RT3D_OBJ_KINDS.includes(k)) RT3D_OBJ_KINDS.push(k);
+  });
+}
+// bandeja: só os objetos novos e os 28 objetos de cenário (pedidos 160 e 161)
+OBSTACLE_KINDS.length = 0; CHEST_KINDS_PLACEABLE.length = 0;
+rtObjRegistra(RT_OBJ_NOVOS);
+rtObjRegistra(RT_PECAS_NOVAS.map(([k, l, par]) => [k, l, par ? 1 : 2]));
+RT_PECAS_NOVAS.forEach(([k]) => RT_OBJ_ANTIGOS.delete(k)); RT_OBJ_NOVOS.forEach(([k]) => RT_OBJ_ANTIGOS.delete(k));
+let RT_OBJ_CSS_N = -1;
+function rtObjCss() {
+  const M = (window.RT_IMG && window.RT_IMG.fx_hab) || {};
+  const n = Object.keys(M).filter((k) => k.indexOf('obj3d_') === 0).length; if (n === RT_OBJ_CSS_N) return; RT_OBJ_CSS_N = n;
+  const ger = RT_OBJ_GERAIS.filter(([k]) => M['obj3d_' + k]); if (ger.length) rtObjRegistra(ger);
+  let css = '';
+  OBSTACLE_KINDS.forEach((o) => { if (!o.rtNovo && !o.rtPeca) return; const u = rt3dObjArte(o.kind); o.img = ''; if (u) css += '.board-token.token-' + o.kind + ', .tray-coin.token-' + o.kind + '{ background:url(' + u + ') center/contain no-repeat !important; }\n'; });
+  let st = document.getElementById('rtObjNovoCss'); if (!st) { st = document.createElement('style'); st.id = 'rtObjNovoCss'; document.head.appendChild(st); }
+  st.textContent = css; try { renderObstacleCoins(); } catch (e) {}
+}
+rtTique(() => { try { rtObjCss(); } catch (e) {} }, 2000);
+{ const f = placeToken; placeToken = function (r, c, tok) { try { if (tok && RT_OBJ_NOVOS.some(([k]) => k === tok.kind)) tok.portrait = ''; } catch (e) {} return f.apply(this, arguments); }; }
+
+/* ---------- baús: armadilha + tronos ou documentos (XP) ---------- */
+function rtCxNorm(cx) {
+  cx = cx || {};
+  if (cx.c) return { arm: !!cx.arm, c: cx.c, v: Math.max(0, +cx.v || 0) };
+  return { arm: cx.t === 'trap', c: 'tr', v: Math.max(0, +cx.v || 0) };
+}
+rtCaixaConfig = function (o, nova) {
+  let m = document.getElementById('rtCaixaCfg'); if (m) m.remove();
+  const cx = rtCxNorm(o.cx); let arm = cx.arm, c = cx.c || 'tr';
+  m = document.createElement('div'); m.id = 'rtCaixaCfg'; m.className = 'rt-caixa-cfg';
+  m.innerHTML = '<div class="rt-caixa-cx"><b>📦 ' + rtCaixaNome(o.kind).toUpperCase() + '</b><p>O que tem dentro? Uma armadilha também precisa guardar tronos ou documentos (somem se ela explodir). Os jogadores podem tentar desarmar com um teste de Demolição.</p>'
+    + '<div class="rt-caixa-ops"><button type="button" data-cx-arm class="' + (arm ? 'on' : '') + '">💥 ARMADILHA</button></div>'
+    + '<div class="rt-caixa-ops"><button type="button" data-cx-c="tr">💰 TESOUROS (TRONOS)</button><button type="button" data-cx-c="xp">📜 DOCUMENTOS (XP)</button></div>'
+    + '<label class="rt-caixa-v"><span data-cx-lbl>Quantidade</span> <input type="number" min="1" max="99999" value="' + (cx.v || 50) + '"></label>'
+    + '<div class="rt-caixa-pe"><button type="button" data-cx-ok>SALVAR</button>' + (nova ? '' : '<button type="button" data-cx-fecha>FECHAR</button>') + '</div></div>';
+  document.body.appendChild(m);
+  const val = m.querySelector('input');
+  const atualiza = () => { m.querySelector('[data-cx-arm]').classList.toggle('on', arm); m.querySelectorAll('[data-cx-c]').forEach((b) => b.classList.toggle('on', b.dataset.cxC === c)); m.querySelector('[data-cx-lbl]').textContent = c === 'xp' ? 'XP dos documentos' : 'Tronos do tesouro'; };
+  atualiza();
+  m.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cx-arm]')) { arm = !arm; atualiza(); return; }
+    const b = e.target.closest('[data-cx-c]'); if (b) { c = b.dataset.cxC; atualiza(); return; }
+    if (e.target.closest('[data-cx-fecha]')) { m.remove(); return; }
+    if (e.target.closest('[data-cx-ok]')) {
+      const t = rtObjPorId(o.id) || o;
+      t.cx = { arm, c, v: Math.max(1, Math.floor(+val.value || 0)) };
+      try { renderBoardCell(t.anchorR, t.anchorC); scheduleBoardTokensPush(); } catch (er) {}
+      m.remove();
+    }
+  });
+};
+function rtXpDar(uid, nome, v, motivo) {
+  if (!fbReady || !fbDb || !uid || !(v > 0)) return;
+  const ref = fbDb.ref('mesa40k/xpGrants/' + uid).push();
+  let fichaId = null; try { fichaId = rtXpFichaDe(uid, nome); } catch (e) {}
+  ref.set({ delta: v, mot: motivo || 'Documentos', nome: nome || '', from: (currentUser && currentUser.uid) || null, ts: firebase.database.ServerValue.TIMESTAMP, gid: ref.key, fichaId: fichaId || null });
+}
+async function rtCaixaExplode(o, att, por) {
+  const alvos = [], txt = [];
+  rtAllTokens().forEach((t) => {
+    if (!t || isBlockKind(t.kind) || !rtIsCombatToken(t) || rtIsDown(t) || rtObjDist(t, o) > 1) return;
+    const d = rtObjD10() + rtObjD10(); const info = rtApplyDamage(t, d); try { rtStat(t, 'dr', d); } catch (e) {}
+    alvos.push({ r: t.anchorR, c: t.anchorC, txt: '-' + d, out: 'acerto' }); txt.push(rtNm(t) + ' −' + d + (info && info.vidaDepois <= 0 ? ' (FORA DE COMBATE)' : ''));
+  });
+  rtObjTiraDireto(o.id);
+  try { await rtObjExplode(att || o, o, 'Armadilha', alvos.length ? alvos : null); } catch (e) {}
+  postToDiscord('💥 ' + (por || ('A ' + rtCaixaNome(o.kind).toUpperCase() + ' ERA UMA ARMADILHA!')) + ' Ela explode e o que tinha dentro se perde: ' + (txt.length ? txt.join('; ') : 'ninguém por perto') + '.', null);
+}
+rtCaixaResolve = async function (req) {
+  if (currentRole !== 'mestre') return;
+  const o = rtObjPorId(req.id), att = rtTokenById(req.heroi); if (!o) return;
+  const cx = rtCxNorm(o.cx);
+  if (cx.arm) { await rtCaixaExplode(o, att); return; }
+  const v = Math.floor(cx.v || 0); rtObjTiraDireto(o.id);
+  const quem = att ? rtNm(att) : 'Alguém';
+  if (cx.c === 'xp') {
+    try { rtPlayAndBroadcast(att || o, att || o, { rt: 1, kind: 'buff', icon: '📜', vfx: 'buff', txt: '+' + v + ' XP', deidade: '' }); } catch (e) {}
+    try { rtXpDar(req.uid || (att && att.ownerUid) || '', att ? (tokenTooltipText(att) || att.name) : '', v, 'Documentos: ' + rtCaixaNome(o.kind)); } catch (e) {}
+    postToDiscord('📜 ' + quem + ' abre a ' + rtCaixaNome(o.kind) + ' e encontra documentos: +' + v + ' XP!', null);
+  } else {
+    try { rtPlayAndBroadcast(att || o, att || o, { rt: 1, kind: 'buff', icon: '💰', vfx: 'buff', txt: '+' + v + ' TRONOS', deidade: '' }); } catch (e) {}
+    if (v > 0) { try { await rtBcCredita(req.uid || (att && att.ownerUid) || '', req.node || '', v, req.fidOrig || null, 'Tesouro: ' + rtCaixaNome(o.kind)); } catch (e) { console.warn('baú: crédito', e); } }
+    postToDiscord('💰 ' + quem + ' abre a ' + rtCaixaNome(o.kind) + ' e encontra ' + v + ' TRONOS!', null);
+  }
+};
+// desarmar (Demolição): passou = a armadilha some; falhou = explode e o conteúdo se perde
+function rtCaixaDesarmaAplica(req) {
+  if (currentRole !== 'mestre') return;
+  const o = rtObjPorId(req.id), att = rtTokenById(req.heroi); if (!o) return;
+  const cx = rtCxNorm(o.cx);
+  if (!cx.arm) { postToDiscord('🔧 ' + (att ? rtNm(att) : 'Alguém') + ' procura uma armadilha na ' + rtCaixaNome(o.kind) + ' e não encontra nenhuma.', null); return; }
+  if (req.ok) { o.cx = Object.assign({}, cx, { arm: false }); try { renderBoardCell(o.anchorR, o.anchorC); scheduleBoardTokensPush(); } catch (e) {} postToDiscord('🔧 ' + (att ? rtNm(att) : 'Alguém') + ' desarma a armadilha da ' + rtCaixaNome(o.kind) + '!', null); return; }
+  rtCaixaExplode(o, att, (att ? rtNm(att).toUpperCase() + ' ERRA O DESARME!' : 'O DESARME FALHA!'));
+}
+RT_BC_OPS.caixaDesarma = (req) => rtCaixaDesarmaAplica(req);
+function rtCaixaDesarma(att, o) {
+  const why = rtObjPorqueBase(att, o, 1); if (why) { postToDiscord('⛔ ' + why, null); return; }
+  rtObjGasta(att, 1);
+  const t = rtObjTeste(att, 'demolition', 0);
+  postToDiscord('🔧 ' + rtObTxt(att, 'demolition', t) + ' ao tentar desarmar a ' + rtCaixaNome(o.kind) + '.', null);
+  const req = { op: 'caixaDesarma', id: o.id, heroi: att.id, ok: t.ok };
+  if (currentRole === 'mestre') rtCaixaDesarmaAplica(req); else { try { rtBcPede(req); } catch (e) {} }
+}
+{
+  const f = rtObjCircles;
+  rtObjCircles = function (o) {
+    const out = f.apply(this, arguments);
+    try {
+      if (o && rtEhCaixa(o.kind)) { const att = rtObjAtor(); out.push(rtMakeCircle('🔧', 'Desarmar a ' + rtCaixaNome(o.kind), [rtObjEmCombate() ? '1 PA' : 'Fora de combate: sem custo', 'Fique ao lado', 'Teste de Demolição', 'Passou: a armadilha (se houver) some', 'Falhou: explode e o que tinha dentro se perde'], rtObjPorqueBase(att, o, 1), () => rtCaixaDesarma(att, o), 'gen:outras')); }
+    } catch (e) {}
+    return out;
+  };
+}
+
+/* ---------- o fundo da cena segue o piso de quem ataca ---------- */
+let RT_CENA_ATT = null;
+{ const f = rtCenaMonta; rtCenaMonta = function (att) { RT_CENA_ATT = att || null; try { return f.apply(this, arguments); } finally { RT_CENA_ATT = null; } }; }
+{
+  const f = rtCenarioFundo;
+  rtCenarioFundo = function (caixa) {
+    let att = RT_CENA_ATT; if (!att) { try { att = resolveAttackerToken(); } catch (e) {} }
+    const reg = att ? (() => { try { const p = rtPosOf(att); return p ? rtRegDaCasa(p.r, p.c) : ''; } catch (e) { return ''; } })() : '';
+    if (!reg || reg === RT_CENARIO) return f.apply(this, arguments);
+    const ant = RT_CENARIO; RT_CENARIO = reg;
+    try { if (caixa) caixa.dataset.cenario = reg; return f.apply(this, arguments); } finally { RT_CENARIO = ant; }
+  };
+}
+
+/* ---------- limpeza única: tira os objetos, barreiras e pisos antigos de cada tabuleiro ---------- */
+function rtTabLimpaAntigos() {
+  if (currentRole !== 'mestre') return;
+  let n = 0, mudouM = false;
+  Object.keys(boardTokens).forEach((k) => { const t = boardTokens[k]; if (t && RT_OBJ_ANTIGOS.has(t.kind)) { if (k === boardKey(t.anchorR, t.anchorC)) n++; delete boardTokens[k]; } });
+  if (boardMarks.__mato) { delete boardMarks.__mato; mudouM = true; }
+  const P = boardMarks.__piso; if (P && typeof P === 'object') Object.keys(P).forEach((k) => { if (!RT_PISO_DE[P[k]]) { delete P[k]; mudouM = true; } });
+  if (!n && !mudouM) return;
+  try { for (let r = 0; r < BOARD_ROWS; r++) for (let c = 0; c < BOARD_COLS; c++) renderBoardCell(r, c); } catch (e) {}
+  try { if (n) scheduleBoardTokensPush(); if (mudouM) scheduleBoardMarksPush(); } catch (e) {}
+  if (n) { try { rtDropAviso('🧹 TABULEIRO NOVO: ' + n + ' OBJETOS ANTIGOS REMOVIDOS'); } catch (e) {} }
+}
+rtTique(() => { try { if (rtReady) rtTabLimpaAntigos(); } catch (e) {} }, 1500);
+{ const f = applyBoardData; applyBoardData = function () { const r = f.apply(this, arguments); setTimeout(() => { try { rtTabLimpaAntigos(); } catch (e) {} }, 50); return r; }; }
+
+(function () {
+  const st = document.createElement('style'); st.id = 'rtV380';
+  st.textContent = `
+/* grade mais grossa (a linha não é casa: fica por dentro da borda de cada casa) */
+#liveBoardGrid .board-cell{ box-shadow:inset 0 0 0 1.6px rgba(10,8,6,.9), inset 0 0 0 2.6px rgba(255,236,190,.10) !important; }
+/* ferramentas antigas que saíram */
+[data-pincel="barreira"], [data-pincel="barreira_meia"], [data-pincel="arbusto"], .rt-mat-box{ display:none !important; }
+/* paredes no 2D */
+#rtBordas2d{ position:absolute; pointer-events:none; z-index:6; }
+body.rt3d #rtBordas2d{ display:none; }
+#rtBordas2d .rt-bd2, #rtBordas2d .rt-bd2-prev{ position:absolute; display:block; box-sizing:border-box; border-radius:2px; background:#3a3328 var(--bd-topo, none) center/24px 24px repeat; box-shadow:0 0 0 1px rgba(0,0,0,.85), 0 2px 4px rgba(0,0,0,.6); }
+#rtBordas2d .rt-bd2.t-p50{ opacity:.85; background-blend-mode:luminosity; outline:1px dashed rgba(255,230,160,.65); outline-offset:-1px; }
+#rtBordas2d .rt-bd2.t-porta{ background:#6a5a3a var(--bd-lado, none) center/100% 100%; box-shadow:0 0 0 1px #1a1206, 0 0 6px rgba(255,190,80,.5); }
+#rtBordas2d .rt-bd2-prev{ background:rgba(255,211,107,.75); box-shadow:0 0 8px rgba(255,211,107,.9); }
+#rtBordas2d .rt-bd2-prev.apaga{ background:rgba(255,70,50,.7); box-shadow:0 0 8px rgba(255,70,50,.9); }
+html.rt-bd-on #liveBoardGrid{ cursor:crosshair; }
+html.rt-bd-on #liveBoardGrid .board-cell > *, html.rt-bd-on #rt3dCena *{ pointer-events:none !important; }
+/* paredes no 3D: blocos finos em cima das linhas */
+#rt3dCena .rt3d-borda{ position:absolute; width:var(--bw); height:var(--bd); transform-style:preserve-3d; pointer-events:none; z-index:3; }
+#rt3dCena .rt3d-borda > i{ position:absolute; display:block; box-sizing:border-box; border:1px solid rgba(12,10,8,.8); background:#4a4237 var(--bd-lado, linear-gradient(#5d5446,#2f2a23)) 0 0/calc(var(--rt3d-c,40px)*1) calc(var(--rt3d-c,40px)*1) repeat; }
+#rt3dCena .rt3d-borda > i.t{ left:0; top:0; width:100%; height:100%; transform:translateZ(var(--pz)); background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)), var(--bd-topo, linear-gradient(#2a2620,#171410)); }
+#rt3dCena .rt3d-borda > i.n, #rt3dCena .rt3d-borda > i.s{ left:0; width:100%; height:var(--pz); transform-origin:50% 100%; transform:rotateX(-90deg); }
+#rt3dCena .rt3d-borda > i.n{ top:calc(0px - var(--pz)); filter:brightness(.72); }
+#rt3dCena .rt3d-borda > i.s{ top:calc(100% - var(--pz)); }
+#rt3dCena .rt3d-borda > i.o, #rt3dCena .rt3d-borda > i.l{ top:calc(0px - var(--pz)); width:var(--bd); height:var(--pz); transform-origin:0 100%; transform:rotateZ(90deg) rotateX(-90deg); filter:brightness(.62); }
+#rt3dCena .rt3d-borda > i.o{ left:0; } #rt3dCena .rt3d-borda > i.l{ left:100%; }
+#rt3dCena .rt3d-borda.t-porta > i{ background-size:100% 100%; background-repeat:no-repeat; }
+/* caixa do mestre */
+.rt-bd-grade{ display:grid; gap:3px; margin:4px 0; }
+.rt-bd-lin{ display:grid; grid-template-columns:58px repeat(4, minmax(0, 1fr)); gap:3px; align-items:center; }
+.rt-bd-lin > span{ font:700 8.5px 'Cinzel Decorative', serif; color:#cdb88a; text-transform:uppercase; line-height:1.05; }
+.rt-bd-mat{ min-width:0; overflow:hidden; overflow-wrap:anywhere; text-align:center; line-height:1.05; display:flex; flex-direction:column; align-items:center; gap:2px; padding:3px 1px; cursor:pointer; border-radius:5px; border:1px solid #4a3a20; background:#140f0a; color:#cdb88a; font:700 7.5px 'Cinzel Decorative', serif; text-transform:uppercase; line-height:1.05; text-align:center; }
+.rt-bd-mat i{ display:block; width:28px; height:28px; border-radius:4px; background:#2a241c center/cover; box-shadow:inset 0 0 0 1px rgba(0,0,0,.6); }
+.rt-bd-mat.on{ border-color:#ffd36b; color:#ffe7a8; box-shadow:0 0 0 1px rgba(255,211,107,.5); }
+.rt-piso-grade.rt-piso-grade2{ display:grid; grid-template-columns:1fr; gap:3px; max-height:none; }
+.rt-bd-hr{ border:none; border-top:1px solid #4a3a20; margin:8px 0; }
+#liveBoardGrid .board-cell.piso-radio{ animation:rtRadio 2.4s ease-in-out infinite; }
+@keyframes rtRadio{ 0%,100%{ filter:brightness(1) saturate(1.2); } 50%{ filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 4px #7dff3a); } }
+#liveBoardGrid .board-cell.piso-abismo{ box-shadow:inset 0 0 14px 4px #000, inset 0 0 0 1.6px rgba(10,8,6,.9) !important; }
+`;
+  document.head.appendChild(st);
+})();
+setTimeout(() => { try { rtTabFundoMonta(); renderObstacleCoins(); } catch (e) {} }, 0);
+try { RT_NOVIDADES.unshift(['🧱 Tabuleiro refeito', 'Máximo de 30×20 casas e grade mais grossa. As paredes agora ficam NAS LINHAS entre as casas: em GERENCIAR TABULEIRO o mestre escolhe o tipo (100%, 50% ou porta) e a textura e arrasta de um ponto da grade a outro (botão direito apaga). A parede de 50% tem meia altura, dá 50% de cobertura e se pula com teste de Atletismo (falhou: cai do mesmo lado e leva 1d do bônus de Atletismo). A porta bloqueia tudo até ser explodida com uma Carga de Demolição (clique em você mesmo ao lado dela). O piso é pintado casa a casa: 3 pisos por tipo de mapa e 4 que não se atravessam (abismo, água funda, pântano e água radioativa); o fundo da cena do ataque segue o piso de quem ataca. Objetos novos: cogitador, sacos de areia (protegem só quem está logo atrás), baú, caixa de equipamento e pilha de munição (armadilha + tesouro ou documentos de XP; dá para desarmar com Demolição). Os objetos, barreiras e pisos antigos foram apagados.']); } catch (e) {}
 
 rtInit();
 recalc();
