@@ -65736,7 +65736,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "38.7";
+const RT_VERSAO = "38.8";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65783,7 +65783,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "38.7";
+const RT_VERSAO_APP = "38.8";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -108910,39 +108910,47 @@ function rtGerPlano(tema, R, C, ocup) {
     }
   }
   // ---- paredes ----
+  // Regras para ficar coerente: as paredes contornam salas e corredores sem pedaços soltos; cada
+  // encontro de corredor/trilha com uma sala vira UMA passagem (2 casas) no meio do trecho, e o resto
+  // do lado continua parede; porta é uma só por passagem (a outra metade vira parede), no máximo uma
+  // por sala e poucas no mapa, e só onde não fecha o caminho para nada.
   const bordas = {};
   const matSala = {}; salas.forEach((s) => { matSala[s.id] = interno ? P(Math.random() < .6 ? 1 : rnd(2, 3)) : P(pick([1, 2, 2, 3, 3])); });
   const matCorr = P(1);
-  const entradas = {};   // id da sala -> [{k, lado, pos}]
-  const anda = (r, c) => dentro(r, c) && zona[r][c] !== 0;
+  const ladoTipo = {};   // nas ruínas cada lado inteiro é 100% ou 50%
+  if (!interno) salas.forEach((s) => ['n', 's', 'o', 'l'].forEach((l) => { ladoTipo[s.id + l] = Math.random() < .68 ? 'p100' : 'p50'; }));
+  const contatos = {}, lados = {};   // id da sala -> encontros com corredor / todas as bordas por lado
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
     const z = zona[r][c];
     [[-1, 0, 'n'], [1, 0, 's'], [0, -1, 'o'], [0, 1, 'l']].forEach(([dr, dc, lado]) => {
       const rr = r + dr, cc = c + dc;
       const k = lado === 'n' ? 'h_' + r + '_' + c : lado === 's' ? 'h_' + (r + 1) + '_' + c : lado === 'o' ? 'v_' + r + '_' + c : 'v_' + r + '_' + (c + 1);
       const z2 = dentro(rr, cc) ? zona[rr][cc] : null;
+      const e = { k, lado, pos: lado === 'n' || lado === 's' ? c : r, fila: lado === 'n' || lado === 's' ? r : c };
       if (interno) {
         if (z === 0) return;
         if (z2 === null) { if (!(lado === 'o' && c === 0 && z < 0)) bordas[k] = { t: 'p100', m: z > 0 ? matSala[z] : matCorr }; return; }
         if (z2 === 0) { bordas[k] = { t: 'p100', m: z > 0 ? matSala[z] : matCorr }; return; }
-        if (z > 0 && z2 < 0) (entradas[z] = entradas[z] || []).push({ k, lado, pos: lado === 'n' || lado === 's' ? c : r, fila: lado === 'n' || lado === 's' ? r : c });
+        if (z > 0 && z2 < 0) { bordas[k] = { t: 'p100', m: matSala[z] }; (contatos[z] = contatos[z] || []).push(e); }
       } else {
-        if (z <= 0) return;
-        if (z2 === z) return;
-        if (z2 !== null && z2 < 0) { (entradas[z] = entradas[z] || []).push({ k, lado, pos: lado === 'n' || lado === 's' ? c : r, fila: lado === 'n' || lado === 's' ? r : c }); return; }
-        if (z2 === null) return;
-        const x = Math.random();
-        if (x < .62) bordas[k] = { t: 'p100', m: matSala[z] }; else if (x < .85) bordas[k] = { t: 'p50', m: matSala[z] };
+        if (z <= 0 || z2 === z || z2 === null) return;
+        bordas[k] = { t: ladoTipo[z + lado], m: matSala[z] };
+        (lados[z + lado] = lados[z + lado] || []).push(e);
+        if (z2 < 0) (contatos[z] = contatos[z] || []).push(e);
       }
     });
   }
-  // portas (poucas, e só em salas que têm outra entrada aberta)
-  const grupos = {};
-  Object.keys(entradas).forEach((id) => {
-    const L = entradas[id].slice().sort((a, b) => (a.lado + a.fila).localeCompare(b.lado + b.fila) || a.pos - b.pos);
+  const trechos = (L) => {
+    L = L.slice().sort((a, b) => (a.lado + a.fila).localeCompare(b.lado + b.fila) || a.pos - b.pos);
     const G = []; L.forEach((e) => { const g = G[G.length - 1]; if (g && g[0].lado === e.lado && g[0].fila === e.fila && e.pos === g[g.length - 1].pos + 1) g.push(e); else G.push([e]); });
-    grupos[id] = G;
-  });
+    return G;
+  };
+  const aberturas = [];   // {id, ab: bordas abertas}
+  Object.keys(contatos).forEach((id) => trechos(contatos[id]).forEach((g) => {
+    const n = Math.min(2, g.length), i0 = Math.floor((g.length - n) / 2), ab = g.slice(i0, i0 + n);
+    ab.forEach((e) => delete bordas[e.k]);
+    aberturas.push({ id: +id, ab });
+  }));
   const alcance = (bloq) => {
     const passa = (r, c, r2, c2) => { const k = rtBdChave(r, c, r2, c2); const e = k && bordas[k]; return !e || e.t === 'p50'; };
     const vis = new Set([K(re, 0)]); const fila = [[re, 0]];
@@ -108957,32 +108965,46 @@ function rtGerPlano(tema, R, C, ocup) {
     return vis;
   };
   const todas = (vis) => salas.every((s) => { for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) if (vis.has(K(r, c))) return true; return false; });
-  if (interno) {
-    let portas = 0; const maxP = grande ? 2 : 1;
-    Object.keys(grupos).sort(() => Math.random() - .5).forEach((id) => {
-      const G = grupos[id]; if (portas >= maxP || G.length < 2 || Math.random() < .5) return;
-      const g = pick(G); const pm = pick(['porta_blindada', 'porta_madeira', 'porta_grade'].filter((p) => RT_BD_PORTAS[p]));
-      if (!pm) return;
-      const antes = g.map((e) => bordas[e.k]);
-      g.forEach((e) => { bordas[e.k] = { t: 'porta', m: pm }; });
-      if (!todas(alcance(perigo))) { g.forEach((e, i) => { if (antes[i]) bordas[e.k] = antes[i]; else delete bordas[e.k]; }); return; }   // a porta fecharia o caminho: fica aberto
-      portas++;
+  const tenta = (mudar, desfazer) => { const antes = alcance(perigo).size; mudar(); if (alcance(perigo).size < antes) { desfazer(); return false; } return true; };
+  // salas com passagens demais: fecha as sobras (só se nada ficar sem caminho)
+  const porSala = {}; aberturas.forEach((a) => (porSala[a.id] = porSala[a.id] || []).push(a));
+  Object.keys(porSala).forEach((id) => {
+    const L = porSala[id].sort(() => Math.random() - .5); let abertas = L.length;
+    L.forEach((a) => {
+      if (abertas <= (interno ? 2 : 3)) return;
+      const mat = interno ? matSala[id] : matSala[id];
+      if (tenta(() => a.ab.forEach((e) => { bordas[e.k] = { t: interno ? 'p100' : ladoTipo[id + e.lado], m: mat }; }), () => a.ab.forEach((e) => delete bordas[e.k]))) { a.fechada = 1; abertas--; }
     });
-    // mureta de 50% dentro das salas grandes (cobertura)
-    salas.forEach((s) => {
-      if (s.c1 - s.c0 < 5 || s.r1 - s.r0 < 4 || Math.random() < .45) return;
-      const r = rnd(s.r0 + 2, s.r1 - 1), c = rnd(s.c0 + 1, s.c1 - 2);
-      bordas['h_' + r + '_' + c] = { t: 'p50', m: matSala[s.id] }; bordas['h_' + r + '_' + (c + 1)] = { t: 'p50', m: matSala[s.id] };
+  });
+  const portais = [];
+  aberturas.forEach((a) => { if (!a.fechada) a.ab.forEach((e) => portais.push(e)); });
+  if (interno) {
+    // portas: uma por passagem (a outra metade vira parede), uma por sala, poucas no mapa
+    let portas = 0; const maxP = grande ? 2 : 1; const comPorta = new Set();
+    const pm0 = ['porta_blindada', 'porta_madeira', 'porta_grade'].filter((p) => RT_BD_PORTAS[p]);
+    aberturas.filter((a) => !a.fechada).sort(() => Math.random() - .5).forEach((a) => {
+      if (portas >= maxP || comPorta.has(a.id) || !pm0.length || Math.random() < .35) return;
+      const pm = pick(pm0), [e1, e2] = a.ab;
+      const ok = tenta(() => { bordas[e1.k] = { t: 'porta', m: pm }; if (e2) bordas[e2.k] = { t: 'p100', m: matSala[a.id] }; },
+        () => { delete bordas[e1.k]; if (e2) delete bordas[e2.k]; });
+      if (ok) { portas++; comPorta.add(a.id); }
+    });
+  } else {
+    // ruínas: um vão de 2 casas em alguns lados sem trilha (nunca no canto, para a parede sempre fechar nos cantos)
+    Object.keys(lados).forEach((k) => {
+      const id = parseInt(k, 10), L = lados[k].slice().sort((a, b) => a.pos - b.pos);
+      if (L.length < 4 || (contatos[id] || []).some((e) => e.lado === L[0].lado) || Math.random() < .55) return;
+      const i = rnd(1, L.length - 3); [L[i], L[i + 1]].forEach((e) => { delete bordas[e.k]; portais.push(e); });
     });
   }
   // ---- objetos ----
   const objs = [], usado = new Set(ocup);
   perigo.forEach((k) => usado.add(k));
   const proibido = new Set();
-  Object.values(entradas).forEach((L) => L.forEach((e) => {
+  portais.forEach((e) => {
     const [o, a, b] = e.k.split('_'); const r = +a, c = +b;
     (o === 'h' ? [[r - 1, c], [r, c], [r - 2, c], [r + 1, c]] : [[r, c - 1], [r, c], [r, c - 2], [r, c + 1]]).forEach(([rr, cc]) => proibido.add(K(rr, cc)));
-  }));
+  });
   const poe = (r, c, kind, extra) => {
     if (!dentro(r, c) || usado.has(K(r, c)) || proibido.has(K(r, c)) || !rtGerTem(kind)) return false;
     usado.add(K(r, c)); objs.push(Object.assign({ r, c, kind }, extra || {})); return true;
@@ -109223,6 +109245,7 @@ document.addEventListener('click', (e) => {
 })();
 setTimeout(() => { try { rtTabFundoMonta(); rtSecMonta(); } catch (e) {} }, 0);
 try { RT_NOVIDADES.unshift(['🗂️ Personalizar tabuleiro em blocos', 'O menu do mestre para montar o tabuleiro foi dividido em blocos que minimizam sozinhos: 💾 SALVAR / CARREGAR, 📐 TAMANHO E CENÁRIO, 🎲 GERADOR DE MAPA, 🧱 PAREDES E PORTAS e 🎨 PISO. O cabeçalho de cada um mostra um resumo do que está escolhido e a página lembra quais você deixou abertos. A textura antiga das barreiras saiu do menu.']); } catch (e) {}
+try { RT_NOVIDADES.unshift(['🎲 Gerador de mapa mais coerente', 'As paredes agora contornam salas e corredores inteiros, sem pedaços soltos. Cada encontro de corredor ou trilha com uma sala vira uma única passagem de 2 casas no meio do trecho (o resto continua parede), salas com passagens demais têm as sobras fechadas, e as portas são uma por passagem (a outra metade vira parede), no máximo uma por sala e nunca uma do lado da outra. Nas ruínas cada lado inteiro é de 100% ou de 50%, os cantos sempre fecham e os vãos têm 2 casas. As muretas soltas no meio das salas saíram.']); } catch (e) {}
 
 rtInit();
 recalc();
