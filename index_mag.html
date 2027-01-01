@@ -65736,7 +65736,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "38.8";
+const RT_VERSAO = "38.9";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65783,7 +65783,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "38.8";
+const RT_VERSAO_APP = "38.9";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -109246,6 +109246,419 @@ document.addEventListener('click', (e) => {
 setTimeout(() => { try { rtTabFundoMonta(); rtSecMonta(); } catch (e) {} }, 0);
 try { RT_NOVIDADES.unshift(['🗂️ Personalizar tabuleiro em blocos', 'O menu do mestre para montar o tabuleiro foi dividido em blocos que minimizam sozinhos: 💾 SALVAR / CARREGAR, 📐 TAMANHO E CENÁRIO, 🎲 GERADOR DE MAPA, 🧱 PAREDES E PORTAS e 🎨 PISO. O cabeçalho de cada um mostra um resumo do que está escolhido e a página lembra quais você deixou abertos. A textura antiga das barreiras saiu do menu.']); } catch (e) {}
 try { RT_NOVIDADES.unshift(['🎲 Gerador de mapa mais coerente', 'As paredes agora contornam salas e corredores inteiros, sem pedaços soltos. Cada encontro de corredor ou trilha com uma sala vira uma única passagem de 2 casas no meio do trecho (o resto continua parede), salas com passagens demais têm as sobras fechadas, e as portas são uma por passagem (a outra metade vira parede), no máximo uma por sala e nunca uma do lado da outra. Nas ruínas cada lado inteiro é de 100% ou de 50%, os cantos sempre fecham e os vãos têm 2 casas. As muretas soltas no meio das salas saíram.']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 38.9 — gerador de mapa mais esperto + tamanho PEQUENO (12×8) + cena sem piso sorteada
+// =====================================================================================
+// • Salas dos temas fechados repartidas pelo tabuleiro (divisão em blocos), ligadas por corredores que
+//   saem de frente do lado da sala (em Z), então toda passagem encaixa com as paredes do corredor.
+// • Cada sala é mobiliada com um arranjo da função dela (mesa no meio com cadeiras, altar na parede do
+//   fundo com bancos em fileira, camas enfileiradas na parede, consoles nas paredes com a holo-mesa no meio...)
+//   sempre deixando livre o caminho que entra pelas passagens.
+// • Temas abertos: às vezes um rio (água/pântano) ou uma fenda (abismo) corta o mapa de cima a baixo, com
+//   pontes onde as trilhas cruzam; a vegetação se concentra nas bordas e em volta das ruínas, deixando um
+//   campo no meio com algumas coberturas espalhadas.
+// • Cada objeto só entra se não fechar nenhuma área; o mapa só sai se der para andar da entrada a todas as salas.
+Object.assign(RT_GER_TAM, { pequeno: [8, 12] });
+const RT_GER_TAM_NOME = { pequeno: 'PEQUENO (12×8)', medio: 'MÉDIO (22×16)', grande: 'GRANDE (30×20)' };
+const RT_GER_RIO = { floresta: [.55, ['agua', 'pantano']], tundra: [.5, ['agua']], savana: [.4, ['agua']], montanha: [.6, ['abismo']], deserto: [.35, ['abismo']] };
+
+rtGerPlano = function (tema, R, C, ocup) {
+  ocup = ocup || new Set();
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const emb = (a) => a.sort(() => Math.random() - .5);
+  const K = (r, c) => r + '_' + c;
+  const dentro = (r, c) => r >= 0 && c >= 0 && r < R && c < C;
+  const interno = !!RT_GER_INTERNO[tema];
+  const tam = C <= 14 ? 'p' : C <= 24 ? 'm' : 'g';
+  const W = tam === 'p' ? 1 : 2;                       // largura dos corredores e trilhas
+  const zona = Array.from({ length: R }, () => new Array(C).fill(0));   // 0 fora/chão · id da sala · -1 corredor/trilha
+  const perigo = new Set(), pontes = new Set(), piso = {}, P = (n) => tema + '_' + n;
+  const re = rnd(Math.max(1, Math.floor(R / 3)), Math.max(1, Math.floor(R * 2 / 3) - 1));   // linha da entrada (lado esquerdo)
+  const rs = rnd(1, R - 1 - W);                                                             // linha da saída (direita, abertos)
+
+  // ---------- rio / fenda (abertos) ----------
+  let rio = null;
+  if (!interno && RT_GER_RIO[tema] && tam !== 'p' && Math.random() < RT_GER_RIO[tema][0]) {
+    const tp = pick(RT_GER_RIO[tema][1].filter((k) => RT_PISO_DE[k]));
+    if (tp) {
+      rio = new Set(); let c = rnd(Math.floor(C * .4), Math.floor(C * .6)); const lg = tam === 'g' ? rnd(1, 2) : 1;
+      for (let r = 0; r < R; r++) { for (let j = 0; j < lg; j++) if (dentro(r, c + j)) rio.add(K(r, c + j)); if (Math.random() < .45) c = Math.max(3, Math.min(C - 4, c + pick([-1, 1]))); }
+      rio.forEach((k) => { piso[k] = tp; perigo.add(k); });
+      rio.tipo = tp;
+    }
+  }
+
+  // ---------- salas ----------
+  const salas = [];
+  const cfg = interno
+    ? { p: { w: [3, 4], h: [3, 3], min: 2 }, m: { w: [4, 6], h: [3, 5], min: 4 }, g: { w: [4, 8], h: [3, 6], min: 6 } }[tam]
+    : { p: { w: [3, 4], h: [3, 3], min: 1 }, m: { w: [4, 6], h: [3, 5], min: 2 }, g: { w: [4, 7], h: [3, 5], min: 3 } }[tam];
+  const livreSala = (r0, c0, r1, c1, m) => {
+    if (r0 < 1 || c0 < (interno ? 2 : 3) || r1 > R - 2 || c1 > C - (interno ? 2 : 3)) return false;
+    if (salas.some((s) => !(r0 > s.r1 + m || r1 < s.r0 - m || c0 > s.c1 + m || c1 < s.c0 - m))) return false;
+    for (let r = r0 - 1; r <= r1 + 1; r++) for (let c = c0 - 1; c <= c1 + 1; c++) if (perigo.has(K(r, c))) return false;
+    return true;
+  };
+  if (interno) {
+    // divisão em blocos: cada folha recebe uma sala
+    const folhas = [];
+    const divide = (r0, c0, r1, c1, prof) => {
+      const h = r1 - r0 + 1, w = c1 - c0 + 1, minW = cfg.w[0] + 2, minH = cfg.h[0] + 2;
+      const podeV = w >= minW * 2, podeH = h >= minH * 2;
+      if ((!podeV && !podeH) || (prof > 1 && Math.random() < .12)) { folhas.push({ r0, c0, r1, c1 }); return; }
+      if (podeV && (!podeH || w / h > 1.15 || (w / h > .85 && Math.random() < .5))) { const x = rnd(c0 + minW, c1 - minW + 1); divide(r0, c0, r1, x - 1, prof + 1); divide(r0, x, r1, c1, prof + 1); }
+      else { const y = rnd(r0 + minH, r1 - minH + 1); divide(r0, c0, y - 1, c1, prof + 1); divide(y, c0, r1, c1, prof + 1); }
+    };
+    divide(0, 2, R - 1, C - 1, 0);
+    emb(folhas).forEach((f) => {
+      const mw = Math.min(cfg.w[1], f.c1 - f.c0 - 1), mh = Math.min(cfg.h[1], f.r1 - f.r0 - 1);
+      if (mw < cfg.w[0] || mh < cfg.h[0]) return;
+      for (let t = 0; t < 20; t++) {
+        const w = rnd(cfg.w[0], mw), h = rnd(cfg.h[0], mh);
+        const r0 = rnd(f.r0 + 1, f.r1 - h), c0 = rnd(f.c0 + 1, f.c1 - w);
+        if (livreSala(r0, c0, r0 + h - 1, c0 + w - 1, 1)) { salas.push({ id: salas.length + 1, r0, c0, r1: r0 + h - 1, c1: c0 + w - 1 }); break; }
+      }
+    });
+  } else {
+    const alvo = { p: rnd(1, 2), m: rnd(2, 3), g: rnd(3, 4) }[tam];
+    for (let t = 0; t < 800 && salas.length < alvo; t++) {
+      const w = rnd(cfg.w[0], cfg.w[1]), h = rnd(cfg.h[0], cfg.h[1]);
+      const r0 = rnd(1, R - h - 1), c0 = rnd(3, C - w - 3);
+      if (livreSala(r0, c0, r0 + h - 1, c0 + w - 1, 2)) salas.push({ id: salas.length + 1, r0, c0, r1: r0 + h - 1, c1: c0 + w - 1 });
+    }
+  }
+  salas.forEach((s) => { for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) zona[r][c] = s.id; });
+  const centro = (s) => ({ r: Math.floor((s.r0 + s.r1) / 2), c: Math.floor((s.c0 + s.c1) / 2) });
+  const dist = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
+
+  // ---------- corredores / trilhas: saem de frente do lado da sala, em Z ----------
+  const cava = (r, c) => { for (let i = 0; i < W; i++) for (let j = 0; j < W; j++) { const rr = r + i, cc = c + j; if (dentro(rr, cc) && zona[rr][cc] === 0) { zona[rr][cc] = -1; if (perigo.has(K(rr, cc))) { perigo.delete(K(rr, cc)); pontes.add(K(rr, cc)); } } } };
+  const linha = (r0, c0, r1, c1) => { if (r0 === r1) { for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) cava(r0, c); } else for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) cava(r, c0); };
+  // ponto de saída no lado da sala voltado para o alvo
+  const porta = (s, lado) => {
+    if (lado === 'l' || lado === 'o') { const r = rnd(s.r0, Math.max(s.r0, s.r1 - W + 1)); return { r, c: lado === 'l' ? s.c1 + 1 : s.c0 - W, lado }; }
+    const c = rnd(s.c0, Math.max(s.c0, s.c1 - W + 1)); return { r: lado === 's' ? s.r1 + 1 : s.r0 - W, c, lado };
+  };
+  const liga = (A, B) => {
+    // A e B: salas ou pontos de borda {r,c,borda}
+    const cA = A.borda ? A : centro(A), cB = B.borda ? B : centro(B);
+    const dc = cB.c - cA.c, dr = cB.r - cA.r;
+    const horiz = Math.abs(dc) >= Math.abs(dr);
+    const pA = A.borda ? { r: Math.min(A.r, R - W), c: Math.min(A.c, C - W) } : porta(A, horiz ? (dc > 0 ? 'l' : 'o') : (dr > 0 ? 's' : 'n'));
+    const pB = B.borda ? { r: Math.min(B.r, R - W), c: Math.min(B.c, C - W) } : porta(B, horiz ? (dc > 0 ? 'o' : 'l') : (dr > 0 ? 'n' : 's'));
+    pA.r = Math.max(0, Math.min(R - W, pA.r)); pA.c = Math.max(0, Math.min(C - W, pA.c));
+    pB.r = Math.max(0, Math.min(R - W, pB.r)); pB.c = Math.max(0, Math.min(C - W, pB.c));
+    if (horiz) { const xm = Math.round((pA.c + pB.c) / 2) + rnd(-1, 1); linha(pA.r, pA.c, pA.r, xm); linha(pA.r, xm, pB.r, xm); linha(pB.r, xm, pB.r, pB.c); }
+    else { const ym = Math.round((pA.r + pB.r) / 2) + rnd(-1, 1); linha(pA.r, pA.c, ym, pA.c); linha(ym, pA.c, ym, pB.c); linha(ym, pB.c, pB.r, pB.c); }
+  };
+  const nos = salas.slice(); const ent = { r: re, c: 0, borda: 1 }, sai = { r: rs, c: C - 1, borda: 1 };
+  if (salas.length) {
+    // árvore mínima entre as salas
+    const na = new Set([0]); const lig = [];
+    while (na.size < nos.length) {
+      let best = null;
+      na.forEach((i) => nos.forEach((b, j) => { if (na.has(j)) return; const d = dist(centro(nos[i]), centro(b)); if (!best || d < best.d) best = { i, j, d }; }));
+      lig.push([best.i, best.j]); na.add(best.j);
+    }
+    const extra = { p: 0, m: 1, g: 2 }[tam];
+    for (let x = 0; x < extra && salas.length > 3; x++) { const i = rnd(0, salas.length - 1), j = rnd(0, salas.length - 1); if (i !== j && !lig.some(([a, b]) => (a === i && b === j) || (a === j && b === i))) lig.push([i, j]); }
+    lig.forEach(([i, j]) => liga(nos[i], nos[j]));
+    const maisPerto = (p) => salas.slice().sort((a, b) => dist(centro(a), p) - dist(centro(b), p))[0];
+    liga(ent, maisPerto(ent));
+    if (!interno) liga(sai, maisPerto(sai));
+  } else liga(ent, sai);
+
+  // ---------- piso ----------
+  const salaPiso = {}; salas.forEach((s) => { salaPiso[s.id] = interno ? (Math.random() < .7 ? P(1) : P(3)) : P(1); });
+  if (interno) {
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const z = zona[r][c]; if (z > 0) piso[K(r, c)] = salaPiso[z]; else if (z < 0) piso[K(r, c)] = P(2); else if (RT_PISO_DE.abismo) { piso[K(r, c)] = 'abismo'; } }
+  } else {
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (!perigo.has(K(r, c))) piso[K(r, c)] = P(2);
+    for (let s = 0; s < { p: 1, m: 2, g: 4 }[tam]; s++) {
+      let r = rnd(0, R - 1), c = rnd(0, C - 1); const n = rnd(6, tam === 'p' ? 12 : 26);
+      for (let i = 0; i < n; i++) { if (dentro(r, c) && zona[r][c] === 0 && !perigo.has(K(r, c))) piso[K(r, c)] = P(3); const d = pick([[0, 1], [1, 0], [0, -1], [-1, 0]]); r += d[0]; c += d[1]; }
+    }
+    // ruínas com as placas do tema, trilhas com o chão variante, pontes com placas
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const z = zona[r][c], k = K(r, c); if (z > 0 || pontes.has(k)) piso[k] = P(1); else if (z < 0) piso[k] = P(3); }
+    // lagos pequenos (menos se já tem rio)
+    const tiposP = (RT_GER_PERIGO[tema] || []).filter((k) => RT_PISO_DE[k]);
+    const livreDePerigo = (r, c) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const rr = r + i, cc = c + j; if (dentro(rr, cc) && (zona[rr][cc] !== 0 || ocup.has(K(rr, cc)))) return false; } return c > 2; };
+    const nb = rio ? rnd(0, 1) : { p: rnd(0, 1), m: rnd(1, 2), g: rnd(2, 3) }[tam];
+    for (let b = 0; b < nb && tiposP.length; b++) {
+      const tp = pick(tiposP); let r = rnd(1, R - 2), c = rnd(4, C - 5); const n = rnd(4, tam === 'g' ? 12 : 7);
+      for (let i = 0, f = 0; i < n && f < 60; f++) {
+        if (dentro(r, c) && livreDePerigo(r, c) && !perigo.has(K(r, c))) { piso[K(r, c)] = tp; perigo.add(K(r, c)); i++; }
+        const d = pick([[0, 1], [1, 0], [0, -1], [-1, 0]]); const nr = r + d[0], nc = c + d[1]; if (dentro(nr, nc)) { r = nr; c = nc; }
+      }
+    }
+  }
+  if (interno && tema === 'colmeia' && RT_PISO_DE.radio) {
+    const sg = salas.filter((s) => s.r1 - s.r0 >= 4 && s.c1 - s.c0 >= 5);
+    if (sg.length && Math.random() < .6) { const s = pick(sg), cc = centro(s); [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(([i, j]) => { const k = K(cc.r + i, cc.c + j); piso[k] = 'radio'; perigo.add(k); }); }
+  }
+
+  // ---------- paredes ----------
+  const bordas = {};
+  const matSala = {}; salas.forEach((s) => { matSala[s.id] = interno ? P(Math.random() < .6 ? 1 : rnd(2, 3)) : P(pick([1, 2, 2, 3, 3])); });
+  const matCorr = P(1);
+  const ladoTipo = {}; if (!interno) salas.forEach((s) => ['n', 's', 'o', 'l'].forEach((l) => { ladoTipo[s.id + l] = Math.random() < .68 ? 'p100' : 'p50'; }));
+  const contatos = {}, lados = {};
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const z = zona[r][c];
+    [[-1, 0, 'n'], [1, 0, 's'], [0, -1, 'o'], [0, 1, 'l']].forEach(([dr, dc, lado]) => {
+      const rr = r + dr, cc = c + dc;
+      const k = lado === 'n' ? 'h_' + r + '_' + c : lado === 's' ? 'h_' + (r + 1) + '_' + c : lado === 'o' ? 'v_' + r + '_' + c : 'v_' + r + '_' + (c + 1);
+      const z2 = dentro(rr, cc) ? zona[rr][cc] : null;
+      const e = { k, lado, pos: lado === 'n' || lado === 's' ? c : r, fila: lado === 'n' || lado === 's' ? r : c };
+      if (interno) {
+        if (z === 0) return;
+        if (z2 === null) { if (!(lado === 'o' && c === 0 && z < 0)) bordas[k] = { t: 'p100', m: z > 0 ? matSala[z] : matCorr }; return; }
+        if (z2 === 0) { bordas[k] = { t: 'p100', m: z > 0 ? matSala[z] : matCorr }; return; }
+        if (z > 0 && z2 < 0) { bordas[k] = { t: 'p100', m: matSala[z] }; (contatos[z] = contatos[z] || []).push(e); }
+        if (z > 0 && z2 > 0 && z2 !== z) bordas[k] = { t: 'p100', m: matSala[z] };
+      } else {
+        if (z <= 0 || z2 === z || z2 === null) return;
+        bordas[k] = { t: ladoTipo[z + lado], m: matSala[z] };
+        (lados[z + lado] = lados[z + lado] || []).push(e);
+        if (z2 < 0) (contatos[z] = contatos[z] || []).push(e);
+      }
+    });
+  }
+  const trechos = (L) => {
+    L = L.slice().sort((a, b) => (a.lado + a.fila).localeCompare(b.lado + b.fila) || a.pos - b.pos);
+    const G = []; L.forEach((e) => { const g = G[G.length - 1]; if (g && g[0].lado === e.lado && g[0].fila === e.fila && e.pos === g[g.length - 1].pos + 1) g.push(e); else G.push([e]); });
+    return G;
+  };
+  const aberturas = [];
+  Object.keys(contatos).forEach((id) => trechos(contatos[id]).forEach((g) => {
+    const n = Math.min(Math.max(W, 2), g.length), i0 = Math.floor((g.length - n) / 2), ab = g.slice(i0, i0 + n);
+    ab.forEach((e) => delete bordas[e.k]);
+    aberturas.push({ id: +id, ab, lado: g[0].lado });
+  }));
+  const andavel = (r, c) => dentro(r, c) && !perigo.has(K(r, c)) && (!interno || zona[r][c] !== 0);
+  const alcance = (bloq) => {
+    const passa = (r, c, r2, c2) => { const k = rtBdChave(r, c, r2, c2); const e = k && bordas[k]; return !e || e.t === 'p50'; };
+    const vis = new Set([K(re, 0)]); const fila = [[re, 0]];
+    while (fila.length) {
+      const [r, c] = fila.shift();
+      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const rr = r + dr, cc = c + dc, k = K(rr, cc);
+        if (!andavel(rr, cc) || vis.has(k) || bloq.has(k) || !passa(r, c, rr, cc)) continue;
+        vis.add(k); fila.push([rr, cc]);
+      }
+    }
+    return vis;
+  };
+  const todas = (vis) => salas.every((s) => { for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) if (vis.has(K(r, c))) return true; return false; });
+  const vazio = new Set();
+  let base = alcance(vazio).size;
+  const tenta = (mudar, desfazer) => { mudar(); const n = alcance(vazio).size; if (n < base) { desfazer(); return false; } base = n; return true; };
+  const porSala = {}; aberturas.forEach((a) => (porSala[a.id] = porSala[a.id] || []).push(a));
+  Object.keys(porSala).forEach((id) => {
+    const L = emb(porSala[id]); let abertas = L.length;
+    L.forEach((a) => {
+      if (abertas <= (interno ? 2 : 3)) return;
+      if (tenta(() => a.ab.forEach((e) => { bordas[e.k] = { t: interno ? 'p100' : ladoTipo[id + e.lado], m: matSala[id] }; }), () => a.ab.forEach((e) => delete bordas[e.k]))) { a.fechada = 1; abertas--; }
+    });
+  });
+  const portais = [];
+  aberturas.forEach((a) => { if (!a.fechada) a.ab.forEach((e) => portais.push(e)); });
+  if (interno) {
+    let portas = 0; const maxP = { p: 1, m: 1, g: 2 }[tam]; const comPorta = new Set();
+    const pm0 = ['porta_blindada', 'porta_madeira', 'porta_grade'].filter((p) => RT_BD_PORTAS[p]);
+    emb(aberturas.filter((a) => !a.fechada)).forEach((a) => {
+      if (portas >= maxP || comPorta.has(a.id) || !pm0.length || Math.random() < .35) return;
+      const pm = tema === 'colmeia' ? pick(pm0) : (RT_BD_PORTAS.porta_blindada ? 'porta_blindada' : pick(pm0)), [e1, e2] = a.ab;
+      const ok = tenta(() => { bordas[e1.k] = { t: 'porta', m: pm }; if (e2) bordas[e2.k] = { t: 'p100', m: matSala[a.id] }; }, () => { delete bordas[e1.k]; if (e2) delete bordas[e2.k]; });
+      if (ok) { portas++; comPorta.add(a.id); }
+    });
+  } else {
+    Object.keys(lados).forEach((k) => {
+      const id = parseInt(k, 10), L = lados[k].slice().sort((a, b) => a.pos - b.pos);
+      if (L.length < 4 || (contatos[id] || []).some((e) => e.lado === L[0].lado) || Math.random() < .55) return;
+      const i = rnd(1, L.length - 3); [L[i], L[i + 1]].forEach((e) => { delete bordas[e.k]; portais.push(e); });
+    });
+    base = alcance(vazio).size;
+  }
+
+  // ---------- objetos ----------
+  const objs = [], usado = new Set(ocup);
+  perigo.forEach((k) => usado.add(k));
+  const proibido = new Set();
+  // na frente de cada passagem: 2 casas para dentro e 2 para fora ficam livres
+  portais.forEach((e) => {
+    const [o, a, b] = e.k.split('_'); const r = +a, c = +b;
+    (o === 'h' ? [[r - 1, c], [r, c], [r - 2, c], [r + 1, c]] : [[r, c - 1], [r, c], [r, c - 2], [r, c + 1]]).forEach(([rr, cc]) => proibido.add(K(rr, cc)));
+  });
+  // entrada e saída livres
+  for (let i = -1; i <= W; i++) for (let j = 0; j < 3; j++) { proibido.add(K(re + i, j)); proibido.add(K(rs + i, C - 1 - j)); }
+  const bloqObj = new Set();
+  const poe = (r, c, kind, extra) => {
+    const k = K(r, c);
+    if (!dentro(r, c) || usado.has(k) || proibido.has(k) || !rtGerTem(kind) || !andavel(r, c)) return false;
+    if (!interno && zona[r][c] < 0) return false;      // trilhas ficam livres
+    if (interno && zona[r][c] < 0) return false;       // corredores ficam livres
+    bloqObj.add(k);
+    const n = alcance(bloqObj).size;
+    if (n < base - 1) { bloqObj.delete(k); return false; }   // fecharia alguma área
+    base = n; usado.add(k); objs.push(Object.assign({ r, c, kind }, extra || {})); return true;
+  };
+  const temParede = (r, c, lado) => {
+    const k = lado === 'n' ? 'h_' + r + '_' + c : lado === 's' ? 'h_' + (r + 1) + '_' + c : lado === 'o' ? 'v_' + r + '_' + c : 'v_' + r + '_' + (c + 1);
+    return !!bordas[k];
+  };
+  const encostada = (s) => { const L = []; for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) if (['n', 's', 'o', 'l'].some((l) => temParede(r, c, l))) L.push([r, c]); return emb(L); };
+  const ladoDaSala = (s, lado) => { const L = []; if (lado === 'n' || lado === 's') { const r = lado === 'n' ? s.r0 : s.r1; for (let c = s.c0; c <= s.c1; c++) L.push([r, c]); } else { const c = lado === 'o' ? s.c0 : s.c1; for (let r = s.r0; r <= s.r1; r++) L.push([r, c]); } return L; };
+  const opostoDe = { n: 's', s: 'n', o: 'l', l: 'o' };
+  let cogs = 0;
+  if (interno) {
+    const poeEm = (s, r, c, k, x) => r >= s.r0 && r <= s.r1 && c >= s.c0 && c <= s.c1 && poe(r, c, k, x);
+    const arranjos = {
+      refeitorio(s) {   // mesas no meio com cadeiras dos lados
+        const cc = centro(s); const n = s.c1 - s.c0 >= 5 ? 2 : 1;
+        for (let i = 0; i < n; i++) { const c = cc.c - (n - 1) + i * 2; if (poeEm(s, cc.r, c, pick(['mesa_metal', 'mesa_madeira']))) { poeEm(s, cc.r - 1, c, 'cadeira'); poeEm(s, cc.r + 1, c, 'cadeira'); } }
+        encostada(s).slice(0, 1).forEach(([r, c]) => poeEm(s, r, c, 'lixeira'));
+      },
+      capela(s, fundo) {   // altar no meio da parede do fundo, estátuas nos cantos, bancos em fileira
+        const L = ladoDaSala(s, fundo); const m = L[Math.floor(L.length / 2)];
+        poeEm(s, m[0], m[1], pick(['altar', 'pulpito']));
+        poeEm(s, L[0][0], L[0][1], 'estatua'); poeEm(s, L[L.length - 1][0], L[L.length - 1][1], 'estatua');
+        const horiz = fundo === 'n' || fundo === 's', passo = fundo === 'n' || fundo === 'o' ? 1 : -1;
+        for (let f = 2; f <= 4; f += 2) L.forEach(([r, c], i) => { if (i === Math.floor(L.length / 2) || i === 0 || i === L.length - 1) return; poeEm(s, horiz ? r + passo * f : r, horiz ? c : c + passo * f, 'banco'); });
+      },
+      dormitorio(s) {   // camas enfileiradas numa parede, armário no canto
+        const lado = s.c1 - s.c0 >= s.r1 - s.r0 ? pick(['n', 's']) : pick(['o', 'l']);
+        ladoDaSala(s, lado).forEach(([r, c], i) => { if (i % 2 === 0) poeEm(s, r, c, 'cama'); });
+        const op = ladoDaSala(s, opostoDe[lado]); poeEm(s, op[0][0], op[0][1], 'armario'); poeEm(s, op[op.length - 1][0], op[op.length - 1][1], 'lixeira');
+      },
+      comando(s) {   // holo-mesa no meio, consoles e painéis nas paredes, cogitador
+        const cc = centro(s); poeEm(s, cc.r, cc.c, 'holomesa');
+        let n = Math.max(2, Math.round(((s.r1 - s.r0 + 1) * (s.c1 - s.c0 + 1)) / 9));
+        for (const [r, c] of encostada(s)) { if (n <= 0) break; if (poeEm(s, r, c, pick(['console', 'painel', 'tela']))) n--; }
+        if (cogs < 2) for (const [r, c] of encostada(s)) if (poeEm(s, r, c, 'cogitador')) { cogs++; break; }
+      },
+      arsenal(s) {   // armários e racks em fileira numa parede, bancada
+        const lado = pick(['n', 's', 'o', 'l']);
+        ladoDaSala(s, lado).forEach(([r, c]) => poeEm(s, r, c, pick(['armario', 'rack_municao'])));
+        for (const [r, c] of encostada(s)) if (poeEm(s, r, c, 'bancada')) break;
+      },
+      deposito(s) {   // caixotes amontoados nos cantos
+        [[s.r0, s.c0, 1, 1], [s.r1, s.c1, -1, -1], [s.r0, s.c1, 1, -1], [s.r1, s.c0, -1, 1]].slice(0, rnd(2, 3)).forEach(([r, c, dr, dc]) => {
+          poeEm(s, r, c, pick(['caixotes', 'conteiner'])); poeEm(s, r + dr, c, 'caixotes'); poeEm(s, r, c + dc, pick(['caixotes', 'sucata', 'tanque']));
+        });
+      },
+      maquinas(s) {   // geradores e tanques nas paredes, servidores, canos
+        let n = Math.max(3, Math.round(((s.r1 - s.r0 + 1) * (s.c1 - s.c0 + 1)) / 7));
+        for (const [r, c] of encostada(s)) { if (n <= 0) break; if (poeEm(s, r, c, pick(['gerador', 'tanque', 'servidor', 'canos', 'bancada']))) n--; }
+      },
+    };
+    const funcs = emb(Object.keys(arranjos));
+    salas.forEach((s, i) => {
+      const abre = aberturas.filter((a) => a.id === s.id && !a.fechada);
+      const fundo = abre.length ? opostoDe[abre[0].lado] : 'n';
+      const f = funcs[i % funcs.length];
+      arranjos[f](s, fundo);
+      if ((s.r1 - s.r0) >= 3 && (s.c1 - s.c0) >= 4 && Math.random() < .5) { const cc = centro(s); poe(cc.r + 1, cc.c + rnd(-1, 1), 'sacos'); }
+    });
+  } else {
+    // ruínas: restos encostados nas paredes
+    salas.forEach((s) => { let n = rnd(1, 3); for (const [r, c] of encostada(s)) { if (n <= 0) break; if (poe(r, c, pick(RT_GER_RUINA))) n--; } });
+    // coberturas no campo: ao lado das trilhas (nunca em cima), espaçadas
+    const trilha = []; for (let r = 0; r < R; r++) for (let c = 3; c < C - 3; c++) if (zona[r][c] < 0) trilha.push([r, c]);
+    let cob = { p: 1, m: rnd(2, 3), g: rnd(4, 6) }[tam]; const postas = [];
+    for (const [r, c] of emb(trilha)) {
+      if (cob <= 0) break;
+      const d = pick([[2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-2, -1]]); const rr = r + d[0], cc = c + d[1];
+      if (!dentro(rr, cc) || zona[rr][cc] !== 0 || postas.some(([a, b]) => Math.abs(a - rr) + Math.abs(b - cc) < 5)) continue;
+      if (poe(rr, cc, pick(['sacos', 'sacos', 'barricada']))) { postas.push([rr, cc]); cob--; }
+    }
+    // vegetação: mais nas bordas e em volta das ruínas e da água, deixando um campo no meio
+    const nat = (RT_GER_NATUREZA[tema] || []).filter(rtGerTem);
+    const perto = (r, c) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const k = K(r + i, c + j); if (perigo.has(k) || (dentro(r + i, c + j) && zona[r + i][c + j] > 0)) return true; } return false; };
+    let n = { p: rnd(5, 8), m: rnd(13, 17), g: rnd(22, 28) }[tam];
+    for (let t = 0; t < 1500 && n > 0 && nat.length; t++) {
+      const r = rnd(0, R - 1), c = rnd(0, C - 1);
+      const borda = Math.min(r, R - 1 - r, c, C - 1 - c) <= 2, peso = borda ? .85 : perto(r, c) ? .6 : .18;
+      if (Math.random() > peso || zona[r][c] !== 0) continue;
+      const moita = rnd(1, 3); let rr = r, cc = c;
+      for (let i = 0; i < moita && n > 0; i++) { if (dentro(rr, cc) && zona[rr][cc] === 0 && poe(rr, cc, pick(nat))) n--; rr += rnd(-1, 1); cc += rnd(-1, 1); }
+    }
+  }
+  // baús: nas salas mais longe da entrada, encostados na parede
+  const kinds = ['bau', 'caixa_equip', 'pilha_municao'].filter(rtGerTem);
+  const longe = salas.slice().sort((a, b) => dist(centro(b), ent) - dist(centro(a), ent));
+  let baus = { p: 1, m: 2, g: 3 }[tam];
+  for (const s of longe) {
+    if (baus <= 0 || !kinds.length) break;
+    const doc = Math.random() < .4;
+    const cx = { arm: Math.random() < .25, c: doc ? 'xp' : 'tr', v: doc ? 25 * rnd(1, 4) : 50 * rnd(1, 6) };
+    for (const [r, c] of encostada(s)) if (poe(r, c, pick(kinds), { cx })) { baus--; break; }
+  }
+  const ok = salas.length >= cfg.min && todas(alcance(bloqObj));
+  return { ok, piso, bordas, objs, salas: salas.length, entrada: { r: re, c: 0 } };
+};
+
+/* ---------- caixa: tamanho PEQUENO e botão EM BRANCO ---------- */
+rtGerCaixaHtml = function () {
+  return '<label class="rt-tf-tit">🎲 GERADOR DE MAPA</label>'
+    + '<div class="rt-ger"><select data-ger-tema title="Tema do mapa">' + RT_REGS.map((g) => '<option value="' + g + '"' + (g === RT_GER_TEMA ? ' selected' : '') + '>' + RT_REG_NOME[g].toUpperCase() + '</option>').join('') + '</select>'
+    + '<select data-ger-tam title="Tamanho do tabuleiro">' + ['pequeno', 'medio', 'grande'].map((k) => '<option value="' + k + '"' + (RT_GER_TAMK === k ? ' selected' : '') + '>' + RT_GER_TAM_NOME[k] + '</option>').join('') + '</select>'
+    + '<button type="button" data-ger-vai>🎲 GERAR</button><button type="button" data-ger-branco title="Tabuleiro vazio do tamanho escolhido, para montar tudo à mão">⬜ EM BRANCO</button></div>'
+    + '<p class="board-tray-hint">x</p><hr class="rt-bd-hr">';
+};
+function rtGerBranco(tamK) {
+  if (currentRole !== 'mestre') return;
+  if (turnState && turnState.active) { alert('Termine o combate antes de trocar o tabuleiro.'); return; }
+  const [R, C] = RT_GER_TAM[tamK] || RT_GER_TAM.grande;
+  if (!confirm('Criar um tabuleiro EM BRANCO de ' + C + '×' + R + '?\n\nO piso, as paredes e as peças de cenário atuais serão apagados. Os personagens ficam onde estão, se couberem.')) return;
+  const chars = [], vistos = new Set();
+  Object.keys(boardTokens).forEach((k) => { const t = boardTokens[k]; if (!t || vistos.has(t.id)) return; vistos.add(t.id); if (isBlockKind(t.kind) || rtEhCaixa(t.kind)) return; chars.push(t); });
+  BOARD_ROWS = R; BOARD_COLS = C; try { boardRowsInput.value = R; boardColsInput.value = C; } catch (e) {}
+  boardMarks = {}; boardTokens = {};
+  buildBoardGrid();
+  chars.forEach((t) => { const [sr, sc] = tokenFootprintSize(t); if (t.anchorR != null && t.anchorR + sr <= R && t.anchorC + sc <= C) placeToken(t.anchorR, t.anchorC, t); });
+  try { RT_BD_TEM_C.t = 0; } catch (e) {}
+  try { renderHeroTray(); renderMestreTray(); renderBoardInstancesPanel(); } catch (e) {}
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { try { renderBoardCell(r, c); } catch (e) {} }
+  try { rtPisoDesenha(); rtBdRedesenha(true); } catch (e) {}
+  try { scheduleBoardMetaPush(); scheduleBoardMarksPush(); scheduleBoardTokensPush(); } catch (e) {}
+  try { if (typeof applyLiveBoardZoom === 'function') applyLiveBoardZoom(); } catch (e) {}
+}
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest && e.target.closest('#rtTabFundoBox [data-ger-branco]'); if (!b || currentRole !== 'mestre') return;
+  e.preventDefault(); e.stopPropagation(); rtGerBranco(RT_GER_TAMK);
+}, true);
+
+/* ---------- cena: quem ataca de uma casa sem piso ganha um tema sorteado ---------- */
+// o sorteio usa o atacante, a rodada e a vez como semente, então todo mundo vê o mesmo fundo
+{
+  const f = rtCenarioFundo;
+  rtCenarioFundo = function (caixa) {
+    try {
+      let att = RT_CENA_ATT; if (!att) { try { att = resolveAttackerToken(); } catch (e) {} }
+      const p = att ? rtPosOf(att) : null;
+      if (p && !rtRegDaCasa(p.r, p.c)) {
+        const sem = String(att.id) + '|' + ((turnState && turnState.round) || 0) + '|' + ((turnState && turnState.turnIndex) || 0) + '|' + p.r + '_' + p.c;
+        let h = 2166136261; for (let i = 0; i < sem.length; i++) { h ^= sem.charCodeAt(i); h = Math.imul(h, 16777619); }
+        const L = RT_CENARIOS.map((c) => c[0]); const reg = L[(h >>> 0) % L.length];
+        const ant = RT_CENARIO; RT_CENARIO = reg;
+        try { if (caixa) caixa.dataset.cenario = reg; return f.apply(this, arguments); } finally { RT_CENARIO = ant; }
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+
+/* ---------- sai o bloco TAMANHO E CENÁRIO (os tamanhos agora vêm do gerador) ---------- */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '.rt-bm-corpo .rt-sec[data-sec="tamanho"]{ display:none !important; }\n.rt-ger button[data-ger-branco]{ flex:0 0 auto; }';
+  document.head.appendChild(st);
+})();
+setTimeout(() => { try { rtTabFundoMonta(); } catch (e) {} }, 0);
+try { RT_NOVIDADES.unshift(['🎲 Gerador de mapa mais esperto', 'Novo tamanho PEQUENO (12×8) e o botão ⬜ EM BRANCO (tabuleiro vazio do tamanho escolhido). Nos temas fechados as salas se espalham pelo tabuleiro todo e os corredores saem de frente das salas; cada sala é mobiliada conforme a função (mesa no meio com cadeiras, altar na parede do fundo com bancos em fileira, camas enfileiradas, consoles nas paredes com a holo-mesa no meio...). Nos abertos pode aparecer um rio ou uma fenda cortando o mapa, com pontes nas trilhas; a vegetação fica nas bordas e em volta das ruínas e o campo do meio ganha coberturas. Nenhum objeto fecha passagem. O bloco TAMANHO E CENÁRIO saiu: o tamanho vem do gerador e o fundo da cena segue o piso de quem ataca (casa sem piso = tema sorteado).']); } catch (e) {}
 
 rtInit();
 recalc();
