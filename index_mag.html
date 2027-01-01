@@ -65736,7 +65736,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "38.9";
+const RT_VERSAO = "39.0";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65783,7 +65783,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "38.9";
+const RT_VERSAO_APP = "39.0";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -108630,6 +108630,9 @@ html.rt-bd-on #liveBoardGrid .board-cell > *, html.rt-bd-on #rt3dCena *{ pointer
 #liveBoardGrid .board-cell.piso-radio{ animation:rtRadio 2.4s ease-in-out infinite; }
 @keyframes rtRadio{ 0%,100%{ filter:brightness(1) saturate(1.2); } 50%{ filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 4px #7dff3a); } }
 #liveBoardGrid .board-cell.piso-abismo{ box-shadow:inset 0 0 14px 4px #000, inset 0 0 0 var(--rt-gl, 3px) rgba(10,8,6,.92) !important; }
+/* as marcações que pintam a casa por cima das linhas da grade (a regra da grade acima é !important e escondia o alcance do movimento) */
+#liveBoardGrid .board-cell.live-board-reachable, .board-grid .board-cell.live-board-reachable{ box-shadow:inset 0 0 0 999px rgba(70,150,255,.42), inset 0 0 0 var(--rt-gl, 3px) rgba(10,8,6,.92) !important; }
+#liveBoardGrid .board-cell.rt-obj-cel{ box-shadow:inset 0 0 0 3px #ffd36b, inset 0 0 22px rgba(255,200,60,.55) !important; }
 `;
   document.head.appendChild(st);
 })();
@@ -109659,6 +109662,121 @@ document.addEventListener('click', (e) => {
 })();
 setTimeout(() => { try { rtTabFundoMonta(); } catch (e) {} }, 0);
 try { RT_NOVIDADES.unshift(['🎲 Gerador de mapa mais esperto', 'Novo tamanho PEQUENO (12×8) e o botão ⬜ EM BRANCO (tabuleiro vazio do tamanho escolhido). Nos temas fechados as salas se espalham pelo tabuleiro todo e os corredores saem de frente das salas; cada sala é mobiliada conforme a função (mesa no meio com cadeiras, altar na parede do fundo com bancos em fileira, camas enfileiradas, consoles nas paredes com a holo-mesa no meio...). Nos abertos pode aparecer um rio ou uma fenda cortando o mapa, com pontes nas trilhas; a vegetação fica nas bordas e em volta das ruínas e o campo do meio ganha coberturas. Nenhum objeto fecha passagem. O bloco TAMANHO E CENÁRIO saiu: o tamanho vem do gerador e o fundo da cena segue o piso de quem ataca (casa sem piso = tema sorteado).']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 39.0 — revisão das ações: alcance do movimento volta a aparecer, cartas sem arte ganham arte,
+// o chão não pisca mais sem textura e o pet volta a seguir o dono
+// =====================================================================================
+
+/* ---------- 1) cartas que estavam sem arte ---------- */
+// (o alcance azul do movimento foi corrigido no CSS da grade: a linha grossa da grade escondia a marcação)
+function rtRevChave(nome) {
+  nome = String(nome || '');
+  const L = [
+    ['🗣️ Voz de comando: Modo de Combate', 'hab:overseer/battle_mode_standby'],
+    ['🗣️ Voz de comando: Lutar Sozinho', 'hab:overseer/bite'],
+    ['🗣️ Voz de comando: Ação Guardada', 'hab:overseer/protect'],
+    ['Explodir a porta', 'cons:carga_demolicao'],
+    ['Explodir (Demolição', 'obj:demolicao'],
+    ['Desarmar ', 'obj:demolicao'],
+    ['Abrir a pilha de munição', 'obj:caixa_municao'], ['Abrir o baú', 'obj:caixa_suprimentos'], ['Abrir a ', 'obj:caixa_suprimentos'],
+    ['Usar o cogitador', 'obj:cogitador'],
+    ['Destravar a porta', 'obj:porta_logica'],
+    ['Convocação Demoníaca', 'santi:demonio'],
+  ];
+  for (const [p, k] of L) if (nome.startsWith(p)) return k;
+  return null;
+}
+function rtRevArtes() {
+  try {
+    const F = (window.RT_IMG && window.RT_IMG.fx_hab) || {};
+    if (F.santi_demonio && !RT_CARTA_PADRAO['santi:demonio']) RT_CARTA_PADRAO['santi:demonio'] = F.santi_demonio;
+  } catch (e) {}
+}
+{
+  const f = rtIcoChaveDe;
+  rtIcoChaveDe = function (icon, nome) {
+    const k = f.apply(this, arguments);
+    if (k) return k;
+    const k2 = rtRevChave(nome);
+    if (k2) { rtRevArtes(); return k2; }
+    return null;
+  };
+}
+rtTique(rtRevArtes, 3000);
+// "Abrir a baú" -> "Abrir o baú"
+{
+  const f = rtMakeCircle;
+  rtMakeCircle = function (icon, nome) {
+    const a = Array.prototype.slice.call(arguments);
+    if (typeof nome === 'string') a[1] = nome.replace(/^(Abrir|Desarmar) a baú/, '$1 o baú');
+    // cartas que vinham com a arte genérica de "outras" ganham a arte certa
+    try { if ((!a[5] || a[5] === 'gen:outras') && typeof a[1] === 'string') { const k = rtRevChave(a[1]); if (k) { rtRevArtes(); a[5] = k; } } } catch (e) {}
+    return f.apply(this, a);
+  };
+}
+// motivo do bloqueio: as barreiras viraram paredes
+{
+  const troca = (s) => typeof s === 'string' ? s.replace(/uma barreira de cobertura total \(100%\)/g, 'uma parede').replace(/há uma barreira de cobertura total/g, 'há uma parede').replace(/uma barreira de cobertura total/g, 'uma parede') : s;
+  const f = blockAbilityCircle;
+  blockAbilityCircle = function (circle, title, chatReason) { return f.call(this, circle, troca(title), troca(chatReason)); };
+  const g = rtAttackBlockReason;
+  rtAttackBlockReason = function () { return troca(g.apply(this, arguments)); };
+}
+
+/* ---------- 2) o chão não pisca sem textura quando a grade é refeita ---------- */
+// (a grade inteira era recriada e o piso só voltava no próximo tique, mostrando o xadrez por um instante)
+{
+  const f = buildBoardGrid;
+  buildBoardGrid = function () { const r = f.apply(this, arguments); try { rtPisoDesenha(); } catch (e) {} return r; };
+}
+{
+  const f = renderLiveBoardMini;
+  renderLiveBoardMini = function () { const r = f.apply(this, arguments); try { rtPisoDesenha(); } catch (e) {} return r; };
+}
+
+/* ---------- 3) pet: sem inimigo por perto, segue o dono ---------- */
+// No combate, na vez dele: se não tem ataque possível neste turno e nenhum inimigo a menos de
+// (movimento + 3) casas, volta para perto do dono em vez de marchar atrás de inimigo longe.
+// Fora do combate: quando o dono se afasta, o pet vai atrás (sem gastar nada).
+function rtPetSemAlvoPerto(t) {
+  try {
+    const P = rtAiPlanos(t) || [];
+    if (P.some((p) => p && p.alvo && (p.tipo === 'ataque' || p.tipo === 'eab'))) return false;
+    const mp = Math.max(1, rtTurnRt().mp || rtcOrDefault(t).pm || 6);
+    const foes = rtFoesOf(t).filter((x) => x && !rtIsDown(x));
+    return !foes.some((x) => rtDistTok(t, x) <= mp + 3 && rtPetVe(t, x));
+  } catch (e) { return false; }
+}
+{
+  const f = rtAiTurno;
+  rtAiTurno = function (id) {
+    const t = rtTokenById(id);
+    try {
+      if (t && t.famOf && !t.bst && !rtIsDown(t) && rtPetCmd(t) !== 'guarda' && rtPetSemAlvoPerto(t)) {
+        const o = rtPetDono(t);
+        if (o && !rtIsDown(o)) return rtVezAi(id, () => rtPetSegueTurno(id));
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+}
+const RT_PET_SEGUINDO = new Set();
+rtTique(() => {
+  try {
+    if (currentRole !== 'mestre' || (turnState && turnState.active) || !isBoardRevealedForFicha()) return;
+    const vistos = new Set();
+    Object.values(boardTokens).forEach((t) => {
+      if (!t || vistos.has(t.id) || !t.famOf || rtIsDown(t) || RT_PET_SEGUINDO.has(t.id)) return; vistos.add(t.id);
+      const o = rtPetDono(t); if (!o || rtIsDown(o) || rtPetJaPerto(t, o)) return;
+      const no = rtPetCasaSegue(t, o, 14); if (!no || no.d <= 0) return;
+      RT_PET_SEGUINDO.add(t.id);
+      rtPetAnda(t.id, no).catch(() => {}).finally(() => RT_PET_SEGUINDO.delete(t.id));
+    });
+  } catch (e) {}
+}, 900);
+
+try { RT_NOVIDADES.unshift(['🔧 Revisão das ações', 'O alcance azul do movimento voltou a aparecer ao arrastar uma peça (a linha grossa da grade estava cobrindo). As vozes de comando do pet, explodir porta, abrir e desarmar baús, usar cogitador e a Convocação Demoníaca ganharam arte nas cartas. O chão não pisca mais sem textura quando o tabuleiro é redesenhado. O pet volta a seguir o dono quando não tem inimigo por perto (no combate e fora dele). Revisados alcance e linha de visão de ataques, habilidades, poderes, granadas e objetos: tudo respeita as paredes novas.']); } catch (e) {}
 
 rtInit();
 recalc();
