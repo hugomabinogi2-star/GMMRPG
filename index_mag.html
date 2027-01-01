@@ -15901,7 +15901,7 @@ if (mistReachable && !mistReachable.has(cellKey) && !rtExplorado(cellKey)) cell.
 const mark = liveBoardState.marks[cellKey];
 if (mark && (!fogActive || fogReachable.has(cellKey) || rtExplorado(cellKey))) cell.classList.add("mark-" + mark);
 const token = liveBoardState.tokens[liveBoardKey(r, c)];
-if (token && !isHiddenBlockKind(token.kind) && token.anchorR === r && token.anchorC === c && (!fogActive || fogReachable.has(cellKey) || isBlockKind(token.kind) || rtVistoPorAtaque(token))) {
+if (token && !isHiddenBlockKind(token.kind) && token.anchorR === r && token.anchorC === c && (!fogActive || fogReachable.has(cellKey) || (isBlockKind(token.kind) && rtExplorado(cellKey)) || rtVistoPorAtaque(token))) {
 const mine = isMyLiveToken(token);
 if (fogActive && fogReachable.has(cellKey) && isSpottableToken(token) && !mine && !spottedTokenIds.has(token.id)) {
 spottedTokenIds.add(token.id);
@@ -65736,7 +65736,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "39.0";
+const RT_VERSAO = "39.1";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65783,7 +65783,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "39.0";
+const RT_VERSAO_APP = "39.1";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -108268,6 +108268,7 @@ const rtBdEsp = (G) => Math.max(4, Math.round(G.px * .16));
 // paredes que o jogador enxerga (com névoa de guerra: só as que encostam numa casa vista ou explorada)
 function rtBdVisiveis() {
   const B = rtBordas(); const ks = Object.keys(B);
+  return ks;   // (39.1) as paredes ficam sempre visíveis, com ou sem névoa
   if (currentRole === 'mestre' || !liveBoardState.fog) return ks;
   let vis; try { vis = computeFogReachableKeys(); } catch (e) { vis = new Set(); }
   const ve = (r, c) => vis.has(liveBoardKey(r, c)) || (typeof rtExplorado === 'function' && rtExplorado(liveBoardKey(r, c)));
@@ -109739,28 +109740,6 @@ rtTique(rtRevArtes, 3000);
 // No combate, na vez dele: se não tem ataque possível neste turno e nenhum inimigo a menos de
 // (movimento + 3) casas, volta para perto do dono em vez de marchar atrás de inimigo longe.
 // Fora do combate: quando o dono se afasta, o pet vai atrás (sem gastar nada).
-function rtPetSemAlvoPerto(t) {
-  try {
-    const P = rtAiPlanos(t) || [];
-    if (P.some((p) => p && p.alvo && (p.tipo === 'ataque' || p.tipo === 'eab'))) return false;
-    const mp = Math.max(1, rtTurnRt().mp || rtcOrDefault(t).pm || 6);
-    const foes = rtFoesOf(t).filter((x) => x && !rtIsDown(x));
-    return !foes.some((x) => rtDistTok(t, x) <= mp + 3 && rtPetVe(t, x));
-  } catch (e) { return false; }
-}
-{
-  const f = rtAiTurno;
-  rtAiTurno = function (id) {
-    const t = rtTokenById(id);
-    try {
-      if (t && t.famOf && !t.bst && !rtIsDown(t) && rtPetCmd(t) !== 'guarda' && rtPetSemAlvoPerto(t)) {
-        const o = rtPetDono(t);
-        if (o && !rtIsDown(o)) return rtVezAi(id, () => rtPetSegueTurno(id));
-      }
-    } catch (e) {}
-    return f.apply(this, arguments);
-  };
-}
 const RT_PET_SEGUINDO = new Set();
 rtTique(() => {
   try {
@@ -109777,6 +109756,125 @@ rtTique(() => {
 }, 900);
 
 try { RT_NOVIDADES.unshift(['🔧 Revisão das ações', 'O alcance azul do movimento voltou a aparecer ao arrastar uma peça (a linha grossa da grade estava cobrindo). As vozes de comando do pet, explodir porta, abrir e desarmar baús, usar cogitador e a Convocação Demoníaca ganharam arte nas cartas. O chão não pisca mais sem textura quando o tabuleiro é redesenhado. O pet volta a seguir o dono quando não tem inimigo por perto (no combate e fora dele). Revisados alcance e linha de visão de ataques, habilidades, poderes, granadas e objetos: tudo respeita as paredes novas.']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 39.1 — PET: vez própria no time A, obedece às 3 vozes, anda só o que pode e vai até o inimigo
+// =====================================================================================
+// · O pet não anda mais na "arrancada" do time dos aliados: ele faz tudo na vez dele, uma vez só,
+//   com o movimento dele (antes andava na arrancada e de novo na vez, e às vezes ficava parado).
+// · Na vez dele:
+//     ⚔️ MODO DE COMBATE — vai atrás do inimigo que o dono atacou por último e morde se chegar.
+//     🐾 LUTAR SOZINHO   — morde o inimigo à vista que ele alcança nesta vez; se nenhum, acompanha o dono
+//                           (ou avança para o inimigo mais perto se ele estiver a até 2 vezes o movimento).
+//     🛡️ AÇÃO GUARDADA   — fica perto do dono; morde quem atacou o dono (ou quem está colado no dono) se alcançar.
+//   Sem alvo: volta para perto do dono.
+// · Mais resistente (vida em dobro e um pouco mais de esquiva) e os inimigos não o preferem como alvo.
+{
+  const f = rtAiLigado;
+  rtAiLigado = function (t) {
+    try { if (t && t.famOf && !t.bst && typeof RT_EQ_RODANDO !== 'undefined' && RT_EQ_RODANDO) return false; } catch (e) {}   // fica fora da arrancada do time
+    return f.apply(this, arguments);
+  };
+}
+{
+  const f = rtFamStats;
+  rtFamStats = function () {
+    const S = f.apply(this, arguments);
+    try {
+      S.fer = Math.round((S.fer || 10) * 2);
+      if (S.rtc) { S.rtc.ferimentos = S.fer; if (typeof S.rtc.esq === 'number') S.rtc.esq = Math.min(70, S.rtc.esq + 10); }
+    } catch (e) {}
+    return S;
+  };
+}
+{
+  const f = rtAiValor;
+  rtAiValor = function (att, alvo) {
+    const v = f.apply(this, arguments);
+    try { if (alvo && alvo.famOf && !alvo.bst && att && !att.famOf && typeof v === 'number' && v > 0) return v * .55; } catch (e) {}
+    return v;
+  };
+}
+function rtPetInimigos(t) {
+  // lista completa (sem o filtro da voz de comando)
+  const ant = turnState.__petSemFiltro; turnState.__petSemFiltro = true;
+  try { return rtFoesOf(t).filter((x) => x && !rtIsDown(x) && !rtHasEffect(x, 'voando')); } finally { turnState.__petSemFiltro = ant; }
+}
+{
+  const f = rtFoesOf;
+  rtFoesOf = function (t) {
+    if (turnState && turnState.__petSemFiltro && t && t.famOf) {
+      // o filtro da voz (v317) só age com o combate ativo no turno dos aliados: aqui pega a lista inteira
+      const ant = turnState.active; turnState.active = false;
+      try { return f.apply(this, arguments); } finally { turnState.active = ant; }
+    }
+    return f.apply(this, arguments);
+  };
+}
+async function rtPetVez(id) {
+  await rtAiEspera(350);
+  let t = rtTokenById(id); if (!t || !rtAiDaVez(id) || rtIsDown(t)) return;
+  const o = rtPetDono(t);
+  try { rtAiBotao(true, t); } catch (e) {}
+  const r = rtTurnRt();
+  const mp = rtHasEffect(t, 'immob') ? 0 : Math.max(0, r.mp || 0);
+  const cmd = rtPetCmd(t);
+  const foes = rtPetInimigos(t).filter((x) => rtPetVe(t, x));
+  const w = rtMeleeWeaponOf(t) || rtWeaponsOf(t)[0];
+  // alvo conforme a voz
+  let alvo = null;
+  if (cmd === 'combate' && o) { const fid = (r.petFoco || {})[o.id]; alvo = foes.find((x) => x.id === fid) || null; }
+  else if (cmd === 'guarda' && o) {
+    const a = (r.petAgr || {})[o.id]; const ag = a && (turnState.round || 1) - (a.rd || 0) <= 1 && foes.find((x) => x.id === a.id);
+    alvo = ag || foes.filter((x) => rtDistTok(o, x) <= 2).sort((a1, b1) => rtDistTok(o, a1) - rtDistTok(o, b1))[0] || null;
+  }
+  const casas = mp > 0 ? rtAiAlcance(t, mp) : [{ r: t.anchorR, c: t.anchorC, d: 0, prev: null }];
+  const colado = (no, x) => rtDistRect(rtFp(t, no.r, no.c), rtFp(x)) <= 1;
+  const chegaEm = (x) => casas.filter((no) => colado(no, x)).sort((a1, b1) => a1.d - b1.d)[0] || null;
+  if (cmd === 'livre' && !alvo) {
+    // quem ele alcança nesta vez (o mais perto pelo caminho)
+    let best = null; foes.forEach((x) => { const no = chegaEm(x); if (no && (!best || no.d < best.no.d)) best = { x, no }; });
+    if (best) alvo = best.x;
+    else {
+      // ninguém ao alcance: avança para o inimigo mais perto só se der para chegar na próxima vez
+      const longe = rtAiAlcance(t, mp * 2 || 1);
+      let b2 = null; foes.forEach((x) => { const no = longe.find((n) => rtDistRect(rtFp(t, n.r, n.c), rtFp(x)) <= 1); if (no && (!b2 || no.d < b2.no.d)) b2 = { x, no }; });
+      if (b2) alvo = b2.x;
+    }
+  }
+  let agiu = false;
+  if (alvo) {
+    const no = chegaEm(alvo);
+    if (no) {
+      if (no.d > 0) await rtAiAndar(t, rtAiCaminho(no), id);
+      t = rtTokenById(id); const x = rtTokenById(alvo.id);
+      if (t && x && !rtIsDown(t) && !rtIsDown(x) && rtDistTok(t, x) <= 1 && w && !rtAttackBlockReason(t, x, w, {})) { await rtDoWeaponAttack(t, x, w, {}); agiu = true; }
+      else agiu = no.d > 0;
+    } else if (cmd !== 'guarda' && mp > 0) {
+      // não chega: anda o máximo na direção do alvo (pelo caminho, sem atravessar parede)
+      const px = rtFp(alvo);
+      const pa = rtPosOf(alvo), eu = (n) => Math.hypot(n.r - pa.r, n.c - pa.c);
+      const melhor = casas.slice().sort((a1, b1) => rtDistRect(rtFp(t, a1.r, a1.c), px) - rtDistRect(rtFp(t, b1.r, b1.c), px) || eu(a1) - eu(b1) || a1.d - b1.d)[0];
+      if (melhor && melhor.d > 0) { await rtAiAndar(t, rtAiCaminho(melhor), id); postToDiscord('🐾 ' + rtNm(t) + ' corre em direção a ' + rtNm(alvo) + '.', null); agiu = true; }
+    }
+  }
+  // sem alvo (ou na guarda sem alcançar): fica perto do dono
+  t = rtTokenById(id);
+  if (!agiu && t && o && !rtIsDown(o) && mp > 0 && !rtPetJaPerto(t, o)) {
+    const no = rtPetCasaSegue(t, o, Math.max(0, rtTurnRt().mp || 0));
+    if (no && no.d > 0) { await rtAiAndar(t, rtAiCaminho(no), id); postToDiscord('🐾 ' + rtNm(t) + ' volta para perto de ' + rtNm(o) + '.', null); }
+  }
+  await rtAiEspera(300);
+}
+{
+  const f = rtAiTurno;
+  rtAiTurno = function (id) {
+    const t = rtTokenById(id);
+    if (t && t.famOf && !t.bst && !rtIsDown(t) && turnState && turnState.active) return rtVezAi(id, () => rtPetVez(id));
+    return f.apply(this, arguments);
+  };
+}
+try { RT_NOVIDADES.unshift(['🐾 Pet mais esperto', 'O pet age só na vez dele no turno dos aliados (não anda mais na arrancada do time), usando o movimento dele e obedecendo às vozes: ⚔️ MODO DE COMBATE vai atrás do inimigo que você atacou e morde se chegar; 🐾 LUTAR SOZINHO morde quem ele alcança e, se ninguém, fica com você (ou avança se o inimigo estiver perto); 🛡️ AÇÃO GUARDADA fica do seu lado e morde quem te atacou ou está colado em você. Sem alvo, volta para perto de você. Ele também ficou mais resistente (vida em dobro, mais esquiva) e os inimigos não o escolhem mais como alvo preferido.']); } catch (e) {}
 
 rtInit();
 recalc();
