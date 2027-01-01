@@ -65736,7 +65736,7 @@ try {
 if (RT_PREFS.vol !== 100) rtVolAplica();
 } catch (e) {}
 }), 3e3);
-const RT_VERSAO = "38.5";
+const RT_VERSAO = "38.7";
 const RT_NOVIDADES = [ [ "➡️ Movimento com seta", 'Ao arrastar uma peça durante o combate, aparece uma seta com o caminho e a pergunta "Mover até aqui?". Com OK, a peça anda casa por casa. No movimento automático dos inimigos a seta aparece antes. Uma animação espera a outra terminar.' ], [ "🟩🟥 MORAL", "Barra embaixo do tabuleiro: verde é a vida somada do lado dos jogadores (jogadores, aliados, reforços) e vermelho a dos inimigos, num cabo de guerra." ], [ "🔍 Zoom no resumo", "Passar o mouse no retrato de uma ficha no resumo do tabuleiro abre o mesmo zoom do tabuleiro, e a peça acende no mapa (e vice-versa). Os ícones de estado em volta das peças saíram: os efeitos ficam no zoom e no balão do resumo." ], [ "🎥 Câmera", "Na vez de um inimigo ou reforço ativo, o tabuleiro centraliza em quem está agindo (quando o mapa está ampliado)." ], [ "➕ Peça nova no combate", "Qualquer ficha posta no tabuleiro com o combate rolando (por exemplo, com a mesa pausada) entra sozinha na fila de iniciativa." ], [ "🧬 Tiranídeos por vertente", "Devorador (roxo), Kraken (laranja) e Bio-Artilharia (azul) agora têm retratos com a cor da frota." ], [ "⚒️ A Forja", "Loja de armas, armaduras, efeitos especiais, granadas, consumíveis e aumentos. Tudo pago em Tronos; dá para vender itens por metade do valor. A perícia Comércio dá desconto (até 25%)." ], [ "🪙 Tronos", "Toda ficha nova começa com 100. Abates dão Tronos a quem deu o golpe final (chefe dá mais), o mestre dá extras no fim do combate e há um 📜 extrato na guia Granadas e consumíveis." ], [ "🎁 Saque", 'Chefes e elites às vezes deixam uma arma ou armadura com efeitos especiais, que vai para uma guia "SAQUE" da ficha.' ], [ "🗂️ Sets de equipamento", "Guias de armas e de armadura na ficha. Em combate, 🔄 Troca de Equipamento pela sua peça (no começo da vez, custa o turno)." ], [ "🕯️ Turno do tabuleiro", "Abre cada rodada com TURNO N, um lema do Imperium, os efeitos do mapa e, se o mestre ligar, eventos aleatórios (tempestade, apagão, tremor, reforços...)." ], [ "🎯 Objetivos de mapa", "Segurar posição, extração, destruir um alvo ou sobreviver — com faixa para todos e a casa marcada no tabuleiro." ], [ "👁️ Furtividade", "Quem tem direção só enxerga num cone à frente. Atacar pelas costas dá +20 de acerto. Todo ataque faz barulho e atrai inimigos a até 8 casas." ], [ "🧭 Patrulha e 🌀 SpawnWarp", "Inimigos que andam pelo mapa mesmo sem ver ninguém, e o portal que invoca patrulhas cada vez mais fortes." ], [ "🧬 Tiranídeos", "Facção nova no Bestiário, com Sinapse, Fome Voraz, Correria e Emboscador." ], [ "📡 Anfitrião reserva", "Se o mestre cair no meio do combate, um jogador segura a mesa: inimigos e turno do tabuleiro continuam." ], [ "⚙️ Ajustes", "Volume dos sons e reduzir animações, no botão ⚙️ do topo." ] ];
 function rtNovidadesAbrir(forcar) {
 if (!forcar && window.__MOCK_SEED) return;
@@ -65783,7 +65783,7 @@ cats.splice(1, 0, c);
 } catch (e) {}
 };
 }
-const RT_VERSAO_APP = "38.5";
+const RT_VERSAO_APP = "38.7";
 setInterval((() => {
 try {
 const b = document.getElementById("logoutBtn");
@@ -108789,6 +108789,440 @@ function rtCssLeve(txt) {
   });
 })();
 try { RT_NOVIDADES.unshift(['⚡ Página mais leve', 'As imagens do tabuleiro (pisos, paredes, objetos e enfeites) deixaram de ir por extenso dentro dos estilos da página (eram mais de 13 MB de texto). Agora a página trava bem menos e a tela de CARREGANDO aparece muito menos.']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 38.6 — GERADOR DE MAPA: o mestre escolhe o tema e o tamanho e sai um layout aleatório
+// (salas, corredores, piso, paredes, portas, objetos e baús), sem inimigos
+// =====================================================================================
+// Temas fechados (Colmeia e Nave): salas ligadas por corredores largos, tudo cercado por paredes;
+//   cada sala ganha uma função (comando, dormitório, arsenal, depósito, capela, máquinas, refeitório).
+// Temas abertos (Deserto, Floresta, Savana, Tundra, Montanha): o chão do lugar com manchas, ruínas
+//   (salas com paredes quebradas, muretas de 50% e vãos), trilhas de placas ligando tudo, perigos
+//   que não se atravessam (abismo, água, pântano) e a vegetação/pedras do tema.
+// Sempre confere que dá para andar da entrada (lado esquerdo) até todas as salas.
+const RT_GER_TAM = { medio: [16, 22], grande: [20, 30] };   // [linhas, colunas]
+let RT_GER_TEMA = 'nave', RT_GER_TAMK = 'grande';
+try { RT_GER_TEMA = localStorage.getItem('rt_ger_tema') || 'nave'; RT_GER_TAMK = localStorage.getItem('rt_ger_tam') || 'grande'; } catch (e) {}
+const RT_GER_INTERNO = { colmeia: 1, nave: 1 };
+const RT_GER_NATUREZA = {
+  deserto: ['cacto', 'cacto', 'pedra_deserto', 'pedra_deserto', 'arbusto_seco', 'destrocos_veiculo', 'sucata', 'arvore_morta'],
+  floresta: ['arvore_selva', 'arvore_selva', 'arvore_selva', 'tronco', 'toco', 'samambaia', 'samambaia', 'cogumelo'],
+  savana: ['arbusto_seco', 'arbusto_seco', 'arvore_morta', 'pedra_deserto', 'toco', 'destrocos_veiculo'],
+  tundra: ['pinheiro_neve', 'pinheiro_neve', 'espinho_gelo', 'monte_neve', 'monte_neve', 'arvore_morta'],
+  montanha: ['estalagmite', 'rocha_vulcanica', 'rocha_vulcanica', 'pedra_deserto', 'arvore_morta'],
+};
+const RT_GER_PERIGO = { deserto: ['abismo'], floresta: ['pantano', 'agua'], savana: ['agua'], tundra: ['agua'], montanha: ['abismo'], colmeia: ['radio'], nave: [] };
+const RT_GER_SALAS = {
+  comando: ['console', 'holomesa', 'painel', 'tela', 'cadeira', 'cadeira'],
+  dormitorio: ['cama', 'cama', 'cama', 'armario', 'lixeira', 'banco'],
+  arsenal: ['armario', 'armario', 'rack_municao', 'caixotes', 'bancada'],
+  deposito: ['caixotes', 'caixotes', 'conteiner', 'sucata', 'tanque', 'lixeira'],
+  capela: ['altar', 'estatua', 'pulpito', 'banco', 'banco', 'coluna'],
+  maquinas: ['gerador', 'tanque', 'canos', 'servidor', 'bancada', 'console'],
+  refeitorio: ['mesa_metal', 'mesa_madeira', 'cadeira', 'cadeira', 'banco', 'lixeira'],
+};
+const RT_GER_RUINA = ['caixotes', 'conteiner', 'sucata', 'barricada', 'coluna', 'poste', 'gerador', 'tanque', 'mesa_metal', 'lixeira', 'estatua'];
+const rtGerTem = (k) => OBSTACLE_KINDS.some((o) => o.kind === k);
+const rtGerNome = (k) => { const o = OBSTACLE_KINDS.find((x) => x.kind === k); return (o && o.label) || k; };
+
+function rtGerPlano(tema, R, C, ocup) {
+  ocup = ocup || new Set();
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const K = (r, c) => r + '_' + c;
+  const dentro = (r, c) => r >= 0 && c >= 0 && r < R && c < C;
+  const interno = !!RT_GER_INTERNO[tema], grande = C >= 26;
+  const zona = Array.from({ length: R }, () => new Array(C).fill(0));   // 0 fora/chão · id da sala · -1 corredor/trilha
+  // ---- salas ----
+  const salas = [];
+  const alvo = interno ? (grande ? rnd(7, 9) : rnd(5, 6)) : (grande ? rnd(3, 4) : rnd(2, 3));
+  const m = interno ? 1 : 2;
+  for (let t = 0; t < 600 && salas.length < alvo; t++) {
+    const w = rnd(4, interno ? (grande ? 8 : 6) : (grande ? 7 : 6)), h = rnd(3, interno ? (grande ? 6 : 5) : 5);
+    const r0 = rnd(1, R - h - 1), c0 = rnd(interno ? 2 : 3, C - w - (interno ? 1 : 3));
+    const r1 = r0 + h - 1, c1 = c0 + w - 1;
+    if (salas.some((s) => !(r0 > s.r1 + m || r1 < s.r0 - m || c0 > s.c1 + m || c1 < s.c0 - m))) continue;
+    salas.push({ id: salas.length + 1, r0, c0, r1, c1 });
+  }
+  salas.forEach((s) => { for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) zona[r][c] = s.id; });
+  const centro = (s) => ({ r: Math.floor((s.r0 + s.r1) / 2), c: Math.floor((s.c0 + s.c1) / 2) });
+  // ---- ligações: árvore mínima + 1 ou 2 atalhos; entrada no lado esquerdo (e saída no direito nos abertos) ----
+  const re = rnd(Math.floor(R / 3), Math.floor(R * 2 / 3) - 1);
+  const nos = salas.map(centro).concat([{ r: re, c: 0, borda: 1 }]);
+  if (!interno) nos.push({ r: rnd(2, R - 4), c: C - 1, borda: 1 });
+  const dist = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
+  const lig = [], na = new Set([nos.length - (interno ? 1 : 2)]);
+  while (na.size < nos.length) {
+    let best = null;
+    na.forEach((i) => nos.forEach((b, j) => { if (na.has(j)) return; const d = dist(nos[i], b); if (!best || d < best.d) best = { i, j, d }; }));
+    lig.push([best.i, best.j]); na.add(best.j);
+  }
+  for (let x = 0; x < (grande ? 2 : 1) && salas.length > 2; x++) { const i = rnd(0, salas.length - 1), j = rnd(0, salas.length - 1); if (i !== j) lig.push([i, j]); }
+  const larg = 2;
+  const cava = (r, c, dir) => {
+    for (let k = 0; k < larg; k++) {
+      const rr = dir === 'h' ? r + k : r, cc = dir === 'v' ? c + k : c;
+      if (dentro(rr, cc) && zona[rr][cc] === 0) zona[rr][cc] = -1;
+    }
+  };
+  lig.forEach(([i, j]) => {
+    const a = nos[i], b = nos[j];
+    const rA = Math.min(a.r, R - larg), rB = Math.min(b.r, R - larg), cA = Math.min(a.c, C - larg), cB = Math.min(b.c, C - larg);
+    if (Math.random() < .5) {
+      for (let c = Math.min(cA, cB); c <= Math.max(cA, cB); c++) cava(rA, c, 'h');
+      for (let r = Math.min(rA, rB); r <= Math.max(rA, rB) + larg - 1; r++) cava(r, cB, 'v');
+    } else {
+      for (let r = Math.min(rA, rB); r <= Math.max(rA, rB); r++) cava(r, cA, 'v');
+      for (let c = Math.min(cA, cB); c <= Math.max(cA, cB) + larg - 1; c++) cava(rB, c, 'h');
+    }
+  });
+  // ---- piso ----
+  const piso = {}, P = (n) => tema + '_' + n;
+  const salaPiso = {}; salas.forEach((s) => { salaPiso[s.id] = interno ? (Math.random() < .7 ? P(1) : P(3)) : P(1); });
+  const perigo = new Set();
+  if (interno) {
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const z = zona[r][c]; if (z > 0) piso[K(r, c)] = salaPiso[z]; else if (z < 0) piso[K(r, c)] = P(2); else if (RT_PISO_DE.abismo) piso[K(r, c)] = 'abismo'; }   // fora das salas: o vazio
+  } else {
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) piso[K(r, c)] = P(2);
+    // manchas do chão variante
+    for (let s = 0; s < (grande ? 6 : 4); s++) {
+      let r = rnd(0, R - 1), c = rnd(0, C - 1); const n = rnd(8, 26);
+      for (let i = 0; i < n; i++) { if (dentro(r, c) && zona[r][c] === 0) piso[K(r, c)] = P(3); const d = pick([[0, 1], [1, 0], [0, -1], [-1, 0]]); r += d[0]; c += d[1]; }
+    }
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (zona[r][c] !== 0) piso[K(r, c)] = P(1);
+  }
+  // perigos (não se atravessam): longe das salas, trilhas e personagens
+  const livreDePerigo = (r, c) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const rr = r + i, cc = c + j; if (dentro(rr, cc) && (zona[rr][cc] !== 0 || ocup.has(K(rr, cc)))) return false; } return true; };
+  const tiposP = (RT_GER_PERIGO[tema] || []).filter((k) => RT_PISO_DE[k]);
+  if (tiposP.length) {
+    if (interno) {
+      // colmeia: uma poça radioativa no meio de uma sala grande
+      const sg = salas.filter((s) => s.r1 - s.r0 >= 4 && s.c1 - s.c0 >= 5);
+      if (sg.length && Math.random() < .7) { const s = pick(sg), cc = centro(s); [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(([i, j]) => { const k = K(cc.r + i - 1 + 1, cc.c + j); piso[k] = tiposP[0]; perigo.add(k); }); }
+    } else {
+      for (let b = 0; b < (grande ? rnd(2, 3) : rnd(1, 2)); b++) {
+        const tp = pick(tiposP); let r = rnd(1, R - 2), c = rnd(4, C - 5); const n = rnd(5, grande ? 14 : 9);
+        for (let i = 0, f = 0; i < n && f < 60; f++) {
+          if (dentro(r, c) && livreDePerigo(r, c) && !perigo.has(K(r, c))) { piso[K(r, c)] = tp; perigo.add(K(r, c)); i++; }
+          const d = pick([[0, 1], [1, 0], [0, -1], [-1, 0]]); const nr = r + d[0], nc = c + d[1]; if (dentro(nr, nc)) { r = nr; c = nc; }
+        }
+      }
+    }
+  }
+  // ---- paredes ----
+  const bordas = {};
+  const matSala = {}; salas.forEach((s) => { matSala[s.id] = interno ? P(Math.random() < .6 ? 1 : rnd(2, 3)) : P(pick([1, 2, 2, 3, 3])); });
+  const matCorr = P(1);
+  const entradas = {};   // id da sala -> [{k, lado, pos}]
+  const anda = (r, c) => dentro(r, c) && zona[r][c] !== 0;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const z = zona[r][c];
+    [[-1, 0, 'n'], [1, 0, 's'], [0, -1, 'o'], [0, 1, 'l']].forEach(([dr, dc, lado]) => {
+      const rr = r + dr, cc = c + dc;
+      const k = lado === 'n' ? 'h_' + r + '_' + c : lado === 's' ? 'h_' + (r + 1) + '_' + c : lado === 'o' ? 'v_' + r + '_' + c : 'v_' + r + '_' + (c + 1);
+      const z2 = dentro(rr, cc) ? zona[rr][cc] : null;
+      if (interno) {
+        if (z === 0) return;
+        if (z2 === null) { if (!(lado === 'o' && c === 0 && z < 0)) bordas[k] = { t: 'p100', m: z > 0 ? matSala[z] : matCorr }; return; }
+        if (z2 === 0) { bordas[k] = { t: 'p100', m: z > 0 ? matSala[z] : matCorr }; return; }
+        if (z > 0 && z2 < 0) (entradas[z] = entradas[z] || []).push({ k, lado, pos: lado === 'n' || lado === 's' ? c : r, fila: lado === 'n' || lado === 's' ? r : c });
+      } else {
+        if (z <= 0) return;
+        if (z2 === z) return;
+        if (z2 !== null && z2 < 0) { (entradas[z] = entradas[z] || []).push({ k, lado, pos: lado === 'n' || lado === 's' ? c : r, fila: lado === 'n' || lado === 's' ? r : c }); return; }
+        if (z2 === null) return;
+        const x = Math.random();
+        if (x < .62) bordas[k] = { t: 'p100', m: matSala[z] }; else if (x < .85) bordas[k] = { t: 'p50', m: matSala[z] };
+      }
+    });
+  }
+  // portas (poucas, e só em salas que têm outra entrada aberta)
+  const grupos = {};
+  Object.keys(entradas).forEach((id) => {
+    const L = entradas[id].slice().sort((a, b) => (a.lado + a.fila).localeCompare(b.lado + b.fila) || a.pos - b.pos);
+    const G = []; L.forEach((e) => { const g = G[G.length - 1]; if (g && g[0].lado === e.lado && g[0].fila === e.fila && e.pos === g[g.length - 1].pos + 1) g.push(e); else G.push([e]); });
+    grupos[id] = G;
+  });
+  const alcance = (bloq) => {
+    const passa = (r, c, r2, c2) => { const k = rtBdChave(r, c, r2, c2); const e = k && bordas[k]; return !e || e.t === 'p50'; };
+    const vis = new Set([K(re, 0)]); const fila = [[re, 0]];
+    while (fila.length) {
+      const [r, c] = fila.shift();
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+        const rr = r + dr, cc = c + dc, k = K(rr, cc);
+        if (!dentro(rr, cc) || vis.has(k) || bloq.has(k) || (interno && zona[rr][cc] === 0) || !passa(r, c, rr, cc)) return;
+        vis.add(k); fila.push([rr, cc]);
+      });
+    }
+    return vis;
+  };
+  const todas = (vis) => salas.every((s) => { for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) if (vis.has(K(r, c))) return true; return false; });
+  if (interno) {
+    let portas = 0; const maxP = grande ? 2 : 1;
+    Object.keys(grupos).sort(() => Math.random() - .5).forEach((id) => {
+      const G = grupos[id]; if (portas >= maxP || G.length < 2 || Math.random() < .5) return;
+      const g = pick(G); const pm = pick(['porta_blindada', 'porta_madeira', 'porta_grade'].filter((p) => RT_BD_PORTAS[p]));
+      if (!pm) return;
+      const antes = g.map((e) => bordas[e.k]);
+      g.forEach((e) => { bordas[e.k] = { t: 'porta', m: pm }; });
+      if (!todas(alcance(perigo))) { g.forEach((e, i) => { if (antes[i]) bordas[e.k] = antes[i]; else delete bordas[e.k]; }); return; }   // a porta fecharia o caminho: fica aberto
+      portas++;
+    });
+    // mureta de 50% dentro das salas grandes (cobertura)
+    salas.forEach((s) => {
+      if (s.c1 - s.c0 < 5 || s.r1 - s.r0 < 4 || Math.random() < .45) return;
+      const r = rnd(s.r0 + 2, s.r1 - 1), c = rnd(s.c0 + 1, s.c1 - 2);
+      bordas['h_' + r + '_' + c] = { t: 'p50', m: matSala[s.id] }; bordas['h_' + r + '_' + (c + 1)] = { t: 'p50', m: matSala[s.id] };
+    });
+  }
+  // ---- objetos ----
+  const objs = [], usado = new Set(ocup);
+  perigo.forEach((k) => usado.add(k));
+  const proibido = new Set();
+  Object.values(entradas).forEach((L) => L.forEach((e) => {
+    const [o, a, b] = e.k.split('_'); const r = +a, c = +b;
+    (o === 'h' ? [[r - 1, c], [r, c], [r - 2, c], [r + 1, c]] : [[r, c - 1], [r, c], [r, c - 2], [r, c + 1]]).forEach(([rr, cc]) => proibido.add(K(rr, cc)));
+  }));
+  const poe = (r, c, kind, extra) => {
+    if (!dentro(r, c) || usado.has(K(r, c)) || proibido.has(K(r, c)) || !rtGerTem(kind)) return false;
+    usado.add(K(r, c)); objs.push(Object.assign({ r, c, kind }, extra || {})); return true;
+  };
+  const beira = (s) => { const L = []; for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) if (r === s.r0 || r === s.r1 || c === s.c0 || c === s.c1) L.push([r, c]); return L.sort(() => Math.random() - .5); };
+  const miolo = (s) => { const L = []; for (let r = s.r0 + 1; r < s.r1; r++) for (let c = s.c0 + 1; c < s.c1; c++) L.push([r, c]); return L.sort(() => Math.random() - .5); };
+  let cogs = 0;
+  if (interno) {
+    const funcoes = Object.keys(RT_GER_SALAS);
+    salas.forEach((s) => {
+      const f = pick(funcoes), lista = RT_GER_SALAS[f], area = (s.r1 - s.r0 + 1) * (s.c1 - s.c0 + 1);
+      let n = Math.max(2, Math.round(area / 8));
+      for (const [r, c] of beira(s)) { if (n <= 0) break; if (poe(r, c, pick(lista))) n--; }
+      if (f === 'comando' && cogs < 2) { for (const [r, c] of beira(s)) if (poe(r, c, 'cogitador')) { cogs++; break; } }
+      if (Math.random() < .4) for (const [r, c] of miolo(s)) if (poe(r, c, 'sacos')) break;
+    });
+  } else {
+    // ruínas por dentro
+    salas.forEach((s) => {
+      let n = rnd(1, 3);
+      for (const [r, c] of beira(s)) { if (n <= 0) break; if (poe(r, c, pick(RT_GER_RUINA))) n--; }
+    });
+    // barricadas e sacos perto das ruínas, do lado de fora
+    let cob = grande ? rnd(3, 5) : rnd(2, 3);
+    for (let t = 0; t < 200 && cob > 0; t++) {
+      const s = pick(salas); if (!s) break;
+      const r = rnd(s.r0 - 3, s.r1 + 3), c = rnd(s.c0 - 3, s.c1 + 3);
+      if (!dentro(r, c) || zona[r][c] !== 0) continue;
+      if (poe(r, c, Math.random() < .6 ? 'sacos' : 'barricada')) cob--;
+    }
+    // natureza em moitas
+    const nat = (RT_GER_NATUREZA[tema] || []).filter(rtGerTem);
+    let n = grande ? rnd(22, 28) : rnd(12, 16);
+    for (let t = 0; t < 900 && n > 0 && nat.length; t++) {
+      let r = rnd(0, R - 1), c = rnd(0, C - 1); const moita = rnd(1, 3);
+      for (let i = 0; i < moita && n > 0; i++) {
+        if (dentro(r, c) && zona[r][c] === 0 && c > 1 && poe(r, c, pick(nat))) n--;
+        r += rnd(-1, 1); c += rnd(-1, 1);
+      }
+    }
+  }
+  // baús nas salas mais longe da entrada
+  const kinds = ['bau', 'caixa_equip', 'pilha_municao'].filter(rtGerTem);
+  const longe = salas.slice().sort((a, b) => dist(centro(b), { r: re, c: 0 }) - dist(centro(a), { r: re, c: 0 }));
+  let baus = grande ? 3 : 2;
+  for (const s of longe) {
+    if (baus <= 0 || !kinds.length) break;
+    const doc = Math.random() < .4;
+    const cx = { arm: Math.random() < .25, c: doc ? 'xp' : 'tr', v: doc ? 25 * rnd(1, 4) : 50 * rnd(1, 6) };
+    for (const [r, c] of beira(s)) if (poe(r, c, pick(kinds), { cx })) { baus--; break; }
+  }
+  // ---- confere se dá para andar da entrada até todas as salas ----
+  const bloq = new Set(objs.map((o) => K(o.r, o.c))); perigo.forEach((k) => bloq.add(k));
+  const ok = salas.length >= (interno ? 3 : 2) && todas(alcance(bloq));
+  return { ok, piso, bordas, objs, salas: salas.length, entrada: { r: re, c: 0 } };
+}
+
+function rtGerAplica(tema, tamK) {
+  if (currentRole !== 'mestre') return;
+  if (turnState && turnState.active) { alert('Termine o combate antes de gerar um mapa novo.'); return; }
+  const [R, C] = RT_GER_TAM[tamK] || RT_GER_TAM.grande;
+  if (!confirm('Gerar um mapa de ' + (RT_REG_NOME[tema] || tema).toUpperCase() + ' (' + C + '×' + R + ')?\n\nO piso, as paredes e as peças de cenário atuais serão apagados. Os personagens ficam onde estão, se couberem.')) return;
+  // personagens que estão no tabuleiro
+  const chars = [], vistos = new Set();
+  Object.keys(boardTokens).forEach((k) => { const t = boardTokens[k]; if (!t || vistos.has(t.id)) return; vistos.add(t.id); if (isBlockKind(t.kind) || rtEhCaixa(t.kind)) return; chars.push(t); });
+  BOARD_ROWS = R; BOARD_COLS = C; try { boardRowsInput.value = R; boardColsInput.value = C; } catch (e) {}
+  boardMarks = {}; boardTokens = {};
+  buildBoardGrid();
+  const ocup = new Set();
+  chars.forEach((t) => {
+    const [sr, sc] = tokenFootprintSize(t);
+    if (t.anchorR == null || t.anchorR + sr > R || t.anchorC + sc > C) return;
+    placeToken(t.anchorR, t.anchorC, t);
+    footprintCells(t.anchorR, t.anchorC, sr, sc).forEach(([r, c]) => ocup.add(r + '_' + c));
+  });
+  let plano = null;
+  for (let i = 0; i < 40; i++) { plano = rtGerPlano(tema, R, C, ocup); if (plano.ok) break; }
+  boardMarks.__piso = plano.piso; boardMarks.__bordas = plano.bordas;
+  const base = 'ger' + Date.now().toString(36);
+  plano.objs.forEach((o, i) => {
+    const tok = { id: base + '_' + i, kind: o.kind, name: rtGerNome(o.kind), portrait: '', size: 1, sizeC: 1 };
+    if (o.cx) tok.cx = Object.assign({}, o.cx);
+    placeToken(o.r, o.c, tok);
+  });
+  try { RT_BD_TEM_C.t = 0; } catch (e) {}
+  try { renderHeroTray(); renderMestreTray(); renderBoardInstancesPanel(); } catch (e) {}
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { try { renderBoardCell(r, c); } catch (e) {} }
+  try { rtPisoDesenha(); } catch (e) {}
+  try { rtBdRedesenha(true); } catch (e) {}
+  try { scheduleBoardMetaPush(); scheduleBoardMarksPush(); scheduleBoardTokensPush(); } catch (e) {}
+  try { if (typeof applyLiveBoardZoom === 'function') applyLiveBoardZoom(); } catch (e) {}
+  // o fundo das cenas acompanha o tema
+  try { if (RT_CENARIOS.some((c) => c[0] === tema)) { RT_CENARIO = tema; if (fbDb) fbDb.ref('mesa40k/config/cenario').set(tema); } } catch (e) {}
+  try { rtDropAviso('🎲 MAPA GERADO: ' + (RT_REG_NOME[tema] || tema).toUpperCase() + ' · ' + plano.salas + ' SALAS · ' + plano.objs.length + ' OBJETOS'); } catch (e) {}
+}
+
+/* ---------- caixa do mestre (GERENCIAR TABULEIRO) ---------- */
+function rtGerCaixaHtml() {
+  return '<label class="rt-tf-tit">🎲 GERADOR DE MAPA</label>'
+    + '<div class="rt-ger"><select data-ger-tema title="Tema do mapa">' + RT_REGS.map((g) => '<option value="' + g + '"' + (g === RT_GER_TEMA ? ' selected' : '') + '>' + RT_REG_NOME[g].toUpperCase() + '</option>').join('') + '</select>'
+    + '<select data-ger-tam title="Tamanho do tabuleiro"><option value="medio"' + (RT_GER_TAMK === 'medio' ? ' selected' : '') + '>MÉDIO (22×16)</option><option value="grande"' + (RT_GER_TAMK === 'grande' ? ' selected' : '') + '>GRANDE (30×20)</option></select>'
+    + '<button type="button" data-ger-vai>🎲 GERAR</button></div>'
+    + '<p class="board-tray-hint">CRIA UM LAYOUT ALEATÓRIO DO TEMA (SALAS, CORREDORES, PISO, PAREDES, PORTAS, OBJETOS E BAÚS), SEM INIMIGOS. A ENTRADA FICA NO LADO ESQUERDO. GERE QUANTAS VEZES QUISER E DEPOIS AJUSTE À MÃO.</p><hr class="rt-bd-hr">';
+}
+{
+  const f = rtPisoCaixaHtml;
+  rtPisoCaixaHtml = function () { return rtGerCaixaHtml() + f.apply(this, arguments); };
+}
+document.addEventListener('change', (e) => {
+  const t = e.target; if (!t || !t.closest || !t.closest('#rtTabFundoBox')) return;
+  if (t.matches('[data-ger-tema]')) { RT_GER_TEMA = t.value; try { localStorage.setItem('rt_ger_tema', RT_GER_TEMA); } catch (er) {} }
+  if (t.matches('[data-ger-tam]')) { RT_GER_TAMK = t.value; try { localStorage.setItem('rt_ger_tam', RT_GER_TAMK); } catch (er) {} }
+});
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest && e.target.closest('#rtTabFundoBox [data-ger-vai]'); if (!b || currentRole !== 'mestre') return;
+  e.preventDefault(); e.stopPropagation();
+  rtGerAplica(RT_GER_TEMA, RT_GER_TAMK);
+}, true);
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '.rt-ger{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin:4px 0; }\n'
+    + '.rt-ger select{ flex:1 1 90px; min-width:0; padding:4px 6px; background:#140e09; color:#efe2bf; border:1px solid #6a4f2a; border-radius:6px; font:inherit; font-size:11px; }\n'
+    + '.rt-ger button{ flex:0 0 auto; }';
+  document.head.appendChild(st);
+})();
+setTimeout(() => { try { rtTabFundoMonta(); } catch (e) {} }, 0);
+try { RT_NOVIDADES.unshift(['🎲 Gerador de mapa', 'Em GERENCIAR TABULEIRO o mestre escolhe o tema (Colmeia, Nave, Deserto, Floresta, Savana, Tundra ou Montanha) e o tamanho (médio 22×16 ou grande 30×20) e clica em GERAR: sai um layout aleatório com salas, corredores, piso, paredes, portas, objetos do tema e baús com tesouro ou documentos, sem inimigos. Nos temas fechados as salas ganham funções (comando, dormitório, arsenal, depósito, capela, máquinas, refeitório); nos abertos viram ruínas com paredes quebradas, trilhas, vegetação e perigos como abismo, água e pântano. A entrada fica sempre no lado esquerdo e o gerador confere que dá para chegar a todas as salas. Dá para gerar de novo quantas vezes quiser e ajustar à mão depois.']); } catch (e) {}
+
+// =====================================================================================
+// VERSÃO 38.7 — PERSONALIZAR TABULEIRO em blocos: cada opção tem o próprio cabeçalho e minimiza sozinha
+// =====================================================================================
+// Blocos: 💾 SALVAR / CARREGAR · 📐 TAMANHO E CENÁRIO · 🎲 GERADOR DE MAPA · 🧱 PAREDES E PORTAS · 🎨 PISO.
+// O cabeçalho de cada um mostra um resumo (ex.: "PAREDE 100% · ANTEPARA DE METAL") e lembra se ficou
+// aberto ou fechado. A textura antiga das barreiras (que não existem mais) saiu do menu.
+// A parte de pôr unidades no tabuleiro (ARSENAL DO MESTRE) não mudou.
+let RT_SEC_FECHADAS = new Set(['salvar', 'paredes', 'piso']);
+try { const v = localStorage.getItem('rt_sec_fechadas'); if (v != null) RT_SEC_FECHADAS = new Set(JSON.parse(v)); } catch (e) {}
+const rtSecFechada = (id) => RT_SEC_FECHADAS.has(id);
+function rtSecCab(id, tit) {
+  return '<button type="button" class="rt-sec-cab" title="Abrir / minimizar"><span class="rt-sec-seta">▾</span><b>' + tit + '</b><span class="rt-sec-res" data-sec-res="' + id + '"></span></button>';
+}
+function rtSecHtml(id, tit, corpo) {
+  return '<div class="rt-sec' + (rtSecFechada(id) ? ' fechada' : '') + '" data-sec="' + id + '">' + rtSecCab(id, tit) + '<div class="rt-sec-corpo">' + corpo + '</div></div>';
+}
+// as três partes da caixa (gerador, paredes, piso) viram blocos separados
+{
+  const f = rtPisoCaixaHtml;
+  const DICA = {
+    gerador: 'SALAS, CORREDORES, PISO, PAREDES, PORTAS, OBJETOS E BAÚS, SEM INIMIGOS. A ENTRADA FICA À ESQUERDA. GERE QUANTAS VEZES QUISER E AJUSTE À MÃO.',
+    paredes: 'NO 2D: <b>BOTÃO ESQUERDO</b> ARRASTA DE UM PONTO DA GRADE A OUTRO · <b>BOTÃO DIREITO</b> APAGA · ESC SAI. 50% = MEIA ALTURA (PULA COM ATLETISMO). PORTA SÓ ABRE COM EXPLOSIVO.',
+    piso: 'NO 2D: <b>BOTÃO DIREITO</b> PINTA · <b>BOTÃO ESQUERDO</b> APAGA · ESC SAI. DICA: PREENCHER TUDO COM O PISO PRINCIPAL E PINTAR O RESTO POR CIMA. O FUNDO DA CENA DO ATAQUE SEGUE O PISO DE QUEM ATACA.',
+  };
+  rtPisoCaixaHtml = function () {
+    const h = f.apply(this, arguments);
+    const partes = h.split('<hr class="rt-bd-hr">');
+    if (partes.length < 3) return h;
+    const ids = ['gerador', 'paredes', 'piso'], tits = ['🎲 GERADOR DE MAPA', '🧱 PAREDES E PORTAS', '🎨 PISO'];
+    return partes.slice(0, 3).map((p, i) => {
+      let corpo = p.replace(/^\s*<label class="rt-tf-tit">[\s\S]*?<\/label>/, '');
+      corpo = corpo.replace(/<p class="board-tray-hint">[\s\S]*?<\/p>\s*$/, '') + '<p class="board-tray-hint rt-sec-dica">' + DICA[ids[i]] + '</p>';
+      return rtSecHtml(ids[i], tits[i], corpo);
+    }).join('');
+  };
+}
+// salvar/carregar e tamanho/cenário: embrulha os controles que já existem (mantém os eventos deles)
+function rtSecMonta() {
+  const corpo = document.querySelector('.board-menu.rt-bm-dobra > .rt-bm-corpo');
+  if (!corpo || corpo.__rtSec) return;
+  const save = corpo.querySelector('.board-save-control'), size = corpo.querySelector('.board-size-control'), tf = document.getElementById('rtTabFundoBox');
+  if (!save || !size || !tf) return;
+  corpo.__rtSec = true;
+  const bloco = (id, tit, els) => {
+    const d = document.createElement('div'); d.className = 'rt-sec' + (rtSecFechada(id) ? ' fechada' : ''); d.dataset.sec = id;
+    d.innerHTML = rtSecCab(id, tit) + '<div class="rt-sec-corpo"></div>';
+    els.forEach((e) => { if (e) d.lastChild.appendChild(e); });
+    return d;
+  };
+  const sSave = bloco('salvar', '💾 SALVAR / CARREGAR', [save]);
+  const sTam = bloco('tamanho', '📐 TAMANHO E CENÁRIO', [size.querySelector('.board-size-fields'), size.querySelector('.rt-cenario-fields')]);
+  corpo.insertBefore(sSave, corpo.firstChild);
+  sSave.after(sTam); sTam.after(tf);
+  size.classList.add('rt-sec-resto');   // sobra só a textura antiga das barreiras e a cor da grade (escondidas)
+  rtSecResumo();
+}
+function rtSecResumo() {
+  const R = {};
+  try { const n = (document.getElementById('boardNameInput') || {}).value; R.salvar = n ? n.toUpperCase() : ''; } catch (e) {}
+  try { R.tamanho = BOARD_COLS + '×' + BOARD_ROWS + ' · ' + ((RT_CENARIOS.find((c) => c[0] === RT_CENARIO) || [, RT_CENARIO])[1] || '').toUpperCase(); } catch (e) {}
+  try { R.gerador = (RT_REG_NOME[RT_GER_TEMA] || '').toUpperCase() + ' · ' + (RT_GER_TAMK === 'medio' ? 'MÉDIO' : 'GRANDE'); } catch (e) {}
+  try {
+    const mat = RT_BD_TIPO === 'porta' ? (RT_BD_PORTAS[RT_BD_PORTA] || [''])[0] : (() => { const [g, n] = String(RT_BD_MAT).split('_'); return (RT_REG_PAR[g] || [])[(+n || 1) - 1] || ''; })();
+    R.paredes = (RT_BD_ON ? '✏️ DESENHANDO · ' : '') + String(RT_BD_TIPOS[RT_BD_TIPO] || '').toUpperCase() + ' · ' + String(mat).toUpperCase();
+  } catch (e) {}
+  try { const p = RT_PISO_DE[RT_PISO_SEL]; R.piso = (RT_PISO_ON ? '🖌️ PINTANDO · ' : '') + String((p && p[1]) || '').toUpperCase(); } catch (e) {}
+  document.querySelectorAll('[data-sec-res]').forEach((el) => { const v = R[el.dataset.secRes] || ''; if (el.textContent !== v) el.textContent = v; });
+  // destaca o bloco que está com uma ferramenta ligada
+  document.querySelectorAll('.rt-sec[data-sec="paredes"]').forEach((s) => s.classList.toggle('ativo', !!RT_BD_ON));
+  document.querySelectorAll('.rt-sec[data-sec="piso"]').forEach((s) => s.classList.toggle('ativo', !!RT_PISO_ON));
+}
+{
+  const f = rtTabFundoMonta;
+  rtTabFundoMonta = function () { const r = f.apply(this, arguments); try { rtSecMonta(); rtSecResumo(); } catch (e) {} return r; };
+}
+rtTique(() => { try { rtSecMonta(); rtSecResumo(); } catch (e) {} }, 600);
+document.addEventListener('click', (e) => {
+  const cab = e.target && e.target.closest && e.target.closest('.rt-sec-cab'); if (!cab) return;
+  const s = cab.parentElement; if (!s || !s.dataset.sec) return;
+  e.preventDefault(); e.stopPropagation();
+  const fecha = !s.classList.contains('fechada');
+  s.classList.toggle('fechada', fecha);
+  if (fecha) RT_SEC_FECHADAS.add(s.dataset.sec); else RT_SEC_FECHADAS.delete(s.dataset.sec);
+  try { localStorage.setItem('rt_sec_fechadas', JSON.stringify([...RT_SEC_FECHADAS])); } catch (er) {}
+}, true);
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+.rt-bm-corpo > .rt-sec, .rt-bm-corpo #rtTabFundoBox > .rt-sec{ margin:0 0 6px; border:1px solid #4a3a20; border-radius:8px; background:rgba(20,14,9,.72); overflow:hidden; }
+.rt-sec-cab{ display:flex; align-items:center; gap:8px; width:100%; padding:7px 10px; background:linear-gradient(#2a1f14, #1a130c); border:none; border-bottom:1px solid #4a3a20; color:#f0d9a0; cursor:pointer; text-align:left; font:inherit; }
+.rt-sec-cab:hover{ background:linear-gradient(#33261a, #1f170f); }
+.rt-sec-cab b{ font-size:12px; letter-spacing:.06em; white-space:nowrap; }
+.rt-sec-seta{ display:inline-block; width:12px; color:#c9a35a; transition:transform .15s; }
+.rt-sec-res{ margin-left:auto; font-size:10px; color:#a89468; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; text-transform:uppercase; }
+.rt-sec.fechada > .rt-sec-cab{ border-bottom-color:transparent; }
+.rt-sec.fechada > .rt-sec-cab .rt-sec-seta{ transform:rotate(-90deg); }
+.rt-sec.fechada > .rt-sec-corpo{ display:none; }
+.rt-sec-corpo{ padding:8px 10px; }
+.rt-sec.ativo{ border-color:#c9a35a; box-shadow:0 0 0 1px rgba(255,211,107,.35); }
+.rt-sec.ativo > .rt-sec-cab .rt-sec-res{ color:#ffd36b; }
+.rt-sec-dica{ margin:6px 0 0 !important; font-size:10px !important; line-height:1.35; opacity:.85; }
+.rt-sec .board-save-control > label{ display:none; }
+.rt-sec .board-save-control, .rt-sec .board-size-fields, .rt-sec .rt-cenario-fields{ margin:0 !important; padding:0 !important; border:none !important; background:none !important; }
+.rt-sec .rt-cenario-fields{ margin-top:8px !important; }
+.rt-bm-corpo #rtTabFundoBox{ display:block !important; margin:0 !important; padding:0 !important; border:none !important; background:none !important; }
+.rt-bm-corpo .board-size-control.rt-sec-resto{ display:none !important; }
+#rtParBox{ display:none !important; }
+`;
+  document.head.appendChild(st);
+})();
+setTimeout(() => { try { rtTabFundoMonta(); rtSecMonta(); } catch (e) {} }, 0);
+try { RT_NOVIDADES.unshift(['🗂️ Personalizar tabuleiro em blocos', 'O menu do mestre para montar o tabuleiro foi dividido em blocos que minimizam sozinhos: 💾 SALVAR / CARREGAR, 📐 TAMANHO E CENÁRIO, 🎲 GERADOR DE MAPA, 🧱 PAREDES E PORTAS e 🎨 PISO. O cabeçalho de cada um mostra um resumo do que está escolhido e a página lembra quais você deixou abertos. A textura antiga das barreiras saiu do menu.']); } catch (e) {}
 
 rtInit();
 recalc();
